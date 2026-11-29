@@ -512,6 +512,99 @@
   /* Styrkeøkt med øvelser. Finnes det en Garmin-økt (styrke uten øvelser) samme dag, fylles den ut i stedet
    * for å lage en ny, slik at varighet og puls fra klokka og settene fra brukeren havner i samme økt.
    * edit_id: oppdater en bestemt økt. */
+  /* ---------- Næringstabell fra bilde (tekst fra tekstgjenkjenning på telefonen) ----------
+   * Leser verdiene per 100 g/ml (første tall etter hver rad). Tekstgjenkjenning blander ofte «g» med «9» og mister
+   * komma («4,5 g» → «459»), så hvert tall får noen kandidater, og kombinasjonen som passer best med kcal velges
+   * (fett/karbo/protein må gi omtrent oppgitt energi, mettet ≤ fett, sukker ≤ karbo). Usikre tall merkes. */
+  var LABEL_ROWS = [
+    ['satFat', /mettet|mettede|m[aä]ttat|m[æa]ttede|saturat|hvorav fett/],
+    ['sugars', /sukker|socker|sugar|sukk/],
+    ['fiber', /fiber|fibre|kostf/],
+    ['polyols', /polyol/],
+    ['carbs', /karbo|kolhyd|kulhyd|carbo|hydrat/],
+    ['fat', /\bfett|\bfedt|\bfat\b|^fett|^fedt/],
+    ['protein', /prote|prot[eé]in/],
+    ['salt', /\bsalt|natrium|sodium/]
+  ];
+  function parseNutritionLabel(text) {
+    var lines = String(text || '').split(/\n+/).map(function (l) { return l.replace(/[|]/g, ' ').replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+    var low = lines.join('\n').toLowerCase();
+    var basis = /100\s*(ml|mi|m1|m l)\b/.test(low) ? 'ml' : 'g';
+    var out = { per100: {}, basis: basis, flags: {}, found: 0 };
+    /* Energi: tallet foran «kcal» (eller etter «kcal»), ellers kJ / 4,184. */
+    var kcal = null, km = low.match(/(\d{1,4}(?:[.,]\d+)?)\s*k\s*c\s*[a4]/) || low.match(/(\d{1,4}(?:[.,]\d+)?)\s*kc/) || low.match(/kcal\s*(\d{1,4}(?:[.,]\d+)?)/);
+    if (km) kcal = parseFloat(km[1].replace(',', '.'));
+    else { var kj = low.match(/(\d{2,4}(?:[.,]\d+)?)\s*k\s*j/); if (kj) { kcal = Math.round(parseFloat(kj[1].replace(',', '.')) / 4.184); out.flags.kcal = 'fra kJ'; } }
+    if (kcal !== null && kcal > 950) kcal = null;
+    var toks = {}, nines = 0;
+    lines.forEach(function (l) {
+      var ll = l.toLowerCase();
+      if (/energi|energy|kcal|\bkj\b/.test(ll) && !/fett|fat|protein|karbo/.test(ll)) return;
+      var row = LABEL_ROWS.find(function (r) { return r[1].test(ll); }); if (!row || toks[row[0]]) return;
+      if (row[0] === 'fat' && /mettet|mettede|saturat|m[aä]ttat/.test(ll)) row = LABEL_ROWS[0];
+      var seg = ll.slice(ll.search(row[1])), m = seg.match(/(\d+(?:[.,]\d+)?)\s*(m?g)?/);
+      if (!m) return;
+      /* «Protein lg 3,39g»: et kort søppelord foran tallet betyr at det første tallet er feillest og at dette er neste kolonne. */
+      var pre = seg.slice(0, m.index), odd = /(^|\s)(?!av|pr)[a-zæøå]{1,2}\s*$/.test(pre);
+      var t = { s: m[1].replace('.', ','), g: !!m[2], odd: odd };
+      if (!t.g && /9$/.test(t.s) && t.s.length > 1) nines++;
+      toks[row[0]] = t;
+    });
+    var many = nines >= 2;
+    function cands(t, max) {
+      if (!t) return [{ v: null, p: 0.4 }];
+      var s = t.s, c = [], add = function (str, p) { var v = parseFloat(str.replace(',', '.')); if (isFinite(v) && v <= max && !c.some(function (x) { return x.v === v; })) c.push({ v: v, p: p }); };
+      add(s, t.g ? 0 : many && /9$/.test(s) ? 0.5 : s.indexOf(',') >= 0 ? 0 : 0.1);
+      if (/9$/.test(s) && s.length > 1) {
+        var d = s.slice(0, -1).replace(/,$/, '');
+        add(d, t.g ? 0.6 : many ? 0.1 : 0.6);
+        if (d.indexOf(',') < 0 && d.length >= 2) add(d.slice(0, -1) + ',' + d.slice(-1), t.g ? 1.6 : 1);
+      }
+      if (s.indexOf(',') < 0 && s.length >= 2) add(s.slice(0, -1) + ',' + s.slice(-1), 1.2);
+      /* Tallet kan også være feillest helt (f.eks. tallet fra porsjonskolonnen): da regnes det heller ut fra energien. */
+      c.push({ v: null, p: t.odd ? 0.3 : 2.5 });
+      if (t.odd) c.forEach(function (x) { if (x.v !== null) x.p += 1.5; });
+      return c;
+    }
+    var keys = ['fat', 'satFat', 'carbs', 'sugars', 'protein', 'fiber'], lists = keys.map(function (k) { return cands(toks[k], 100); });
+    var best = null;
+    (function walk(i, pick) {
+      if (i === keys.length) {
+        var v = {}; keys.forEach(function (k, j) { v[k] = pick[j].v; });
+        var miss = ['fat', 'carbs', 'protein'].filter(function (k) { return v[k] === null; }), inf = null;
+        if (kcal !== null && miss.length === 1) {
+          var rest = kcal - (v.protein || 0) * 4 - (v.carbs || 0) * 4 - (v.fat || 0) * 9 - (v.fiber || 0) * 2, val = Math.round(rest / (miss[0] === 'fat' ? 9 : 4) * 10) / 10;
+          if (!(val >= 0 && val <= 100)) return;
+          v[miss[0]] = val; inf = miss[0];
+        }
+        if (v.satFat !== null && v.fat !== null && v.satFat > v.fat + 0.05) return;
+        if (v.sugars !== null && v.carbs !== null && v.sugars > v.carbs + 0.05) return;
+        if ((v.fat || 0) + (v.carbs || 0) + (v.protein || 0) + (v.fiber || 0) > 100) return;
+        var pen = pick.reduce(function (a, x) { return a + x.p; }, 0) + (kcal !== null && miss.length >= 2 ? 5 : 0), err = 0;
+        if (kcal !== null && v.fat !== null && v.carbs !== null && v.protein !== null) {
+          var est = 4 * v.protein + 4 * v.carbs + 9 * v.fat + 2 * (v.fiber || 0);
+          err = Math.abs(est - kcal) / Math.max(kcal, 40) * 30;
+        }
+        if (!best || pen + err < best.score) best = { score: pen + err, v: v, inf: inf, pick: pick.slice() };
+        return;
+      }
+      lists[i].forEach(function (c) { pick.push(c); walk(i + 1, pick); pick.pop(); });
+    })(0, []);
+    /* Mangler ett av fett/karbo/protein, er det regnet ut fra energien (merkes «beregnet»). */
+    keys.forEach(function (k) {
+      out.per100[k] = best.v[k];
+      if (best.v[k] === null) return;
+      out.found++;
+      if (best.inf === k) { out.flags[k] = 'beregnet'; return; }
+      var raw = toks[k] && parseFloat(toks[k].s.replace(',', '.')); if (raw !== best.v[k]) out.flags[k] = 'rettet';
+    });
+    var sc = cands(toks.salt, 30).sort(function (a, b) { return a.p - b.p; })[0];
+    if (sc.v === null && toks.salt) sc = { v: null };
+    out.per100.salt = sc.v; if (sc.v !== null) { out.found++; if (toks.salt && parseFloat(toks.salt.s.replace(',', '.')) !== sc.v) out.flags.salt = 'rettet'; }
+    out.per100.kcal = kcal; if (kcal !== null) out.found++;
+    return out;
+  }
+
   async function logStrength(ctx, args) {
     var date = args.date || localDate(ctx.now ? ctx.now() : new Date());
     if (!isDate(date)) throw new Error('Ugyldig dato.');
@@ -866,7 +959,7 @@
     getDay: getDay, mealTotals: mealTotals, compactMeal: compactMeal, logMeal: logMeal, updateMeal: updateMeal, deleteMeal: deleteMeal, restoreMeal: restoreMeal,
     saveRecipe: saveRecipe, saveRecipeVariant: saveRecipeVariant,
     daySummary: daySummary, weekSummary: weekSummary, logWeight: logWeight, logWorkout: logWorkout, trainingHistory: trainingHistory, savePlan: savePlan,
-    updateProfile: updateProfile, logChange: logChange, logMeasurement: logMeasurement, logCheckin: logCheckin, energyInputs: energyInputs, targetPlan: targetPlan, applyTargets: applyTargets, lastSetsFor: lastSetsFor, logStrength: logStrength, parseWorkoutNotes: parseWorkoutNotes, parseFoodText: parseFoodText, isoWeek: isoWeek, saveDailyMetrics: saveDailyMetrics, DAILY_FIELDS: DAILY_FIELDS
+    updateProfile: updateProfile, logChange: logChange, logMeasurement: logMeasurement, logCheckin: logCheckin, energyInputs: energyInputs, targetPlan: targetPlan, applyTargets: applyTargets, lastSetsFor: lastSetsFor, logStrength: logStrength, parseWorkoutNotes: parseWorkoutNotes, parseFoodText: parseFoodText, parseNutritionLabel: parseNutritionLabel, isoWeek: isoWeek, saveDailyMetrics: saveDailyMetrics, DAILY_FIELDS: DAILY_FIELDS
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.Core = api;

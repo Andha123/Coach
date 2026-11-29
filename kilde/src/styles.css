@@ -1626,3 +1626,20 @@ input.autofill { animation: autofill 1.2s ease-out; }
 .afport button span { font-size: 12px; color: var(--ink-3); }
 .afport button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: inset 0 0 0 1px var(--accent); }
 .afport button[aria-pressed="true"] span { color: var(--accent); }
+
+/* Bilde av næringstabell */
+.ocrbox { align-items: stretch; }
+.ocrimg { position: relative; height: 220px; border-radius: 18px; background: #000 center / contain no-repeat; overflow: hidden; border: 1px solid var(--rule); }
+.ocrscan { position: absolute; left: 0; right: 0; height: 40%; top: -40%; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 35%, transparent), transparent); animation: ocrScan 1.6s ease-in-out infinite; }
+@keyframes ocrScan { to { top: 100%; } }
+@media (prefers-reduced-motion: reduce) { .ocrscan { animation: none; display: none; } }
+.ocrbar { height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+.ocrbar i { display: block; height: 100%; width: 2%; background: var(--accent); border-radius: 3px; transition: width .3s ease; }
+.ocrnote { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.ocrnote img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; flex: none; }
+.ocrnote b { display: block; font-size: 15px; }
+.ocrnote span { font-size: 13px; color: var(--ink-2); }
+.ocrwarn .input { border-color: #f0a24a !important; box-shadow: 0 0 0 1px #f0a24a inset; }
+.ocrwarn label em { font-style: normal; font-size: 11px; font-weight: 700; color: #f0a24a; margin-left: 4px; }
+.ocrbtn, .ownbtn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.ocrbtn svg, .ownbtn svg { width: 18px; height: 18px; }

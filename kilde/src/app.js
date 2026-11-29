@@ -2480,8 +2480,10 @@
         '<div class="small muted">' + (window.COACH_STANDALONE ? 'Fant ikke varen i matvarebasene. Skriv inn tallene fra næringsdeklarasjonen én gang, så kjenner appen den igjen neste gang du skanner.' : 'Denne varen finnes ikke i matvarene dine ennå. Ta bilde av næringsdeklarasjonen én gang, så kjenner appen den igjen neste gang du skanner.') + '</div></div>' +
         '<div class="stack" style="gap:8px">' +
         (S.sample && S.imagesOk ? '<button class="btn primary" id="sc_label">Ta bilde av næringsdeklarasjonen</button>' : '') +
-        '<button class="btn' + (window.COACH_STANDALONE ? ' primary' : '') + '" id="sc_manual">Lag din egen fra etiketten</button>' +
+        (window.COACH_STANDALONE ? '<button class="btn primary" id="sc_ocr">' + ICON.camera + ' Ta bilde av næringstabellen</button>' : '') +
+        '<button class="btn" id="sc_manual">Skriv inn tallene selv</button>' +
         '<button class="btn ghost" id="sc_search">Søk etter den i stedet</button></div></div>';
+      var ob = $('#sc_ocr'); if (ob) ob.onclick = function () { closeSheet(); setTimeout(function () { readLabelPhoto(Object.assign({}, again, { pre: { barcode: code } })); }, 230); };
       var lb = $('#sc_label');
       if (lb) lb.onclick = function () { pickPhoto(function (f) { closeSheet(); askCoach('Ny vare med strekkode ' + code + '. Les næringsdeklarasjonen på bildet og lag et produktforslag med barcode "' + code + '".', [f]); }); };
       $('#sc_manual').onclick = function () { closeSheet(); setTimeout(function () { openQuickProduct({ per100: {}, basis: 'g', barcode: code }, again); }, 230); };
@@ -2745,7 +2747,8 @@
         '<button type="button" class="ffscan" id="ff_scan" aria-label="Skann strekkode">' + ICON.barcode + '<span>Skann</span></button></div>' +
         (mode === 'log' ? '<div class="seg fftabs" role="group" aria-label="Vis"><button type="button" data-fft="mat" aria-pressed="' + (tab === 'mat') + '">Mat</button><button type="button" data-fft="rec" aria-pressed="' + (tab === 'rec') + '">Mine oppskrifter</button></div>' : '') +
         '<div id="ff_res"></div>' +
-        '<button type="button" class="btn ghost ownbtn" id="ff_own">Finner du det ikke? <b>Lag din egen</b></button></div>';
+        '<button type="button" class="btn ghost ownbtn" id="ff_own">Finner du det ikke? <b>Lag din egen</b></button>' +
+        (window.COACH_STANDALONE ? '<button type="button" class="btn ghost ownbtn" id="ff_photo">' + ICON.camera + ' <b>Ta bilde av næringstabellen</b></button>' : '') + '</div>';
       var res = $('#ff_res');
       function pick(el) {
         var b = el.closest('[data-pid],[data-mvt],[data-off],[data-rest],[data-rid],[data-more]'); if (!b) return;
@@ -2838,11 +2841,86 @@
         tab = b.dataset.fft; lastQ = null;
         body.querySelectorAll('[data-fft]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
         $('#ff_q').placeholder = tab === 'rec' ? 'Søk i oppskriftene dine' : 'Søk etter mat, merke eller oppskrift';
-        $('#ff_own').hidden = tab === 'rec'; $('#ff_scan').hidden = tab === 'rec';
+        $('#ff_own').hidden = tab === 'rec'; $('#ff_scan').hidden = tab === 'rec'; if ($('#ff_photo')) $('#ff_photo').hidden = tab === 'rec';
         safeRun();
       }; });
+      var ffp = $('#ff_photo'); if (ffp) ffp.onclick = function () { var q = $('#ff_q').value.trim(); closeSheet(); setTimeout(function () { readLabelPhoto({ mode: mode, date: date, mealType: mt, pre: { name: q } }); }, 230); };
       $('#ff_own').onclick = function () { var q = $('#ff_q').value.trim(); closeSheet(); setTimeout(function () { openQuickProduct({ name: q }, { mode: mode, date: date, mealType: mt }); }, 230); };
       safeRun();
+    });
+  }
+
+  /* ---------- Bilde av næringstabell ----------
+   * Tekstgjenkjenning (Tesseract) kjører på telefonen: bildet sendes ingen steder. Første gang lastes norsk
+   * tekstmodell (ca. 2,5 MB), deretter ligger den i nettleseren. Tallene fylles inn i «Lag din egen», du sjekker og gir navn. */
+  var tessP = null;
+  function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (tessP) return tessP;
+    tessP = new Promise(function (res, rej) {
+      var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js'; sc.async = true;
+      sc.onload = function () { window.Tesseract ? res(window.Tesseract) : rej(new Error('Tekstleseren mangler')); };
+      sc.onerror = function () { tessP = null; rej(new Error('Kunne ikke laste tekstleseren. Sjekk nettet.')); };
+      document.head.appendChild(sc);
+    });
+    return tessP;
+  }
+  /* Bildet skaleres, gjøres grått og får mer kontrast, så små tall leses sikrere. */
+  function labelCanvas(file) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var max = 2200, sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.round(img.naturalWidth * sc), h = Math.round(img.naturalHeight * sc);
+        if (Math.max(w, h) < 1200) { var up = 1200 / Math.max(w, h); w = Math.round(w * up); h = Math.round(h * up); }
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, w, h);
+        try {
+          var d = cx.getImageData(0, 0, w, h), a = d.data, lo = 255, hi = 0, g, i;
+          for (i = 0; i < a.length; i += 16) { g = a[i] * .299 + a[i + 1] * .587 + a[i + 2] * .114; if (g < lo) lo = g; if (g > hi) hi = g; }
+          var span = Math.max(40, hi - lo - 20);
+          for (i = 0; i < a.length; i += 4) { g = (a[i] * .299 + a[i + 1] * .587 + a[i + 2] * .114 - lo - 10) * 255 / span; g = g < 0 ? 0 : g > 255 ? 255 : g; a[i] = a[i + 1] = a[i + 2] = g; }
+          cx.putImageData(d, 0, 0);
+        } catch (e) {}
+        URL.revokeObjectURL(url); res({ canvas: cv, preview: cv.toDataURL('image/jpeg', .6) });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('Kunne ikke åpne bildet.')); };
+      img.src = url;
+    });
+  }
+  function readLabelPhoto(o) {
+    o = o || {};
+    pickPhoto(function (file) {
+      var alive = true;
+      openSheet('Leser næringstabellen', function (body) {
+        body.innerHTML = '<div class="stack ocrbox"><div class="ocrimg"><span class="ocrscan"></span></div><div class="ocrbar"><i id="ocr_p"></i></div><div class="small muted" id="ocr_t">Gjør klar bildet …</div>' +
+          '<button class="btn ghost" id="ocr_x">Avbryt</button></div>';
+        $('#ocr_x').onclick = function () { alive = false; closeSheet(); };
+      });
+      function prog(t, f) { var el = $('#ocr_t'), b = $('#ocr_p'); if (el) el.textContent = t; if (b && f !== undefined) b.style.width = Math.round(f * 100) + '%'; }
+      var prev = null;
+      labelCanvas(file).then(function (r) {
+        prev = r.preview;
+        var im = $('.ocrimg'); if (im) im.style.backgroundImage = 'url(' + r.preview + ')';
+        prog('Laster tekstleseren …', .05);
+        return loadTesseract().then(function (T) {
+          return T.createWorker('nor', 1, {
+            langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/nor@1.0.0/4.0.0_best_int',
+            logger: function (m) { if (!alive) return; if (m.status === 'recognizing text') prog('Leser tallene …', .35 + m.progress * .65); else if (/load|initializ/.test(m.status)) prog(/language/.test(m.status) ? 'Henter norsk tekstmodell (bare første gang) …' : 'Starter tekstleseren …', .05 + (m.progress || 0) * .3); }
+          });
+        }).then(function (w) { return w.recognize(r.canvas).then(function (res) { w.terminate(); return res; }); });
+      }).then(function (res) {
+        if (!alive) return;
+        var txt = (res && res.data && res.data.text) || '', got = C.parseNutritionLabel(txt);
+        diag('ocr', got.found + ' felt · ' + txt.replace(/\s+/g, ' ').slice(0, 300));
+        closeSheet();
+        setTimeout(function () {
+          openQuickProduct(Object.assign({ per100: got.per100, basis: got.basis }, o.pre || {}), Object.assign({}, o, { ocr: { flags: got.flags, found: got.found, img: prev } }));
+        }, 230);
+      }).catch(function (e) {
+        if (!alive) return;
+        prog(e.message || 'Klarte ikke å lese bildet.', 0);
+        var x = $('#ocr_x'); if (x) { x.textContent = 'Skriv inn selv'; x.onclick = function () { closeSheet(); setTimeout(function () { openQuickProduct(o.pre || {}, o); }, 230); }; }
+      });
     });
   }
 
@@ -2851,14 +2929,17 @@
     pre = pre || {}; o = o || {};
     var per = pre.per100 || {}, basis = pre.basis === 'ml' ? 'ml' : 'g';
     openSheet('Lag din egen', function (body) {
-      function f(id, label, val, extra) { return '<div class="field"><label for="' + id + '">' + label + '</label><input class="input" id="' + id + '" inputmode="decimal" value="' + esc(numStr(E.num(val))) + '"' + (extra || '') + '></div>'; }
+      function f(id, label, val, extra) { var fk = o.ocr && o.ocr.flags[id.replace('qp_', '')]; return '<div class="field' + (fk ? ' ocrwarn' : '') + '"><label for="' + id + '">' + label + (fk ? ' <em>' + esc(fk === 'beregnet' ? 'regnet ut' : fk) + '</em>' : '') + '</label><input class="input" id="' + id + '" inputmode="decimal" value="' + esc(numStr(E.num(val))) + '"' + (extra || '') + '></div>'; }
+      var ocr = o.ocr, FL = { rettet: 'rettet', beregnet: 'regnet ut', 'fra kJ': 'fra kJ' };
       body.innerHTML = '<form id="qp" class="stack" novalidate>' +
+        (ocr ? '<div class="ocrnote">' + (ocr.img ? '<img src="' + ocr.img + '" alt="Bildet av tabellen">' : '') + '<div><b>' + (ocr.found >= 4 ? 'Lest fra bildet' : 'Fikk bare lest noe av bildet') + '</b><span>' + (ocr.found >= 4 ? 'Sjekk tallene mot pakken. Oransje felt er usikre. Gi varen et navn, så husker appen den.' : 'Fyll inn det som mangler, eller ta et nytt bilde rett forfra i godt lys.') + '</span></div></div>' : '') +
+        (!ocr && window.COACH_STANDALONE ? '<button type="button" class="btn ghost ocrbtn" id="qp_photo">' + ICON.camera + ' Les tallene fra et bilde av tabellen</button>' : '') +
         '<div class="field"><label for="qp_name">Navn</label><input class="input" id="qp_name" value="' + esc(pre.name || '') + '" placeholder="F.eks. Proteinbar sjokolade" autocomplete="off"></div>' +
         '<div class="field"><label for="qp_brand">Merke <span class="faint">(valgfritt)</span></label><input class="input" id="qp_brand" value="' + esc(pre.brand || '') + '" autocomplete="off"></div>' +
         '<div class="field"><label>Tallene gjelder</label><div class="seg" id="qp_basis" role="group">' + [['g', 'Per 100 g'], ['ml', 'Per 100 ml'], ['stk', 'Per stk']].map(function (x) { return '<button type="button" data-b="' + x[0] + '" aria-pressed="' + (basis === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
         '<div class="field" id="qp_stkw" hidden><label for="qp_stk">Hvor mye veier én stk? <span class="faint">(g, valgfritt)</span></label><input class="input" id="qp_stk" inputmode="decimal" value="' + esc(numStr(pre.unitWeights && pre.unitWeights.stk)) + '" placeholder="Vet du ikke, la det stå tomt"></div>' +
         '<div class="grid2 qpmain">' + f('qp_kcal', 'Kalorier (kcal)', per.kcal) + f('qp_protein', 'Protein (g)', per.protein) + f('qp_carbs', 'Karbohydrater (g)', per.carbs) + f('qp_fat', 'Fett (g)', per.fat) + '</div>' +
-        '<details class="qpmore"><summary>Flere detaljer</summary><div class="grid2" style="margin-top:10px">' +
+        '<details class="qpmore"' + (ocr && ['sugars', 'satFat', 'fiber', 'salt'].some(function (k) { return ocr.flags[k]; }) ? ' open' : '') + '><summary>Flere detaljer</summary><div class="grid2" style="margin-top:10px">' +
           f('qp_sugars', 'Sukkerarter (g)', per.sugars) + f('qp_satFat', 'Mettet fett (g)', per.satFat) + f('qp_fiber', 'Fiber (g)', per.fiber) + f('qp_salt', 'Salt (g)', per.salt) +
           f('qp_stk2', 'Vekt per stk (g)', pre.unitWeights && pre.unitWeights.stk) + f('qp_serving', 'Porsjon (g)', pre.servingSize) + f('qp_pkg', 'Pakning (g/ml)', pre.packageSize) +
           '<div class="field"><label for="qp_barcode">Strekkode</label><input class="input" id="qp_barcode" inputmode="numeric" value="' + esc(pre.barcode || '') + '"></div>' +
@@ -2872,6 +2953,11 @@
         $('#qp_stkw').hidden = b !== 'stk';
       }
       $('#qp_basis').onclick = function (e) { var b = e.target.closest('[data-b]'); if (b) setBasis(b.dataset.b); };
+      var ph = $('#qp_photo'); if (ph) ph.onclick = function () {
+        var keep = { name: $('#qp_name').value.trim(), brand: $('#qp_brand').value.trim(), barcode: $('#qp_barcode').value.replace(/\D/g, '') || pre.barcode };
+        closeSheet(); setTimeout(function () { readLabelPhoto(Object.assign({}, o, { pre: keep })); }, 230);
+      };
+      if (o.ocr) setTimeout(function () { var n = $('#qp_name'); if (n && !n.value) try { n.focus(); } catch (e) {} }, 350);
       $('#qp_stk').addEventListener('input', function (e) { $('#qp_stk2').value = e.target.value; });
       $('#qp_stk2').addEventListener('input', function (e) { $('#qp_stk').value = e.target.value; });
       setBasis(basis);
@@ -2902,7 +2988,8 @@
         };
         if (stkW) data.unitWeights = { stk: stkW };
         try {
-          var r = await C.saveProduct(ctx, data, { reason: 'Lagt inn selv', override: true });
+          if (o.ocr) { data.status = 'etikett'; data.source = { type: 'etikett', name: 'Bilde av næringstabellen', checkedAt: today() }; }
+          var r = await C.saveProduct(ctx, data, { reason: o.ocr ? 'Lest fra bilde' : 'Lagt inn selv', override: true });
           if (perStk) rememberUnit(r.product.id, 'stk', 1);
           closeSheet();
           if (o.after) { setTimeout(function () { o.after(r.product); }, 230); return; }
