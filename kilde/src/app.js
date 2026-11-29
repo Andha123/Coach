@@ -2086,12 +2086,14 @@
   function openLiveScanner(onCode, onFallback) {
     var ov = document.createElement('div');
     ov.className = 'scanner';
-    ov.innerHTML = '<video playsinline autoplay muted></video><div class="scanframe"><i></i><b>' + ICON.check + '</b></div>' +
+    /* Videoen ligger alltid rett i forhold til verden; bare rammen og knappene (.scanui) følger telefonen. */
+    ov.innerHTML = '<video playsinline autoplay muted></video><div class="scanui"><div class="scanframe"><i></i><b>' + ICON.check + '</b></div>' +
       '<div class="scantop"><button class="iconbtn" data-torch aria-label="Lommelykt" hidden>' + ICON.torch + '</button><span class="scantitle">Skann strekkode</span><button class="iconbtn" data-x aria-label="Lukk">' + ICON.close + '</button></div>' +
-      '<div class="scanbot"><div class="scanhint">Hold strekkoden inne i rammen</div><button class="btn" data-photo>Ta bilde i stedet</button></div>';
+      '<div class="scanbot"><div class="scanhint">Hold strekkoden inne i rammen</div><button class="btn" data-photo>Ta bilde i stedet</button></div></div>';
     document.body.appendChild(ov);
     var video = ov.querySelector('video'), stream = null, alive = true, timer = null;
-    /* Skanneren står fast i stående format: snus telefonen, roteres bildet tilbake, så det ikke vender seg. */
+    /* Snus telefonen, snus bare rammen og knappene tilbake, så de står fast på skjermen som i Kamera-appen.
+     * Selve kamerabildet roteres ikke (iPhone leverer det allerede rett vei), ellers ville det ligge på siden. */
     function lockPortrait() {
       var a = window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number' ? window.screen.orientation.angle : (window.orientation || 0);
       if (a === 270) a = -90;
@@ -2100,21 +2102,42 @@
     }
     lockPortrait();
     window.addEventListener('orientationchange', lockPortrait); window.addEventListener('resize', lockPortrait);
-    function stop() { alive = false; clearTimeout(timer); window.removeEventListener('orientationchange', lockPortrait); window.removeEventListener('resize', lockPortrait); try { video.pause(); video.srcObject = null; } catch (e) {} if (stream) releaseCamera(); ov.classList.add('closing'); setTimeout(function () { ov.remove(); }, 200); }
+    function stop() { alive = false; clearTimeout(timer); try { if (stream) stream.getVideoTracks().forEach(function (t) { t.applyConstraints({ advanced: [{ torch: false }] }).catch(function () {}); }); } catch (e) {} window.removeEventListener('orientationchange', lockPortrait); window.removeEventListener('resize', lockPortrait); try { video.pause(); video.srcObject = null; } catch (e) {} if (stream) releaseCamera(); ov.classList.add('closing'); setTimeout(function () { ov.remove(); }, 200); }
     ov.querySelector('[data-x]').onclick = stop;
     ov.querySelector('[data-photo]').onclick = function () { stop(); onFallback(); };
+    var startAt = Date.now();
     getCamera().then(async function (st) {
       if (!alive) { releaseCamera(); return; }
       stream = st; video.srcObject = st;
       try { await video.play(); } catch (e) { /* iOS starter etter brukerhandling */ }
       ov.classList.add('live');
+      /* Lommelykt: knapp når kameraet støtter det, og slås på av seg selv når bildet er mørkt (et øyeblikk etter start). */
+      var torch = { ok: false, on: false, manual: false, dark: 0 }, tb = ov.querySelector('[data-torch]'), trk = null;
+      function setTorch(on) {
+        if (!torch.ok || !trk) return;
+        torch.on = on; tb.classList.toggle('on', on); tb.setAttribute('aria-pressed', String(on));
+        trk.applyConstraints({ advanced: [{ torch: on }] }).catch(function () { torch.ok = false; tb.hidden = true; });
+      }
       try {
-        var trk = st.getVideoTracks()[0], caps = trk.getCapabilities ? trk.getCapabilities() : {};
-        if (caps.torch) {
-          var tb = ov.querySelector('[data-torch]'), on = false; tb.hidden = false;
-          tb.onclick = function () { on = !on; tb.classList.toggle('on', on); trk.applyConstraints({ advanced: [{ torch: on }] }).catch(function () {}); };
+        trk = st.getVideoTracks()[0];
+        var caps = trk.getCapabilities ? trk.getCapabilities() : {}, sup = navigator.mediaDevices.getSupportedConstraints ? navigator.mediaDevices.getSupportedConstraints() : {};
+        if (caps.torch || (caps.torch === undefined && sup.torch && /iP(hone|ad)/.test(navigator.userAgent))) {
+          torch.ok = true; tb.hidden = false;
+          tb.onclick = function () { torch.manual = true; setTorch(!torch.on); };
         }
       } catch (e) {}
+      var lumCv = document.createElement('canvas'), lumCx = lumCv.getContext('2d', { willReadFrequently: true }); lumCv.width = 24; lumCv.height = 24;
+      function checkDark() {
+        if (!torch.ok || torch.on || torch.manual || !video.videoWidth) return;
+        try {
+          lumCx.drawImage(video, 0, 0, 24, 24);
+          var d = lumCx.getImageData(0, 0, 24, 24).data, sum = 0;
+          for (var i = 0; i < d.length; i += 4) sum += d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114;
+          var lum = sum / (d.length / 4);
+          torch.dark = lum < 52 ? torch.dark + 1 : 0;
+          if (torch.dark >= 3) { setTorch(true); ov.querySelector('.scanhint').textContent = 'Mørkt her – lommelykten er slått på'; }
+        } catch (e) {}
+      }
       var det = null, Z = null, reader = null, cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
       if ('BarcodeDetector' in window) { try { det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] }); } catch (e) { det = null; } }
       if (!det) {
@@ -2125,19 +2148,23 @@
         var hints2 = new Map(hints); hints2.set(Z.DecodeHintType.TRY_HARDER, true);
         var reader2 = new Z.MultiFormatReader(); reader2.setHints(hints2);
       }
-      var frame = 0;
+      var frame = 0, lumAt = 0;
       async function tick() {
         if (!alive) return;
         var code = null;
+        if (Date.now() - lumAt > 350 && Date.now() - startAt > 600) { lumAt = Date.now(); checkDark(); }
         if (video.readyState >= 2 && video.videoWidth) {
           try {
             if (det) { var r = await det.detect(video); if (r && r.length) code = r[0].rawValue; }
             else {
-              /* Rask lesing av et bånd midt i bildet hver gang, grundigere lesing av et større utsnitt hver fjerde gang. */
-              var hard = frame++ % 4 === 3, vw = video.videoWidth, vh = video.videoHeight;
-              var cw = Math.round(vw * (hard ? .9 : .75)), ch = Math.round(vh * (hard ? .6 : .32));
-              var sc = Math.min(1, (hard ? 1100 : 760) / cw); cv.width = Math.round(cw * sc); cv.height = Math.round(ch * sc);
-              cx.drawImage(video, (vw - cw) / 2, (vh - ch) / 2, cw, ch, 0, 0, cv.width, cv.height);
+              /* Rask lesing av et bånd midt i bildet hver gang, grundigere lesing av et større utsnitt hver fjerde gang.
+               * Ligger telefonen på siden, står rammen loddrett i kamerabildet: da leses et loddrett bånd, snudd 90°. */
+              var fi = frame++, hard = fi % 4 === 3, vw = video.videoWidth, vh = video.videoHeight, rot = ov.classList.contains('rot') && fi % 3 !== 2;
+              var cw = Math.round(rot ? vw * (hard ? .6 : .32) : vw * (hard ? .9 : .75)), ch = Math.round(rot ? vh * (hard ? .9 : .75) : vh * (hard ? .6 : .32));
+              var lng = rot ? ch : cw, sht = rot ? cw : ch, sc = Math.min(1, (hard ? 1100 : 760) / lng);
+              cv.width = Math.round(lng * sc); cv.height = Math.round(sht * sc);
+              if (rot) { cx.save(); cx.translate(cv.width / 2, cv.height / 2); cx.rotate(Math.PI / 2); cx.drawImage(video, (vw - cw) / 2, (vh - ch) / 2, cw, ch, -cv.height / 2, -cv.width / 2, cv.height, cv.width); cx.restore(); }
+              else cx.drawImage(video, (vw - cw) / 2, (vh - ch) / 2, cw, ch, 0, 0, cv.width, cv.height);
               var res = (hard ? reader2 : reader).decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv))));
               if (res) code = res.getText();
             }
@@ -2893,7 +2920,7 @@
     var picked = productId ? S.products.get(productId) : null;
     if (!picked) { openFoodFinder({ date: date, mealType: presetType }); return; }
     var du = defaultUnit(picked), unit = du.unit, amtStr = numStr(du.amount), fresh = true, mt = presetType || defaultMeal();
-    var sw0 = E.stkWeight(picked), stkStr = numStr(sw0 ? sw0.g : null), stkTouched = false, target = 'amt';
+    var sw0 = E.stkWeight(picked), stkStr = numStr(sw0 ? sw0.g : null), stkTouched = false, target = 'amt', lastPor = String(unit).indexOf('p:') === 0 ? unit.slice(2) : '';
     if (C.MEAL_TYPES.indexOf(mt) < 0) mt = 'mellommåltid';
     function amount() { return E.num(amtStr); }
     function stkG() { return E.num(stkStr); }
@@ -2924,7 +2951,8 @@
           '<div class="afhead">' + foodAv(picked) + '<div class="grow"><div class="afname">' + esc(foodParts(picked)[0]) + '</div><div class="afsub">' + esc([foodParts(picked)[1], picked.brand, picked.perStk ? fmt(picked.per100.kcal * picked.unitWeights.stk / 100) + ' kcal per stk' : fmt(picked.per100.kcal) + ' kcal per 100 ' + (picked.basis === 'ml' ? 'ml' : 'g')].filter(Boolean).join(' · ')) + '</div></div><button type="button" class="btn ghost sm" id="af_other">Bytt</button></div>' +
           (opts.note ? '<div class="notice small">' + esc(opts.note) + '</div>' : opts.fresh && src ? '<div class="afsrc">Hentet fra ' + esc(src) + ' og lagret i matvarene dine. Sjekk gjerne tallene mot pakken.</div>' : '') +
           '<div class="afcard"><button type="button" class="afamtv" id="af_v" aria-label="Mengde"></button><div class="afresr" id="af_res"></div></div>' +
-          ((picked.portions || []).length ? '<div class="afport" role="group" aria-label="Størrelse">' + opts2.map(function (u) { var po = E.portionOf(picked, u[0]); return '<button type="button" data-u="' + u[0] + '" aria-pressed="' + (u[0] === unit) + '"><b>' + esc(po ? po.label.charAt(0).toUpperCase() + po.label.slice(1) : 'Gram') + '</b><span>' + (po ? 'ca. ' + fmt(po.g) + ' g' : 'skriv vekten selv') + '</span></button>'; }).join('') + '</div>' :
+          ((picked.portions || []).length ? '<div class="seg afunits afpmode" role="group" aria-label="Enhet"><button type="button" data-u="' + (String(unit).indexOf('p:') === 0 ? unit : 'p:' + (lastPor || picked.portions[0].key)) + '" aria-pressed="' + (String(unit).indexOf('p:') === 0) + '">' + (/pizza/i.test(picked.category || picked.name) ? 'Pizzastykker' : 'Stykker') + '</button><button type="button" data-u="g" aria-pressed="' + (unit === 'g') + '">Gram</button></div>' +
+            (String(unit).indexOf('p:') === 0 ? '<div class="afport" role="group" aria-label="Størrelse">' + opts2.filter(function (u) { return u[0] !== 'g'; }).map(function (u) { var po = E.portionOf(picked, u[0]); return '<button type="button" data-u="' + u[0] + '" aria-pressed="' + (u[0] === unit) + '"><b>' + esc(po ? po.label.charAt(0).toUpperCase() + po.label.slice(1) : 'Gram') + '</b><span>' + (po ? 'ca. ' + fmt(po.g) + ' g' : 'skriv vekten selv') + '</span></button>'; }).join('') + '</div>' : '') :
           opts2.length > 1 ? '<div class="seg afunits" role="group" aria-label="Enhet">' + opts2.map(function (u) { return '<button type="button" data-u="' + u[0] + '" aria-pressed="' + (u[0] === unit) + '">' + esc(u[0] === 'stk' ? 'stk' : u[0] === 'g_med_skall' ? 'm/skall' : u[0]) + '</button>'; }).join('') + '</div>' : '') +
           (unit === 'stk' && !picked.perStk ? '<button type="button" class="stkw" id="af_stk"></button>' : '') +
           '<div class="afchips">' + quickAmounts(picked, unit).map(function (q) { return '<button type="button" data-q="' + q + '" aria-pressed="false">' + halfTxt(q) + (isCount(unit) ? '' : ' ' + esc(short(unit))) + '</button>'; }).join('') + '</div>' +
@@ -2938,6 +2966,7 @@
           /* Bytte mellom størrelser (stykke stor → stykke medium) beholder antallet. */
           if (a !== null && String(unit).indexOf('p:') === 0 && String(nu).indexOf('p:') === 0) { /* samme antall */ }
           else if (a !== null) amtStr = numStr(convertAmount(nu === 'stk' && stkG() ? withStk(picked, stkG()) : prod(), a, unit, nu));
+          if (String(nu).indexOf('p:') === 0) lastPor = nu.slice(2);
           unit = nu; target = 'amt'; fresh = true; draw();
         }; });
         body.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { amtStr = numStr(+b.dataset.q); target = 'amt'; fresh = true; upd(); }; });

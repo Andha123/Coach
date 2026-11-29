@@ -1004,7 +1004,9 @@ em.du { color: #8fe0a8; } em.dd { color: #ffab8f; } em.dz { color: var(--ink-3);
 .fftabs button, .scanmode button { flex: 1; padding: 9px 6px; }
 
 /* Skanneren står fast i stående format */
-.scanner.rot { inset: auto; left: 50%; top: 50%; width: 100vh; height: 100vw; transform: translate(-50%, -50%) rotate(var(--rot, 0deg)); }
+/* Liggende telefon: kamerabildet fyller skjermen som før, bare rammen og knappene snus tilbake til stående. */
+.scanui { position: absolute; inset: 0; }
+.scanner.rot .scanui { inset: auto; left: 50%; top: 50%; width: 100vh; height: 100vw; width: 100dvh; height: 100dvw; transform: translate(-50%, -50%) rotate(var(--rot, 0deg)); }
 
 /* ---------- Liquid Glass ----------
    Frostet, lysbrytende glass over varme lyskilder: sterkere uskarphet og metning, en lys kant øverst til venstre
