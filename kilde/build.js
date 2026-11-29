@@ -62,6 +62,7 @@ const web = `<!doctype html>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <script>if (navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('standalone');</script>
+<script>try { var th = localStorage.getItem('coach.theme'); if (th) { document.documentElement.setAttribute('data-theme', th); var bgs = { gym: '#0d0b08', armor: '#0c0507', steel: '#0c0e10', neon: '#0a0614', forest: '#0a100c', arctic: '#07101a', light: '#f3eee8' }; if (bgs[th]) document.documentElement.style.background = bgs[th]; } } catch (e) {}</script>
 <style>
 html { height: 100%; background: #120e0b; overflow: hidden; overscroll-behavior: none; }
 body { margin: 0; height: 100%; min-height: 100dvh; overflow: hidden; overscroll-behavior: none; }
