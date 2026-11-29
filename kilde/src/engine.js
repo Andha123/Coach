@@ -123,6 +123,57 @@
     return { qty: ml, basis: 'ml', notes: notes };
   }
 
+  /* ---------- Måltidsforslag ----------
+   * Fra det du har (f.eks. kyllingfilet, potet, brokkoli) og et mål for måltidet (kcal og protein):
+   * grønnsaker får en vanlig porsjon, fettkilder litt, proteinkilden nok til proteinmålet og karbokilden resten av kaloriene.
+   * Mengder du har låst selv beholdes. Returnerer gram per vare og rollen den fikk. */
+  function mealRole(per) {
+    var k = per && isNum(per.kcal) ? per.kcal : 0;
+    if (!k) return 'veg';
+    var pe = (per.protein || 0) * 4 / k, ce = (per.carbs || 0) * 4 / k, fe = (per.fat || 0) * 9 / k;
+    if (k < 70 && pe < 0.45) return 'veg';
+    if (pe >= 0.4) return 'protein';
+    if (fe >= 0.6) return 'fat';
+    if (ce >= 0.45) return 'carb';
+    return pe >= 0.25 ? 'protein' : 'carb';
+  }
+  function suggestMeal(list, target) {
+    var K = Math.max(0, target.kcal || 0), P = Math.max(0, target.protein || 0);
+    var roles = list.map(function (x) { return x.role || mealRole(x.per100); });
+    var g = list.map(function (x) { return x.locked && isNum(x.grams) ? x.grams : 0; });
+    function kc(i) { return (list[i].per100.kcal || 0) * g[i] / 100; }
+    function pr(i) { return (list[i].per100.protein || 0) * g[i] / 100; }
+    var free = function (i) { return !list[i].locked; };
+    var nVeg = roles.filter(function (r, i) { return r === 'veg' && free(i); }).length;
+    roles.forEach(function (r, i) {
+      if (!free(i)) return;
+      if (r === 'veg') g[i] = nVeg > 2 ? 100 : 150;
+      if (r === 'fat') g[i] = (list[i].per100.kcal || 0) > 650 ? 10 : 30;
+    });
+    var prot = [], carb = [];
+    roles.forEach(function (r, i) { if (free(i) && r === 'protein') prot.push(i); if (free(i) && r === 'carb') carb.push(i); });
+    for (var it = 0; it < 8; it++) {
+      var fixedP = 0, fixedK = 0;
+      list.forEach(function (x, i) { if (prot.indexOf(i) < 0 && carb.indexOf(i) < 0) { fixedP += pr(i); fixedK += kc(i); } });
+      var carbP = carb.reduce(function (a, i) { return a + pr(i); }, 0);
+      var need = Math.max(0, P - fixedP - carbP);
+      prot.forEach(function (i) { var p100 = list[i].per100.protein || 0; g[i] = p100 > 0 ? Math.min(450, Math.max(40, need / prot.length / p100 * 100)) : 100; });
+      var left = K - fixedK - prot.reduce(function (a, i) { return a + kc(i); }, 0);
+      carb.forEach(function (i) { var k100 = list[i].per100.kcal || 0; g[i] = k100 > 0 ? Math.min(600, Math.max(0, left / carb.length / k100 * 100)) : 0; });
+    }
+    /* For lite kalorier igjen til proteinet: skaler ned frie varer så måltidet holder seg innenfor. */
+    var tot = list.reduce(function (a, x, i) { return a + kc(i); }, 0);
+    if (K > 0 && tot > K * 1.05) {
+      var lockedK = list.reduce(function (a, x, i) { return a + (free(i) ? 0 : kc(i)); }, 0), freeK = tot - lockedK;
+      var f = freeK > 0 ? Math.max(0.3, (K - lockedK) / freeK) : 1;
+      list.forEach(function (x, i) { if (free(i)) g[i] *= f; });
+    }
+    return {
+      grams: g.map(function (v, i) { if (!free(i)) return v; return v < 100 ? Math.round(v / 5) * 5 : Math.round(v / 10) * 10; }),
+      roles: roles
+    };
+  }
+
   /* ---------- Beregning ---------- */
   /* per100: { kcal, protein, ... } der manglende verdi er null/undefined (ikke 0). */
   function scale(per100, qty) {
@@ -518,7 +569,7 @@
 
   var api = {
     NUTRIENTS: NUTRIENTS, CORE: CORE, LABELS: LABELS,
-    num: num, normUnit: normUnit, portionOf: portionOf, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
+    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
     round: round, display: display, applyMods: applyMods, calcRecipe: calcRecipe, recipeFraction: recipeFraction,
     validateProduct: validateProduct, energyFromMacros: energyFromMacros, perServingTo100: perServingTo100,
     mifflin: mifflin, weightTrend: weightTrend, adaptiveTdee: adaptiveTdee, rollingAvg: rollingAvg,

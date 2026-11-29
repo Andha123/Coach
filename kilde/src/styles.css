@@ -1654,3 +1654,38 @@ input.autofill { animation: autofill 1.2s ease-out; }
 .ffplace span { font-size: 14px; color: var(--ink-2); }
 .ffplace b { color: var(--ink); }
 .ffplace .iconbtn { width: 34px; height: 34px; }
+
+/* Dagen med denne varen (før loggføring) */
+.afday { padding: 10px 14px 12px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--rule); display: grid; gap: 6px; }
+.afdh { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.afdh em { font-style: normal; color: var(--accent); }
+.afdr { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 12.5px; }
+.afdl { color: var(--ink-3); }
+.afdb { position: relative; height: 7px; border-radius: 4px; background: var(--surface-3); overflow: hidden; display: flex; }
+.afdb i { display: block; height: 100%; background: color-mix(in srgb, var(--ink) 32%, transparent); }
+.afdb b { display: block; height: 100%; background: var(--accent); transition: width .25s ease; }
+.afdr.protein .afdb b { background: var(--protein); } .afdr.carbs .afdb b { background: var(--carbs); } .afdr.fat .afdb b { background: var(--fat); }
+.afdv { color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.afdv b { color: var(--ink); }
+.afdr.over .afdv b { color: #ff8a7a; }
+
+/* Lag et måltid av det du har */
+.ffbuild { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 18%, transparent), color-mix(in srgb, var(--accent) 6%, transparent)); color: var(--ink); font: inherit; }
+.ffbuild b { display: block; font-size: 15px; } .ffbuild em { display: block; font-style: normal; font-size: 13px; color: var(--ink-3); }
+.mbgoal { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--rule); }
+.mbgoal span { display: block; font-size: 12px; color: var(--ink-3); } .mbgoal b { font-size: 16px; }
+.mblast { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.mblast input { width: 20px; height: 20px; accent-color: var(--accent); }
+.mbtarget { font-size: 13px; color: var(--ink-3); margin: -2px 2px 0; }
+.mbtarget b { color: var(--ink); }
+.mbrow { display: flex; align-items: center; gap: 10px; }
+.mbrow .t2 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mbrole { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 8px; background: var(--surface-3); color: var(--ink-2); }
+.mbrole.protein { color: var(--protein); } .mbrole.carb { color: var(--carbs); } .mbrole.fat { color: var(--fat); } .mbrole.veg { color: #7fd69b; }
+.mbg { width: 92px; flex: none; } .mbg .input { text-align: right; padding-right: 26px; }
+.mbunlock { border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; padding: 0; display: inline-flex; align-items: center; gap: 2px; }
+.mbunlock svg { width: 12px; height: 12px; }
+.mbadd .btn svg { width: 18px; height: 18px; vertical-align: -3px; }
+.mbsum { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 4px 0; }
+.mbsum b { font-size: 24px; }
+.afdr { grid-template-columns: 62px minmax(0, 1fr) 118px; } .afdv { text-align: right; }

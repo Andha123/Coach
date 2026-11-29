@@ -544,3 +544,18 @@ test('Næringstabell fra bilde: retter «g» lest som «9» og tapte komma ved �
   const c = C.parseNutritionLabel('Energy 1700 kJ\nFat 20 g\nof which saturates 8 g\nCarbohydrate 45 g\nof which sugars 30 g\nProtein 6 g\nSalt 0.5 g');
   assert.equal(c.per100.kcal, 406); assert.equal(c.flags.kcal, 'fra kJ'); assert.equal(c.per100.satFat, 8); assert.equal(c.per100.sugars, 30);
 });
+
+test('Måltidsforslag: kylling dekker proteinet, potet fyller kaloriene, brokkoli får en vanlig porsjon', () => {
+  const kyll = { kcal: 106, protein: 23, carbs: 0, fat: 1.5 }, potet = { kcal: 77, protein: 2, carbs: 16, fat: 0.1 }, brok = { kcal: 35, protein: 3, carbs: 4, fat: 0.4 };
+  const r = E.suggestMeal([{ per100: kyll }, { per100: potet }, { per100: brok }], { kcal: 700, protein: 55 });
+  assert.deepEqual(r.roles, ['protein', 'carb', 'veg']);
+  assert.equal(r.grams[2], 150);
+  const kc = r.grams[0] * 1.06 + r.grams[1] * 0.77 + r.grams[2] * 0.35, pr = r.grams[0] * 0.23 + r.grams[1] * 0.02 + r.grams[2] * 0.03;
+  assert.ok(Math.abs(kc - 700) < 25, 'kcal ' + kc); assert.ok(Math.abs(pr - 55) < 3, 'protein ' + pr);
+  // låst kylling (300 g) beholdes, potet fyller resten
+  const l = E.suggestMeal([{ per100: kyll, locked: true, grams: 300 }, { per100: potet }, { per100: brok }], { kcal: 700, protein: 55 });
+  assert.equal(l.grams[0], 300); assert.ok(l.grams[1] < r.grams[1]);
+  // for lite kalorier igjen: alt skaleres ned
+  const s = E.suggestMeal([{ per100: kyll }, { per100: potet }], { kcal: 200, protein: 60 });
+  assert.ok(s.grams[0] * 1.06 + s.grams[1] * 0.77 < 215);
+});

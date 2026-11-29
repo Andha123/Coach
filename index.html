@@ -1681,12 +1681,47 @@ input.autofill { animation: autofill 1.2s ease-out; }
 .ffplace b { color: var(--ink); }
 .ffplace .iconbtn { width: 34px; height: 34px; }
 
+/* Dagen med denne varen (før loggføring) */
+.afday { padding: 10px 14px 12px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--rule); display: grid; gap: 6px; }
+.afdh { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.afdh em { font-style: normal; color: var(--accent); }
+.afdr { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 12.5px; }
+.afdl { color: var(--ink-3); }
+.afdb { position: relative; height: 7px; border-radius: 4px; background: var(--surface-3); overflow: hidden; display: flex; }
+.afdb i { display: block; height: 100%; background: color-mix(in srgb, var(--ink) 32%, transparent); }
+.afdb b { display: block; height: 100%; background: var(--accent); transition: width .25s ease; }
+.afdr.protein .afdb b { background: var(--protein); } .afdr.carbs .afdb b { background: var(--carbs); } .afdr.fat .afdb b { background: var(--fat); }
+.afdv { color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.afdv b { color: var(--ink); }
+.afdr.over .afdv b { color: #ff8a7a; }
+
+/* Lag et måltid av det du har */
+.ffbuild { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 18%, transparent), color-mix(in srgb, var(--accent) 6%, transparent)); color: var(--ink); font: inherit; }
+.ffbuild b { display: block; font-size: 15px; } .ffbuild em { display: block; font-style: normal; font-size: 13px; color: var(--ink-3); }
+.mbgoal { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--rule); }
+.mbgoal span { display: block; font-size: 12px; color: var(--ink-3); } .mbgoal b { font-size: 16px; }
+.mblast { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.mblast input { width: 20px; height: 20px; accent-color: var(--accent); }
+.mbtarget { font-size: 13px; color: var(--ink-3); margin: -2px 2px 0; }
+.mbtarget b { color: var(--ink); }
+.mbrow { display: flex; align-items: center; gap: 10px; }
+.mbrow .t2 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mbrole { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 8px; background: var(--surface-3); color: var(--ink-2); }
+.mbrole.protein { color: var(--protein); } .mbrole.carb { color: var(--carbs); } .mbrole.fat { color: var(--fat); } .mbrole.veg { color: #7fd69b; }
+.mbg { width: 92px; flex: none; } .mbg .input { text-align: right; padding-right: 26px; }
+.mbunlock { border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; padding: 0; display: inline-flex; align-items: center; gap: 2px; }
+.mbunlock svg { width: 12px; height: 12px; }
+.mbadd .btn svg { width: 18px; height: 18px; vertical-align: -3px; }
+.mbsum { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 4px 0; }
+.mbsum b { font-size: 24px; }
+.afdr { grid-template-columns: 62px minmax(0, 1fr) 118px; } .afdv { text-align: right; }
+
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1795981352919';</script>
+<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1795981579615';</script>
 <script>
 /* Coach-logoen: to aktivitetsringer som danner en «C», med en gnist der ringen slutter. Delt av app og innlogging. */
 window.COACH_LOGO_SVG = '<svg class="coachlogo" viewBox="0 0 64 64"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd8b0"/><stop offset=".55" stop-color="#f4a261"/><stop offset="1" stop-color="#e0782f"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#5fb2f5"/></linearGradient></defs>' +
@@ -2262,6 +2297,57 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     return { qty: ml, basis: 'ml', notes: notes };
   }
 
+  /* ---------- Måltidsforslag ----------
+   * Fra det du har (f.eks. kyllingfilet, potet, brokkoli) og et mål for måltidet (kcal og protein):
+   * grønnsaker får en vanlig porsjon, fettkilder litt, proteinkilden nok til proteinmålet og karbokilden resten av kaloriene.
+   * Mengder du har låst selv beholdes. Returnerer gram per vare og rollen den fikk. */
+  function mealRole(per) {
+    var k = per && isNum(per.kcal) ? per.kcal : 0;
+    if (!k) return 'veg';
+    var pe = (per.protein || 0) * 4 / k, ce = (per.carbs || 0) * 4 / k, fe = (per.fat || 0) * 9 / k;
+    if (k < 70 && pe < 0.45) return 'veg';
+    if (pe >= 0.4) return 'protein';
+    if (fe >= 0.6) return 'fat';
+    if (ce >= 0.45) return 'carb';
+    return pe >= 0.25 ? 'protein' : 'carb';
+  }
+  function suggestMeal(list, target) {
+    var K = Math.max(0, target.kcal || 0), P = Math.max(0, target.protein || 0);
+    var roles = list.map(function (x) { return x.role || mealRole(x.per100); });
+    var g = list.map(function (x) { return x.locked && isNum(x.grams) ? x.grams : 0; });
+    function kc(i) { return (list[i].per100.kcal || 0) * g[i] / 100; }
+    function pr(i) { return (list[i].per100.protein || 0) * g[i] / 100; }
+    var free = function (i) { return !list[i].locked; };
+    var nVeg = roles.filter(function (r, i) { return r === 'veg' && free(i); }).length;
+    roles.forEach(function (r, i) {
+      if (!free(i)) return;
+      if (r === 'veg') g[i] = nVeg > 2 ? 100 : 150;
+      if (r === 'fat') g[i] = (list[i].per100.kcal || 0) > 650 ? 10 : 30;
+    });
+    var prot = [], carb = [];
+    roles.forEach(function (r, i) { if (free(i) && r === 'protein') prot.push(i); if (free(i) && r === 'carb') carb.push(i); });
+    for (var it = 0; it < 8; it++) {
+      var fixedP = 0, fixedK = 0;
+      list.forEach(function (x, i) { if (prot.indexOf(i) < 0 && carb.indexOf(i) < 0) { fixedP += pr(i); fixedK += kc(i); } });
+      var carbP = carb.reduce(function (a, i) { return a + pr(i); }, 0);
+      var need = Math.max(0, P - fixedP - carbP);
+      prot.forEach(function (i) { var p100 = list[i].per100.protein || 0; g[i] = p100 > 0 ? Math.min(450, Math.max(40, need / prot.length / p100 * 100)) : 100; });
+      var left = K - fixedK - prot.reduce(function (a, i) { return a + kc(i); }, 0);
+      carb.forEach(function (i) { var k100 = list[i].per100.kcal || 0; g[i] = k100 > 0 ? Math.min(600, Math.max(0, left / carb.length / k100 * 100)) : 0; });
+    }
+    /* For lite kalorier igjen til proteinet: skaler ned frie varer så måltidet holder seg innenfor. */
+    var tot = list.reduce(function (a, x, i) { return a + kc(i); }, 0);
+    if (K > 0 && tot > K * 1.05) {
+      var lockedK = list.reduce(function (a, x, i) { return a + (free(i) ? 0 : kc(i)); }, 0), freeK = tot - lockedK;
+      var f = freeK > 0 ? Math.max(0.3, (K - lockedK) / freeK) : 1;
+      list.forEach(function (x, i) { if (free(i)) g[i] *= f; });
+    }
+    return {
+      grams: g.map(function (v, i) { if (!free(i)) return v; return v < 100 ? Math.round(v / 5) * 5 : Math.round(v / 10) * 10; }),
+      roles: roles
+    };
+  }
+
   /* ---------- Beregning ---------- */
   /* per100: { kcal, protein, ... } der manglende verdi er null/undefined (ikke 0). */
   function scale(per100, qty) {
@@ -2657,7 +2743,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
 
   var api = {
     NUTRIENTS: NUTRIENTS, CORE: CORE, LABELS: LABELS,
-    num: num, normUnit: normUnit, portionOf: portionOf, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
+    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
     round: round, display: display, applyMods: applyMods, calcRecipe: calcRecipe, recipeFraction: recipeFraction,
     validateProduct: validateProduct, energyFromMacros: energyFromMacros, perServingTo100: perServingTo100,
     mifflin: mifflin, weightTrend: weightTrend, adaptiveTdee: adaptiveTdee, rollingAvg: rollingAvg,
@@ -4205,6 +4291,16 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     maybeOnboard();
   }
 
+  /* Hvordan en mengde endrer dagens totaler, før du loggfører: grå = allerede spist, farget = denne varen. */
+  function dayImpactHtml(date, add) {
+    var cur = dayTotalsFor(date).values, p = S.profile || {};
+    var rows = [['kcal', 'Kalorier', p.kcalTarget, 'kcal', 0], ['protein', 'Protein', p.proteinTarget, 'g', 0], ['carbs', 'Karbo', p.carbTarget, 'g', 0], ['fat', 'Fett', p.fatTarget, 'g', 0]];
+    return '<div class="afdh"><span>' + (date === today() ? 'I dag' : cap(dateLabel(date))) + ' med dette</span>' + (p.kcalTarget ? '<em>' + (function () { var left = p.kcalTarget - (cur.kcal || 0) - (add.kcal || 0); return left >= 0 ? fmt(left) + ' kcal igjen' : fmt(-left) + ' kcal over'; })() + '</em>' : '') + '</div>' +
+      rows.map(function (r) {
+        var now = cur[r[0]] || 0, a = add[r[0]] || 0, tot = now + a, tg = r[2], pn = tg ? Math.min(100, now / tg * 100) : 0, pa = tg ? Math.max(0, Math.min(100 - pn, a / tg * 100)) : 0;
+        return '<div class="afdr ' + r[0] + (tg && tot > tg * 1.03 ? ' over' : '') + '"><span class="afdl">' + r[1] + '</span><span class="afdb"><i style="width:' + pn.toFixed(1) + '%"></i><b style="width:' + pa.toFixed(1) + '%"></b></span><span class="afdv"><b>' + fmt(tot) + '</b>' + (tg ? ' / ' + fmt(tg) : '') + ' ' + r[3] + '</span></div>';
+      }).join('');
+  }
   function targets() { var p = S.profile || {}; return { kcal: p.kcalTarget || null, protein: p.proteinTarget || null }; }
   function dayTotalsFor(date) { var d = S.days.get(date); return E.dayTotals(d || { meals: [] }); }
 
@@ -6135,8 +6231,9 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   /* Skann → rett inn på mengde og måltid. Varer fra nettet lagres i matvarene dine første gang. */
   async function handleBarcode(code, o) {
     o = o || {};
-    var date = o.date || S.date || today(), mt = o.mealType || null, again = { date: date, mealType: mt };
+    var date = o.date || S.date || today(), mt = o.mealType || null, again = { date: date, mealType: mt, onPick: o.onPick, after: o.onPick };
     var p = productByBarcode(code);
+    if (p && o.onPick) { o.onPick(p); return; }
     if (p) { openAddItem(date, p.id, mt, { scanned: again }); return; }
     if (window.COACH_STANDALONE) {
       toast('Slår opp varen …');
@@ -6144,7 +6241,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       try { off = await foodLookup(code); } catch (e) { off = null; }
       hideToast(true);
       if (off && off.name && off.per100.kcal !== null && off.per100.protein !== null) {
-        try { var pr = await ensureProduct(off); openAddItem(date, pr.id, mt, { scanned: again, note: off.notes || null, fresh: true }); }
+        try { var pr = await ensureProduct(off); if (o.onPick) { o.onPick(pr); return; } openAddItem(date, pr.id, mt, { scanned: again, note: off.notes || null, fresh: true }); }
         catch (e) { toast(e.message); }
         return;
       }
@@ -6414,14 +6511,16 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     var found = { mvt: [], store: [], rest: [] };
     function after(p) {
       closeSheet();
+      if (o.onPick) { setTimeout(function () { o.onPick(p); }, 230); return; }
       setTimeout(function () { if (mode === 'log') openAddItem(date, p.id, mt); else { toast('Lagret ' + p.name); openProduct(p.id); } }, 230);
     }
-    openSheet(mode === 'log' ? 'Loggfør mat' : 'Legg til matvare', function (body) {
+    openSheet(o.title || (mode === 'log' ? 'Loggfør mat' : 'Legg til matvare'), function (body) {
       body.innerHTML = '<div class="stack finder">' +
         '<div class="ffbar"><label class="ffsearch">' + ICON.search + '<input id="ff_q" type="search" enterkeyhint="search" placeholder="' + (mode === 'log' ? 'Søk etter mat, merke eller oppskrift' : 'Søk, f.eks. banan eller kvarg') + '" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(o.q || '') + '"><button type="button" class="ffclear" id="ff_clear" aria-label="Tøm søket" hidden>' + ICON.close + '</button></label>' +
         '<button type="button" class="ffscan" id="ff_scan" aria-label="Skann strekkode">' + ICON.barcode + '<span>Skann</span></button></div>' +
         (place ? '<div class="ffplace"><span>Spiste ute på <b>' + esc(place) + '</b></span><button type="button" class="iconbtn" id="ff_noplace" aria-label="Ikke ute likevel">' + ICON.close + '</button></div>' : '') +
-        (mode === 'log' && !place ? '<div class="seg fftabs" role="group" aria-label="Vis"><button type="button" data-fft="mat" aria-pressed="' + (tab === 'mat') + '">Mat</button><button type="button" data-fft="rec" aria-pressed="' + (tab === 'rec') + '">Mine oppskrifter</button></div>' : '') +
+        (mode === 'log' && !place && !o.onPick ? '<button type="button" class="ffbuild" id="ff_build"><span class="ffouti">' + ICON.fork + '</span><span><b>Lag et måltid av det du har</b><em>Velg eller skann maten, så foreslår appen hvor mye</em></span></button>' : '') +
+        (mode === 'log' && !place && !o.onPick ? '<div class="seg fftabs" role="group" aria-label="Vis"><button type="button" data-fft="mat" aria-pressed="' + (tab === 'mat') + '">Mat</button><button type="button" data-fft="rec" aria-pressed="' + (tab === 'rec') + '">Mine oppskrifter</button></div>' : '') +
         '<div id="ff_res"></div>' +
         '<button type="button" class="btn ghost ownbtn" id="ff_own">Finner du det ikke? <b>Lag din egen</b></button>' +
         (window.COACH_STANDALONE ? '<button type="button" class="btn ghost ownbtn" id="ff_photo">' + ICON.camera + ' <b>Ta bilde av næringstabellen</b></button>' : '') + '</div>';
@@ -6534,11 +6633,88 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         safeRun();
       }; });
       var ffp = $('#ff_photo'); if (ffp) ffp.onclick = function () { var q = $('#ff_q').value.trim(); closeSheet(); setTimeout(function () { readLabelPhoto({ mode: mode, date: date, mealType: mt, pre: { name: q } }); }, 230); };
+      var fb = $('#ff_build'); if (fb) fb.onclick = function () { closeSheet(); setTimeout(function () { openMealBuilder(Object.assign({ date: date, mt: mt || defaultMeal(), last: (mt || defaultMeal()) === 'kvelds' || new Date().getHours() >= 19, items: [], at: Date.now() }, S.mb && S.mb.items.length ? { items: S.mb.items } : {})); }, 230); };
+      if (o.onPick) { var cancelPick = function () { setTimeout(function () { if (S.mb && !$('#sheetBg')) openMealBuilder(S.mb); }, 260); }; $('#sheetClose').addEventListener('click', cancelPick); }
       var np = $('#ff_noplace'); if (np) np.onclick = function () { closeSheet(); setTimeout(function () { openFoodFinder(Object.assign({}, o, { place: '', q: place })); }, 230); };
       if (place) { $('#ff_q').placeholder = 'Hva spiste du? F.eks. carbonara, burger'; $('#ff_scan').hidden = true; if ($('#ff_photo')) $('#ff_photo').hidden = true; }
       $('#ff_own').onclick = function () { var q = $('#ff_q').value.trim(); closeSheet(); setTimeout(function () { openQuickProduct({ name: q }, { mode: mode, date: date, mealType: mt }); }, 230); };
       safeRun();
     });
+  }
+
+  /* ---------- Lag et måltid av det du har ----------
+   * Velg eller skann det du har (kylling, potet, grønnsaker …). Appen ser hva du har igjen i dag og foreslår
+   * hvor mye av hver: grønnsaker en vanlig porsjon, proteinkilden nok protein, karbokilden resten av kaloriene.
+   * Er det dagens siste måltid, fylles resten av dagen. Endrer du en mengde, låses den, og resten justeres. */
+  var MB_SHARE = { frokost: .25, lunsj: .33, middag: .5, mellommåltid: .15, kvelds: .5, annet: .3 };
+  var MB_ROLE = { protein: 'Protein', carb: 'Karbo', veg: 'Grønt', fat: 'Fett' };
+  function mbTarget(st) {
+    var p = S.profile || {}, cur = dayTotalsFor(st.date).values;
+    var kLeft = p.kcalTarget ? Math.max(0, p.kcalTarget - (cur.kcal || 0)) : 650, pLeft = p.proteinTarget ? Math.max(0, p.proteinTarget - (cur.protein || 0)) : 45;
+    var f = st.last ? 1 : (MB_SHARE[st.mt] || .4), k = Math.round(kLeft * f), cap = k > 1400;
+    /* Ett måltid på over 1 400 kcal blir sjelden riktig: da foreslås 1 400, og resten står igjen. */
+    return { kcal: cap ? 1400 : k, protein: Math.round(pLeft * f * (cap ? 1400 / k : 1)), kLeft: kLeft, pLeft: pLeft, known: !!p.kcalTarget, cap: cap };
+  }
+  function mbSuggest(st) {
+    var tg = mbTarget(st), list = st.items.map(function (it) { var pr = S.products.get(it.pid); return { per100: pr ? pr.per100 : {}, locked: it.locked, grams: it.g }; });
+    var r = E.suggestMeal(list, tg);
+    st.items.forEach(function (it, i) { if (!it.locked) it.g = r.grams[i]; it.role = r.roles[i]; });
+  }
+  function openMealBuilder(st) {
+    if (!st) {
+      var h = new Date().getHours(), mt0 = defaultMeal();
+      st = S.mb && S.mb.date === S.date && Date.now() - S.mb.at < 3 * 3600e3 ? S.mb : { date: S.date || today(), mt: mt0, last: mt0 === 'kvelds' || h >= 19, items: [], at: Date.now() };
+    }
+    S.mb = st; st.at = Date.now();
+    function add(p) { if (!p) return; if (!st.items.some(function (x) { return x.pid === p.id; })) st.items.push({ pid: p.id, g: 0, locked: false }); mbSuggest(st); openMealBuilder(st); }
+    openSheet('Lag et måltid', function (body) {
+      function vals() {
+        var sum = E.sum(st.items.map(function (it) { var pr = S.products.get(it.pid); try { return pr && it.g ? E.calcItem(pr, it.g, pr.basis === 'ml' ? 'ml' : 'g').values : {}; } catch (e) { return {}; } })).values;
+        return sum;
+      }
+      function draw() {
+        var tg = mbTarget(st), v = vals();
+        body.innerHTML = '<div class="stack mb">' +
+          '<div class="mbgoal"><div><span>' + (tg.known ? 'Igjen i dag' : 'Uten kaloriemål') + '</span><b>' + fmt(tg.kLeft) + ' kcal · ' + fmt(tg.pLeft) + ' g protein</b></div>' +
+            '<label class="mblast"><input type="checkbox" id="mb_last"' + (st.last ? ' checked' : '') + '><span>Siste måltid i dag</span></label></div>' +
+          '<div class="mbtarget">Forslaget sikter på <b>' + fmt(tg.kcal) + ' kcal</b> og <b>' + fmt(tg.protein) + ' g protein</b>' + (tg.cap ? ' – mer enn det blir et veldig stort måltid, så resten står igjen til senere.' : st.last ? ', resten av dagen.' : ' (' + Math.round((MB_SHARE[st.mt] || .4) * 100) + ' % av det som er igjen).') + '</div>' +
+          (st.items.length ? '<div class="list mblist">' + st.items.map(function (it, i) {
+            var pr = S.products.get(it.pid); if (!pr) return '';
+            var kcal = (pr.per100.kcal || 0) * (it.g || 0) / 100;
+            return '<div class="li mbrow" data-i="' + i + '">' + foodAv(pr) + '<div class="grow"><div class="t1">' + esc(foodParts(pr)[0]) + '</div><div class="t2"><span class="mbrole ' + esc(it.role || '') + '">' + esc(MB_ROLE[it.role] || '') + '</span>' + fmt(kcal) + ' kcal' + (it.locked ? ' · <button type="button" class="mbunlock" data-unlock="' + i + '">låst ' + ICON.close + '</button>' : '') + '</div></div>' +
+              '<label class="unitin mbg"><input class="input" inputmode="decimal" data-mbg="' + i + '" value="' + esc(numStr(it.g)) + '" aria-label="Gram ' + esc(pr.name) + '"><span>' + (pr.basis === 'ml' ? 'ml' : 'g') + '</span></label>' +
+              '<button type="button" class="xbtn" data-mbdel="' + i + '" aria-label="Fjern">×</button></div>';
+          }).join('') + '</div>' : '<p class="small muted" style="margin:2px">Legg til det du har, f.eks. kyllingfilet, potet og brokkoli. Skann strekkoden eller søk.</p>') +
+          '<div class="row mbadd"><button type="button" class="btn grow" id="mb_add">+ Legg til mat</button><button type="button" class="btn" id="mb_scan">' + ICON.barcode + ' Skann</button></div>' +
+          (st.items.length ? '<div class="mbsum"><div><b>' + fmt(v.kcal) + '</b> kcal</div><div class="afm">' + macroLine(v) + '</div>' + (st.items.some(function (x) { return x.locked; }) ? '<button type="button" class="btn ghost sm" id="mb_redo">Foreslå på nytt</button>' : '') + '</div>' +
+            '<div class="afday">' + dayImpactHtml(st.date, v) + '</div>' + mealSeg(st.mt) +
+            '<div id="mb_msg"></div><button type="button" class="btn primary afgo" id="mb_go">Loggfør måltid · ' + fmt(v.kcal) + ' kcal</button>' : '') + '</div>';
+        $('#mb_last').onchange = function (e) { st.last = e.target.checked; mbSuggest(st); draw(); };
+        $('#mb_add').onclick = function () { closeSheet(); setTimeout(function () { openFoodFinder({ date: st.date, mealType: st.mt, onPick: add, title: 'Legg til i måltidet' }); }, 230); };
+        $('#mb_scan').onclick = function () { closeSheet(); setTimeout(function () { scanBarcode({ date: st.date, mealType: st.mt, onPick: add }); }, 120); };
+        var rd = $('#mb_redo'); if (rd) rd.onclick = function () { st.items.forEach(function (x) { x.locked = false; }); mbSuggest(st); draw(); };
+        body.querySelectorAll('[data-mbdel]').forEach(function (b) { b.onclick = function () { st.items.splice(+b.dataset.mbdel, 1); mbSuggest(st); draw(); }; });
+        body.querySelectorAll('[data-unlock]').forEach(function (b) { b.onclick = function () { st.items[+b.dataset.unlock].locked = false; mbSuggest(st); draw(); }; });
+        body.querySelectorAll('[data-mt]').forEach(function (b) { b.onclick = function () { st.mt = b.dataset.mt; if (st.mt === 'kvelds') st.last = true; mbSuggest(st); draw(); }; });
+        body.querySelectorAll('[data-mbg]').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            var i = +inp.dataset.mbg, n = E.num(inp.value); if (n === null || n < 0) return;
+            st.items[i].g = n; st.items[i].locked = true; mbSuggest(st); draw();
+          });
+        });
+        var go = $('#mb_go'); if (go) go.onclick = async function () {
+          go.disabled = true;
+          try {
+            var items = st.items.filter(function (it) { return it.g > 0; }).map(function (it) { var pr = S.products.get(it.pid); return { product_id: it.pid, amount: it.g, unit: pr && pr.basis === 'ml' ? 'ml' : 'g', amount_source: 'bruker' }; });
+            if (!items.length) throw new Error('Legg inn en mengde på minst én vare.');
+            await C.logMeal(ctx, { date: st.date, meal_type: st.mt, items: items });
+            st.items.forEach(function (it) { rememberUnit(it.pid, 'g', it.g); });
+            S.mb = null; closeSheet(); haptic(); toast('Loggført måltid · ' + fmt(v.kcal) + ' kcal');
+          } catch (er) { $('#mb_msg').innerHTML = '<div class="notice bad">' + esc(er.message) + '</div>'; go.disabled = false; }
+        };
+      }
+      draw();
+    }, { cls: 'tall' });
   }
 
   /* ---------- Bilde av næringstabell ----------
@@ -6719,6 +6895,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
             '<em>' + (target === 'stk' ? 'Skriv vekten · trykk igjen når du er ferdig' : stkTouched ? 'Lagres på varen' : sw ? (sw.src === 'typisk' ? 'Typisk vekt · trykk for å endre' : sw.src === 'pakning' ? 'Én pakning · trykk for å endre' : 'Lagret på varen · trykk for å endre') : 'Trykk og skriv inn hva én veier') + '</em>';
         }
         body.querySelectorAll('[data-q]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.q === a)); });
+        var dd = $('#af_day'); if (dd) dd.innerHTML = dayImpactHtml(date, r.c ? r.c.values : {});
         var go = $('#af_go'); go.disabled = !r.c; go.textContent = r.c ? 'Loggfør · ' + fmt(r.c.values.kcal) + ' kcal' : 'Loggfør';
       }
       function draw() {
@@ -6729,6 +6906,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
           '<div class="afhead">' + foodAv(picked) + '<div class="grow"><div class="afname">' + esc(foodParts(picked)[0]) + '</div><div class="afsub">' + esc([foodParts(picked)[1], picked.brand, picked.perStk ? fmt(picked.per100.kcal * picked.unitWeights.stk / 100) + ' kcal per stk' : (picked.portions || []).length && (nominal(picked) || picked.status === 'estimat') ? 'ca. ' + fmt(picked.per100.kcal * picked.portions[0].g / 100) + ' kcal per ' + picked.portions[0].short : fmt(picked.per100.kcal) + ' kcal per 100 ' + (picked.basis === 'ml' ? 'ml' : 'g')].filter(Boolean).join(' · ')) + '</div></div><button type="button" class="btn ghost sm" id="af_other">Bytt</button></div>' +
           (opts.note ? '<div class="notice small">' + esc(opts.note) + '</div>' : opts.fresh && src ? '<div class="afsrc">Hentet fra ' + esc(src) + ' og lagret i matvarene dine. Sjekk gjerne tallene mot pakken.</div>' : '') +
           '<div class="afcard"><button type="button" class="afamtv" id="af_v" aria-label="Mengde"></button><div class="afresr" id="af_res"></div></div>' +
+          '<div class="afday" id="af_day" aria-live="polite"></div>' +
           ((picked.portions || []).length ? (nominal(picked) ? '' : '<div class="seg afunits afpmode" role="group" aria-label="Enhet"><button type="button" data-u="' + (String(unit).indexOf('p:') === 0 ? unit : 'p:' + (lastPor || picked.portions[0].key)) + '" aria-pressed="' + (String(unit).indexOf('p:') === 0) + '">' + (/pizza/i.test(picked.category || picked.name) ? 'Pizzastykker' : 'Porsjon') + '</button><button type="button" data-u="g" aria-pressed="' + (unit === 'g') + '">Gram</button></div>') +
             (String(unit).indexOf('p:') === 0 && picked.portions.length > 1 ? '<div class="afport" role="group" aria-label="Størrelse">' + opts2.filter(function (u) { return u[0] !== 'g'; }).map(function (u) { var po = E.portionOf(picked, u[0]); return '<button type="button" data-u="' + u[0] + '" aria-pressed="' + (u[0] === unit) + '"><b>' + esc(po ? po.label.charAt(0).toUpperCase() + po.label.slice(1) : 'Gram') + '</b><span>' + (po ? (nominal(picked) ? (po.g === picked.portions[0].g ? 'som i tabellen' : fmt(po.g / picked.portions[0].g) + ' × ' + picked.portions[0].short) : 'ca. ' + fmt(po.g) + ' g') : 'skriv vekten selv') + '</span></button>'; }).join('') + '</div>' : '') :
           opts2.length > 1 ? '<div class="seg afunits" role="group" aria-label="Enhet">' + opts2.map(function (u) { return '<button type="button" data-u="' + u[0] + '" aria-pressed="' + (u[0] === unit) + '">' + esc(u[0] === 'stk' ? 'stk' : u[0] === 'g_med_skall' ? 'm/skall' : u[0]) + '</button>'; }).join('') + '</div>' : '') +
