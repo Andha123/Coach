@@ -1853,12 +1853,28 @@ html[data-theme="light"] .tiles .tile:first-child .k, html[data-theme="light"] .
 .dial-steel .center .n { text-shadow: 0 2px 0 rgba(0, 0, 0, .6); }
 .dial-neon svg .arc { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 80%, transparent)); }
 
+/* Karakter for dagen */
+.daydone { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.gradechip { width: 34px; height: 34px; border-radius: 11px; border: 0; font-weight: 900; font-size: 18px; color: #10140f; flex: none; }
+.g6, .g5 { --gc: #6fdc9a; } .g4 { --gc: #b8e06a; } .g3 { --gc: #f5d36b; } .g2 { --gc: #ffb35c; } .g1 { --gc: #ff6b5e; }
+.gradechip { background: var(--gc); }
+.gradebig { display: grid; justify-items: center; gap: 2px; padding: 18px 10px 14px; border-radius: 24px; background: radial-gradient(80% 90% at 50% 0%, color-mix(in srgb, var(--gc) 30%, transparent), transparent 75%), var(--surface-2); border: 1px solid color-mix(in srgb, var(--gc) 40%, transparent); }
+.gradebig b { font-size: 84px; line-height: 1; font-weight: 900; color: var(--gc); font-variant-numeric: tabular-nums; }
+.gradebig span { font-size: 20px; font-weight: 800; }
+.gradebig em { font-style: normal; font-size: 12.5px; color: var(--ink-3); }
+@media (prefers-reduced-motion: no-preference) { .gradebig b { animation: gradeIn .6s cubic-bezier(.3, 1.5, .5, 1) both; } }
+@keyframes gradeIn { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.gradelist .li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 14.5px; }
+.gk { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; font-weight: 900; font-size: 14px; }
+.gk.ok { background: color-mix(in srgb, var(--ok) 22%, transparent); color: var(--ok); } .gk.no { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--warn); }
+.gk svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1795982207607';</script>
+<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1795982318243';</script>
 <script>
 /* Coach-logoen: to aktivitetsringer som danner en «C», med en gnist der ringen slutter. Delt av app og innlogging. */
 window.COACH_LOGO_SVG = '<svg class="coachlogo" viewBox="0 0 64 64"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd8b0"/><stop offset=".55" stop-color="#f4a261"/><stop offset="1" stop-color="#e0782f"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#5fb2f5"/></linearGradient></defs>' +
@@ -2434,6 +2450,43 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     return { qty: ml, basis: 'ml', notes: notes };
   }
 
+  /* ---------- Karakter for dagen (1–6) ----------
+   * Gis bare når brukeren sier at alt er registrert. Poeng (maks 6): energi mot målet 2, protein 1,5, fiber 1,
+   * karbo og fett innenfor ±25 % av målene 0,5 hver, sukker under 10 % av energien 0,5. */
+  function rateDay(v, tg) {
+    v = v || {}; tg = tg || {};
+    var pts = 0, max = 0, notes = [];
+    function add(p, m, ok, text, tip) { pts += p; max += m; notes.push({ ok: ok, text: text, tip: ok ? '' : tip || '', loss: m - p }); }
+    var kc = v.kcal || 0;
+    if (tg.kcal) {
+      var d = (kc - tg.kcal) / tg.kcal, ad = Math.abs(d);
+      add(ad <= .05 ? 2 : ad <= .1 ? 1.5 : ad <= .2 ? .8 : ad <= .3 ? .3 : 0, 2, ad <= .1,
+        ad <= .05 ? 'Kaloriene traff målet nesten helt' : d < 0 ? Math.round(-d * 100) + ' % under kaloriemålet' : Math.round(d * 100) + ' % over kaloriemålet', d < 0 ? 'spis litt mer, så du treffer kaloriemålet' : 'litt mindre totalt, så du holder deg på kaloriemålet');
+    }
+    if (tg.protein) {
+      var pq = (v.protein || 0) / tg.protein;
+      add(pq >= .95 ? 1.5 : pq >= .85 ? 1.1 : pq >= .7 ? .6 : 0, 1.5, pq >= .9, pq >= .95 ? 'Proteinmålet er nådd' : 'Protein ' + Math.round(v.protein || 0) + ' av ' + Math.round(tg.protein) + ' g', 'mer protein, f.eks. kylling, fisk, skyr, kvarg eller egg');
+    }
+    var ft = tg.fiber || 30;
+    if (v.fiber !== null && v.fiber !== undefined) {
+      var fq = v.fiber / ft;
+      add(fq >= 1 ? 1 : fq >= .7 ? .6 : fq >= .5 ? .3 : 0, 1, fq >= .85, fq >= 1 ? 'Nok fiber' : 'Fiber ' + Math.round(v.fiber) + ' av ' + Math.round(ft) + ' g', 'mer fiber: grønnsaker, frukt, grovt brød, havregryn eller bønner');
+    }
+    [['carbs', 'Karbo'], ['fat', 'Fett']].forEach(function (x) {
+      if (!tg[x[0]]) return;
+      var q = (v[x[0]] || 0) / tg[x[0]];
+      add(Math.abs(q - 1) <= .25 ? .5 : Math.abs(q - 1) <= .4 ? .25 : 0, .5, Math.abs(q - 1) <= .25, x[1] + ' ' + (Math.abs(q - 1) <= .25 ? 'i passe mengde' : q > 1 ? 'en del over målet' : 'en del under målet'), (q > 1 ? 'mindre ' : 'mer ') + x[1].toLowerCase());
+    });
+    if (kc > 0 && v.sugars !== null && v.sugars !== undefined) {
+      var sq = v.sugars * 4 / kc;
+      add(sq <= .1 ? .5 : sq <= .15 ? .25 : 0, .5, sq <= .12, sq <= .1 ? 'Lite sukker' : 'Sukker utgjør ' + Math.round(sq * 100) + ' % av kaloriene', 'mindre sukker, f.eks. færre søte drikker og mindre godteri');
+    }
+    if (!max) return null;
+    var score = pts / max * 6, grade = Math.max(1, Math.min(6, Math.round(score)));
+    if (tg.kcal && kc < tg.kcal * .5) grade = Math.min(grade, 2);
+    return { grade: grade, score: Math.round(score * 10) / 10, notes: notes, low: !!(tg.kcal && kc < tg.kcal * .5) };
+  }
+
   /* ---------- Måltidsforslag ----------
    * Fra det du har (f.eks. kyllingfilet, potet, brokkoli) og et mål for måltidet (kcal og protein):
    * grønnsaker får en vanlig porsjon, fettkilder litt, proteinkilden nok til proteinmålet og karbokilden resten av kaloriene.
@@ -2880,7 +2933,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
 
   var api = {
     NUTRIENTS: NUTRIENTS, CORE: CORE, LABELS: LABELS,
-    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
+    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, rateDay: rateDay, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
     round: round, display: display, applyMods: applyMods, calcRecipe: calcRecipe, recipeFraction: recipeFraction,
     validateProduct: validateProduct, energyFromMacros: energyFromMacros, perServingTo100: perServingTo100,
     mifflin: mifflin, weightTrend: weightTrend, adaptiveTdee: adaptiveTdee, rollingAvg: rollingAvg,
@@ -4439,6 +4492,23 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         return '<div class="afdc ' + r[0] + (tg && tot > tg * 1.03 ? ' over' : '') + '"><span class="afdl">' + r[1] + '</span><span class="afdv"><b>' + fmt(tot) + '</b>' + (tg ? '/' + fmt(tg) : '') + '</span><span class="afdb"><i style="width:' + pn.toFixed(1) + '%"></i><b style="width:' + pa.toFixed(1) + '%"></b></span></div>';
       }).join('') + '</div>';
   }
+  var GRADE_TXT = { 6: 'Supert', 5: 'Veldig bra', 4: 'Bra', 3: 'Greit', 2: 'Svakt', 1: 'Dårlig' };
+  function rateDayFor(date, day) {
+    var p = S.profile || {}, v = E.dayTotals(day || { meals: [] }).values;
+    return E.rateDay(v, { kcal: p.kcalTarget, protein: p.proteinTarget, carbs: p.carbTarget, fat: p.fatTarget, fiber: p.fiberTarget || 30 });
+  }
+  function openDayGrade(date, r) {
+    haptic();
+    openSheet('Dagens karakter', function (body) {
+      var worst = r.notes.filter(function (n) { return !n.ok && n.tip; }).sort(function (a, b) { return b.loss - a.loss; })[0];
+      var tip = r.low ? 'Det ser ut som noe mangler i loggen. Har du glemt et måltid, kan du legge det inn og krysse av igjen.' : worst ? worst.tip : '';
+      body.innerHTML = '<div class="stack gradebox"><div class="gradebig g' + r.grade + '"><b>' + r.grade + '</b><span>' + esc(GRADE_TXT[r.grade]) + '</span><em>' + esc(cap(dateLabel(date))) + ' · skala 1–6</em></div>' +
+        '<div class="list gradelist">' + r.notes.map(function (n) { return '<div class="li"><span class="gk ' + (n.ok ? 'ok' : 'no') + '">' + (n.ok ? ICON.check : '!') + '</span><div class="grow">' + esc(n.text) + '</div></div>'; }).join('') + '</div>' +
+        (tip && r.grade < 6 ? '<p class="small muted" style="margin:2px">' + (r.low ? esc(tip) : 'Mest å hente neste gang: ' + esc(tip) + '.') + '</p>' : '') +
+        '<button type="button" class="btn primary" id="gr_ok">Ferdig</button></div>';
+      $('#gr_ok').onclick = function () { closeSheet(); };
+    });
+  }
   function targets() { var p = S.profile || {}; return { kcal: p.kcalTarget || null, protein: p.proteinTarget || null }; }
   function dayTotalsFor(date) { var d = S.days.get(date); return E.dayTotals(d || { meals: [] }); }
 
@@ -5663,7 +5733,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       else html += '<button type="button" class="slotdone" data-togslot="' + esc(type) + '">' + ICON.check + 'Ferdig med ' + esc((SLOT_LABEL[type] || type).toLowerCase()) + '</button></div>';
       html += '</div>';
     });
-    html += '<label class="row small muted" style="margin-top:14px"><input type="checkbox" id="dayComplete"' + (day.complete ? ' checked' : '') + '> Alt jeg spiste denne dagen er registrert</label></div>';
+    html += '<div class="daydone"><label class="row small muted"><input type="checkbox" id="dayComplete"' + (day.complete ? ' checked' : '') + '> Alt jeg spiste denne dagen er registrert</label>' + (day.complete && day.grade ? '<button type="button" class="gradechip g' + day.grade + '" id="dayGrade" aria-label="Se karakteren for dagen">' + day.grade + '</button>' : '') + '</div></div>';
     html += '<div class="section"><h3>Trening</h3>' + (workouts.length ? workouts.map(workoutLine).join('') : '<p class="small muted">Ingen økter registrert.</p>') + '</div>';
     if (!setHTML(v, html)) return;
 
@@ -5701,8 +5771,13 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     $('#dayComplete').onchange = async function (e) {
       var d = clone(S.days.get(date)) || { date: date, meals: [] };
       d.complete = e.target.checked;
-      try { await repo.set('days/' + date, d); } catch (er) { toast(er.message); }
+      /* Karakter 1–6 gis bare når du krysser av for at alt er registrert. */
+      var r = d.complete ? rateDayFor(date, d) : null;
+      if (r) d.grade = r.grade; else if (!d.complete) delete d.grade;
+      try { e.target.blur(); await repo.set('days/' + date, d); S.days.set(date, d); render(); } catch (er) { toast(er.message); }
+      if (r) openDayGrade(date, r);
     };
+    var gb = $('#dayGrade'); if (gb) gb.onclick = function () { var r = rateDayFor(date, S.days.get(date)); if (r) openDayGrade(date, r); };
     v.querySelectorAll('[data-delmeal]').forEach(function (b) {
       b.onclick = async function () {
         try {

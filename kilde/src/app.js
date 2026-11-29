@@ -573,6 +573,23 @@
         return '<div class="afdc ' + r[0] + (tg && tot > tg * 1.03 ? ' over' : '') + '"><span class="afdl">' + r[1] + '</span><span class="afdv"><b>' + fmt(tot) + '</b>' + (tg ? '/' + fmt(tg) : '') + '</span><span class="afdb"><i style="width:' + pn.toFixed(1) + '%"></i><b style="width:' + pa.toFixed(1) + '%"></b></span></div>';
       }).join('') + '</div>';
   }
+  var GRADE_TXT = { 6: 'Supert', 5: 'Veldig bra', 4: 'Bra', 3: 'Greit', 2: 'Svakt', 1: 'Dårlig' };
+  function rateDayFor(date, day) {
+    var p = S.profile || {}, v = E.dayTotals(day || { meals: [] }).values;
+    return E.rateDay(v, { kcal: p.kcalTarget, protein: p.proteinTarget, carbs: p.carbTarget, fat: p.fatTarget, fiber: p.fiberTarget || 30 });
+  }
+  function openDayGrade(date, r) {
+    haptic();
+    openSheet('Dagens karakter', function (body) {
+      var worst = r.notes.filter(function (n) { return !n.ok && n.tip; }).sort(function (a, b) { return b.loss - a.loss; })[0];
+      var tip = r.low ? 'Det ser ut som noe mangler i loggen. Har du glemt et måltid, kan du legge det inn og krysse av igjen.' : worst ? worst.tip : '';
+      body.innerHTML = '<div class="stack gradebox"><div class="gradebig g' + r.grade + '"><b>' + r.grade + '</b><span>' + esc(GRADE_TXT[r.grade]) + '</span><em>' + esc(cap(dateLabel(date))) + ' · skala 1–6</em></div>' +
+        '<div class="list gradelist">' + r.notes.map(function (n) { return '<div class="li"><span class="gk ' + (n.ok ? 'ok' : 'no') + '">' + (n.ok ? ICON.check : '!') + '</span><div class="grow">' + esc(n.text) + '</div></div>'; }).join('') + '</div>' +
+        (tip && r.grade < 6 ? '<p class="small muted" style="margin:2px">' + (r.low ? esc(tip) : 'Mest å hente neste gang: ' + esc(tip) + '.') + '</p>' : '') +
+        '<button type="button" class="btn primary" id="gr_ok">Ferdig</button></div>';
+      $('#gr_ok').onclick = function () { closeSheet(); };
+    });
+  }
   function targets() { var p = S.profile || {}; return { kcal: p.kcalTarget || null, protein: p.proteinTarget || null }; }
   function dayTotalsFor(date) { var d = S.days.get(date); return E.dayTotals(d || { meals: [] }); }
 
@@ -1797,7 +1814,7 @@
       else html += '<button type="button" class="slotdone" data-togslot="' + esc(type) + '">' + ICON.check + 'Ferdig med ' + esc((SLOT_LABEL[type] || type).toLowerCase()) + '</button></div>';
       html += '</div>';
     });
-    html += '<label class="row small muted" style="margin-top:14px"><input type="checkbox" id="dayComplete"' + (day.complete ? ' checked' : '') + '> Alt jeg spiste denne dagen er registrert</label></div>';
+    html += '<div class="daydone"><label class="row small muted"><input type="checkbox" id="dayComplete"' + (day.complete ? ' checked' : '') + '> Alt jeg spiste denne dagen er registrert</label>' + (day.complete && day.grade ? '<button type="button" class="gradechip g' + day.grade + '" id="dayGrade" aria-label="Se karakteren for dagen">' + day.grade + '</button>' : '') + '</div></div>';
     html += '<div class="section"><h3>Trening</h3>' + (workouts.length ? workouts.map(workoutLine).join('') : '<p class="small muted">Ingen økter registrert.</p>') + '</div>';
     if (!setHTML(v, html)) return;
 
@@ -1835,8 +1852,13 @@
     $('#dayComplete').onchange = async function (e) {
       var d = clone(S.days.get(date)) || { date: date, meals: [] };
       d.complete = e.target.checked;
-      try { await repo.set('days/' + date, d); } catch (er) { toast(er.message); }
+      /* Karakter 1–6 gis bare når du krysser av for at alt er registrert. */
+      var r = d.complete ? rateDayFor(date, d) : null;
+      if (r) d.grade = r.grade; else if (!d.complete) delete d.grade;
+      try { e.target.blur(); await repo.set('days/' + date, d); S.days.set(date, d); render(); } catch (er) { toast(er.message); }
+      if (r) openDayGrade(date, r);
     };
+    var gb = $('#dayGrade'); if (gb) gb.onclick = function () { var r = rateDayFor(date, S.days.get(date)); if (r) openDayGrade(date, r); };
     v.querySelectorAll('[data-delmeal]').forEach(function (b) {
       b.onclick = async function () {
         try {

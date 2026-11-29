@@ -559,3 +559,13 @@ test('Måltidsforslag: kylling dekker proteinet, potet fyller kaloriene, brokkol
   const s = E.suggestMeal([{ per100: kyll }, { per100: potet }], { kcal: 200, protein: 60 });
   assert.ok(s.grams[0] * 1.06 + s.grams[1] * 0.77 < 215);
 });
+
+test('Karakter for dagen: treffer mål gir 6, halv dag gir maks 2', () => {
+  const tg = { kcal: 2100, protein: 170, carbs: 265, fat: 60, fiber: 31 };
+  const good = E.rateDay({ kcal: 2080, protein: 172, carbs: 250, fat: 62, fiber: 33, sugars: 40 }, tg);
+  assert.equal(good.grade, 6);
+  const meh = E.rateDay({ kcal: 2500, protein: 110, carbs: 330, fat: 95, fiber: 12, sugars: 110 }, tg);
+  assert.ok(meh.grade <= 3, 'grade ' + meh.grade);
+  const half = E.rateDay({ kcal: 900, protein: 80, carbs: 100, fat: 30, fiber: 15, sugars: 10 }, tg);
+  assert.ok(half.grade <= 2 && half.low);
+});

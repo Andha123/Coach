@@ -123,6 +123,43 @@
     return { qty: ml, basis: 'ml', notes: notes };
   }
 
+  /* ---------- Karakter for dagen (1–6) ----------
+   * Gis bare når brukeren sier at alt er registrert. Poeng (maks 6): energi mot målet 2, protein 1,5, fiber 1,
+   * karbo og fett innenfor ±25 % av målene 0,5 hver, sukker under 10 % av energien 0,5. */
+  function rateDay(v, tg) {
+    v = v || {}; tg = tg || {};
+    var pts = 0, max = 0, notes = [];
+    function add(p, m, ok, text, tip) { pts += p; max += m; notes.push({ ok: ok, text: text, tip: ok ? '' : tip || '', loss: m - p }); }
+    var kc = v.kcal || 0;
+    if (tg.kcal) {
+      var d = (kc - tg.kcal) / tg.kcal, ad = Math.abs(d);
+      add(ad <= .05 ? 2 : ad <= .1 ? 1.5 : ad <= .2 ? .8 : ad <= .3 ? .3 : 0, 2, ad <= .1,
+        ad <= .05 ? 'Kaloriene traff målet nesten helt' : d < 0 ? Math.round(-d * 100) + ' % under kaloriemålet' : Math.round(d * 100) + ' % over kaloriemålet', d < 0 ? 'spis litt mer, så du treffer kaloriemålet' : 'litt mindre totalt, så du holder deg på kaloriemålet');
+    }
+    if (tg.protein) {
+      var pq = (v.protein || 0) / tg.protein;
+      add(pq >= .95 ? 1.5 : pq >= .85 ? 1.1 : pq >= .7 ? .6 : 0, 1.5, pq >= .9, pq >= .95 ? 'Proteinmålet er nådd' : 'Protein ' + Math.round(v.protein || 0) + ' av ' + Math.round(tg.protein) + ' g', 'mer protein, f.eks. kylling, fisk, skyr, kvarg eller egg');
+    }
+    var ft = tg.fiber || 30;
+    if (v.fiber !== null && v.fiber !== undefined) {
+      var fq = v.fiber / ft;
+      add(fq >= 1 ? 1 : fq >= .7 ? .6 : fq >= .5 ? .3 : 0, 1, fq >= .85, fq >= 1 ? 'Nok fiber' : 'Fiber ' + Math.round(v.fiber) + ' av ' + Math.round(ft) + ' g', 'mer fiber: grønnsaker, frukt, grovt brød, havregryn eller bønner');
+    }
+    [['carbs', 'Karbo'], ['fat', 'Fett']].forEach(function (x) {
+      if (!tg[x[0]]) return;
+      var q = (v[x[0]] || 0) / tg[x[0]];
+      add(Math.abs(q - 1) <= .25 ? .5 : Math.abs(q - 1) <= .4 ? .25 : 0, .5, Math.abs(q - 1) <= .25, x[1] + ' ' + (Math.abs(q - 1) <= .25 ? 'i passe mengde' : q > 1 ? 'en del over målet' : 'en del under målet'), (q > 1 ? 'mindre ' : 'mer ') + x[1].toLowerCase());
+    });
+    if (kc > 0 && v.sugars !== null && v.sugars !== undefined) {
+      var sq = v.sugars * 4 / kc;
+      add(sq <= .1 ? .5 : sq <= .15 ? .25 : 0, .5, sq <= .12, sq <= .1 ? 'Lite sukker' : 'Sukker utgjør ' + Math.round(sq * 100) + ' % av kaloriene', 'mindre sukker, f.eks. færre søte drikker og mindre godteri');
+    }
+    if (!max) return null;
+    var score = pts / max * 6, grade = Math.max(1, Math.min(6, Math.round(score)));
+    if (tg.kcal && kc < tg.kcal * .5) grade = Math.min(grade, 2);
+    return { grade: grade, score: Math.round(score * 10) / 10, notes: notes, low: !!(tg.kcal && kc < tg.kcal * .5) };
+  }
+
   /* ---------- Måltidsforslag ----------
    * Fra det du har (f.eks. kyllingfilet, potet, brokkoli) og et mål for måltidet (kcal og protein):
    * grønnsaker får en vanlig porsjon, fettkilder litt, proteinkilden nok til proteinmålet og karbokilden resten av kaloriene.
@@ -569,7 +606,7 @@
 
   var api = {
     NUTRIENTS: NUTRIENTS, CORE: CORE, LABELS: LABELS,
-    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
+    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, rateDay: rateDay, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
     round: round, display: display, applyMods: applyMods, calcRecipe: calcRecipe, recipeFraction: recipeFraction,
     validateProduct: validateProduct, energyFromMacros: energyFromMacros, perServingTo100: perServingTo100,
     mifflin: mifflin, weightTrend: weightTrend, adaptiveTdee: adaptiveTdee, rollingAvg: rollingAvg,

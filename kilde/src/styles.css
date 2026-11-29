@@ -1825,3 +1825,19 @@ html[data-theme="light"] .tiles .tile:first-child .k, html[data-theme="light"] .
 .dial-steel .grip { fill: var(--bg); stroke: color-mix(in srgb, var(--tint) 18%, transparent); }
 .dial-steel .center .n { text-shadow: 0 2px 0 rgba(0, 0, 0, .6); }
 .dial-neon svg .arc { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 80%, transparent)); }
+
+/* Karakter for dagen */
+.daydone { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.gradechip { width: 34px; height: 34px; border-radius: 11px; border: 0; font-weight: 900; font-size: 18px; color: #10140f; flex: none; }
+.g6, .g5 { --gc: #6fdc9a; } .g4 { --gc: #b8e06a; } .g3 { --gc: #f5d36b; } .g2 { --gc: #ffb35c; } .g1 { --gc: #ff6b5e; }
+.gradechip { background: var(--gc); }
+.gradebig { display: grid; justify-items: center; gap: 2px; padding: 18px 10px 14px; border-radius: 24px; background: radial-gradient(80% 90% at 50% 0%, color-mix(in srgb, var(--gc) 30%, transparent), transparent 75%), var(--surface-2); border: 1px solid color-mix(in srgb, var(--gc) 40%, transparent); }
+.gradebig b { font-size: 84px; line-height: 1; font-weight: 900; color: var(--gc); font-variant-numeric: tabular-nums; }
+.gradebig span { font-size: 20px; font-weight: 800; }
+.gradebig em { font-style: normal; font-size: 12.5px; color: var(--ink-3); }
+@media (prefers-reduced-motion: no-preference) { .gradebig b { animation: gradeIn .6s cubic-bezier(.3, 1.5, .5, 1) both; } }
+@keyframes gradeIn { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.gradelist .li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 14.5px; }
+.gk { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; font-weight: 900; font-size: 14px; }
+.gk.ok { background: color-mix(in srgb, var(--ok) 22%, transparent); color: var(--ok); } .gk.no { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--warn); }
+.gk svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
