@@ -1616,3 +1616,11 @@ input.autofill { animation: autofill 1.2s ease-out; }
 .toast { width: max-content; max-width: calc(100% - 32px); box-sizing: border-box; }
 .toast span { min-width: 0; }
 .toast button { white-space: nowrap; flex: none; padding: 6px 2px; }
+
+/* Størrelser for restaurantmat (pizza): stykke stor, medium, liten, hel pizza … */
+.afport { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.afport button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--rule); background: var(--surface-2); color: var(--ink); font: inherit; min-height: 54px; }
+.afport button b { font-size: 14px; font-weight: 700; line-height: 1.2; }
+.afport button span { font-size: 12px; color: var(--ink-3); }
+.afport button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: inset 0 0 0 1px var(--accent); }
+.afport button[aria-pressed="true"] span { color: var(--accent); }

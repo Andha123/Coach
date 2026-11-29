@@ -2,6 +2,7 @@
 //  1) dist/pt-appen.html  – Claude-artefakten (database og AI via Claude)
 //  2) dist/web/           – egen app (Supabase-database og innlogging, ingen AI), klar for GitHub Pages
 const fs = require('fs');
+require('./tools-mkrest.js');
 const path = require('path');
 const src = (f) => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
 const out = (...p) => path.join(__dirname, 'dist', ...p);
@@ -17,6 +18,9 @@ ${src('logo.js')}
 </script>
 <script>
 ${src('exercises.js')}
+</script>
+<script>
+${src('restaurants.js')}
 </script>
 <script>
 ${src('body.js')}
@@ -80,6 +84,9 @@ ${src('standalone.js')}
 </script>
 <script>
 ${src('exercises.js')}
+</script>
+<script>
+${src('restaurants.js')}
 </script>
 <script>
 ${src('body.js')}

@@ -101,6 +101,11 @@
     if (typeof data.image === 'string' && /^https:\/\/[^\s"'<>]+$/.test(data.image) && data.image.length < 400) p.image = data.image;
     if (Array.isArray(data.labelAssets)) p.labelAssets = data.labelAssets.filter(function (x) { return /^[0-9a-f]{32}$/.test(x); });
     if (Array.isArray(data.commonPortions)) p.commonPortions = data.commonPortions.map(E.num).filter(function (x) { return x !== null; });
+    /* Navngitte størrelser (f.eks. pizzastykker) og varer der tallene gjelder per stk (restaurantmat uten kjent vekt). */
+    if (Array.isArray(data.portions)) p.portions = data.portions.filter(function (x) { return x && /^[a-z0-9-]{1,24}$/.test(String(x.key)) && E.num(x.g) > 0; }).slice(0, 12)
+      .map(function (x) { return { key: String(x.key), label: String(x.label || x.key).slice(0, 60), short: String(x.short || x.label || x.key).slice(0, 24), g: E.num(x.g) }; });
+    if (data.perStk && p.unitWeights) p.perStk = true;
+    if (data.chain) p.chain = String(data.chain).slice(0, 40);
     return p;
   }
 

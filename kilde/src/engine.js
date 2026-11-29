@@ -28,7 +28,13 @@
   function normUnit(u) {
     if (!u) return 'g';
     var k = String(u).toLowerCase().trim();
+    /* Navngitte porsjoner på varen, f.eks. «p:stor-stk» = ett stykke av en stor pizza. */
+    if (/^p:[a-z0-9-]{1,24}$/.test(k)) return k;
     return UNIT_ALIASES[k] || null;
+  }
+  function portionOf(product, unit) {
+    var k = String(unit || '').slice(2);
+    return (product && product.portions || []).find(function (x) { return x.key === k; }) || null;
   }
 
   /* Vekt per stykk når produktet ikke har lagret sin egen: vanlige frukter/grønnsaker (spiselig del, typisk størrelse),
@@ -65,6 +71,12 @@
     var basis = product.basis === 'ml' ? 'ml' : 'g';
     var notes = [];
     var grams = null, ml = null;
+    if (u.indexOf('p:') === 0) {
+      var po = portionOf(product, u);
+      if (!po || !isNum(po.g)) throw new Error('Ukjent størrelse for ' + product.name + '.');
+      grams = a * po.g;
+      notes.push(a + ' × ' + po.label + ' (' + po.g + ' g)');
+    }
     switch (u) {
       case 'g': grams = a; break;
       case 'kg': grams = a * 1000; break;
@@ -506,7 +518,7 @@
 
   var api = {
     NUTRIENTS: NUTRIENTS, CORE: CORE, LABELS: LABELS,
-    num: num, normUnit: normUnit, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
+    num: num, normUnit: normUnit, portionOf: portionOf, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
     round: round, display: display, applyMods: applyMods, calcRecipe: calcRecipe, recipeFraction: recipeFraction,
     validateProduct: validateProduct, energyFromMacros: energyFromMacros, perServingTo100: perServingTo100,
     mifflin: mifflin, weightTrend: weightTrend, adaptiveTdee: adaptiveTdee, rollingAvg: rollingAvg,
