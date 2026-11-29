@@ -50,6 +50,7 @@
   /* Logo: to aktivitetsringer som danner en «C» – energi (rav) ytterst, protein (blå) inni, med en gnist der ringen slutter. */
   var LOGO_SVG = window.COACH_LOGO_SVG || '';
   var ICON = {
+    fork: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6M17 21V3c-2 0-3.5 2.2-3.5 6s1.5 5 3.5 5"/></svg>',
     chat: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
     idag: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',
     mat: '<svg viewBox="0 0 24 24"><path d="M12 8.2c-1.6-1.3-3.9-1.6-5.5-.5-2.5 1.7-2.8 5.3-1.4 8.7 1.2 3 3.3 5.1 4.9 5.1.8 0 1.2-.4 2-.4s1.2.4 2 .4c1.6 0 3.7-2.1 4.9-5.1 1.4-3.4 1.1-7-1.4-8.7-1.6-1.1-3.9-.8-5.5.5z"/><path d="M12 8.2c-.2-2.3.6-4.2 2.6-5.2"/><path d="M12.4 5.6c1.6-1.4 3.6-1.5 4.8-.7-1 1.4-2.9 2-4.8.7z"/></svg>',
@@ -1085,6 +1086,8 @@
   function unitMem() { try { return JSON.parse(localStorage.getItem('coach.units') || '{}') || {}; } catch (e) { return {}; } }
   function rememberUnit(pid, unit, amount) { try { var m = unitMem(); m[pid] = { unit: unit, amount: amount }; localStorage.setItem('coach.units', JSON.stringify(m)); } catch (e) {} }
   function stkLabel(p) { var sw = E.stkWeight(p); return sw && !p.perStk ? 'stk (' + fmt(sw.g) + ' ' + (sw.src === 'pakning' && p.basis === 'ml' ? 'ml' : 'g') + ')' : 'stk'; }
+  /* Restaurantmat der vekten ikke er kjent (bare tall per stk/halv sub): gram gir ingen mening der. */
+  function nominal(p) { return !!(p && (p.stkNominal || (p.perStk && p.source && /^Burger King/.test(p.source.name || '')))); }
   function isCount(u) { return u === 'stk' || u === 'porsjon' || u === 'pakke' || String(u || '').indexOf('p:') === 0; }
   /* Kort navn på enheten, også for navngitte størrelser («stk stor»). */
   function unitShort(u, p) {
@@ -1094,8 +1097,8 @@
   function unitOptions(p, alwaysStk) {
     if (!p) return [['g', 'g']];
     /* Restaurantmat med tall per stk: bare stk. Navngitte størrelser (pizza) først, gram sist. */
-    if (p.perStk) return [['stk', 'stk']];
-    if ((p.portions || []).length) return p.portions.map(function (x) { return ['p:' + x.key, x.label + ' (' + fmt(x.g) + ' g)']; }).concat([['g', 'g']]);
+    if (p.perStk) return nominal(p) ? [['stk', 'stk']] : [['stk', 'stk (' + fmt(p.unitWeights.stk) + ' g)'], ['g', 'g']];
+    if ((p.portions || []).length) return p.portions.map(function (x) { return ['p:' + x.key, x.label + ' (' + fmt(x.g) + ' g)']; }).concat(nominal(p) ? [] : [['g', 'g']]);
     var o = p.basis === 'ml' ? [['ml', 'ml'], ['dl', 'dl']] : [['g', 'g']];
     if (p.basis === 'ml' && p.density) o.push(['g', 'g']);
     if (p.basis !== 'ml' && p.density) o.push(['ml', 'ml'], ['dl', 'dl']);
@@ -2299,31 +2302,41 @@
   function restChain(id) { return (window.COACH_REST && window.COACH_REST.chains[id]) || { name: id }; }
   function restProduct(it) {
     if (restCache['rest:' + it.id]) return restCache['rest:' + it.id];
-    var ch = restChain(it.c), p = { id: 'rest:' + it.id, name: it.n, brand: ch.name, chain: ch.name, category: it.k || '', state: 'ferdig', basis: 'g', status: 'produsent',
-      aliases: (it.a || []).filter(Boolean), source: { type: 'produsent', name: ch.name + (ch.src ? ' – ' + ch.src : ''), restId: it.id, checkedAt: ch.date || today() }, notes: ch.note || '' };
+    var ch = restChain(it.c), est = !!(it.est || ch.generic), p = { id: 'rest:' + it.id, name: it.n, brand: ch.generic ? '' : ch.name, chain: ch.name, category: it.k || '', state: 'ferdig', basis: 'g', status: est ? 'estimat' : 'produsent',
+      needsVerification: est, aliases: (it.a || []).filter(Boolean), source: { type: est ? 'estimat' : 'produsent', name: ch.name + (ch.src ? ' – ' + ch.src : ''), restId: it.id, checkedAt: ch.date || today() }, notes: ch.note || '' };
     if (it.u) {
       /* Tall per stk uten kjent vekt: lagres med en tenkt stk-vekt, så tallene per stk blir nøyaktig de fra tabellen. */
       var u = it.u, mass = ['protein', 'carbs', 'fat', 'fiber', 'salt'].reduce(function (a, k) { return a + (u[k] || 0); }, 0);
       var w = Math.ceil(Math.max(100, (u.kcal || 0) / 8.5, mass / 0.95));
       p.per100 = {}; E.NUTRIENTS.forEach(function (k) { p.per100[k] = u[k] === null || u[k] === undefined ? null : E.round(u[k] * 100 / w, 4); });
-      p.unitWeights = { stk: w }; p.perStk = true;
+      p.unitWeights = { stk: w }; p.perStk = true; p.stkNominal = true;
     } else {
       p.per100 = {}; E.NUTRIENTS.forEach(function (k) { p.per100[k] = it.p[k] === null || it.p[k] === undefined ? null : it.p[k]; });
-      p.portions = (it.po || []).map(function (x) { return { key: x[0], label: x[1], short: x[3] || x[1].replace(/ pizza| \(.*\)/g, ''), g: x[2] }; });
+      /* Tall per 100 g + ekte vekt per stk (MAX): logges i stk, gram går også. */
+      if (it.w) { p.unitWeights = { stk: it.w }; p.perStk = true; }
+      else p.portions = (it.po || []).map(function (x) { return { key: x[0], label: x[1], short: x[3] || x[1].replace(/ pizza| \(.*\)/g, ''), g: x[2] }; });
+      if (it.nom) p.stkNominal = true;
     }
     restCache[p.id] = p; return p;
   }
-  function restSearch(q, n) {
-    var R = window.COACH_REST; restSearch.whole = ''; if (!R || !q || q.trim().length < 2) return [];
+  function restSearch(q, n, only) {
+    var R = window.COACH_REST; restSearch.whole = ''; if (!R) return [];
+    if (only && !String(q || '').trim()) return R.items.filter(function (it) { return it.c === only; }).map(restProduct).slice(0, n || 200);
+    if (!q || q.trim().length < 2) return [];
     var nq = C.norm(q), flat = nq.replace(/ /g, '');
     /* Kjedenavnet alene («burger king», «bk», «pizzabakeren») viser hele menyen; kjedenavn + rett søker i den kjeden. */
     var chainIds = Object.keys(R.chains), inChain = null, rest = q;
     chainIds.forEach(function (id) {
-      var cn = C.norm(R.chains[id].name), cf = cn.replace(/ /g, '');
-      if (flat === id || cf.indexOf(flat) === 0 || flat === cf) { inChain = id; rest = ''; }
-      else if (nq.indexOf(cn + ' ') === 0) { inChain = id; rest = nq.slice(cn.length + 1); }
-      else if (nq.indexOf(id + ' ') === 0) { inChain = id; rest = nq.slice(id.length + 1); }
+      if (R.chains[id].generic) return;
+      [R.chains[id].name].concat(R.chains[id].alias || []).forEach(function (nm) {
+        var cn = C.norm(nm), cf = cn.replace(/ /g, '');
+        if (flat === id || (flat.length >= 3 && cf.indexOf(flat) === 0) || flat === cf) { inChain = id; rest = ''; }
+        else if (nq.indexOf(cn + ' ') === 0) { inChain = id; rest = nq.slice(cn.length + 1); }
+        else if (id.length > 2 && nq.indexOf(id + ' ') === 0) { inChain = id; rest = nq.slice(id.length + 1); }
+        else if (id === 'bk' && nq.indexOf('bk ') === 0) { inChain = id; rest = nq.slice(3); }
+      });
     });
+    if (only) { inChain = only; rest = q; }
     var items = R.items.filter(function (it) { return !inChain || it.c === inChain; }).map(restProduct);
     restSearch.whole = inChain && !rest.trim() ? R.chains[inChain].name : '';
     if (inChain && !rest.trim()) return items.slice(0, n || 200);
@@ -2356,12 +2369,31 @@
   }
   /* Butikkvarer solgt i Norge (Open Food Facts via databasefunksjonen), med bilde og pakning. */
   var storeCache = {}, storeMem = {};
+  /* Butikkvarer ligger også i appens egen database (off_foods: norske strekkoder og norskspråklige varer fra
+   * Open Food Facts), som søkes først og raskt. Det åpne søket hos Open Food Facts brukes i tillegg når det er få treff. */
+  async function offLocal(q) {
+    var sb = window.coachSupabase; if (!sb || !sb.rpc) return [];
+    var words = qWords(q).filter(function (w) { return w.length > 1; }).slice(0, 4).map(function (w) { return w.replace(/[%_]/g, ''); });
+    if (!words.length) return [];
+    var r = await sb.rpc('off_search', { words: words, lim: 80 });
+    if (r.error) return [];
+    return (r.data || []).map(function (f) {
+      return { name: f.name, brand: f.brand || '', basis: f.basis === 'ml' ? 'ml' : 'g', packageSize: E.num(f.package_size), servingSize: E.num(f.serving_size), barcode: f.code, image: f.image || undefined,
+        per100: { kcal: E.num(f.kcal), protein: E.num(f.protein), carbs: E.num(f.carbs), sugars: E.num(f.sugars), fat: E.num(f.fat), satFat: E.num(f.sat_fat), fiber: E.num(f.fiber), salt: E.num(f.salt) },
+        source: { type: 'nett', name: 'Open Food Facts', url: 'https://world.openfoodfacts.org/product/' + f.code } };
+    });
+  }
   async function storeSearch(q) {
     var key = C.norm(q); if (storeMem[key]) return storeMem[key];
     var sb = window.coachSupabase; if (!sb || !sb.functions || key.length < 2) return [];
-    var r = await sb.functions.invoke('food-lookup', { body: { q: q } });
-    if (r.error) throw new Error('Fikk ikke kontakt med butikkvarene');
-    var list = ((r.data && r.data.results) || []).map(function (f, i) {
+    var local = await offLocal(q).catch(function () { return []; }), live = [];
+    if (local.length < 12) {
+      var r = await sb.functions.invoke('food-lookup', { body: { q: q } }).catch(function () { return { error: true }; });
+      if (!r.error) live = (r.data && r.data.results) || [];
+      else if (!local.length) throw new Error('Fikk ikke kontakt med butikkvarene');
+    }
+    var seenCodes = {};
+    var list = local.concat(live).filter(function (f) { var c = f.barcode || ''; if (c && seenCodes[c]) return false; if (c) seenCodes[c] = 1; return true; }).map(function (f, i) {
       var p = Object.assign({}, f, { id: 'off:' + (f.barcode || i + ':' + key), state: 'ferdig', status: 'nett' });
       p.source = Object.assign({ checkedAt: today() }, f.source || {});
       if (p.kcalCorrected) p.notes = 'Energien fra kilden stemte ikke med makroene, så kcal er regnet ut fra protein, karbo og fett. Sjekk mot etiketten.';
@@ -2605,7 +2637,7 @@
   }
   function foodMeta(p) {
     var parts = foodParts(p), sw = E.stkWeight(p), u = p.basis === 'ml' ? 'ml' : 'g';
-    if (p.chain) return [p.chain, p.category, (p.portions || []).length ? 'velg størrelse' : ''].filter(Boolean).join(' · ');
+    if (p.chain) return [p.brand || 'Anslag', p.category, (p.portions || []).length > 1 ? 'velg størrelse' : ''].filter(Boolean).join(' · ');
     return [parts[1], p.brand, p.variant, p.packageSize ? fmt(p.packageSize) + ' ' + u : '', sw && sw.src !== 'pakning' ? '1 stk ≈ ' + fmt(sw.g) + ' g' : ''].filter(Boolean).join(' · ');
   }
   function foodLi(p, attr, sub) {
@@ -2615,8 +2647,8 @@
   }
   /* Kalorier i listene: per stk for restaurantmat med tall per stk, ellers per 100 g/ml. */
   function kcCell(p) {
-    var ps = !!(p.perStk && p.unitWeights), st = ps ? p.unitWeights.stk / 100 : 1;
-    return '<div class="kc">' + fmt(p.per100.kcal * st) + '<small> kcal</small><em>' + fmt(p.per100.protein * st, 1) + ' g P</em><span class="faint small">' + (ps ? 'per stk' : 'per 100 ' + (p.basis === 'ml' ? 'ml' : 'g')) + '</span></div>';
+    var ps = !!(p.perStk && p.unitWeights), po = !ps && (p.portions || []).length && (p.stkNominal || p.status === 'estimat') ? p.portions[0] : null, st = ps ? p.unitWeights.stk / 100 : po ? po.g / 100 : 1;
+    return '<div class="kc">' + fmt(p.per100.kcal * st) + '<small> kcal</small><em>' + fmt(p.per100.protein * st, 1) + ' g P</em><span class="faint small">' + (ps ? 'per stk' : po ? 'per ' + po.short : 'per 100 ' + (p.basis === 'ml' ? 'ml' : 'g')) + '</span></div>';
   }
   function recipeCalc(r) {
     var ver = r.versions.find(function (x) { return x.version === r.currentVersion; });
@@ -2735,7 +2767,7 @@
   /* Loggfør mat: søk i dine varer og oppskrifter, Matvaretabellen og butikkvarer på én gang, eller skann. */
   function openFoodFinder(o) {
     o = o || {};
-    var mode = o.mode || 'log', date = o.date || S.date, mt = o.mealType || null, timer = null, seq = 0, tab = o.tab || 'mat', more = {};
+    var mode = o.mode || 'log', date = o.date || S.date, mt = o.mealType || null, timer = null, seq = 0, tab = o.tab || 'mat', more = {}, place = o.place || '';
     var found = { mvt: [], store: [], rest: [] };
     function after(p) {
       closeSheet();
@@ -2745,17 +2777,21 @@
       body.innerHTML = '<div class="stack finder">' +
         '<div class="ffbar"><label class="ffsearch">' + ICON.search + '<input id="ff_q" type="search" enterkeyhint="search" placeholder="' + (mode === 'log' ? 'Søk etter mat, merke eller oppskrift' : 'Søk, f.eks. banan eller kvarg') + '" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(o.q || '') + '"><button type="button" class="ffclear" id="ff_clear" aria-label="Tøm søket" hidden>' + ICON.close + '</button></label>' +
         '<button type="button" class="ffscan" id="ff_scan" aria-label="Skann strekkode">' + ICON.barcode + '<span>Skann</span></button></div>' +
-        (mode === 'log' ? '<div class="seg fftabs" role="group" aria-label="Vis"><button type="button" data-fft="mat" aria-pressed="' + (tab === 'mat') + '">Mat</button><button type="button" data-fft="rec" aria-pressed="' + (tab === 'rec') + '">Mine oppskrifter</button></div>' : '') +
+        (place ? '<div class="ffplace"><span>Spiste ute på <b>' + esc(place) + '</b></span><button type="button" class="iconbtn" id="ff_noplace" aria-label="Ikke ute likevel">' + ICON.close + '</button></div>' : '') +
+        (mode === 'log' && !place ? '<div class="seg fftabs" role="group" aria-label="Vis"><button type="button" data-fft="mat" aria-pressed="' + (tab === 'mat') + '">Mat</button><button type="button" data-fft="rec" aria-pressed="' + (tab === 'rec') + '">Mine oppskrifter</button></div>' : '') +
         '<div id="ff_res"></div>' +
         '<button type="button" class="btn ghost ownbtn" id="ff_own">Finner du det ikke? <b>Lag din egen</b></button>' +
         (window.COACH_STANDALONE ? '<button type="button" class="btn ghost ownbtn" id="ff_photo">' + ICON.camera + ' <b>Ta bilde av næringstabellen</b></button>' : '') + '</div>';
       var res = $('#ff_res');
       function pick(el) {
-        var b = el.closest('[data-pid],[data-mvt],[data-off],[data-rest],[data-rid],[data-more]'); if (!b) return;
+        var b = el.closest('[data-pid],[data-mvt],[data-off],[data-rest],[data-rid],[data-more],[data-place]'); if (!b) return;
         if (b.dataset.more) { more[b.dataset.more] = true; paint(b.dataset.more); return; }
         if (b.dataset.pid) { after(S.products.get(b.dataset.pid)); return; }
+        if (b.dataset.place) { var pl = b.dataset.place; closeSheet(); setTimeout(function () { openFoodFinder(Object.assign({}, o, { place: pl, q: '' })); }, 230); return; }
         if (b.dataset.rid) { closeSheet(); setTimeout(function () { openLogRecipe(b.dataset.rid, date, mt); }, 230); return; }
         var src = b.dataset.mvt ? mvtCache[b.dataset.mvt] : b.dataset.rest ? restCache[b.dataset.rest] : storeCache[b.dataset.off];
+        /* Ute på et sted: retten lagres med stedets navn, så du finner den igjen neste gang du er der. */
+        if (src && place && b.dataset.rest) src = Object.assign({}, src, { name: src.name.replace(/ \(.*\)$/, '') + ' (' + place + ')', brand: place, source: Object.assign({}, src.source, { restId: src.source.restId + '@' + C.norm(place) }) });
         if (!src || b.disabled) return;
         b.disabled = true; b.classList.add('busy');
         ensureProduct(src).then(after, function (e) { b.disabled = false; b.classList.remove('busy'); toast(e.message); });
@@ -2782,6 +2818,15 @@
         var q = $('#ff_q').value.trim(), my = ++seq;
         $('#ff_clear').hidden = !q;
         S.lastFoodQ = q; more = {};
+        if (place) {
+          var nqp = C.norm(q), mine = []; S.products.forEach(function (p) { if (!p.archived && C.norm(p.brand || '') === C.norm(place) && (!nqp || C.norm(p.name).indexOf(nqp) >= 0)) mine.push(p); });
+          found.rest = restSearch(q, 200, 'gen'); found.restAll = '';
+          res.innerHTML = (mine.length ? '<div class="fhead"><span>Du har spist her før</span></div><div class="list">' + mine.map(function (p) { return foodLi(p, 'data-pid="' + esc(p.id) + '"'); }).join('') + '</div>' : '') +
+            '<div id="ff_rest"></div>' + (!mine.length && !found.rest.length ? '<div class="ffnone"><b>Fant ingen rett som heter «' + esc(q) + '»</b><span>Prøv et enklere ord, f.eks. pasta, burger, salat eller kake, eller lag retten selv under.</span></div>' : '') +
+            '<p class="small faint" style="margin:8px 2px 0">Tallene er anslag for en vanlig porsjon. Velg liten eller stor porsjon hvis det passer bedre.</p>';
+          more.rest = !q; if (found.rest.length) { var box0 = $('#ff_rest'); box0.innerHTML = '<div class="fhead"><span>' + (q ? 'Retter' : 'Velg retten') + '</span><em>anslag</em></div><div class="list">' + found.rest.map(function (p) { return foodLi(p, 'data-rest="' + esc(p.id) + '"'); }).join('') + '</div>'; }
+          return;
+        }
         if (tab === 'rec') {
           var nq0 = C.norm(q), all = recipeList().filter(function (r) { return !nq0 || C.norm([r.name].concat(r.aliases || []).join(' ')).indexOf(nq0) >= 0; });
           res.innerHTML = (all.length ? '<div class="list">' + all.map(recipeLi).join('') + '</div>' : '<p class="small muted" style="margin:4px 2px">' + (S.recipes.size ? 'Ingen oppskrifter heter «' + esc(q) + '».' : 'Du har ingen oppskrifter ennå.') + '</p>') +
@@ -2808,6 +2853,7 @@
           (recs.length ? '<div class="fhead"><span>Dine oppskrifter</span></div><div class="list">' + recs.map(recipeLi).join('') + '</div>' : '') +
           '<div id="ff_rest"></div><div id="ff_mvt">' + (online ? '<div class="ffload" data-t="Matvaretabellen" aria-label="Søker i Matvaretabellen"></div>' : '') + '</div>' +
           '<div id="ff_store">' + (online ? '<div class="ffload" data-t="Butikkvarer" aria-label="Søker i butikkvarer"></div>' : '') + '</div><div id="ff_none"></div>' +
+          (mode === 'log' && q.length >= 3 && !restSearch.whole ? '<button type="button" class="ffout" data-place="' + esc(q.replace(/(^|\s)(\S)/g, function (m, a, b) { return a + b.toUpperCase(); })) + '"><span class="ffouti">' + ICON.fork + '</span><span><b>Spiste du ute på «' + esc(q) + '»?</b><em>Velg hva du spiste, så anslår appen kaloriene</em></span></button>' : '') +
           (!window.COACH_STANDALONE && !own.length && !recs.length ? '<p class="small muted" style="margin:6px 2px">Ingen treff på «' + esc(q) + '» i matvarene dine. Matvaretabellen og butikkvarer kan du søke i fra Coach-appen på hjemskjermen. Her kan du lage varen selv.</p>' : '');
         paint('rest');
         if (!online) { empty(q); return; }
@@ -2845,6 +2891,8 @@
         safeRun();
       }; });
       var ffp = $('#ff_photo'); if (ffp) ffp.onclick = function () { var q = $('#ff_q').value.trim(); closeSheet(); setTimeout(function () { readLabelPhoto({ mode: mode, date: date, mealType: mt, pre: { name: q } }); }, 230); };
+      var np = $('#ff_noplace'); if (np) np.onclick = function () { closeSheet(); setTimeout(function () { openFoodFinder(Object.assign({}, o, { place: '', q: place })); }, 230); };
+      if (place) { $('#ff_q').placeholder = 'Hva spiste du? F.eks. carbonara, burger'; $('#ff_scan').hidden = true; if ($('#ff_photo')) $('#ff_photo').hidden = true; }
       $('#ff_own').onclick = function () { var q = $('#ff_q').value.trim(); closeSheet(); setTimeout(function () { openQuickProduct({ name: q }, { mode: mode, date: date, mealType: mt }); }, 230); };
       safeRun();
     });
@@ -3020,7 +3068,7 @@
         var v = $('#af_v');
         v.innerHTML = '<b>' + (amtStr ? esc(amtStr) : '0') + '</b>' + (target === 'amt' ? '<i class="caret"></i>' : '') + '<span>' + esc(short(unit)) + '</span>';
         v.classList.toggle('fresh', fresh && target === 'amt'); v.classList.toggle('on', target === 'amt');
-        $('#af_res').innerHTML = r.c ? '<div class="afkc"><b>' + fmt(r.c.values.kcal) + '</b> kcal</div><div class="afm">' + macroLine(r.c.values) + '</div>' + (unit !== 'g' && unit !== 'ml' && !picked.perStk ? '<div class="afeq">= ' + fmt(r.c.qty) + ' ' + r.c.basis + '</div>' : '') : '<div class="small muted">' + esc(r.err) + '</div>';
+        $('#af_res').innerHTML = r.c ? '<div class="afkc"><b>' + fmt(r.c.values.kcal) + '</b> kcal</div><div class="afm">' + macroLine(r.c.values) + '</div>' + (unit !== 'g' && unit !== 'ml' && !picked.perStk && !nominal(picked) ? '<div class="afeq">= ' + fmt(r.c.qty) + ' ' + r.c.basis + '</div>' : '') : '<div class="small muted">' + esc(r.err) + '</div>';
         var sk = $('#af_stk');
         if (sk) {
           sk.classList.toggle('on', target === 'stk'); sk.classList.toggle('fresh', fresh && target === 'stk');
@@ -3035,11 +3083,11 @@
         if (!opts2.some(function (u) { return u[0] === unit; })) unit = opts2[0][0];
         var src = picked.source && picked.source.name;
         body.innerHTML = '<div class="addsheet">' +
-          '<div class="afhead">' + foodAv(picked) + '<div class="grow"><div class="afname">' + esc(foodParts(picked)[0]) + '</div><div class="afsub">' + esc([foodParts(picked)[1], picked.brand, picked.perStk ? fmt(picked.per100.kcal * picked.unitWeights.stk / 100) + ' kcal per stk' : fmt(picked.per100.kcal) + ' kcal per 100 ' + (picked.basis === 'ml' ? 'ml' : 'g')].filter(Boolean).join(' · ')) + '</div></div><button type="button" class="btn ghost sm" id="af_other">Bytt</button></div>' +
+          '<div class="afhead">' + foodAv(picked) + '<div class="grow"><div class="afname">' + esc(foodParts(picked)[0]) + '</div><div class="afsub">' + esc([foodParts(picked)[1], picked.brand, picked.perStk ? fmt(picked.per100.kcal * picked.unitWeights.stk / 100) + ' kcal per stk' : (picked.portions || []).length && (nominal(picked) || picked.status === 'estimat') ? 'ca. ' + fmt(picked.per100.kcal * picked.portions[0].g / 100) + ' kcal per ' + picked.portions[0].short : fmt(picked.per100.kcal) + ' kcal per 100 ' + (picked.basis === 'ml' ? 'ml' : 'g')].filter(Boolean).join(' · ')) + '</div></div><button type="button" class="btn ghost sm" id="af_other">Bytt</button></div>' +
           (opts.note ? '<div class="notice small">' + esc(opts.note) + '</div>' : opts.fresh && src ? '<div class="afsrc">Hentet fra ' + esc(src) + ' og lagret i matvarene dine. Sjekk gjerne tallene mot pakken.</div>' : '') +
           '<div class="afcard"><button type="button" class="afamtv" id="af_v" aria-label="Mengde"></button><div class="afresr" id="af_res"></div></div>' +
-          ((picked.portions || []).length ? '<div class="seg afunits afpmode" role="group" aria-label="Enhet"><button type="button" data-u="' + (String(unit).indexOf('p:') === 0 ? unit : 'p:' + (lastPor || picked.portions[0].key)) + '" aria-pressed="' + (String(unit).indexOf('p:') === 0) + '">' + (/pizza/i.test(picked.category || picked.name) ? 'Pizzastykker' : 'Stykker') + '</button><button type="button" data-u="g" aria-pressed="' + (unit === 'g') + '">Gram</button></div>' +
-            (String(unit).indexOf('p:') === 0 ? '<div class="afport" role="group" aria-label="Størrelse">' + opts2.filter(function (u) { return u[0] !== 'g'; }).map(function (u) { var po = E.portionOf(picked, u[0]); return '<button type="button" data-u="' + u[0] + '" aria-pressed="' + (u[0] === unit) + '"><b>' + esc(po ? po.label.charAt(0).toUpperCase() + po.label.slice(1) : 'Gram') + '</b><span>' + (po ? 'ca. ' + fmt(po.g) + ' g' : 'skriv vekten selv') + '</span></button>'; }).join('') + '</div>' : '') :
+          ((picked.portions || []).length ? (nominal(picked) ? '' : '<div class="seg afunits afpmode" role="group" aria-label="Enhet"><button type="button" data-u="' + (String(unit).indexOf('p:') === 0 ? unit : 'p:' + (lastPor || picked.portions[0].key)) + '" aria-pressed="' + (String(unit).indexOf('p:') === 0) + '">' + (/pizza/i.test(picked.category || picked.name) ? 'Pizzastykker' : 'Porsjon') + '</button><button type="button" data-u="g" aria-pressed="' + (unit === 'g') + '">Gram</button></div>') +
+            (String(unit).indexOf('p:') === 0 && picked.portions.length > 1 ? '<div class="afport" role="group" aria-label="Størrelse">' + opts2.filter(function (u) { return u[0] !== 'g'; }).map(function (u) { var po = E.portionOf(picked, u[0]); return '<button type="button" data-u="' + u[0] + '" aria-pressed="' + (u[0] === unit) + '"><b>' + esc(po ? po.label.charAt(0).toUpperCase() + po.label.slice(1) : 'Gram') + '</b><span>' + (po ? (nominal(picked) ? (po.g === picked.portions[0].g ? 'som i tabellen' : fmt(po.g / picked.portions[0].g) + ' × ' + picked.portions[0].short) : 'ca. ' + fmt(po.g) + ' g') : 'skriv vekten selv') + '</span></button>'; }).join('') + '</div>' : '') :
           opts2.length > 1 ? '<div class="seg afunits" role="group" aria-label="Enhet">' + opts2.map(function (u) { return '<button type="button" data-u="' + u[0] + '" aria-pressed="' + (u[0] === unit) + '">' + esc(u[0] === 'stk' ? 'stk' : u[0] === 'g_med_skall' ? 'm/skall' : u[0]) + '</button>'; }).join('') + '</div>' : '') +
           (unit === 'stk' && !picked.perStk ? '<button type="button" class="stkw" id="af_stk"></button>' : '') +
           '<div class="afchips">' + quickAmounts(picked, unit).map(function (q) { return '<button type="button" data-q="' + q + '" aria-pressed="false">' + halfTxt(q) + (isCount(unit) ? '' : ' ' + esc(short(unit))) + '</button>'; }).join('') + '</div>' +

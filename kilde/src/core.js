@@ -105,6 +105,7 @@
     if (Array.isArray(data.portions)) p.portions = data.portions.filter(function (x) { return x && /^[a-z0-9-]{1,24}$/.test(String(x.key)) && E.num(x.g) > 0; }).slice(0, 12)
       .map(function (x) { return { key: String(x.key), label: String(x.label || x.key).slice(0, 60), short: String(x.short || x.label || x.key).slice(0, 24), g: E.num(x.g) }; });
     if (data.perStk && p.unitWeights) p.perStk = true;
+    if (data.stkNominal) p.stkNominal = true;
     if (data.chain) p.chain = String(data.chain).slice(0, 40);
     return p;
   }
