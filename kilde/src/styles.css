@@ -2046,3 +2046,40 @@ html[data-shape="sharp"] .brand .logo { border-radius: 10px !important; } html[d
 html[data-theme="retro"] .coachlogo, html[data-theme="neon"] .coachlogo { filter: drop-shadow(0 0 4px var(--logo-a2)); }
 html[data-theme="lava"] .coachlogo { filter: drop-shadow(0 0 5px rgba(255, 120, 30, .7)); }
 html[data-theme="armor"] .coachlogo .lB { filter: drop-shadow(0 0 4px #7fe9ff); }
+
+/* Muskelnivå og medaljer */
+.lvgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lvtile { position: relative; font: inherit; color: var(--ink); text-align: left; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; border: 1px solid var(--glass-edge); background: var(--surface-2); cursor: pointer; min-width: 0; }
+.lvtile .medal { flex: none; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .35)); }
+.lvt { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.lvt b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lvt small { font-size: 12px; color: var(--ink-3); font-weight: 650; }
+.lvbar { display: block; height: 4px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.lvbar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.lv1 .lvbar i { background: #6d767e; } .lv2 .lvbar i { background: #c27a3e; } .lv3 .lvbar i { background: #cfd8e0; } .lv4 .lvbar i { background: #f1b722; } .lv5 .lvbar i { background: #7fd6ff; } .lv6 .lvbar i { background: linear-gradient(90deg, #ff3d7f, #ffd166); }
+.lvtile.isel { border-color: rgba(255, 61, 127, .6); box-shadow: 0 0 0 1px rgba(255, 209, 102, .25), 0 0 22px -4px rgba(255, 61, 127, .55); }
+.elitetag { position: absolute; top: -7px; right: 8px; font-size: 10px; font-weight: 900; letter-spacing: .12em; padding: 2px 7px; border-radius: 999px; color: #1a0526; background: linear-gradient(90deg, #ffd166, #ff3d7f); box-shadow: 0 0 12px rgba(255, 61, 127, .6); }
+.elitetag.big { position: static; font-size: 12px; padding: 3px 10px; }
+.medal.elite { filter: drop-shadow(0 0 8px rgba(255, 61, 127, .65)) !important; }
+@media (prefers-reduced-motion: no-preference) { .medal.elite { animation: eliteGlow 2.4s ease-in-out infinite; } @keyframes eliteGlow { 50% { filter: drop-shadow(0 0 14px rgba(255, 209, 102, .85)); } } }
+.lvhero { display: grid; justify-items: center; gap: 6px; padding: 16px 10px 14px; border-radius: 22px; background: var(--surface-2); border: 1px solid var(--glass-edge); }
+.lvhero b { font-size: 22px; font-weight: 850; }
+.lvladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.lvladder span { display: grid; justify-items: center; gap: 2px; opacity: .35; }
+.lvladder span.on { opacity: 1; }
+.lvladder span.cur small { color: var(--ink); font-weight: 800; }
+.lvladder small { font-size: 10.5px; color: var(--ink-3); }
+.lvnext { padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+.lvnext small { font-size: 11.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
+.lvnext p { margin: 3px 0 0; font-size: 14px; }
+.lvhow { font-size: 13px; color: var(--ink-2); }
+.lvhow summary { cursor: pointer; font-weight: 650; color: var(--ink-3); }
+.lvhow p { margin: 6px 0 0; line-height: 1.4; }
+.list .li .medal { flex: none; }
+
+/* Øvelsesbilder følger designet */
+.exthumb, .exart { background: radial-gradient(120% 120% at 30% 15%, color-mix(in srgb, var(--dk2) 80%, var(--accent) 20%) 0%, var(--surface-solid) 55%, var(--surface-deep) 100%) !important; }
+html[data-light] .exthumb img, html[data-light] .exframes img { filter: brightness(0) saturate(0); opacity: .78; }
+html[data-light] .exthumb, html[data-light] .exart { background: radial-gradient(120% 120% at 30% 15%, color-mix(in srgb, var(--accent) 14%, #fff) 0%, var(--surface-deep) 60%, var(--dk2) 100%) !important; }
+html[data-theme="mono"] .exthumb, html[data-theme="mono"] .exart { background: #111 !important; }
+html[data-shape="sharp"] .exthumb, html[data-shape="sharp"] .exart { border-radius: 8px; } html[data-shape="square"] .exthumb, html[data-shape="square"] .exart { border-radius: 2px; } html[data-shape="round"] .exthumb { border-radius: 50%; }

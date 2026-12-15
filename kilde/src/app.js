@@ -4787,11 +4787,85 @@
       };
     });
   }
+  /* ---------- Muskelnivåer (Jern → Elite) ---------- */
+  var LIB_GROUP = { bryst: 'Bryst', rygg: 'Rygg', trapes: 'Rygg', skuldre: 'Skuldre', biceps: 'Biceps', triceps: 'Triceps', forside: 'Forside lår', bakside: 'Bakside lår og sete', legger: 'Legger', mage: 'Mage' };
+  var LB_STEP = 2.268;
+  function lbLike(w) { if (!w || w < 4) return false; var k = w / LB_STEP; return Math.abs(k - Math.round(k)) < 0.03 && Math.abs(w / 2.5 - Math.round(w / 2.5)) > 0.02 && Math.abs(w - Math.round(w)) > 0.05; }
+  function isLbStack(ws) { ws = ws.filter(function (w) { return w > 0; }); if (ws.length < 2) return false; return ws.every(function (w) { var k = w / LB_STEP; return Math.abs(k - Math.round(k)) < 0.04; }) && !ws.every(function (w) { return Math.abs(w / 2.5 - Math.round(w / 2.5)) < 0.01; }); }
+  function muscleLevelsNow() {
+    var ws = doneWorkouts(), now = new Date(today() + 'T12:00:00'), d180 = new Date(now - 180 * 864e5).toISOString().slice(0, 10), d56 = new Date(now - 56 * 864e5).toISOString().slice(0, 10);
+    var best = {}, sets = {}, first = ws.length ? ws[ws.length - 1].date : today();
+    ws.forEach(function (w) {
+      (w.exercises || []).forEach(function (e) {
+        var lx = libFor(e.name), work = (e.sets || []).filter(function (x) { return E.num(x.reps) > 0; });
+        if (!work.length) return;
+        var key = E.stdKeyFor(e.name, lx ? lx.name : '');
+        /* Vekter som 9,1 / 13,6 / 18,1 kg er pund omregnet til kg, altså kabel eller maskin, ikke manualer. */
+        if ((key === 'db_lat' || key === 'db_fly') && work.some(function (x) { return lbLike(E.num(x.weightKg)); })) key = key === 'db_lat' ? 'cable_lat' : 'cable_fly';
+        var g = key ? null : null;
+        if (w.date >= d56) {
+          var grp = lx && /rear delt|reverse pec|face pull/i.test(lx.name) ? 'Bakre skulder' : lx ? LIB_GROUP[lx.group] : null;
+          if (grp) sets[grp] = (sets[grp] || 0) + work.length;
+        }
+        if (!key || w.date < d180 || bwFactor(e.name) !== null) return;
+        work.forEach(function (x) {
+          var wt = E.num(x.weightKg), r = E.num(x.reps); if (!wt || !r || r > 15) return;
+          var e1 = r === 1 ? wt : wt * (1 + r / 30), k = exKey(e.name);
+          if (!best[k] || e1 > best[k].e1rm) best[k] = { name: e.name, key: key, e1rm: e1, date: w.date, set: x };
+        });
+      });
+    });
+    var weeks = Math.max(1, Math.min(8, (now - new Date(first + 'T12:00:00')) / (7 * 864e5)));
+    Object.keys(sets).forEach(function (g) { sets[g] = sets[g] / weeks; });
+    var p = S.profile || {};
+    return E.muscleLevels(Object.keys(best).map(function (k) { return best[k]; }), sets, bodyKg() || p.weightKg || 80, p.sex || 'mann');
+  }
+  var MEDAL = {
+    1: ['#24282c', '#4f575e', '#858e96'], 2: ['#6b3a17', '#c27a3e', '#f3c08a'], 3: ['#6f7a85', '#cfd8e0', '#ffffff'],
+    4: ['#8a5a00', '#f1b722', '#fff0a8'], 5: ['#1d5fb8', '#7fd6ff', '#f2fdff'], 6: ['#4b0f8a', '#ff3d7f', '#ffd166']
+  };
+  function medalSvg(lvl, size) {
+    var c = MEDAL[lvl] || MEDAL[1], id = 'md' + lvl + Math.random().toString(36).slice(2, 6), elite = lvl === 6;
+    var star = '<path d="M32 21.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L32 36.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="' + c[2] + '" stroke="' + c[0] + '" stroke-width="1"/>';
+    return '<svg class="medal' + (elite ? ' elite' : '') + '" viewBox="0 0 64 72" width="' + (size || 44) + '" aria-hidden="true"><defs>' +
+      '<radialGradient id="' + id + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="' + c[2] + '"/><stop offset=".45" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[0] + '"/></radialGradient>' +
+      '<linearGradient id="' + id + 'r" x1="0" x2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient></defs>' +
+      '<path d="M20 2h10l6 18h-10z" fill="url(#' + id + 'r)" opacity=".9"/><path d="M44 2H34l-6 18h10z" fill="url(#' + id + 'r)"/>' +
+      (elite ? '<g fill="' + c[2] + '"><path d="M10 30l5-9 3 8zM54 30l-5-9-3 8z" opacity=".9"/></g>' : '') +
+      '<circle cx="32" cy="44" r="22" fill="url(#' + id + ')" stroke="' + c[0] + '" stroke-width="1.5"/>' +
+      '<circle cx="32" cy="44" r="16.5" fill="none" stroke="' + c[2] + '" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="' + (elite ? '2 2.2' : '0') + '"/>' +
+      (elite ? '<g transform="translate(0 13)">' + star + '</g>' : '<text x="32" y="50.5" text-anchor="middle" font-size="17" font-weight="900" fill="' + c[0] + '" font-family="system-ui,-apple-system,sans-serif">' + lvl + '</text>') +
+      '</svg>';
+  }
+  function levelsCardHtml() {
+    var L = muscleLevelsNow();
+    return '<div class="section lvsec"><h3>Muskelnivå</h3><div class="lvgrid">' + L.map(function (g) {
+      return '<button type="button" class="lvtile lv' + g.level + (g.elite ? ' isel' : '') + '" data-lvl="' + esc(g.group) + '">' + medalSvg(g.level, 40) +
+        '<span class="lvt"><b>' + esc(g.group) + '</b><small>' + esc(g.name) + (g.elite ? '' : '') + '</small><i class="lvbar"><i style="width:' + Math.round((g.level >= 6 ? 1 : g.progress) * 100) + '%"></i></i></span>' +
+        (g.elite ? '<span class="elitetag">ELITE</span>' : '') + '</button>';
+    }).join('') + '</div></div>';
+  }
+  function openMuscleLevel(group) {
+    var g = muscleLevelsNow().find(function (x) { return x.group === group; }); if (!g) return;
+    openSheet(group, function (body) {
+      var ladder = '<div class="lvladder">' + [1, 2, 3, 4, 5, 6].map(function (k) { return '<span class="' + (k <= g.level ? 'on' : '') + (k === g.level ? ' cur' : '') + '">' + medalSvg(k, 30) + '<small>' + E.LEVEL_NAMES[k] + '</small></span>'; }).join('') + '</div>';
+      var nxt = g.eliteBlocked ? 'Styrken er på Elite-nivå. Tren muskelen jevnt, minst 6 harde sett i uka, så får du Elite.' :
+        g.next ? E.LEVEL_NAMES[g.next.level] + ' ved ' + fmt(g.next.kg, 1) + ' kg estimert 1RM på ' + g.next.name + ' (nå ' + fmt(g.next.now, 1) + ' kg).' : '';
+      body.innerHTML = '<div class="stack"><div class="lvhero lv' + g.level + (g.elite ? ' isel' : '') + '">' + medalSvg(g.level, 84) + '<b>' + esc(g.name) + '</b>' + (g.elite ? '<span class="elitetag big">ELITE</span>' : '') + '</div>' + ladder +
+        (nxt ? '<div class="lvnext"><small>Neste nivå</small><p>' + esc(nxt) + '</p></div>' : '') +
+        (g.lifts.length ? '<div class="list">' + g.lifts.map(function (l) { var lv = Math.min(6, Math.floor(l.s)); return '<div class="li">' + medalSvg(lv, 26) + '<div class="grow"><div class="t1">' + esc(l.name) + '</div><div class="t2">Est. 1RM ' + fmt(l.e1rm, 1) + ' kg · ' + E.LEVEL_NAMES[lv] + '</div></div></div>'; }).join('') + '</div>' :
+          '<p class="small muted" style="margin:0 2px">Ingen øvelse med styrkenorm for denne muskelen ennå.</p>') +
+        '<div class="lgtot"><div><span>Styrke</span><b>' + (g.strength === null ? '–' : fmt(g.strength, 1)) + '<small> / 6</small></b></div><div><span>Sett per uke</span><b>' + fmt(g.setsPerWeek, 1) + '</b></div></div>' +
+        '<details class="lvhow"><summary>Slik regnes nivået</summary><p>Beste estimerte 1RM siste 6 måneder sammenlignes med styrkenormer fra Strength Level (millioner av løft), justert for kroppsvekt og kjønn. Hvor mye du har trent muskelen siste 8 uker (sett per uke) flytter nivået litt opp eller ned, og Elite krever jevn trening.</p>' +
+        '<p>Bronse: sterkere enn 20 % av løfterne. Sølv: 50 %. Gull: 80 %. Diamant: 95 %. Elite: 20 % over Diamant, omtrent topp 1 %, på nivå med utøvere i styrkeidrett.</p></details></div>';
+    });
+  }
   function renderProgress() {
     var v = $('#v-fremgang');
     var per = S.trPeriod || 'uke', rr = periodRange(per, 0), curS = strengthSessions(per === 'alt' ? null : rr);
     var html = '<div class="section"><h2 class="vh">Fremgang</h2></div>' +
       '<div class="section pgtop"><h3>Musklene dine</h3>' + periodSeg(per) + muscleSectionHtml(curS, { title: false }) + '</div>' +
+      levelsCardHtml() +
       weightCard() + weekSummary() +
       '<div class="section pgstats"><h3>Trening: historikk og tall</h3><div class="small faint" style="margin:-6px 2px 10px">For perioden du har valgt øverst.</div>' + trainingStatsHtml({ noMuscles: true, noPeriod: true }) + '</div>' +
       goalsCard() + waistCard() + weeksList();
@@ -4801,6 +4875,7 @@
     v.querySelectorAll('[data-calc]').forEach(function (b) { b.onclick = openCalculator; });
     bindStats(v, renderProgress);
     v.querySelectorAll('[data-wr]').forEach(function (b) { b.onclick = function () { S.wRange = +b.dataset.wr; renderProgress(); }; });
+    v.querySelectorAll('[data-lvl]').forEach(function (b) { b.onclick = function () { openMuscleLevel(b.dataset.lvl); }; });
     var aw = $('#pg_addw'); if (aw) aw.onclick = openWeightSheet;
   }
 

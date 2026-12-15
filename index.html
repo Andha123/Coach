@@ -2074,12 +2074,49 @@ html[data-theme="retro"] .coachlogo, html[data-theme="neon"] .coachlogo { filter
 html[data-theme="lava"] .coachlogo { filter: drop-shadow(0 0 5px rgba(255, 120, 30, .7)); }
 html[data-theme="armor"] .coachlogo .lB { filter: drop-shadow(0 0 4px #7fe9ff); }
 
+/* Muskelnivå og medaljer */
+.lvgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lvtile { position: relative; font: inherit; color: var(--ink); text-align: left; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; border: 1px solid var(--glass-edge); background: var(--surface-2); cursor: pointer; min-width: 0; }
+.lvtile .medal { flex: none; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .35)); }
+.lvt { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.lvt b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lvt small { font-size: 12px; color: var(--ink-3); font-weight: 650; }
+.lvbar { display: block; height: 4px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.lvbar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.lv1 .lvbar i { background: #6d767e; } .lv2 .lvbar i { background: #c27a3e; } .lv3 .lvbar i { background: #cfd8e0; } .lv4 .lvbar i { background: #f1b722; } .lv5 .lvbar i { background: #7fd6ff; } .lv6 .lvbar i { background: linear-gradient(90deg, #ff3d7f, #ffd166); }
+.lvtile.isel { border-color: rgba(255, 61, 127, .6); box-shadow: 0 0 0 1px rgba(255, 209, 102, .25), 0 0 22px -4px rgba(255, 61, 127, .55); }
+.elitetag { position: absolute; top: -7px; right: 8px; font-size: 10px; font-weight: 900; letter-spacing: .12em; padding: 2px 7px; border-radius: 999px; color: #1a0526; background: linear-gradient(90deg, #ffd166, #ff3d7f); box-shadow: 0 0 12px rgba(255, 61, 127, .6); }
+.elitetag.big { position: static; font-size: 12px; padding: 3px 10px; }
+.medal.elite { filter: drop-shadow(0 0 8px rgba(255, 61, 127, .65)) !important; }
+@media (prefers-reduced-motion: no-preference) { .medal.elite { animation: eliteGlow 2.4s ease-in-out infinite; } @keyframes eliteGlow { 50% { filter: drop-shadow(0 0 14px rgba(255, 209, 102, .85)); } } }
+.lvhero { display: grid; justify-items: center; gap: 6px; padding: 16px 10px 14px; border-radius: 22px; background: var(--surface-2); border: 1px solid var(--glass-edge); }
+.lvhero b { font-size: 22px; font-weight: 850; }
+.lvladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.lvladder span { display: grid; justify-items: center; gap: 2px; opacity: .35; }
+.lvladder span.on { opacity: 1; }
+.lvladder span.cur small { color: var(--ink); font-weight: 800; }
+.lvladder small { font-size: 10.5px; color: var(--ink-3); }
+.lvnext { padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+.lvnext small { font-size: 11.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
+.lvnext p { margin: 3px 0 0; font-size: 14px; }
+.lvhow { font-size: 13px; color: var(--ink-2); }
+.lvhow summary { cursor: pointer; font-weight: 650; color: var(--ink-3); }
+.lvhow p { margin: 6px 0 0; line-height: 1.4; }
+.list .li .medal { flex: none; }
+
+/* Øvelsesbilder følger designet */
+.exthumb, .exart { background: radial-gradient(120% 120% at 30% 15%, color-mix(in srgb, var(--dk2) 80%, var(--accent) 20%) 0%, var(--surface-solid) 55%, var(--surface-deep) 100%) !important; }
+html[data-light] .exthumb img, html[data-light] .exframes img { filter: brightness(0) saturate(0); opacity: .78; }
+html[data-light] .exthumb, html[data-light] .exart { background: radial-gradient(120% 120% at 30% 15%, color-mix(in srgb, var(--accent) 14%, #fff) 0%, var(--surface-deep) 60%, var(--dk2) 100%) !important; }
+html[data-theme="mono"] .exthumb, html[data-theme="mono"] .exart { background: #111 !important; }
+html[data-shape="sharp"] .exthumb, html[data-shape="sharp"] .exart { border-radius: 8px; } html[data-shape="square"] .exthumb, html[data-shape="square"] .exart { border-radius: 2px; } html[data-shape="round"] .exthumb { border-radius: 50%; }
+
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797321786401';</script>
+<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797322699905';</script>
 <script>
 /* Coach-logoen: to aktivitetsringer som danner en «C», med en gnist der ringen slutter. Delt av app og innlogging. */
 window.COACH_LOGO_SVG = '<svg class="coachlogo" viewBox="0 0 64 64"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd8b0"/><stop offset=".55" stop-color="#f4a261"/><stop offset="1" stop-color="#e0782f"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#5fb2f5"/></linearGradient></defs>' +
@@ -2341,8 +2378,8 @@ window.COACH_LOGO_SVG = '<svg class="coachlogo" viewBox="0 0 64 64"><defs><linea
     ['Landmine press', 'landmine', 'bryst'],
     ['Svend press', 'plate press', 'bryst'],
     // Skuldre
-    ['*Overhead press', 'militærpress, skulderpress stang, ohp, military press, stående skulderpress', 'skuldre'],
-    ['*Seated dumbbell shoulder press', 'skulderpress manualer, shoulder press, db shoulder press', 'skuldre'],
+    ['*Overhead press', 'militærpress, skulderpress stang, ohp, military press, stående skulderpress, shoulder press, shoulder press stang, barbell shoulder press', 'skuldre'],
+    ['*Seated dumbbell shoulder press', 'skulderpress manualer, db shoulder press, dumbbell shoulder press', 'skuldre'],
     ['Arnold press', 'arnoldpress', 'skuldre'],
     ['Machine shoulder press', 'skulderpress maskin', 'skuldre'],
     ['Smith machine shoulder press', 'smith skulderpress', 'skuldre'],
@@ -2863,6 +2900,127 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     return out(plan, 'reps', 'Samme vekt, én rep mer.', '+1 rep', ['Samme vekt, én rep mer enn sist', 'Mål: ' + lo + '–' + need0 + ' reps', 'Ved ' + need0 + ' reps: +' + fmtStep + ' kg' + (need0 > hi ? ' (stort vekthopp)' : '')]);
   }
 
+  /* ---------- Muskelnivå 1–6 ----------
+   * Styrkenormer fra Strength Level (strengthlevel.com, millioner av registrerte løft, hentet desember 2026), estimert 1RM i kg
+   * for hele miljøet: [Beginner, Novice, Intermediate, Advanced, Elite] = sterkere enn 5 / 20 / 50 / 80 / 95 % av løfterne.
+   * Elite her (nivå 10) settes 20 % over deres «Elite» (≈ topp 1 %, på høyde med ExRx sitt «Elite: utøver i styrkeidrett»),
+   * så det skal være ekstremt vanskelig. Kroppsvekt: normene gjelder snittløfteren (ca. 82 kg menn / 66 kg kvinner) og skaleres
+   * med (kroppsvekt / snitt)^0,7, som stemmer med tabellene deres per kroppsvekt. Hantelnormer gjelder én manual. */
+  var STD = {
+    bench: { m: [47, 70, 98, 132, 169], f: [17, 31, 51, 74, 101], g: 'Bryst', n: 'Benkpress' },
+    incline_bench: { m: [43, 63, 86, 114, 144], f: [15, 27, 43, 63, 85], g: 'Bryst', n: 'Skråbenk' },
+    smith_bench: { m: [46, 69, 97, 130, 166], f: [17, 31, 52, 77, 106], g: 'Bryst', n: 'Smith benkpress' },
+    chest_press: { m: [32, 57, 90, 131, 177], f: [10, 21, 38, 59, 84], g: 'Bryst', n: 'Brystpress maskin' },
+    machine_fly: { m: [37, 58, 85, 118, 154], f: [13, 24, 40, 59, 80], g: 'Bryst', n: 'Flyes maskin' },
+    cable_fly: { m: [7, 18, 35, 57, 84], f: [3, 10, 20, 35, 53], g: 'Bryst', n: 'Kabelflyes' },
+    db_fly: { m: [6, 13, 24, 37, 52], f: [3, 7, 12, 19, 27], g: 'Bryst', n: 'Flyes manual' },
+    lat_pulldown: { m: [42, 60, 82, 107, 134], f: [23, 34, 47, 63, 80], g: 'Rygg', n: 'Nedtrekk' },
+    straight_pulldown: { m: [18, 32, 52, 77, 105], f: [11, 19, 31, 45, 60], g: 'Rygg', n: 'Nedtrekk strake armer' },
+    cable_row: { m: [41, 60, 84, 112, 142], f: [22, 33, 48, 65, 84], g: 'Rygg', n: 'Sittende roing' },
+    bent_row: { m: [43, 62, 87, 116, 147], f: [18, 30, 44, 62, 82], g: 'Rygg', n: 'Roing stang' },
+    t_bar: { m: [37, 59, 89, 124, 164], f: [16, 30, 47, 70, 95], g: 'Rygg', n: 'T-bar roing' },
+    db_row: { m: [10, 20, 34, 51, 71], f: [6, 12, 20, 30, 42], g: 'Rygg', n: 'Roing manual' },
+    deadlift: { m: [78, 112, 152, 200, 250], f: [38, 60, 87, 120, 157], g: 'Rygg', n: 'Markløft' },
+    ohp: { m: [29, 44, 62, 84, 107], f: [13, 21, 33, 46, 61], g: 'Skuldre', n: 'Skulderpress stang' },
+    db_shoulder: { m: [13, 21, 30, 42, 55], f: [6, 10, 15, 21, 28], g: 'Skuldre', n: 'Skulderpress manual' },
+    machine_shoulder: { m: [25, 45, 73, 108, 148], f: [8, 18, 31, 49, 70], g: 'Skuldre', n: 'Skulderpress maskin' },
+    db_lat: { m: [4, 9, 16, 24, 34], f: [3, 6, 9, 13, 18], g: 'Skuldre', n: 'Sidehev manual' },
+    cable_lat: { m: [3, 8, 15, 26, 39], f: [2, 5, 10, 15, 22], g: 'Skuldre', n: 'Sidehev kabel' },
+    machine_lat: { m: [22, 37, 58, 84, 113], f: [9, 17, 28, 42, 58], g: 'Skuldre', n: 'Sidehev maskin' },
+    rear_fly: { m: [4, 13, 28, 49, 75], f: [3, 7, 14, 23, 34], g: 'Bakre skulder', n: 'Omvendt flyes' },
+    bb_curl: { m: [19, 30, 45, 62, 82], f: [8, 15, 24, 36, 50], g: 'Biceps', n: 'Curl stang' },
+    db_curl: { m: [7, 13, 21, 31, 42], f: [4, 7, 12, 18, 25], g: 'Biceps', n: 'Curl manual' },
+    hammer: { m: [9, 15, 23, 32, 43], f: [5, 8, 12, 18, 23], g: 'Biceps', n: 'Hammercurl' },
+    pushdown: { m: [19, 34, 54, 79, 107], f: [10, 18, 30, 45, 62], g: 'Triceps', n: 'Triceps pushdown' },
+    lying_ext: { m: [17, 28, 42, 59, 78], f: [7, 13, 21, 31, 42], g: 'Triceps', n: 'Liggende triceps' },
+    squat: { m: [64, 93, 130, 173, 219], f: [30, 48, 73, 103, 136], g: 'Forside lår', n: 'Knebøy' },
+    smith_squat: { m: [48, 79, 120, 170, 225], f: [22, 41, 66, 98, 134], g: 'Forside lår', n: 'Smith knebøy' },
+    leg_press: { m: [96, 153, 227, 316, 414], f: [52, 94, 151, 222, 302], g: 'Forside lår', n: 'Beinpress' },
+    hack_squat: { m: [59, 98, 152, 217, 289], f: [26, 53, 92, 142, 200], g: 'Forside lår', n: 'Hack squat' },
+    leg_ext: { m: [43, 68, 99, 137, 179], f: [23, 39, 61, 88, 119], g: 'Forside lår', n: 'Beinspark' },
+    lying_curl: { m: [26, 43, 63, 89, 116], f: [15, 25, 37, 53, 70], g: 'Bakside lår og sete', n: 'Liggende lårcurl' },
+    seated_curl: { m: [35, 55, 80, 110, 143], f: [20, 32, 49, 69, 92], g: 'Bakside lår og sete', n: 'Sittende lårcurl' },
+    rdl: { m: [58, 87, 122, 164, 210], f: [31, 48, 68, 93, 120], g: 'Bakside lår og sete', n: 'Rumensk markløft' },
+    hip_thrust: { m: [45, 85, 140, 208, 286], f: [35, 64, 102, 149, 203], g: 'Bakside lår og sete', n: 'Hip thrust' },
+    calf: { m: [43, 82, 137, 205, 283], f: [22, 49, 88, 140, 200], g: 'Legger', n: 'Tåhev maskin' },
+    cable_crunch: { m: [23, 41, 65, 95, 128], f: [12, 30, 57, 94, 138], g: 'Mage', n: 'Kabelcrunch' }
+  };
+  var LEVEL_GROUPS = ['Bryst', 'Rygg', 'Skuldre', 'Bakre skulder', 'Biceps', 'Triceps', 'Forside lår', 'Bakside lår og sete', 'Legger', 'Mage'];
+  /* Hvilken norm en øvelse hører til. Ser på navnet du har skrevet først (sier det «manual» eller ikke), så øvelsesbanken. */
+  function stdKeyFor(raw, lib) {
+    var n = String(raw || '').toLowerCase(), t = n + ' ' + String(lib || '').toLowerCase(), has = function (re) { return re.test(n) || re.test(t); };
+    var db = /dumb|manual|hantel|\bdb\b/.test(n), cab = /cab|kabel/.test(n), mach = /maskin|machine/.test(n);
+    if (/rear|reverse fly|bakre|omvendt|face pull/.test(t)) return /face pull/.test(t) ? null : 'rear_fly';
+    if (/smith/.test(n) && /incline|skrå/.test(n)) return 'incline_bench';
+    if (/smith/.test(n) && /squat|knebøy/.test(n)) return 'smith_squat';
+    if (/smith/.test(n) && /bench|benk|press/.test(n)) return 'smith_bench';
+    if (/close|smal/.test(n) && /bench|benk/.test(n)) return null;
+    if (/bench|benk/.test(n) && !db) return /incline|skrå/.test(n) ? 'incline_bench' : /decline/.test(n) ? 'bench' : 'bench';
+    if (/chest press|brystpress/.test(t) && !db) return 'chest_press';
+    if (/pec deck|butterfly|machine fly|flyes maskin/.test(t)) return 'machine_fly';
+    if (/fly|flye/.test(t) && !/pullover/.test(t)) return db && !cab ? 'db_fly' : 'cable_fly';
+    if (/straight|strak/.test(t) && /pulldown|nedtrekk/.test(t)) return 'straight_pulldown';
+    if (/pulldown|nedtrekk/.test(t)) return 'lat_pulldown';
+    if (/t-bar|t bar/.test(t)) return 't_bar';
+    if (/row|roing/.test(t) && !/upright|stående roing/.test(t)) return db || /enarms|one arm/.test(t) ? 'db_row' : /barbell|stang|bent over|pendlay|foroverbøyd/.test(n) ? 'bent_row' : 'cable_row';
+    if (/romanian|rumensk|rdl|stiff/.test(t)) return 'rdl';
+    if (/deadlift|markløft/.test(t) && !/single|trap|rack/.test(t)) return 'deadlift';
+    if (/hack/.test(t)) return 'hack_squat';
+    if (/calf|tåhev|legger/.test(t)) return 'calf';
+    if (/leg press|beinpress/.test(t)) return 'leg_press';
+    if (/squat|knebøy/.test(t) && !/goblet|split|sissy|bulgar|pendulum|belt/.test(t)) return 'squat';
+    if (/leg ext|beinspark|knestrekk/.test(t)) return 'leg_ext';
+    if (/seated leg curl|sittende lårcurl/.test(t)) return 'seated_curl';
+    if (/leg curl|lårcurl/.test(t) && !/nordic/.test(t)) return 'lying_curl';
+    if (/hip thrust/.test(t)) return 'hip_thrust';
+    if (/lateral|side delt|sidehev|y-raise/.test(t)) return cab ? 'cable_lat' : mach ? 'machine_lat' : 'db_lat';
+    if (/shoulder press|skulderpress|overhead press|military|ohp|arnold/.test(t)) return db || /arnold/.test(n) ? 'db_shoulder' : mach ? 'machine_shoulder' : 'ohp';
+    if (/hammer/.test(t)) return 'hammer';
+    if (/curl/.test(t) && !/leg|wrist|reverse|nordic/.test(t)) return /barbell|stang|ez/.test(n) ? 'bb_curl' : cab || /bayesian|spider|preacher|machine/.test(t) ? null : 'db_curl';
+    if (/pushdown|push down|press ned/.test(t)) return 'pushdown';
+    if (/skull|lying tricep|liggende tricep|french/.test(t)) return 'lying_ext';
+    if (/cable crunch|kabelcrunch/.test(t)) return 'cable_crunch';
+    return null;
+  }
+  /* 6 nivåer, som de vanlige styrkenormene (5 trinn hos Strength Level og ExRx) pluss ett ekstremt Elite-trinn:
+   * Jern < Novice (svakere enn 80 %), Bronse ≥ Novice (topp 80 %), Sølv ≥ Intermediate (topp 50 %), Gull ≥ Advanced (topp 20 %),
+   * Diamant ≥ deres Elite (topp 5 %), Elite ≥ 120 % av deres Elite (ca. topp 1 %, nivå som utøvere i styrkeidrett). */
+  var LEVEL_NAMES = ['', 'Jern', 'Bronse', 'Sølv', 'Gull', 'Diamant', 'Elite'];
+  var LEVEL_MAX = 6;
+  function levelThreshold(std, lvl) { return [0, 0, std[1], std[2], std[3], std[4], std[4] * 1.2][lvl]; }
+  function strengthScore(e1, std) {
+    if (e1 < std[1]) return 1 + Math.max(0, e1 / std[1]) * 0.999;
+    for (var k = 2; k < LEVEL_MAX; k++) { var a = levelThreshold(std, k), b = levelThreshold(std, k + 1); if (e1 < b) return k + (e1 - a) / (b - a); }
+    return LEVEL_MAX;
+  }
+  /* Treningsmengde: snitt harde sett per uke for muskelen (10–20 per uke er et godt nivå for vekst). */
+  function volScore(s) { return s <= 0 ? 1 : s < 3 ? 2 : s < 6 ? 3 : s < 10 ? 4 : s < 15 ? 5 : 6; }
+  /* lifts: [{ name, key, e1rm }], setsPerWeek: { gruppe: snitt harde sett per uke siste 8 uker }, bw, sex ('mann'/'kvinne') */
+  function muscleLevels(lifts, setsPerWeek, bw, sex) {
+    var fem = sex === 'kvinne', ref = fem ? 66 : 82, f = Math.pow((num(bw) || ref) / ref, 0.7);
+    setsPerWeek = setsPerWeek || {};
+    return LEVEL_GROUPS.map(function (g) {
+      var rows = (lifts || []).filter(function (l) { return l.key && STD[l.key] && STD[l.key].g === g && l.e1rm > 0; }).map(function (l) {
+        var st = (fem ? STD[l.key].f : STD[l.key].m).map(function (x) { return x * f; });
+        return { name: l.name, key: l.key, e1rm: l.e1rm, std: st, s: strengthScore(l.e1rm, st) };
+      }).sort(function (a, b) { return b.s - a.s; });
+      var best = rows[0] || null, S = best ? best.s : null, spw = setsPerWeek[g] || 0, V = volScore(spw);
+      /* Styrken bestemmer nivået; treningsmengden (sett per uke) flytter skåren litt opp eller ned (±0,4). */
+      var C = S === null ? Math.min(3, V) : S + (V - 3.5) * 0.15, lvl = Math.max(1, Math.min(LEVEL_MAX, Math.floor(C + 1e-9)));
+      var eliteBlocked = false;
+      if (lvl >= LEVEL_MAX && (S === null || S < LEVEL_MAX)) lvl = LEVEL_MAX - 1;
+      if (S !== null && S >= LEVEL_MAX) { if (V >= 4) lvl = LEVEL_MAX; else { lvl = LEVEL_MAX - 1; eliteBlocked = true; } }
+      if (S !== null && lvl > Math.floor(S) + 1) lvl = Math.floor(S) + 1;
+      var next = null;
+      if (best && lvl < LEVEL_MAX && !eliteBlocked) {
+        var target = Math.min(LEVEL_MAX, lvl + 1), kg = levelThreshold(best.std, target);
+        next = { level: target, name: best.name, kg: Math.round(kg * 2) / 2, now: Math.round(best.e1rm * 2) / 2 };
+      }
+      return { group: g, level: lvl, name: LEVEL_NAMES[lvl], score: Math.round(C * 100) / 100, strength: S === null ? null : Math.round(S * 100) / 100,
+        volume: Math.round(V * 10) / 10, setsPerWeek: Math.round(spw * 10) / 10, lifts: rows, elite: lvl === LEVEL_MAX, eliteBlocked: eliteBlocked, next: next, progress: Math.max(0, Math.min(1, C - Math.floor(C))) };
+    });
+  }
+
   /* ---------- Måltidsforslag ----------
    * Fra det du har (f.eks. kyllingfilet, potet, brokkoli) og et mål for måltidet (kcal og protein):
    * grønnsaker får en vanlig porsjon, fettkilder litt, proteinkilden nok til proteinmålet og karbokilden resten av kaloriene.
@@ -3309,7 +3467,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
 
   var api = {
     NUTRIENTS: NUTRIENTS, CORE: CORE, LABELS: LABELS,
-    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, rateDay: rateDay, rateSession: rateSession, recommendSets: recommendSets, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
+    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, rateDay: rateDay, rateSession: rateSession, recommendSets: recommendSets, muscleLevels: muscleLevels, stdKeyFor: stdKeyFor, LEVEL_NAMES: LEVEL_NAMES, LEVEL_GROUPS: LEVEL_GROUPS, LEVEL_MAX: LEVEL_MAX, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
     round: round, display: display, applyMods: applyMods, calcRecipe: calcRecipe, recipeFraction: recipeFraction,
     validateProduct: validateProduct, energyFromMacros: energyFromMacros, perServingTo100: perServingTo100,
     mifflin: mifflin, weightTrend: weightTrend, adaptiveTdee: adaptiveTdee, rollingAvg: rollingAvg,
@@ -9083,11 +9241,85 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       };
     });
   }
+  /* ---------- Muskelnivåer (Jern → Elite) ---------- */
+  var LIB_GROUP = { bryst: 'Bryst', rygg: 'Rygg', trapes: 'Rygg', skuldre: 'Skuldre', biceps: 'Biceps', triceps: 'Triceps', forside: 'Forside lår', bakside: 'Bakside lår og sete', legger: 'Legger', mage: 'Mage' };
+  var LB_STEP = 2.268;
+  function lbLike(w) { if (!w || w < 4) return false; var k = w / LB_STEP; return Math.abs(k - Math.round(k)) < 0.03 && Math.abs(w / 2.5 - Math.round(w / 2.5)) > 0.02 && Math.abs(w - Math.round(w)) > 0.05; }
+  function isLbStack(ws) { ws = ws.filter(function (w) { return w > 0; }); if (ws.length < 2) return false; return ws.every(function (w) { var k = w / LB_STEP; return Math.abs(k - Math.round(k)) < 0.04; }) && !ws.every(function (w) { return Math.abs(w / 2.5 - Math.round(w / 2.5)) < 0.01; }); }
+  function muscleLevelsNow() {
+    var ws = doneWorkouts(), now = new Date(today() + 'T12:00:00'), d180 = new Date(now - 180 * 864e5).toISOString().slice(0, 10), d56 = new Date(now - 56 * 864e5).toISOString().slice(0, 10);
+    var best = {}, sets = {}, first = ws.length ? ws[ws.length - 1].date : today();
+    ws.forEach(function (w) {
+      (w.exercises || []).forEach(function (e) {
+        var lx = libFor(e.name), work = (e.sets || []).filter(function (x) { return E.num(x.reps) > 0; });
+        if (!work.length) return;
+        var key = E.stdKeyFor(e.name, lx ? lx.name : '');
+        /* Vekter som 9,1 / 13,6 / 18,1 kg er pund omregnet til kg, altså kabel eller maskin, ikke manualer. */
+        if ((key === 'db_lat' || key === 'db_fly') && work.some(function (x) { return lbLike(E.num(x.weightKg)); })) key = key === 'db_lat' ? 'cable_lat' : 'cable_fly';
+        var g = key ? null : null;
+        if (w.date >= d56) {
+          var grp = lx && /rear delt|reverse pec|face pull/i.test(lx.name) ? 'Bakre skulder' : lx ? LIB_GROUP[lx.group] : null;
+          if (grp) sets[grp] = (sets[grp] || 0) + work.length;
+        }
+        if (!key || w.date < d180 || bwFactor(e.name) !== null) return;
+        work.forEach(function (x) {
+          var wt = E.num(x.weightKg), r = E.num(x.reps); if (!wt || !r || r > 15) return;
+          var e1 = r === 1 ? wt : wt * (1 + r / 30), k = exKey(e.name);
+          if (!best[k] || e1 > best[k].e1rm) best[k] = { name: e.name, key: key, e1rm: e1, date: w.date, set: x };
+        });
+      });
+    });
+    var weeks = Math.max(1, Math.min(8, (now - new Date(first + 'T12:00:00')) / (7 * 864e5)));
+    Object.keys(sets).forEach(function (g) { sets[g] = sets[g] / weeks; });
+    var p = S.profile || {};
+    return E.muscleLevels(Object.keys(best).map(function (k) { return best[k]; }), sets, bodyKg() || p.weightKg || 80, p.sex || 'mann');
+  }
+  var MEDAL = {
+    1: ['#24282c', '#4f575e', '#858e96'], 2: ['#6b3a17', '#c27a3e', '#f3c08a'], 3: ['#6f7a85', '#cfd8e0', '#ffffff'],
+    4: ['#8a5a00', '#f1b722', '#fff0a8'], 5: ['#1d5fb8', '#7fd6ff', '#f2fdff'], 6: ['#4b0f8a', '#ff3d7f', '#ffd166']
+  };
+  function medalSvg(lvl, size) {
+    var c = MEDAL[lvl] || MEDAL[1], id = 'md' + lvl + Math.random().toString(36).slice(2, 6), elite = lvl === 6;
+    var star = '<path d="M32 21.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L32 36.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="' + c[2] + '" stroke="' + c[0] + '" stroke-width="1"/>';
+    return '<svg class="medal' + (elite ? ' elite' : '') + '" viewBox="0 0 64 72" width="' + (size || 44) + '" aria-hidden="true"><defs>' +
+      '<radialGradient id="' + id + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="' + c[2] + '"/><stop offset=".45" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[0] + '"/></radialGradient>' +
+      '<linearGradient id="' + id + 'r" x1="0" x2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient></defs>' +
+      '<path d="M20 2h10l6 18h-10z" fill="url(#' + id + 'r)" opacity=".9"/><path d="M44 2H34l-6 18h10z" fill="url(#' + id + 'r)"/>' +
+      (elite ? '<g fill="' + c[2] + '"><path d="M10 30l5-9 3 8zM54 30l-5-9-3 8z" opacity=".9"/></g>' : '') +
+      '<circle cx="32" cy="44" r="22" fill="url(#' + id + ')" stroke="' + c[0] + '" stroke-width="1.5"/>' +
+      '<circle cx="32" cy="44" r="16.5" fill="none" stroke="' + c[2] + '" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="' + (elite ? '2 2.2' : '0') + '"/>' +
+      (elite ? '<g transform="translate(0 13)">' + star + '</g>' : '<text x="32" y="50.5" text-anchor="middle" font-size="17" font-weight="900" fill="' + c[0] + '" font-family="system-ui,-apple-system,sans-serif">' + lvl + '</text>') +
+      '</svg>';
+  }
+  function levelsCardHtml() {
+    var L = muscleLevelsNow();
+    return '<div class="section lvsec"><h3>Muskelnivå</h3><div class="lvgrid">' + L.map(function (g) {
+      return '<button type="button" class="lvtile lv' + g.level + (g.elite ? ' isel' : '') + '" data-lvl="' + esc(g.group) + '">' + medalSvg(g.level, 40) +
+        '<span class="lvt"><b>' + esc(g.group) + '</b><small>' + esc(g.name) + (g.elite ? '' : '') + '</small><i class="lvbar"><i style="width:' + Math.round((g.level >= 6 ? 1 : g.progress) * 100) + '%"></i></i></span>' +
+        (g.elite ? '<span class="elitetag">ELITE</span>' : '') + '</button>';
+    }).join('') + '</div></div>';
+  }
+  function openMuscleLevel(group) {
+    var g = muscleLevelsNow().find(function (x) { return x.group === group; }); if (!g) return;
+    openSheet(group, function (body) {
+      var ladder = '<div class="lvladder">' + [1, 2, 3, 4, 5, 6].map(function (k) { return '<span class="' + (k <= g.level ? 'on' : '') + (k === g.level ? ' cur' : '') + '">' + medalSvg(k, 30) + '<small>' + E.LEVEL_NAMES[k] + '</small></span>'; }).join('') + '</div>';
+      var nxt = g.eliteBlocked ? 'Styrken er på Elite-nivå. Tren muskelen jevnt, minst 6 harde sett i uka, så får du Elite.' :
+        g.next ? E.LEVEL_NAMES[g.next.level] + ' ved ' + fmt(g.next.kg, 1) + ' kg estimert 1RM på ' + g.next.name + ' (nå ' + fmt(g.next.now, 1) + ' kg).' : '';
+      body.innerHTML = '<div class="stack"><div class="lvhero lv' + g.level + (g.elite ? ' isel' : '') + '">' + medalSvg(g.level, 84) + '<b>' + esc(g.name) + '</b>' + (g.elite ? '<span class="elitetag big">ELITE</span>' : '') + '</div>' + ladder +
+        (nxt ? '<div class="lvnext"><small>Neste nivå</small><p>' + esc(nxt) + '</p></div>' : '') +
+        (g.lifts.length ? '<div class="list">' + g.lifts.map(function (l) { var lv = Math.min(6, Math.floor(l.s)); return '<div class="li">' + medalSvg(lv, 26) + '<div class="grow"><div class="t1">' + esc(l.name) + '</div><div class="t2">Est. 1RM ' + fmt(l.e1rm, 1) + ' kg · ' + E.LEVEL_NAMES[lv] + '</div></div></div>'; }).join('') + '</div>' :
+          '<p class="small muted" style="margin:0 2px">Ingen øvelse med styrkenorm for denne muskelen ennå.</p>') +
+        '<div class="lgtot"><div><span>Styrke</span><b>' + (g.strength === null ? '–' : fmt(g.strength, 1)) + '<small> / 6</small></b></div><div><span>Sett per uke</span><b>' + fmt(g.setsPerWeek, 1) + '</b></div></div>' +
+        '<details class="lvhow"><summary>Slik regnes nivået</summary><p>Beste estimerte 1RM siste 6 måneder sammenlignes med styrkenormer fra Strength Level (millioner av løft), justert for kroppsvekt og kjønn. Hvor mye du har trent muskelen siste 8 uker (sett per uke) flytter nivået litt opp eller ned, og Elite krever jevn trening.</p>' +
+        '<p>Bronse: sterkere enn 20 % av løfterne. Sølv: 50 %. Gull: 80 %. Diamant: 95 %. Elite: 20 % over Diamant, omtrent topp 1 %, på nivå med utøvere i styrkeidrett.</p></details></div>';
+    });
+  }
   function renderProgress() {
     var v = $('#v-fremgang');
     var per = S.trPeriod || 'uke', rr = periodRange(per, 0), curS = strengthSessions(per === 'alt' ? null : rr);
     var html = '<div class="section"><h2 class="vh">Fremgang</h2></div>' +
       '<div class="section pgtop"><h3>Musklene dine</h3>' + periodSeg(per) + muscleSectionHtml(curS, { title: false }) + '</div>' +
+      levelsCardHtml() +
       weightCard() + weekSummary() +
       '<div class="section pgstats"><h3>Trening: historikk og tall</h3><div class="small faint" style="margin:-6px 2px 10px">For perioden du har valgt øverst.</div>' + trainingStatsHtml({ noMuscles: true, noPeriod: true }) + '</div>' +
       goalsCard() + waistCard() + weeksList();
@@ -9097,6 +9329,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     v.querySelectorAll('[data-calc]').forEach(function (b) { b.onclick = openCalculator; });
     bindStats(v, renderProgress);
     v.querySelectorAll('[data-wr]').forEach(function (b) { b.onclick = function () { S.wRange = +b.dataset.wr; renderProgress(); }; });
+    v.querySelectorAll('[data-lvl]').forEach(function (b) { b.onclick = function () { openMuscleLevel(b.dataset.lvl); }; });
     var aw = $('#pg_addw'); if (aw) aw.onclick = openWeightSheet;
   }
 

@@ -601,3 +601,15 @@ test('recommendSets: dobbel progresjon, vektøkning ved toppen av området og le
   assert.equal(conv.kind, 'convert'); assert.ok(conv.reps[0] >= 8 && conv.weight < 90);
   assert.equal(E.recommendSets([], {}), null);
 });
+
+test('muscleLevels: 6 nivåer, Elite krever 120 % av Strength Levels «Elite» og jevn trening', () => {
+  const L = E.muscleLevels([{ name: 'Lat pulldown', key: 'lat_pulldown', e1rm: 112 }, { name: 'Benk', key: 'bench', e1rm: 230 }], { Rygg: 5, Bryst: 8 }, 82, 'mann');
+  const rygg = L.find(g => g.group === 'Rygg'), bryst = L.find(g => g.group === 'Bryst');
+  assert.equal(rygg.name, 'Gull'); assert.ok(rygg.next && rygg.next.kg > 112);
+  assert.equal(bryst.level, 6); assert.ok(bryst.elite);
+  const lite = E.muscleLevels([{ name: 'Benk', key: 'bench', e1rm: 230 }], { Bryst: 1 }, 82, 'mann').find(g => g.group === 'Bryst');
+  assert.equal(lite.level, 5); assert.ok(lite.eliteBlocked);
+  assert.equal(E.stdKeyFor('Shoulder press', 'Overhead press'), 'ohp');
+  assert.equal(E.stdKeyFor('Skulderpress maskin', 'Machine shoulder press'), 'machine_shoulder');
+  assert.equal(E.stdKeyFor('Seated dumbbell shoulder press', ''), 'db_shoulder');
+});

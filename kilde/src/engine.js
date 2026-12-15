@@ -326,6 +326,127 @@
     return out(plan, 'reps', 'Samme vekt, én rep mer.', '+1 rep', ['Samme vekt, én rep mer enn sist', 'Mål: ' + lo + '–' + need0 + ' reps', 'Ved ' + need0 + ' reps: +' + fmtStep + ' kg' + (need0 > hi ? ' (stort vekthopp)' : '')]);
   }
 
+  /* ---------- Muskelnivå 1–6 ----------
+   * Styrkenormer fra Strength Level (strengthlevel.com, millioner av registrerte løft, hentet desember 2026), estimert 1RM i kg
+   * for hele miljøet: [Beginner, Novice, Intermediate, Advanced, Elite] = sterkere enn 5 / 20 / 50 / 80 / 95 % av løfterne.
+   * Elite her (nivå 10) settes 20 % over deres «Elite» (≈ topp 1 %, på høyde med ExRx sitt «Elite: utøver i styrkeidrett»),
+   * så det skal være ekstremt vanskelig. Kroppsvekt: normene gjelder snittløfteren (ca. 82 kg menn / 66 kg kvinner) og skaleres
+   * med (kroppsvekt / snitt)^0,7, som stemmer med tabellene deres per kroppsvekt. Hantelnormer gjelder én manual. */
+  var STD = {
+    bench: { m: [47, 70, 98, 132, 169], f: [17, 31, 51, 74, 101], g: 'Bryst', n: 'Benkpress' },
+    incline_bench: { m: [43, 63, 86, 114, 144], f: [15, 27, 43, 63, 85], g: 'Bryst', n: 'Skråbenk' },
+    smith_bench: { m: [46, 69, 97, 130, 166], f: [17, 31, 52, 77, 106], g: 'Bryst', n: 'Smith benkpress' },
+    chest_press: { m: [32, 57, 90, 131, 177], f: [10, 21, 38, 59, 84], g: 'Bryst', n: 'Brystpress maskin' },
+    machine_fly: { m: [37, 58, 85, 118, 154], f: [13, 24, 40, 59, 80], g: 'Bryst', n: 'Flyes maskin' },
+    cable_fly: { m: [7, 18, 35, 57, 84], f: [3, 10, 20, 35, 53], g: 'Bryst', n: 'Kabelflyes' },
+    db_fly: { m: [6, 13, 24, 37, 52], f: [3, 7, 12, 19, 27], g: 'Bryst', n: 'Flyes manual' },
+    lat_pulldown: { m: [42, 60, 82, 107, 134], f: [23, 34, 47, 63, 80], g: 'Rygg', n: 'Nedtrekk' },
+    straight_pulldown: { m: [18, 32, 52, 77, 105], f: [11, 19, 31, 45, 60], g: 'Rygg', n: 'Nedtrekk strake armer' },
+    cable_row: { m: [41, 60, 84, 112, 142], f: [22, 33, 48, 65, 84], g: 'Rygg', n: 'Sittende roing' },
+    bent_row: { m: [43, 62, 87, 116, 147], f: [18, 30, 44, 62, 82], g: 'Rygg', n: 'Roing stang' },
+    t_bar: { m: [37, 59, 89, 124, 164], f: [16, 30, 47, 70, 95], g: 'Rygg', n: 'T-bar roing' },
+    db_row: { m: [10, 20, 34, 51, 71], f: [6, 12, 20, 30, 42], g: 'Rygg', n: 'Roing manual' },
+    deadlift: { m: [78, 112, 152, 200, 250], f: [38, 60, 87, 120, 157], g: 'Rygg', n: 'Markløft' },
+    ohp: { m: [29, 44, 62, 84, 107], f: [13, 21, 33, 46, 61], g: 'Skuldre', n: 'Skulderpress stang' },
+    db_shoulder: { m: [13, 21, 30, 42, 55], f: [6, 10, 15, 21, 28], g: 'Skuldre', n: 'Skulderpress manual' },
+    machine_shoulder: { m: [25, 45, 73, 108, 148], f: [8, 18, 31, 49, 70], g: 'Skuldre', n: 'Skulderpress maskin' },
+    db_lat: { m: [4, 9, 16, 24, 34], f: [3, 6, 9, 13, 18], g: 'Skuldre', n: 'Sidehev manual' },
+    cable_lat: { m: [3, 8, 15, 26, 39], f: [2, 5, 10, 15, 22], g: 'Skuldre', n: 'Sidehev kabel' },
+    machine_lat: { m: [22, 37, 58, 84, 113], f: [9, 17, 28, 42, 58], g: 'Skuldre', n: 'Sidehev maskin' },
+    rear_fly: { m: [4, 13, 28, 49, 75], f: [3, 7, 14, 23, 34], g: 'Bakre skulder', n: 'Omvendt flyes' },
+    bb_curl: { m: [19, 30, 45, 62, 82], f: [8, 15, 24, 36, 50], g: 'Biceps', n: 'Curl stang' },
+    db_curl: { m: [7, 13, 21, 31, 42], f: [4, 7, 12, 18, 25], g: 'Biceps', n: 'Curl manual' },
+    hammer: { m: [9, 15, 23, 32, 43], f: [5, 8, 12, 18, 23], g: 'Biceps', n: 'Hammercurl' },
+    pushdown: { m: [19, 34, 54, 79, 107], f: [10, 18, 30, 45, 62], g: 'Triceps', n: 'Triceps pushdown' },
+    lying_ext: { m: [17, 28, 42, 59, 78], f: [7, 13, 21, 31, 42], g: 'Triceps', n: 'Liggende triceps' },
+    squat: { m: [64, 93, 130, 173, 219], f: [30, 48, 73, 103, 136], g: 'Forside lår', n: 'Knebøy' },
+    smith_squat: { m: [48, 79, 120, 170, 225], f: [22, 41, 66, 98, 134], g: 'Forside lår', n: 'Smith knebøy' },
+    leg_press: { m: [96, 153, 227, 316, 414], f: [52, 94, 151, 222, 302], g: 'Forside lår', n: 'Beinpress' },
+    hack_squat: { m: [59, 98, 152, 217, 289], f: [26, 53, 92, 142, 200], g: 'Forside lår', n: 'Hack squat' },
+    leg_ext: { m: [43, 68, 99, 137, 179], f: [23, 39, 61, 88, 119], g: 'Forside lår', n: 'Beinspark' },
+    lying_curl: { m: [26, 43, 63, 89, 116], f: [15, 25, 37, 53, 70], g: 'Bakside lår og sete', n: 'Liggende lårcurl' },
+    seated_curl: { m: [35, 55, 80, 110, 143], f: [20, 32, 49, 69, 92], g: 'Bakside lår og sete', n: 'Sittende lårcurl' },
+    rdl: { m: [58, 87, 122, 164, 210], f: [31, 48, 68, 93, 120], g: 'Bakside lår og sete', n: 'Rumensk markløft' },
+    hip_thrust: { m: [45, 85, 140, 208, 286], f: [35, 64, 102, 149, 203], g: 'Bakside lår og sete', n: 'Hip thrust' },
+    calf: { m: [43, 82, 137, 205, 283], f: [22, 49, 88, 140, 200], g: 'Legger', n: 'Tåhev maskin' },
+    cable_crunch: { m: [23, 41, 65, 95, 128], f: [12, 30, 57, 94, 138], g: 'Mage', n: 'Kabelcrunch' }
+  };
+  var LEVEL_GROUPS = ['Bryst', 'Rygg', 'Skuldre', 'Bakre skulder', 'Biceps', 'Triceps', 'Forside lår', 'Bakside lår og sete', 'Legger', 'Mage'];
+  /* Hvilken norm en øvelse hører til. Ser på navnet du har skrevet først (sier det «manual» eller ikke), så øvelsesbanken. */
+  function stdKeyFor(raw, lib) {
+    var n = String(raw || '').toLowerCase(), t = n + ' ' + String(lib || '').toLowerCase(), has = function (re) { return re.test(n) || re.test(t); };
+    var db = /dumb|manual|hantel|\bdb\b/.test(n), cab = /cab|kabel/.test(n), mach = /maskin|machine/.test(n);
+    if (/rear|reverse fly|bakre|omvendt|face pull/.test(t)) return /face pull/.test(t) ? null : 'rear_fly';
+    if (/smith/.test(n) && /incline|skrå/.test(n)) return 'incline_bench';
+    if (/smith/.test(n) && /squat|knebøy/.test(n)) return 'smith_squat';
+    if (/smith/.test(n) && /bench|benk|press/.test(n)) return 'smith_bench';
+    if (/close|smal/.test(n) && /bench|benk/.test(n)) return null;
+    if (/bench|benk/.test(n) && !db) return /incline|skrå/.test(n) ? 'incline_bench' : /decline/.test(n) ? 'bench' : 'bench';
+    if (/chest press|brystpress/.test(t) && !db) return 'chest_press';
+    if (/pec deck|butterfly|machine fly|flyes maskin/.test(t)) return 'machine_fly';
+    if (/fly|flye/.test(t) && !/pullover/.test(t)) return db && !cab ? 'db_fly' : 'cable_fly';
+    if (/straight|strak/.test(t) && /pulldown|nedtrekk/.test(t)) return 'straight_pulldown';
+    if (/pulldown|nedtrekk/.test(t)) return 'lat_pulldown';
+    if (/t-bar|t bar/.test(t)) return 't_bar';
+    if (/row|roing/.test(t) && !/upright|stående roing/.test(t)) return db || /enarms|one arm/.test(t) ? 'db_row' : /barbell|stang|bent over|pendlay|foroverbøyd/.test(n) ? 'bent_row' : 'cable_row';
+    if (/romanian|rumensk|rdl|stiff/.test(t)) return 'rdl';
+    if (/deadlift|markløft/.test(t) && !/single|trap|rack/.test(t)) return 'deadlift';
+    if (/hack/.test(t)) return 'hack_squat';
+    if (/calf|tåhev|legger/.test(t)) return 'calf';
+    if (/leg press|beinpress/.test(t)) return 'leg_press';
+    if (/squat|knebøy/.test(t) && !/goblet|split|sissy|bulgar|pendulum|belt/.test(t)) return 'squat';
+    if (/leg ext|beinspark|knestrekk/.test(t)) return 'leg_ext';
+    if (/seated leg curl|sittende lårcurl/.test(t)) return 'seated_curl';
+    if (/leg curl|lårcurl/.test(t) && !/nordic/.test(t)) return 'lying_curl';
+    if (/hip thrust/.test(t)) return 'hip_thrust';
+    if (/lateral|side delt|sidehev|y-raise/.test(t)) return cab ? 'cable_lat' : mach ? 'machine_lat' : 'db_lat';
+    if (/shoulder press|skulderpress|overhead press|military|ohp|arnold/.test(t)) return db || /arnold/.test(n) ? 'db_shoulder' : mach ? 'machine_shoulder' : 'ohp';
+    if (/hammer/.test(t)) return 'hammer';
+    if (/curl/.test(t) && !/leg|wrist|reverse|nordic/.test(t)) return /barbell|stang|ez/.test(n) ? 'bb_curl' : cab || /bayesian|spider|preacher|machine/.test(t) ? null : 'db_curl';
+    if (/pushdown|push down|press ned/.test(t)) return 'pushdown';
+    if (/skull|lying tricep|liggende tricep|french/.test(t)) return 'lying_ext';
+    if (/cable crunch|kabelcrunch/.test(t)) return 'cable_crunch';
+    return null;
+  }
+  /* 6 nivåer, som de vanlige styrkenormene (5 trinn hos Strength Level og ExRx) pluss ett ekstremt Elite-trinn:
+   * Jern < Novice (svakere enn 80 %), Bronse ≥ Novice (topp 80 %), Sølv ≥ Intermediate (topp 50 %), Gull ≥ Advanced (topp 20 %),
+   * Diamant ≥ deres Elite (topp 5 %), Elite ≥ 120 % av deres Elite (ca. topp 1 %, nivå som utøvere i styrkeidrett). */
+  var LEVEL_NAMES = ['', 'Jern', 'Bronse', 'Sølv', 'Gull', 'Diamant', 'Elite'];
+  var LEVEL_MAX = 6;
+  function levelThreshold(std, lvl) { return [0, 0, std[1], std[2], std[3], std[4], std[4] * 1.2][lvl]; }
+  function strengthScore(e1, std) {
+    if (e1 < std[1]) return 1 + Math.max(0, e1 / std[1]) * 0.999;
+    for (var k = 2; k < LEVEL_MAX; k++) { var a = levelThreshold(std, k), b = levelThreshold(std, k + 1); if (e1 < b) return k + (e1 - a) / (b - a); }
+    return LEVEL_MAX;
+  }
+  /* Treningsmengde: snitt harde sett per uke for muskelen (10–20 per uke er et godt nivå for vekst). */
+  function volScore(s) { return s <= 0 ? 1 : s < 3 ? 2 : s < 6 ? 3 : s < 10 ? 4 : s < 15 ? 5 : 6; }
+  /* lifts: [{ name, key, e1rm }], setsPerWeek: { gruppe: snitt harde sett per uke siste 8 uker }, bw, sex ('mann'/'kvinne') */
+  function muscleLevels(lifts, setsPerWeek, bw, sex) {
+    var fem = sex === 'kvinne', ref = fem ? 66 : 82, f = Math.pow((num(bw) || ref) / ref, 0.7);
+    setsPerWeek = setsPerWeek || {};
+    return LEVEL_GROUPS.map(function (g) {
+      var rows = (lifts || []).filter(function (l) { return l.key && STD[l.key] && STD[l.key].g === g && l.e1rm > 0; }).map(function (l) {
+        var st = (fem ? STD[l.key].f : STD[l.key].m).map(function (x) { return x * f; });
+        return { name: l.name, key: l.key, e1rm: l.e1rm, std: st, s: strengthScore(l.e1rm, st) };
+      }).sort(function (a, b) { return b.s - a.s; });
+      var best = rows[0] || null, S = best ? best.s : null, spw = setsPerWeek[g] || 0, V = volScore(spw);
+      /* Styrken bestemmer nivået; treningsmengden (sett per uke) flytter skåren litt opp eller ned (±0,4). */
+      var C = S === null ? Math.min(3, V) : S + (V - 3.5) * 0.15, lvl = Math.max(1, Math.min(LEVEL_MAX, Math.floor(C + 1e-9)));
+      var eliteBlocked = false;
+      if (lvl >= LEVEL_MAX && (S === null || S < LEVEL_MAX)) lvl = LEVEL_MAX - 1;
+      if (S !== null && S >= LEVEL_MAX) { if (V >= 4) lvl = LEVEL_MAX; else { lvl = LEVEL_MAX - 1; eliteBlocked = true; } }
+      if (S !== null && lvl > Math.floor(S) + 1) lvl = Math.floor(S) + 1;
+      var next = null;
+      if (best && lvl < LEVEL_MAX && !eliteBlocked) {
+        var target = Math.min(LEVEL_MAX, lvl + 1), kg = levelThreshold(best.std, target);
+        next = { level: target, name: best.name, kg: Math.round(kg * 2) / 2, now: Math.round(best.e1rm * 2) / 2 };
+      }
+      return { group: g, level: lvl, name: LEVEL_NAMES[lvl], score: Math.round(C * 100) / 100, strength: S === null ? null : Math.round(S * 100) / 100,
+        volume: Math.round(V * 10) / 10, setsPerWeek: Math.round(spw * 10) / 10, lifts: rows, elite: lvl === LEVEL_MAX, eliteBlocked: eliteBlocked, next: next, progress: Math.max(0, Math.min(1, C - Math.floor(C))) };
+    });
+  }
+
   /* ---------- Måltidsforslag ----------
    * Fra det du har (f.eks. kyllingfilet, potet, brokkoli) og et mål for måltidet (kcal og protein):
    * grønnsaker får en vanlig porsjon, fettkilder litt, proteinkilden nok til proteinmålet og karbokilden resten av kaloriene.
@@ -772,7 +893,7 @@
 
   var api = {
     NUTRIENTS: NUTRIENTS, CORE: CORE, LABELS: LABELS,
-    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, rateDay: rateDay, rateSession: rateSession, recommendSets: recommendSets, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
+    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, rateDay: rateDay, rateSession: rateSession, recommendSets: recommendSets, muscleLevels: muscleLevels, stdKeyFor: stdKeyFor, LEVEL_NAMES: LEVEL_NAMES, LEVEL_GROUPS: LEVEL_GROUPS, LEVEL_MAX: LEVEL_MAX, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
     round: round, display: display, applyMods: applyMods, calcRecipe: calcRecipe, recipeFraction: recipeFraction,
     validateProduct: validateProduct, energyFromMacros: energyFromMacros, perServingTo100: perServingTo100,
     mifflin: mifflin, weightTrend: weightTrend, adaptiveTdee: adaptiveTdee, rollingAvg: rollingAvg,

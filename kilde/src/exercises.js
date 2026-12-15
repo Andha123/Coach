@@ -31,8 +31,8 @@
     ['Landmine press', 'landmine', 'bryst'],
     ['Svend press', 'plate press', 'bryst'],
     // Skuldre
-    ['*Overhead press', 'militærpress, skulderpress stang, ohp, military press, stående skulderpress', 'skuldre'],
-    ['*Seated dumbbell shoulder press', 'skulderpress manualer, shoulder press, db shoulder press', 'skuldre'],
+    ['*Overhead press', 'militærpress, skulderpress stang, ohp, military press, stående skulderpress, shoulder press, shoulder press stang, barbell shoulder press', 'skuldre'],
+    ['*Seated dumbbell shoulder press', 'skulderpress manualer, db shoulder press, dumbbell shoulder press', 'skuldre'],
     ['Arnold press', 'arnoldpress', 'skuldre'],
     ['Machine shoulder press', 'skulderpress maskin', 'skuldre'],
     ['Smith machine shoulder press', 'smith skulderpress', 'skuldre'],
