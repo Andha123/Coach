@@ -616,10 +616,10 @@
   /* Kaloriviseren i I dag følger designet: ringer (standard), manual som fylles (old school gym),
    * reaktorring med segmenter (rustning) og vektskive (stål). Ytre/største = kalorier, indre/liten = protein. */
   function dialSvg(val, tg) {
-    var th = document.documentElement.getAttribute('data-theme') || '';
+    var th = themeOf(document.documentElement.getAttribute('data-theme')).dial || '';
     var k = tg.kcal ? Math.max(0, Math.min(1, val.kcal / tg.kcal)) : 0, pr = tg.protein ? Math.max(0, Math.min(1, val.protein / tg.protein)) : 0, over = tg.kcal && val.kcal > tg.kcal * 1.03;
     var kc = over ? 'var(--warn)' : 'url(#gKcal)';
-    if (th === 'gym') {
+    if (th === 'dumb') {
       /* Manual: hele vekten fylles fra venstre mot høyre etter hvor mye du har spist; håndtaket under viser protein. */
       var shape = '<rect x="6" y="38" width="22" height="84" rx="6"/><rect x="30" y="26" width="26" height="108" rx="7"/><rect x="58" y="46" width="14" height="68" rx="4"/>' +
         '<rect x="72" y="70" width="156" height="20" rx="6"/>' +
@@ -629,7 +629,7 @@
         '<g class="dmbshine">' + shape + '</g>' +
         '<rect x="90" y="146" width="120" height="6" rx="3" class="dmbtrack"/><rect x="90" y="146" width="' + (120 * pr).toFixed(1) + '" height="6" rx="3" style="fill:url(#gProt)"/></svg>';
     }
-    if (th === 'armor') {
+    if (th === 'reactor') {
       /* Reaktor: 24 segmenter som tennes for kalorier, indre blå ring for protein, lysende kjerne. */
       var segs = '', n = 24, on = Math.round(k * n);
       for (var i = 0; i < n; i++) { var a0 = (i / n) * 360 - 90 + 2.5, a1 = ((i + 1) / n) * 360 - 90 - 2.5; segs += '<path d="' + arcPath(110, 110, 96, a0, a1) + '" class="rseg' + (i < on ? ' on' : '') + '"' + (i < on && over ? ' style="stroke:var(--warn)"' : '') + '/>'; }
@@ -637,7 +637,7 @@
         '<circle cx="110" cy="110" r="74" class="track" fill="none" stroke-width="8"/><circle cx="110" cy="110" r="74" class="arc rprot" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + (2 * Math.PI * 74).toFixed(1) + '" stroke-dashoffset="' + (2 * Math.PI * 74 * (1 - pr)).toFixed(1) + '" transform="rotate(-90 110 110)"' + (pr === 0 ? ' opacity="0"' : '') + '/>' +
         '<circle cx="110" cy="110" r="60" class="rcore"/></svg>';
     }
-    if (th === 'steel') {
+    if (th === 'plate') {
       /* Vektskive: kanten fylles for kalorier, indre ring for protein, nav og grephull i midten. */
       var ring = ringSvg(220, [{ value: val.kcal, max: tg.kcal, color: kc }, { value: val.protein, max: tg.protein, color: 'url(#gProt)' }], 18);
       return ring.replace('</svg>', '<circle cx="110" cy="110" r="64" class="plate"/>' +
@@ -1759,7 +1759,7 @@
     var html = (needSetup ? '<div class="gcard setupcard"><div><div class="sct">Kom i gang</div><div class="small muted">Legg inn vekt, alder og høyde, og velg om du vil ned eller opp i vekt. Da regner Coach ut kalorier, protein, karbo, fett og fiber for deg.</div></div><button type="button" class="btn primary" id="btnSetup">Regn ut mine mål</button></div>' : '') +
       '<div class="datenav"><button class="iconbtn" id="dPrev" aria-label="Forrige dag">' + ICON.left + '</button><div class="d">' + esc(cap(dateLabel(date))) + '<small>' + esc(new Date(date + 'T12:00:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' })) + '</small></div><button class="iconbtn" id="dNext" aria-label="Neste dag">' + ICON.right + '</button></div>' +
       '<div class="hero" aria-label="Dagens energi og protein">' +
-      '<div class="dial ring dial-' + (document.documentElement.getAttribute('data-theme') || 'std') + '">' + dialSvg(val, tg) +
+      '<div class="dial ring dial-' + (document.documentElement.getAttribute('data-theme') || 'std') + (themeOf(document.documentElement.getAttribute('data-theme')).dial === 'plate' ? ' dial-steel' : '') + '">' + dialSvg(val, tg) +
       '<div class="center"><div class="eyebrow">' + (remK === null ? 'Spist' : remK >= 0 ? 'Igjen' : 'Over målet') + '</div><div class="n' + (remK !== null && remK < 0 ? ' over' : '') + '">' + fmt(remK === null ? val.kcal : Math.abs(remK)) + '</div><div class="of">kcal</div></div></div>' +
       '<div class="legend"><span><i class="dot" style="background:var(--energy)"></i>Spist <b>' + fmt(val.kcal) + '</b> / ' + (tg.kcal ? fmt(tg.kcal) : '–') + '</span>' +
       '<span><i class="dot" style="background:var(--protein)"></i>Protein <b>' + fmt(val.protein) + '</b> / ' + (tg.protein ? fmt(tg.protein) : '–') + ' g</span></div></div>' +
@@ -5305,20 +5305,30 @@
 
   /* ---------- Design ----------
    * Velges under Innstillinger → Design. Lagres på telefonen (gjelder med en gang neste gang appen åpnes) og i profilen. */
+  /* Hvert design: farger (bg/card/accent/ink til forhåndsvisningen), skrift (Google Fonts), form (shape: sharp/square/round),
+   * flater (surface: flat = helt matte kort uten glass), lyst (light) og kaloriviser (dial: dumb/reactor/plate, ellers ring). */
   var THEMES = [
     { id: '', name: 'Varm', sub: 'Standard', bg: '#120e0b', card: '#2a211b', accent: '#f4a261', ink: '#fbf6f1', metal: 'linear-gradient(100deg,#8c817a,#ece5df 35%,#ffffff 40%,#a69a93 65%,#efe8e2)' },
-    { id: 'gym', name: 'Old school gym', sub: 'Sort, krem og gull', bg: '#0d0b08', card: '#2a2216', accent: '#d6a33a', ink: '#f4ead2', metal: 'linear-gradient(100deg,#8a6a2a,#f6e0a0 35%,#fff6d8 40%,#a87b2a 65%,#f3dc9c)', font: 'family=Bebas+Neue&family=Oswald:wght@500;600', tf: '"Bebas Neue", Impact, sans-serif' },
-    { id: 'armor', name: 'Rød og gull rustning', sub: 'Rød metall og blått lys', bg: '#0c0507', card: '#3a0f13', accent: '#f0b23e', ink: '#fff3ef', metal: 'linear-gradient(100deg,#7a1016,#e8434a 30%,#ffd27a 40%,#f0b23e 52%,#b51d24 70%,#d8343c)', font: 'family=Rajdhani:wght@600;700', tf: '"Rajdhani", sans-serif' },
-    { id: 'steel', name: 'Stål og jern', sub: 'Børstet stål og betong', bg: '#0c0e10', card: '#252b32', accent: '#a9bccf', ink: '#f1f4f7', metal: 'linear-gradient(100deg,#5d666f,#dfe5ea 32%,#ffffff 38%,#6f7881 62%,#e9eef2)', font: 'family=Barlow+Condensed:wght@700;800', tf: '"Barlow Condensed", sans-serif' },
+    { id: 'gym', name: 'Old school gym', sub: 'Sort, krem og gull', bg: '#0d0b08', card: '#2a2216', accent: '#d6a33a', ink: '#f4ead2', metal: 'linear-gradient(100deg,#8a6a2a,#f6e0a0 35%,#fff6d8 40%,#a87b2a 65%,#f3dc9c)', font: 'family=Bebas+Neue&family=Oswald:wght@500;600', tf: '"Bebas Neue", Impact, sans-serif', shape: 'sharp', dial: 'dumb', up: 1 },
+    { id: 'armor', name: 'Rød og gull rustning', sub: 'Rød metall og blått lys', bg: '#0c0507', card: '#3a0f13', accent: '#f0b23e', ink: '#fff3ef', metal: 'linear-gradient(100deg,#7a1016,#e8434a 30%,#ffd27a 40%,#f0b23e 52%,#b51d24 70%,#d8343c)', font: 'family=Rajdhani:wght@600;700', tf: '"Rajdhani", sans-serif', shape: 'sharp', dial: 'reactor' },
+    { id: 'steel', name: 'Stål og jern', sub: 'Børstet stål og betong', bg: '#0c0e10', card: '#252b32', accent: '#a9bccf', ink: '#f1f4f7', metal: 'linear-gradient(100deg,#5d666f,#dfe5ea 32%,#ffffff 38%,#6f7881 62%,#e9eef2)', font: 'family=Barlow+Condensed:wght@700;800', tf: '"Barlow Condensed", sans-serif', shape: 'square', dial: 'plate', up: 1 },
+    { id: 'lava', name: 'Beast mode', sub: 'Ild og glør på svart', bg: '#0a0504', card: '#2a120b', accent: '#ff5a1f', ink: '#fff1ea', metal: 'linear-gradient(180deg,#ffe08a,#ffb000 30%,#ff5a1f 60%,#b3260a)', font: 'family=Anton', tf: '"Anton", Impact, sans-serif', shape: 'sharp', dial: 'reactor', up: 1, isNew: 1 },
+    { id: 'army', name: 'Militær', sub: 'Oliven, kaki og sjablong', bg: '#11130c', card: '#2a2e1f', accent: '#cdbf86', ink: '#efe9cf', metal: 'linear-gradient(100deg,#6b6a3e,#a8995c 25%,#e0d5a4 40%,#8a8450 60%,#cdbf86)', font: 'family=Black+Ops+One&family=Saira+Condensed:wght@600;700', tf: '"Black Ops One", Impact, sans-serif', shape: 'square', surface: 'flat', dial: 'plate', up: 1, isNew: 1 },
+    { id: 'retro', name: 'Retro 80-tall', sub: 'Solnedgang, rutenett og neon', bg: '#0d0221', card: '#261447', accent: '#ff6ad5', ink: '#fdf2ff', metal: 'linear-gradient(180deg,#ffe46b,#ffb86c 30%,#ff6ad5 60%,#c94bff)', font: 'family=Orbitron:wght@700;900', tf: '"Orbitron", sans-serif', shape: 'sharp', up: 1, isNew: 1 },
     { id: 'neon', name: 'Neon natt', sub: 'Rosa og turkis lys', bg: '#0a0614', card: '#24163f', accent: '#ff4fa8', ink: '#f6f1ff', metal: 'linear-gradient(100deg,#ff4fa8,#ffffff 38%,#45e6ff 52%,#7c6bff 75%,#ff4fa8)' },
-    { id: 'forest', name: 'Skog', sub: 'Mørk grønn og ro', bg: '#0a100c', card: '#1d2c21', accent: '#7fcf8f', ink: '#f0f7f1', metal: 'linear-gradient(100deg,#4f7a58,#e6f5e8 36%,#ffffff 40%,#5f8f68 70%,#a9d3b1)' },
+    { id: 'ocean', name: 'Dyphav', sub: 'Marineblått, turkis og myke former', bg: '#03121c', card: '#0d2b3e', accent: '#2ee6c5', ink: '#effbff', metal: 'linear-gradient(100deg,#2ee6c5,#8ff5e2 35%,#ffffff 42%,#5ab8ff 70%,#2ee6c5)', font: 'family=Nunito:wght@700;800;900', tf: '"Nunito", sans-serif', shape: 'round', isNew: 1 },
+    { id: 'forest', name: 'Skog', sub: 'Mørk grønn og ro', bg: '#0a100c', card: '#1d2c21', accent: '#7fcf8f', ink: '#f0f7f1', metal: 'linear-gradient(100deg,#4f7a58,#e6f5e8 36%,#ffffff 40%,#5f8f68 70%,#a9d3b1)', shape: 'round' },
     { id: 'arctic', name: 'Arktis', sub: 'Isblått og klart', bg: '#07101a', card: '#16293a', accent: '#6cc6ff', ink: '#f1f8ff', metal: 'linear-gradient(100deg,#4b7a9c,#e6f5ff 36%,#ffffff 40%,#4f87ad 70%,#a8d6f2)' },
-    { id: 'light', name: 'Lys dag', sub: 'Lyst og lett å lese ute', bg: '#f3eee8', card: '#ffffff', accent: '#e07a2e', ink: '#1d1813', metal: 'linear-gradient(100deg,#3a2f27,#a8968a 34%,#4a3d33 50%,#7a6a5e)' }
+    { id: 'mono', name: 'Minimal', sub: 'Svart, hvitt og ingenting ekstra', bg: '#000000', card: '#141414', accent: '#ffffff', ink: '#ffffff', metal: 'linear-gradient(#fff,#fff)', shape: 'sharp', surface: 'flat', isNew: 1 },
+    { id: 'light', name: 'Lys dag', sub: 'Lyst og lett å lese ute', bg: '#f3eee8', card: '#ffffff', accent: '#e07a2e', ink: '#1d1813', metal: 'linear-gradient(100deg,#3a2f27,#a8968a 34%,#4a3d33 50%,#7a6a5e)', light: 1 },
+    { id: 'marble', name: 'Marmor og gull', sub: 'Klassisk, lyst og elegant', bg: '#f2efe9', card: '#ffffff', accent: '#b08a2e', ink: '#1c1a17', metal: 'linear-gradient(100deg,#7a5a14,#b08a2e 25%,#e9d08a 40%,#b08a2e 55%,#6e5110)', font: 'family=Cinzel:wght@600;700', tf: '"Cinzel", Georgia, serif', shape: 'sharp', surface: 'flat', light: 1, up: 1, isNew: 1 },
+    { id: 'paper', name: 'Treningsdagbok', sub: 'Papir, linjer og blått blekk', bg: '#f6f1e3', card: '#fffdf6', accent: '#2b59c3', ink: '#1f2a44', metal: 'linear-gradient(#1f2a44,#2b59c3)', font: 'family=Caveat:wght@700&family=Patrick+Hand', tf: '"Caveat", cursive', surface: 'flat', light: 1, isNew: 1 }
   ];
   function themeOf(id) { return THEMES.find(function (t) { return t.id === (id || ''); }) || THEMES[0]; }
   function applyTheme(id, save) {
     var t = themeOf(id), html = document.documentElement;
     if (t.id) html.setAttribute('data-theme', t.id); else html.removeAttribute('data-theme');
+    [['data-shape', t.shape], ['data-surface', t.surface], ['data-light', t.light ? '1' : '']].forEach(function (x) { if (x[1]) html.setAttribute(x[0], x[1]); else html.removeAttribute(x[0]); });
     if (t.font && !document.getElementById('thfont-' + t.id)) {
       var l = document.createElement('link'); l.id = 'thfont-' + t.id; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?' + t.font + '&display=swap'; document.head.appendChild(l);
     }
@@ -5335,10 +5345,13 @@
     openPage('Design', function (body) {
       var cur = document.documentElement.getAttribute('data-theme') || '';
       body.innerHTML = '<p class="pgfoot" style="margin-top:0">Velg hvordan appen skal se ut. Det skjer med en gang, og du kan bytte når du vil.</p><div class="thgrid">' + THEMES.map(function (t) {
-        return '<button type="button" class="thcard" data-th="' + esc(t.id) + '" aria-pressed="' + (t.id === cur) + '" style="background:' + t.bg + '"><span class="thprev">' +
-          '<span class="tht" style="background-image:' + t.metal + ';font-family:' + (t.tf || 'inherit').replace(/"/g, '&quot;') + ';font-weight:800' + (t.id === 'gym' || t.id === 'steel' ? ';text-transform:uppercase' : '') + '">Coach</span>' +
-          '<span class="thc" style="background:' + t.card + '"></span><span class="thc s" style="background:' + t.card + '"></span>' +
-          '<span class="thb" style="background:' + t.accent + '"></span></span><span class="thcheck">' + ICON.check + '</span>' +
+        var rad = t.shape === 'square' ? '2px' : t.shape === 'sharp' ? '6px' : t.shape === 'round' ? '18px' : '10px';
+        var cs = 'background:' + t.card + ';border-radius:' + rad + (t.light ? ';box-shadow:0 0 0 1px rgba(0,0,0,.08)' : '') + (t.surface === 'flat' && !t.light ? ';box-shadow:0 0 0 1px rgba(255,255,255,.12)' : '');
+        return '<button type="button" class="thcard' + (t.light ? ' lt' : '') + '" data-th="' + esc(t.id) + '" aria-pressed="' + (t.id === cur) + '" style="background:' + t.bg + '"><span class="thprev">' +
+          '<span class="tht" style="background-image:' + t.metal + ';font-family:' + (t.tf || 'inherit').replace(/"/g, '&quot;') + ';font-weight:800' + (t.up ? ';text-transform:uppercase' : '') + '">Coach</span>' +
+          '<span class="thc" style="' + cs + '"></span><span class="thc s" style="' + cs + '"></span>' +
+          '<span class="thb" style="background:' + t.accent + ';border-radius:' + (t.shape === 'square' ? '3px' : t.shape === 'sharp' ? '7px' : '15px') + '"></span></span><span class="thcheck">' + ICON.check + '</span>' +
+          (t.isNew ? '<span class="thnew">Ny</span>' : '') +
           '<span class="thname">' + esc(t.name) + '<small>' + esc(t.sub) + '</small></span></button>';
       }).join('') + '</div>';
       body.querySelectorAll('[data-th]').forEach(function (b) { b.onclick = function () {

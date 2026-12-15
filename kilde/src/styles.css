@@ -1524,7 +1524,7 @@ html[data-vdir="l"]::view-transition-new(root) { animation-name: vtInL; }
 /* ---------- Jevn dra-ned ----------
    Ark og meldinger har ikke glass-uskarphet (den må regnes ut på nytt for hvert bilde og gjør at det hakker).
    De er nesten helt dekkende uansett, så de ser like ut. */
-.sheet { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: linear-gradient(170deg, #3a2c22 0%, #251c16 40%, #1a1410 100%) !important; contain: layout paint; }
+.sheet { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: linear-gradient(170deg, var(--dk2) 0%, var(--surface-solid) 40%, var(--surface-deep) 100%) !important; contain: layout paint; }
 .sheet.dragging { will-change: transform; }
 .sheet-bg.fading { opacity: 0; }
 .sheet-bg.dragging { transition: none; }
@@ -1754,6 +1754,133 @@ html[data-theme="light"] body { background: var(--bg); }
 html[data-theme="light"] body::after { background: radial-gradient(70% 45% at 90% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%); }
 html[data-theme="light"] .gcard, html[data-theme="light"] .face, html[data-theme="light"] .hero, html[data-theme="light"] .tile, html[data-theme="light"] .list, html[data-theme="light"] .slot, html[data-theme="light"] .exrow { background: #ffffff; }
 html[data-theme="light"] main::before { background: linear-gradient(to bottom, rgba(243, 238, 232, .96), rgba(243, 238, 232, 0)); }
+/* ---------- Form og flater per design (settes av appen: data-shape, data-surface, data-light) ---------- */
+html[data-shape="sharp"] .gcard, html[data-shape="sharp"] .face, html[data-shape="sharp"] .hero, html[data-shape="sharp"] .tile, html[data-shape="sharp"] .list, html[data-shape="sharp"] .slot, html[data-shape="sharp"] .exrow, html[data-shape="sharp"] .notice, html[data-shape="sharp"] .lgtot > div, html[data-shape="sharp"] .srtips, html[data-shape="sharp"] .srhigh, html[data-shape="sharp"] .srbtn, html[data-shape="sharp"] .gradebig, html[data-shape="sharp"] .expchip, html[data-shape="sharp"] .tsbig, html[data-shape="sharp"] .tbl, html[data-shape="sharp"] .chart, html[data-shape="sharp"] .exart, html[data-shape="sharp"] .thcard { border-radius: 8px !important; }
+html[data-shape="sharp"] .btn, html[data-shape="sharp"] .splitbtn, html[data-shape="sharp"] .voltoggle, html[data-shape="sharp"] .lgdate, html[data-shape="sharp"] .chiptoggle, html[data-shape="sharp"] .afchips button, html[data-shape="sharp"] .pgchip, html[data-shape="sharp"] .expmore, html[data-shape="sharp"] .input, html[data-shape="sharp"] .seg, html[data-shape="sharp"] .seg button, html[data-shape="sharp"] .iconbtn, html[data-shape="sharp"] nav.tabs button, html[data-shape="sharp"] .trtype button, html[data-shape="sharp"] .xpgroups button { border-radius: 8px !important; }
+html[data-shape="sharp"] nav.tabs { border-radius: 12px !important; } html[data-shape="sharp"] .sheet { border-radius: 16px 16px 0 0 !important; }
+html[data-shape="square"] .gcard, html[data-shape="square"] .face, html[data-shape="square"] .hero, html[data-shape="square"] .tile, html[data-shape="square"] .list, html[data-shape="square"] .slot, html[data-shape="square"] .exrow, html[data-shape="square"] .notice, html[data-shape="square"] .lgtot > div, html[data-shape="square"] .srtips, html[data-shape="square"] .srhigh, html[data-shape="square"] .srbtn, html[data-shape="square"] .gradebig, html[data-shape="square"] .expchip, html[data-shape="square"] .tsbig, html[data-shape="square"] .tbl, html[data-shape="square"] .chart, html[data-shape="square"] .exart, html[data-shape="square"] .thcard { border-radius: 2px !important; }
+html[data-shape="square"] .btn, html[data-shape="square"] .splitbtn, html[data-shape="square"] .voltoggle, html[data-shape="square"] .lgdate, html[data-shape="square"] .chiptoggle, html[data-shape="square"] .afchips button, html[data-shape="square"] .pgchip, html[data-shape="square"] .expmore, html[data-shape="square"] .input, html[data-shape="square"] .seg, html[data-shape="square"] .seg button, html[data-shape="square"] .iconbtn, html[data-shape="square"] nav.tabs button, html[data-shape="square"] .trtype button, html[data-shape="square"] .xpgroups button { border-radius: 3px !important; }
+html[data-shape="square"] nav.tabs { border-radius: 4px !important; } html[data-shape="square"] .sheet { border-radius: 6px 6px 0 0 !important; } html[data-shape="square"] .gk, html[data-shape="square"] .gradechip { border-radius: 3px; }
+html[data-shape="round"] .gcard, html[data-shape="round"] .face, html[data-shape="round"] .hero, html[data-shape="round"] .tile, html[data-shape="round"] .list, html[data-shape="round"] .slot, html[data-shape="round"] .exrow, html[data-shape="round"] .notice, html[data-shape="round"] .lgtot > div, html[data-shape="round"] .srtips, html[data-shape="round"] .srhigh, html[data-shape="round"] .srbtn, html[data-shape="round"] .gradebig, html[data-shape="round"] .expchip, html[data-shape="round"] .tsbig, html[data-shape="round"] .tbl, html[data-shape="round"] .chart, html[data-shape="round"] .exart, html[data-shape="round"] .thcard { border-radius: 30px !important; }
+html[data-shape="round"] .btn, html[data-shape="round"] .splitbtn, html[data-shape="round"] .voltoggle, html[data-shape="round"] .lgdate, html[data-shape="round"] .chiptoggle, html[data-shape="round"] .afchips button, html[data-shape="round"] .pgchip, html[data-shape="round"] .expmore, html[data-shape="round"] .input, html[data-shape="round"] .seg, html[data-shape="round"] .seg button, html[data-shape="round"] .iconbtn, html[data-shape="round"] nav.tabs button, html[data-shape="round"] .trtype button, html[data-shape="round"] .xpgroups button { border-radius: 999px !important; }
+html[data-shape="round"] nav.tabs { border-radius: 36px !important; } html[data-shape="round"] .sheet { border-radius: 36px 36px 0 0 !important; } html[data-shape="round"] .list { border-radius: 26px !important; }
+html[data-surface="flat"] .hero, html[data-surface="flat"] .gcard, html[data-surface="flat"] .tile, html[data-surface="flat"] .list, html[data-surface="flat"] .slot, html[data-surface="flat"] .exrow, html[data-surface="flat"] .face, html[data-surface="flat"] .tbl, html[data-surface="flat"] .chart, html[data-surface="flat"] .lgtot > div, html[data-surface="flat"] .tsbig, html[data-surface="flat"] .exart, html[data-surface="flat"] .li:not(.list .li) { background: var(--surface-solid) !important; box-shadow: none !important; border: 1px solid var(--rule-strong, color-mix(in srgb, var(--tint) 16%, transparent)) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-surface="flat"] .hero::after, html[data-surface="flat"] .gcard::after, html[data-surface="flat"] nav.tabs::after, html[data-surface="flat"] .tsbig::after, html[data-surface="flat"] .exart::after { display: none; }
+html[data-surface="flat"] nav.tabs { background: var(--surface-solid) !important; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px color-mix(in srgb, var(--tint) 16%, transparent), 0 10px 30px rgba(0, 0, 0, .35); }
+html[data-surface="flat"] .btn:not(.primary):not(.ghost):not(.danger), html[data-surface="flat"] .iconbtn, html[data-surface="flat"] .splitbtn:not(.on), html[data-surface="flat"] .expchip:not(.on) { background: var(--surface-solid); box-shadow: none; border: 1px solid color-mix(in srgb, var(--tint) 18%, transparent); }
+html[data-surface="flat"] .tiles .tile:first-child, html[data-surface="flat"] .lgtot > div:first-child, html[data-surface="flat"] .tsbig { background: var(--accent) !important; color: var(--accent-ink); border-color: var(--accent) !important; }
+html[data-surface="flat"] .tiles .tile:first-child *, html[data-surface="flat"] .lgtot > div:first-child * { color: var(--accent-ink) !important; }
+/* Lyse design (Lys dag, Marmor, Treningsdagbok) */
+html[data-light] { color-scheme: light; }
+html[data-light] body { background: var(--bg); }
+html[data-light] .gcard, html[data-light] .face, html[data-light] .hero, html[data-light] .tile, html[data-light] .list, html[data-light] .slot, html[data-light] .exrow { background: var(--surface-solid); }
+html[data-light] main::before { background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 96%, transparent), transparent); }
+html[data-light] .hero::after, html[data-light] .gcard::after, html[data-light] nav.tabs::after, html[data-light] .tsbig::after { opacity: .35; }
+html[data-light] .tiles .tile:first-child, html[data-light] .lgtot > div:first-child, html[data-light] .tsbig, html[data-light] .onkcal { background: linear-gradient(150deg, var(--accent-2), var(--accent-3)); }
+html[data-light] .tiles .tile:first-child .k, html[data-light] .tiles .tile:first-child .t, html[data-light] .lgtot > div:first-child span { color: rgba(255, 255, 255, .88); }
+html[data-light] .lgtot > div:first-child b { color: #fff; }
+html[data-light] .input, html[data-light] select.input, html[data-light] textarea.input { background: color-mix(in srgb, var(--tint) 5%, #fff); border-color: color-mix(in srgb, var(--tint) 16%, transparent); box-shadow: none; }
+html[data-light] .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+html[data-light] .toast { background: var(--ink) !important; color: var(--bg); }
+
+/* Retro 80-tall: solnedgang, rutenett og neon */
+html[data-theme="retro"] { --bg: #0d0221; --tint: #f3d9ff; --ink: #fdf2ff; --accent: #ff6ad5; --accent-2: #ffb86c; --accent-3: #c94bff; --accent-ink: #1a0326; --glow: #2de2e6; --protein: #2de2e6;
+  --surface-solid: #1d0b3a; --surface-deep: #14062b; --dk1: #170834; --dk2: #3a1466; --f-title: "Orbitron", var(--f-display); --f-display: "Orbitron", var(--f-body);
+  --bt-metal: linear-gradient(180deg, #ffe46b 0%, #ffb86c 30%, #ff6ad5 60%, #c94bff 100%); }
+html[data-theme="retro"] .brand .bt { font-weight: 900; letter-spacing: .06em; text-transform: uppercase; filter: drop-shadow(0 0 10px rgba(255, 106, 213, .55)); }
+html[data-theme="retro"] body::after { background:
+  radial-gradient(38% 22% at 50% 2%, rgba(255, 184, 108, .45), transparent 70%),
+  radial-gradient(70% 40% at 50% -5%, rgba(255, 106, 213, .32), transparent 72%),
+  linear-gradient(to top, rgba(45, 226, 230, .16) 0 1px, transparent 1px) 0 100% / 100% 34px,
+  linear-gradient(to right, rgba(255, 106, 213, .14) 0 1px, transparent 1px) 0 0 / 34px 100%,
+  linear-gradient(180deg, #0d0221 0%, #1a0533 55%, #2b0a4a 100%); }
+html[data-theme="retro"] h2.vh, html[data-theme="retro"] .sheet .sh h2 { font-family: "Orbitron", var(--f-display); letter-spacing: .04em; text-shadow: 0 0 12px rgba(255, 106, 213, .55); }
+html[data-theme="retro"] .gcard, html[data-theme="retro"] .tile, html[data-theme="retro"] .face, html[data-theme="retro"] .list { border: 1px solid rgba(255, 106, 213, .35) !important; box-shadow: 0 0 0 1px rgba(45, 226, 230, .08), 0 0 22px -6px rgba(255, 106, 213, .45) !important; }
+html[data-theme="retro"] .btn.primary, html[data-theme="retro"] .splitbtn.on { background: linear-gradient(90deg, #ff6ad5, #ffb86c); box-shadow: 0 0 18px rgba(255, 106, 213, .55); color: #1a0326; }
+html[data-theme="retro"] nav.tabs button[aria-current="page"] { box-shadow: 0 0 14px rgba(45, 226, 230, .55), inset 0 0 0 1px rgba(45, 226, 230, .6); }
+.dial-retro svg .arc { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent) 85%, transparent)); }
+
+/* Marmor og gull: lyst, klassisk, tynne gullkanter */
+html[data-theme="marble"] { --bg: #f2efe9; --tint: #2b2620; --ink: #1c1a17; --accent: #b08a2e; --accent-2: #d4b35e; --accent-3: #8f6d1c; --accent-ink: #ffffff;
+  --surface-solid: #ffffff; --surface-deep: #faf8f4; --dk1: #fbf9f5; --dk2: #ece6da; --glass-edge: rgba(176, 138, 46, .28);
+  --shadow: 0 10px 26px rgba(60, 45, 20, .10); --scrim: rgba(30, 25, 15, .35);
+  --protein: #2f6fb0; --carbs: #b8890f; --fat: #c9543a; --fiber: #2f8f57; --ok: #2f8f57;
+  --f-title: "Cinzel", Georgia, serif; --f-display: "Cinzel", Georgia, serif;
+  --bt-metal: linear-gradient(100deg, #7a5a14 0%, #b08a2e 25%, #e9d08a 40%, #b08a2e 55%, #6e5110 80%, #c9a548 100%); }
+html[data-theme="marble"] .brand .bt { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+html[data-theme="marble"] body::after { background:
+  linear-gradient(115deg, transparent 0 38%, rgba(120, 110, 100, .07) 39%, transparent 41% 62%, rgba(120, 110, 100, .05) 63%, transparent 64%),
+  linear-gradient(35deg, transparent 0 55%, rgba(140, 130, 120, .06) 56%, transparent 57.5%),
+  radial-gradient(60% 40% at 90% -8%, rgba(212, 179, 94, .22), transparent 70%), #f2efe9; }
+html[data-theme="marble"] .gcard, html[data-theme="marble"] .tile, html[data-theme="marble"] .face, html[data-theme="marble"] .list, html[data-theme="marble"] .hero, html[data-theme="marble"] .exrow { border: 1px solid rgba(176, 138, 46, .35) !important; box-shadow: 0 8px 22px rgba(60, 45, 20, .08) !important; }
+html[data-theme="marble"] h2.vh, html[data-theme="marble"] .sheet .sh h2 { font-family: "Cinzel", Georgia, serif; letter-spacing: .06em; }
+
+/* Militær: oliven, kaki, sjablong og kamuflasje */
+html[data-theme="army"] { --bg: #11130c; --tint: #e6e0c2; --ink: #efe9cf; --accent: #cdbf86; --accent-2: #e0d5a4; --accent-3: #a8995c; --accent-ink: #15170f; --glow: #d9a441;
+  --surface-solid: #1f2316; --surface-deep: #181b11; --dk1: #191c12; --dk2: #343a25; --protein: #9fc3d9;
+  --f-title: "Black Ops One", Impact, sans-serif; --f-display: "Saira Condensed", var(--f-body);
+  --bt-metal: linear-gradient(100deg, #6b6a3e 0%, #a8995c 25%, #e0d5a4 40%, #8a8450 60%, #cdbf86 100%); }
+html[data-theme="army"] .brand .bt { font-weight: 400; letter-spacing: .06em; text-transform: uppercase; }
+html[data-theme="army"] body::after { background:
+  radial-gradient(18% 12% at 15% 20%, rgba(74, 82, 44, .55), transparent 70%), radial-gradient(22% 14% at 70% 12%, rgba(52, 44, 26, .6), transparent 70%),
+  radial-gradient(20% 16% at 40% 55%, rgba(80, 90, 48, .45), transparent 70%), radial-gradient(24% 14% at 85% 70%, rgba(48, 40, 24, .55), transparent 70%),
+  radial-gradient(16% 12% at 10% 85%, rgba(90, 96, 56, .4), transparent 70%), #11130c; }
+html[data-theme="army"] h2.vh, html[data-theme="army"] .sheet .sh h2 { font-family: "Black Ops One", Impact, sans-serif; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; }
+html[data-theme="army"] .gcard, html[data-theme="army"] .tile { border: 1px dashed color-mix(in srgb, var(--accent) 40%, transparent) !important; }
+html[data-theme="army"] .btn.primary, html[data-theme="army"] .splitbtn.on { background: var(--accent); color: var(--accent-ink); text-transform: uppercase; letter-spacing: .06em; box-shadow: none; }
+html[data-theme="army"] .exphead span, html[data-theme="army"] .small.faint { letter-spacing: .02em; }
+
+/* Minimal: svart, hvitt og ingenting ekstra */
+html[data-theme="mono"] { --bg: #000000; --tint: #ffffff; --ink: #ffffff; --accent: #ffffff; --accent-2: #ffffff; --accent-3: #d9d9d9; --accent-ink: #000000; --glow: #ffffff;
+  --surface-solid: #0e0e0e; --surface-deep: #080808; --dk1: #0a0a0a; --dk2: #1c1c1c; --accent-soft: rgba(255, 255, 255, .1);
+  --bt-metal: linear-gradient(#fff, #fff); }
+html[data-theme="mono"] .brand .bt { font-weight: 800; letter-spacing: -.03em; }
+html[data-theme="mono"] body::after { background: #000; }
+html[data-theme="mono"] .btn.primary, html[data-theme="mono"] .splitbtn.on { background: #fff; color: #000; box-shadow: none; }
+html[data-theme="mono"] .tiles .tile:first-child, html[data-theme="mono"] .lgtot > div:first-child { background: #fff !important; }
+.dial-mono svg circle { stroke-width: 8; }
+
+/* Treningsdagbok: papir, linjer og blått blekk */
+html[data-theme="paper"] { --bg: #f6f1e3; --tint: #1f2a44; --ink: #1f2a44; --accent: #2b59c3; --accent-2: #5a82db; --accent-3: #1e43a0; --accent-ink: #ffffff;
+  --surface-solid: #fffdf6; --surface-deep: #fbf7ea; --dk1: #fbf7ec; --dk2: #ece4cf; --glass-edge: rgba(31, 42, 68, .14);
+  --shadow: 0 2px 0 rgba(31, 42, 68, .06), 0 8px 20px rgba(60, 50, 20, .08); --scrim: rgba(30, 30, 40, .35);
+  --protein: #2b59c3; --carbs: #b07d0a; --fat: #c8412f; --fiber: #2f8a50; --ok: #2f8a50;
+  --f-title: "Caveat", "Bradley Hand", cursive; --f-display: "Patrick Hand", var(--f-body);
+  --bt-metal: linear-gradient(#1f2a44, #2b59c3); }
+html[data-theme="paper"] .brand .bt { font-weight: 700; font-size: 1.25em; letter-spacing: 0; }
+html[data-theme="paper"] body::after { background:
+  linear-gradient(to right, transparent 0 26px, rgba(214, 69, 69, .35) 26px 27px, transparent 27px),
+  repeating-linear-gradient(to bottom, transparent 0 29px, rgba(43, 89, 195, .13) 29px 30px), #f6f1e3; }
+html[data-theme="paper"] h2.vh, html[data-theme="paper"] .sheet .sh h2 { font-family: "Caveat", cursive; font-weight: 700; font-size: 1.5em; letter-spacing: 0; text-transform: none; }
+html[data-theme="paper"] .gcard, html[data-theme="paper"] .tile, html[data-theme="paper"] .face, html[data-theme="paper"] .list, html[data-theme="paper"] .exrow { border: 1px solid rgba(31, 42, 68, .14) !important; box-shadow: 2px 3px 0 rgba(31, 42, 68, .08) !important; }
+html[data-theme="paper"] .btn.primary { box-shadow: 2px 3px 0 rgba(31, 42, 68, .25); }
+
+/* Beast mode: ild og glør på svart */
+html[data-theme="lava"] { --bg: #0a0504; --tint: #ffd9c7; --ink: #fff1ea; --accent: #ff5a1f; --accent-2: #ffb000; --accent-3: #d93a0a; --accent-ink: #1d0700; --glow: #ffb000; --protein: #ffd35c;
+  --surface-solid: #1f0c07; --surface-deep: #160805; --dk1: #170905; --dk2: #47170b;
+  --f-title: "Anton", Impact, sans-serif; --f-display: "Anton", Impact, var(--f-body);
+  --bt-metal: linear-gradient(180deg, #ffe08a 0%, #ffb000 30%, #ff5a1f 60%, #b3260a 100%); }
+html[data-theme="lava"] .brand .bt { font-weight: 400; letter-spacing: .04em; text-transform: uppercase; filter: drop-shadow(0 0 12px rgba(255, 90, 31, .5)); }
+html[data-theme="lava"] body::after { background:
+  radial-gradient(70% 35% at 50% 108%, rgba(255, 90, 31, .45), transparent 70%), radial-gradient(40% 22% at 50% 100%, rgba(255, 176, 0, .35), transparent 70%),
+  radial-gradient(50% 30% at 100% -5%, rgba(217, 58, 10, .25), transparent 70%),
+  radial-gradient(1.5px 1.5px at 20% 70%, rgba(255, 176, 0, .8), transparent), radial-gradient(1.5px 1.5px at 75% 80%, rgba(255, 120, 40, .8), transparent), radial-gradient(1px 1px at 55% 60%, rgba(255, 200, 80, .8), transparent), #0a0504; }
+html[data-theme="lava"] h2.vh, html[data-theme="lava"] .sheet .sh h2 { font-family: "Anton", Impact, sans-serif; font-weight: 400; letter-spacing: .03em; text-transform: uppercase; }
+html[data-theme="lava"] .btn.primary, html[data-theme="lava"] .splitbtn.on { background: linear-gradient(180deg, #ffb000, #ff5a1f 60%, #d93a0a); box-shadow: 0 0 22px rgba(255, 90, 31, .5); }
+html[data-theme="lava"] .gcard, html[data-theme="lava"] .tile { box-shadow: 0 -1px 0 rgba(255, 176, 0, .25) inset, 0 20px 40px -18px rgba(255, 90, 31, .35) !important; }
+
+/* Dyphav: marineblått, turkis og myke former */
+html[data-theme="ocean"] { --bg: #03121c; --tint: #d6f4ff; --ink: #effbff; --accent: #2ee6c5; --accent-2: #8ff5e2; --accent-3: #12b8a0; --accent-ink: #032019; --glow: #5ab8ff; --protein: #7cc4ff;
+  --surface-solid: #0a2232; --surface-deep: #071a27; --dk1: #081c2a; --dk2: #154058;
+  --f-title: "Nunito", var(--f-display); --f-display: "Nunito", var(--f-body);
+  --bt-metal: linear-gradient(100deg, #2ee6c5 0%, #8ff5e2 35%, #ffffff 42%, #5ab8ff 70%, #2ee6c5 100%); }
+html[data-theme="ocean"] .brand .bt { font-weight: 900; letter-spacing: -.01em; }
+html[data-theme="ocean"] body::after { background:
+  radial-gradient(120% 40% at 50% 112%, rgba(46, 230, 197, .22), transparent 70%),
+  radial-gradient(60% 35% at 10% -5%, rgba(90, 184, 255, .25), transparent 70%),
+  repeating-radial-gradient(ellipse at 50% 130%, transparent 0 38px, rgba(143, 245, 226, .035) 38px 40px), #03121c; }
+html[data-theme="ocean"] h2.vh, html[data-theme="ocean"] .sheet .sh h2 { font-family: "Nunito", var(--f-display); font-weight: 900; text-transform: none; }
+
 /* Designvelger */
 .thgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .thcard { position: relative; border: 0; padding: 0; border-radius: 20px; overflow: hidden; text-align: left; font: inherit; color: #fff; aspect-ratio: 4 / 5; box-shadow: 0 10px 26px rgba(0, 0, 0, .35); outline: 2px solid transparent; outline-offset: 3px; transition: transform .2s ease, outline-color .2s ease; }
@@ -1767,6 +1894,8 @@ html[data-theme="light"] main::before { background: linear-gradient(to bottom, r
 .thname small { display: block; font-weight: 500; font-size: 12px; opacity: .8; }
 .thcheck { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: none; place-items: center; }
 .thcard[aria-pressed="true"] .thcheck { display: grid; }
+.thnew { position: absolute; top: 10px; left: 10px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(255, 255, 255, .9); color: #111; }
+.thcard[aria-pressed="true"] .thnew { display: none; }
 .thcheck svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
 html[data-theme="light"] .tiles .tile:first-child, html[data-theme="light"] .lgtot > div:first-child, html[data-theme="light"] .tsbig, html[data-theme="light"] .onkcal { background: linear-gradient(150deg, var(--accent-2), var(--accent-3)); }

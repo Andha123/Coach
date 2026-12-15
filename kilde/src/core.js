@@ -923,7 +923,7 @@
   /* ---------- Profil ---------- */
   var PROFILE_FIELDS = { age: 'num', sex: 'str', heightCm: 'num', weightKg: 'num', goal: 'str', kcalTarget: 'num', proteinTarget: 'num', activity: 'str', name: 'str',
     jobActivity: 'str', avgSteps: 'num', strengthSessions: 'num', strengthMinutes: 'num', cardioMinutes: 'num', cardioIntensity: 'str', cardioType: 'str', goalType: 'str', pace: 'str', onboarded: 'num', theme: 'str' };
-  var ENUMS = { jobActivity: ['sittende', 'stående', 'fysisk'], cardioIntensity: ['lett', 'moderat', 'hard'], goalType: ['fettreduksjon', 'vedlikehold', 'muskelvekst'], pace: ['rolig', 'moderat', 'raskere'], sex: ['mann', 'kvinne'], theme: ['', 'gym', 'armor', 'steel', 'neon', 'forest', 'arctic', 'light'] };
+  var ENUMS = { jobActivity: ['sittende', 'stående', 'fysisk'], cardioIntensity: ['lett', 'moderat', 'hard'], goalType: ['fettreduksjon', 'vedlikehold', 'muskelvekst'], pace: ['rolig', 'moderat', 'raskere'], sex: ['mann', 'kvinne'], theme: ['', 'gym', 'armor', 'steel', 'neon', 'forest', 'arctic', 'light', 'lava', 'army', 'retro', 'ocean', 'mono', 'marble', 'paper'] };
   async function updateProfile(ctx, fields) {
     var p = (await ctx.repo.get('meta/profile')) || {};
     var changed = [];
