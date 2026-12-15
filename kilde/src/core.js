@@ -618,12 +618,13 @@
     var title = String(args.title || '').trim();
     if (target) {
       var w = Object.assign({}, target, { date: date, title: title || (target.title === 'Styrketrening' ? 'Styrketrening' : target.title), exercises: exercises, notes: args.notes !== undefined ? String(args.notes) : (target.notes || ''), updatedAt: nowIso(ctx) });
+      if (E.num(args.duration_min) && (!E.num(target.durationMin) || target.source !== 'garmin')) w.durationMin = E.num(args.duration_min);
       await ctx.repo.set('workouts/' + w.id, w);
       await logChange(ctx, 'trening', date + ': ' + w.title + ' (' + exercises.length + ' øvelser)');
       w.merged = !args.edit_id && target.source === 'garmin';
       return w;
     }
-    return logWorkout(ctx, { date: date, type: 'styrke', title: title || 'Styrketrening', exercises: exercises.map(function (e) { return { name: e.name, sets: e.sets.map(function (x) { return { reps: x.reps, weight_kg: x.weightKg, rir: x.rir, rpe: x.rpe }; }), notes: e.notes }; }), notes: args.notes || '', source: 'manuell' });
+    return logWorkout(ctx, { date: date, type: 'styrke', duration_min: args.duration_min, title: title || 'Styrketrening', exercises: exercises.map(function (e) { return { name: e.name, sets: e.sets.map(function (x) { return { reps: x.reps, weight_kg: x.weightKg, rir: x.rir, rpe: x.rpe }; }), notes: e.notes }; }), notes: args.notes || '', source: 'manuell' });
   }
 
   /* ---------- Skrivefelt uten AI ----------

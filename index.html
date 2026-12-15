@@ -1869,6 +1869,18 @@ html[data-theme="light"] .tiles .tile:first-child .k, html[data-theme="light"] .
 .gradebig span { font-size: 20px; font-weight: 800; }
 .gradebig em { font-style: normal; font-size: 12.5px; color: var(--ink-3); }
 @media (prefers-reduced-motion: no-preference) { .gradebig b { animation: gradeIn .6s cubic-bezier(.3, 1.5, .5, 1) both; } }
+/* Vurdering av styrkeøkt */
+.srbtn { font: inherit; color: inherit; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 16px; border: 1px solid var(--glass-edge); background: var(--surface-2); cursor: pointer; }
+.srbtn b { display: block; font-size: 15px; }
+.srbtn small { display: block; font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.srbtn .grow { min-width: 0; }
+.srbtn .gradechip { display: grid; place-items: center; }
+.srchev { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--ink-3); stroke-width: 2; }
+.srhigh { display: grid; gap: 6px; padding: 10px 12px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); font-weight: 650; font-size: 14px; }
+.srhigh div { display: flex; align-items: center; gap: 8px; }
+.srtips { padding: 12px 14px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--glass-edge); }
+.srtips b { display: block; font-size: 13px; color: var(--accent); margin-bottom: 4px; }
+.srtips p { margin: 4px 0 0; font-size: 14px; line-height: 1.4; }
 @keyframes gradeIn { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 .gradelist .li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 14.5px; }
 .gk { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; font-weight: 900; font-size: 14px; }
@@ -1880,7 +1892,7 @@ html[data-theme="light"] .tiles .tile:first-child .k, html[data-theme="light"] .
 <body>
 <div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797320418209';</script>
+<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797320839255';</script>
 <script>
 /* Coach-logoen: to aktivitetsringer som danner en «C», med en gnist der ringen slutter. Delt av app og innlogging. */
 window.COACH_LOGO_SVG = '<svg class="coachlogo" viewBox="0 0 64 64"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd8b0"/><stop offset=".55" stop-color="#f4a261"/><stop offset="1" stop-color="#e0782f"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#5fb2f5"/></linearGradient></defs>' +
@@ -2496,6 +2508,102 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     return { grade: grade, score: Math.round(score * 10) / 10, notes: notes, low: !!(tg.kcal && kc < tg.kcal * .5) };
   }
 
+  /* ---------- Vurdering av en styrkeøkt (1–6) ----------
+   * Bygger på oppsummert forskning:
+   * - Progresjon: mer vekt eller flere reps enn sist er det beste enkelttegnet på at treningen virker (progressiv overbelastning).
+   * - Volum: flere harde sett gir mer vekst, men per økt flater det ut rundt ~11 «brøk-sett» per muskel
+   *   (direkte sett = 1, sett der muskelen hjelper til = 0,5; Pelland mfl. 2024). Per uke: ca. 10–20 sett per muskel.
+   * - Reps: 5–30 reps gir omtrent lik vekst når settene går nær failure (Schoenfeld mfl. 2017, Lopez mfl. 2021);
+   *   tunge sett (1–5) gir mest maksstyrke.
+   * - Innsats: å stoppe 0–2 reps før failure gir like mye vekst som failure (Refalo mfl. 2024); nærhet til failure
+   *   betyr mer for vekst enn for styrke (Robinson mfl. 2024). Appen ser det indirekte: faller repsene utover i settene?
+   * - Pauser: over ~60 s gir litt mer vekst, over ~90 s lite ekstra (Singer mfl. 2024).
+   * Oppvarmingssett (under halvparten av tyngste vekt på øvelsen) telles ikke.
+   * input: { exercises: [{ name, sets:[{weightKg,reps}], prev:[sets]|null, best: tidligere beste e1RM, muscles:{navn:1|0.5}, bw }],
+   *          durationMin, volume } */
+  function sessionE(x) { var w = num(x.weightKg), r = num(x.reps); if (!r || r <= 0) return 0; return w ? w * (1 + Math.min(r, 15) / 30) : r; }
+  function workSets(sets) {
+    var v = (sets || []).filter(function (x) { return num(x.reps) > 0; });
+    var mw = v.reduce(function (a, x) { return Math.max(a, num(x.weightKg) || 0); }, 0);
+    return mw ? v.filter(function (x) { return (num(x.weightKg) || 0) >= mw * 0.5; }) : v;
+  }
+  function rateSession(inp) {
+    inp = inp || {};
+    var exs = (inp.exercises || []).map(function (e) { return Object.assign({}, e, { work: workSets(e.sets) }); }).filter(function (e) { return e.work.length; });
+    if (!exs.length) return null;
+    var pts = 0, max = 0, notes = [], highs = [];
+    function add(p, m, ok, text, tip) { p = Math.max(0, Math.min(m, p)); pts += p; max += m; notes.push({ ok: ok, text: text, tip: ok ? '' : tip || '', loss: m - p }); }
+    var N = exs.reduce(function (a, e) { return a + e.work.length; }, 0);
+    /* 1. Progresjon mot forrige sammenlignbare økt (maks 2) */
+    var cmp = [], up = [], same = [], down = [], prs = [];
+    exs.forEach(function (e) {
+      var top = Math.max.apply(null, e.work.map(sessionE));
+      if (e.best && top > e.best * 1.005 && !e.bw) prs.push(e.name);
+      var pw = e.prev ? workSets(e.prev) : [];
+      if (!pw.length) return;
+      var ptop = Math.max.apply(null, pw.map(sessionE)), d = ptop ? (top - ptop) / ptop : 0;
+      var vl = e.work.reduce(function (a, x) { return a + (num(x.weightKg) || 1) * num(x.reps); }, 0), pvl = pw.reduce(function (a, x) { return a + (num(x.weightKg) || 1) * num(x.reps); }, 0);
+      var st = d >= 0.01 || (d > -0.01 && vl > pvl * 1.03) ? 'up' : d > -0.01 ? 'same' : d > -0.04 ? 'slight' : 'down';
+      cmp.push(st); (st === 'up' ? up : st === 'same' ? same : down).push(e.name);
+    });
+    function list(a) { return a.length <= 3 ? a.slice(0, -1).join(', ') + (a.length > 1 ? ' og ' : '') + a[a.length - 1] : a.slice(0, 3).join(', ') + ' m.fl.'; }
+    if (prs.length) highs.push('Ny rekord på ' + list(prs));
+    if (!cmp.length) add(1.4, 2, true, 'Ingen tidligere tall å sammenligne med ennå. Denne økta blir grunnlaget.', '');
+    else {
+      var avg = cmp.reduce(function (a, s) { return a + (s === 'up' ? 1 : s === 'same' ? 0.65 : s === 'slight' ? 0.35 : 0); }, 0) / cmp.length;
+      add(2 * avg, 2, avg >= 0.6,
+        (up.length ? 'Fremgang på ' + up.length + ' av ' + cmp.length + ' øvelser' + (down.length ? ', tilbake på ' + list(down) : '') : down.length ? 'Tilbake på ' + list(down) : 'Samme nivå som sist på ' + (cmp.length === 1 ? 'øvelsen' : 'alle ' + cmp.length + ' øvelsene')) + ' sammenlignet med sist',
+        down.length > up.length ? 'når tallene går tilbake: sjekk søvn, mat og pauser, og prøv å slå repsene fra sist før du legger på vekt'
+          : 'på øvelsene som sto stille: ta én rep mer per sett, og legg på 2,5 kg når du klarer toppen av rep-området (dobbel progresjon)');
+      var upOnly = up.filter(function (n) { return prs.indexOf(n) < 0; });
+      if (upOnly.length) highs.push('Fremgang på ' + upOnly.slice(0, 3).join(', ') + (upOnly.length > 3 ? ' m.fl.' : ''));
+    }
+    /* 2. Volum (maks 1,5) */
+    var lo = inp.volume ? 12 : 9, hi = inp.volume ? 30 : 24;
+    var vp = N >= lo && N <= hi ? 1.5 : N >= lo - 3 && N <= hi + 6 ? 1 : N < lo - 3 ? 0.5 : 0.8;
+    var mus = {};
+    exs.forEach(function (e) { Object.keys(e.muscles || {}).forEach(function (m) { mus[m] = (mus[m] || 0) + e.work.length * e.muscles[m]; }); });
+    var over = Object.keys(mus).filter(function (m) { return mus[m] > 12; });
+    vp = Math.max(0.5, vp - 0.25 * over.length);
+    add(vp, 1.5, N >= lo && N <= hi && !over.length,
+      N + ' arbeidssett' + (N < lo ? ' – i minste laget' : N > hi ? ' – mye for én økt' : ' – passe mengde for én økt') + (over.length ? '; ' + over.join(' og ') + ' fikk over 12 sett' : ''),
+      N < lo ? 'litt mer volum: ' + lo + '–' + hi + ' harde sett er et godt nivå for en økt, f.eks. ett sett ekstra på de viktigste øvelsene'
+        : over.length ? 'fordel settene: over ~11 sett for én muskel i samme økt gir lite ekstra – flytt noen til en annen dag'
+        : 'færre sett, men tyngre: over ' + hi + ' sett i én økt gir lite ekstra og mer slitasje');
+    /* 3. Rep-område (maks 1) */
+    var allW = [].concat.apply([], exs.map(function (e) { return e.work; }));
+    var inR = allW.filter(function (x) { return x.reps >= 5 && x.reps <= 30; }).length, lowR = allW.filter(function (x) { return x.reps < 5; }).length;
+    var share = inR / allW.length;
+    add(share, 1, share >= 0.8, share >= 0.8 ? 'Repsene ligger der muskelvekst skjer (5–30 per sett)' : Math.round((1 - share) * 100) + ' % av settene er utenfor 5–30 reps',
+      lowR > allW.length - inR - lowR ? 'sett med 1–4 reps bygger mest styrke; for muskelvekst bør de fleste settene ha 5–30 reps' : 'over 30 reps tar lang tid: legg på vekt så du havner under 30');
+    /* 4. Innsats, sett indirekte (maks 0,5) */
+    var multi = 0, flat = 0, single = 0;
+    exs.forEach(function (e) {
+      if (e.work.length < 2) { single++; return; }
+      var tw = Math.max.apply(null, e.work.map(function (x) { return num(x.weightKg) || 0; }));
+      var at = e.work.filter(function (x) { return (num(x.weightKg) || 0) === tw; });
+      if (at.length < 2) return;
+      multi++;
+      if (at.every(function (x) { return x.reps === at[0].reps; }) && at[0].reps >= 8) flat++;
+    });
+    if (multi) add(0.5 * (1 - flat / multi), 0.5, flat / multi <= 0.5,
+      flat / multi <= 0.5 ? 'Repsene falt utover i settene – tegn på at du jobbet nær failure' : 'Like mange reps i alle settene på ' + flat + ' av ' + multi + ' øvelser',
+      'gå nærmere failure: stopp 0–2 reps før du ikke klarer flere. Klarer du like mange reps i alle sett, kan vekten opp');
+    if (single > exs.length / 2 && exs.length >= 3) notes.push({ ok: false, text: single + ' øvelser med bare ett sett', tip: 'ett sett fungerer hvis det går helt til failure, men 2–3 sett gir mer', loss: 0.2 });
+    /* 5. Tid og pauser (maks 1) */
+    var Nall = exs.reduce(function (a, e) { return a + (e.sets || []).filter(function (x) { return num(x.reps) > 0; }).length; }, 0);
+    var dur = num(inp.durationMin), mps = dur && Nall ? dur / Nall : null;
+    if (mps) {
+      var tp = mps >= 2 && mps <= 5.5 ? 1 : (mps >= 1.5 && mps < 2) || (mps > 5.5 && mps <= 7) ? 0.6 : 0.3;
+      add(tp, 1, tp === 1, Math.round(dur) + ' min, ca. ' + (Math.round(mps * 10) / 10).toString().replace('.', ',') + ' min per sett' + (mps < 2 ? ' – korte pauser' : mps > 5.5 ? ' – lange pauser' : ''),
+        mps < 2 ? 'litt lengre pauser: hvile over 60–90 sek mellom settene gir litt mer vekst' : 'kortere pauser: over ~3 min hvile gir lite ekstra, og økta blir lang');
+      if (dur > 110) notes.push({ ok: false, text: 'Økta varte over ' + Math.floor(dur / 60) + ' time' + (dur >= 120 ? 'r' : ''), tip: 'kutt øvelser som gir lite, og hold økta under ca. 90 min', loss: 0.1 });
+    }
+    var score = pts / max * 6, grade = Math.max(1, Math.min(6, Math.round(score)));
+    return { grade: grade, score: Math.round(score * 10) / 10, notes: notes, highlights: highs, sets: N, durationMin: dur || null, minPerSet: mps ? Math.round(mps * 10) / 10 : null,
+      muscles: Object.keys(mus).sort(function (a, b) { return mus[b] - mus[a]; }).map(function (m) { return { name: m, sets: Math.round(mus[m] * 10) / 10 }; }) };
+  }
+
   /* ---------- Måltidsforslag ----------
    * Fra det du har (f.eks. kyllingfilet, potet, brokkoli) og et mål for måltidet (kcal og protein):
    * grønnsaker får en vanlig porsjon, fettkilder litt, proteinkilden nok til proteinmålet og karbokilden resten av kaloriene.
@@ -2942,7 +3050,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
 
   var api = {
     NUTRIENTS: NUTRIENTS, CORE: CORE, LABELS: LABELS,
-    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, rateDay: rateDay, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
+    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, rateDay: rateDay, rateSession: rateSession, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
     round: round, display: display, applyMods: applyMods, calcRecipe: calcRecipe, recipeFraction: recipeFraction,
     validateProduct: validateProduct, energyFromMacros: energyFromMacros, perServingTo100: perServingTo100,
     mifflin: mifflin, weightTrend: weightTrend, adaptiveTdee: adaptiveTdee, rollingAvg: rollingAvg,
@@ -3576,12 +3684,13 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     var title = String(args.title || '').trim();
     if (target) {
       var w = Object.assign({}, target, { date: date, title: title || (target.title === 'Styrketrening' ? 'Styrketrening' : target.title), exercises: exercises, notes: args.notes !== undefined ? String(args.notes) : (target.notes || ''), updatedAt: nowIso(ctx) });
+      if (E.num(args.duration_min) && (!E.num(target.durationMin) || target.source !== 'garmin')) w.durationMin = E.num(args.duration_min);
       await ctx.repo.set('workouts/' + w.id, w);
       await logChange(ctx, 'trening', date + ': ' + w.title + ' (' + exercises.length + ' øvelser)');
       w.merged = !args.edit_id && target.source === 'garmin';
       return w;
     }
-    return logWorkout(ctx, { date: date, type: 'styrke', title: title || 'Styrketrening', exercises: exercises.map(function (e) { return { name: e.name, sets: e.sets.map(function (x) { return { reps: x.reps, weight_kg: x.weightKg, rir: x.rir, rpe: x.rpe }; }), notes: e.notes }; }), notes: args.notes || '', source: 'manuell' });
+    return logWorkout(ctx, { date: date, type: 'styrke', duration_min: args.duration_min, title: title || 'Styrketrening', exercises: exercises.map(function (e) { return { name: e.name, sets: e.sets.map(function (x) { return { reps: x.reps, weight_kg: x.weightKg, rir: x.rir, rpe: x.rpe }; }), notes: e.notes }; }), notes: args.notes || '', source: 'manuell' });
   }
 
   /* ---------- Skrivefelt uten AI ----------
@@ -7474,6 +7583,13 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   function saveDraft(now) {
     if (!S.draft) return;
     S.draft.updatedAt = Date.now();
+    /* Tidtaking: klokka starter når første sett får reps, og «siste sett» flyttes hver gang et nytt sett fylles inn. */
+    if (!S.draft.editId || S.draft.resume) {
+      var nSets = draftSetCount(S.draft);
+      if (nSets > (S.draft.tN || 0)) { if (!S.draft.startedAt) S.draft.startedAt = Date.now(); S.draft.lastSetAt = Date.now(); }
+      if (!nSets) { delete S.draft.startedAt; delete S.draft.lastSetAt; }
+      S.draft.tN = nSets;
+    }
     try { localStorage.setItem('coach.draft', JSON.stringify(S.draft)); } catch (e) {}
     draftDirty = true;
     clearTimeout(draftTimer);
@@ -7588,6 +7704,50 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   }
   function draftVolume(d) { return d.exercises.reduce(function (a, e) { return a + setsVolume(draftSets(e), e.name); }, 0); }
   function draftSetCount(d) { return d.exercises.reduce(function (a, e) { return a + draftSets(e).length; }, 0); }
+  /* Varighet: fra første til siste sett, pluss ett «snittsett» for det første. Er settene skrevet inn raskere enn ca. 40 sek
+   * per sett, ble økta logget i ettertid, og da gjettes det ikke. */
+  function sessionMinutes(d) {
+    if (!d.startedAt || !d.lastSetAt || (d.tN || 0) < 2) return null;
+    var span = (d.lastSetAt - d.startedAt) / 60000, per = span / (d.tN - 1);
+    if (per < 0.67) return null;
+    return Math.min(240, Math.round(span + per));
+  }
+  function elapsedTxt(d) { if (!d.startedAt) return ''; var m = Math.max(0, Math.floor((Date.now() - d.startedAt) / 60000)); return m >= 60 ? Math.floor(m / 60) + ' t ' + (m % 60) + ' min' : m + ' min'; }
+  setInterval(function () { var el = document.getElementById('lg_time'); if (el && S.draft && S.draft.startedAt) el.textContent = elapsedTxt(S.draft); }, 20000);
+  /* Vurdering av en økt: tallene sammenlignes med forrige økt av samme slag (vanlig/volum) før denne. */
+  function sessE(x) { var w = E.num(x.weightKg), r = E.num(x.reps); return r > 0 ? (w ? w * (1 + Math.min(r, 15) / 30) : r) : 0; }
+  function rateWorkout(w) {
+    var vol = isVol(w.title), names = EXLIB.muscleNames || {};
+    var exs = (w.exercises || []).map(function (e) {
+      var lx = libFor(e.name), mus = {};
+      if (lx && lx.muscles) {
+        (lx.muscles[0] || []).forEach(function (k) { mus[names[k] || k] = 1; });
+        (lx.muscles[1] || []).forEach(function (k) { var n = names[k] || k; if (!mus[n]) mus[n] = 0.5; });
+      }
+      var hist = histFor(e.name, w.id, vol).filter(function (h) { return h.date <= w.date; });
+      var best = 0; hist.forEach(function (h) { h.sets.forEach(function (x) { best = Math.max(best, sessE(x)); }); });
+      return { name: e.name, sets: e.sets || [], prev: hist[0] ? hist[0].sets : null, best: best, muscles: mus, bw: bwFactor(e.name) !== null };
+    });
+    return E.rateSession({ exercises: exs, durationMin: w.durationMin, volume: vol });
+  }
+  function openSessionReview(w, r, onResume) {
+    if (!r) return;
+    haptic();
+    openSheet('Vurdering av økta', function (body) {
+      var tips = r.notes.filter(function (n) { return !n.ok && n.tip; }).sort(function (a, b) { return b.loss - a.loss; }).slice(0, 2);
+      var wv = workoutVolume(w);
+      body.innerHTML = '<div class="stack gradebox"><div class="gradebig g' + r.grade + '"><b>' + r.grade + '</b><span>' + esc(GRADE_TXT[r.grade]) + '</span><em>' + esc(w.title || 'Økt') + ' · ' + esc(dateLabel(w.date)) + ' · skala 1–6</em></div>' +
+        '<div class="lgtot">' + (wv ? '<div><span>Totalt løftet</span><b>' + kgTxt(wv) + '</b></div>' : '') + '<div><span>Arbeidssett</span><b>' + r.sets + '</b></div><div><span>Tid</span><b>' + (r.durationMin ? fmt(r.durationMin) + ' min' : '–') + '</b></div></div>' +
+        (r.highlights.length ? '<div class="srhigh">' + r.highlights.map(function (h) { return '<div><span class="gk ok">' + ICON.check + '</span>' + esc(h) + '</div>'; }).join('') + '</div>' : '') +
+        '<div class="list gradelist">' + r.notes.map(function (n) { return '<div class="li"><span class="gk ' + (n.ok ? 'ok' : 'no') + '">' + (n.ok ? ICON.check : '!') + '</span><div class="grow">' + esc(n.text) + '</div></div>'; }).join('') + '</div>' +
+        (r.muscles.length ? '<p class="small faint" style="margin:0 2px">Sett per muskel: ' + esc(r.muscles.slice(0, 5).map(function (m) { return m.name + ' ' + String(m.sets).replace('.', ','); }).join(' · ')) + '</p>' : '') +
+        (tips.length && r.grade < 6 ? '<div class="srtips"><b>Til neste gang</b>' + tips.map(function (t) { return '<p>' + esc(cap(t.tip)) + '.</p>'; }).join('') + '</div>' : '') +
+        (!r.durationMin ? '<p class="small faint" style="margin:0 2px">Tiden ble ikke målt. Appen tar tiden når du fyller inn settene underveis i økta, eller henter den fra Garmin.</p>' : '') +
+        '<button type="button" class="btn primary" id="sr_ok">Ferdig</button>' + (onResume ? '<button type="button" class="btn ghost" id="sr_resume">Ikke ferdig? Fortsett økta</button>' : '') + '</div>';
+      $('#sr_ok').onclick = closeSheet;
+      var rs = $('#sr_resume'); if (rs) rs.onclick = function () { closeSheet(); onResume(); };
+    });
+  }
   function kgTxt(v) { return v >= 10000 ? fmt(v / 1000, 1) + ' tonn' : fmt(v) + ' kg'; }
   var CHEV_D = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>';
   /* Telleren for total vekt: starter rolig, går fort i midten og bremser inn mot det nye tallet. */
@@ -7710,7 +7870,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       '<datalist id="lg_known">' + knownExercises().map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
       '<button type="button" class="btn addexbtn" data-lg="picker">+ Legg til øvelse</button>' +
 
-      (draftHasValues(d) ? '<div class="lgtot"><div class="lgvolbox"><span>Totalt løftet</span><b id="lg_total" data-v="' + (S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d)) + '">' + kgTxt(Math.round(S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d))) + '</b></div><div><span>Sett</span><b id="lg_sets">' + draftSetCount(d) + '</b></div></div>' +
+      (draftHasValues(d) ? '<div class="lgtot"><div class="lgvolbox"><span>Totalt løftet</span><b id="lg_total" data-v="' + (S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d)) + '">' + kgTxt(Math.round(S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d))) + '</b></div><div><span>Sett</span><b id="lg_sets">' + draftSetCount(d) + '</b></div>' + (d.startedAt && (!d.editId || d.resume) ? '<div><span>Tid</span><b id="lg_time">' + elapsedTxt(d) + '</b></div>' : '') + '</div>' +
         '<div class="small faint" style="text-align:center">Lagres fortløpende. Du kan gå ut av appen og fortsette senere.</div>' : '') +
       '<div id="lg_msg"></div><div class="row"><button type="button" class="btn primary grow" data-lg="save">' + (d.editId ? 'Lagre endringer' : 'Lagre økt') + '</button>' + (d.exercises.length ? '<button type="button" class="btn ghost" data-lg="clear">Tøm</button>' : '') + '</div></div>';
     return html;
@@ -7947,14 +8107,16 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     if (!exercises.length) { msg.innerHTML = '<div class="notice bad">Fyll inn vekt og reps på minst én øvelse.</div>'; return; }
     var prs = exercises.filter(function (e) { var prev = bestE1rm(e.name, d.editId); return prev > 0 && e.sets.some(function (x) { return setScore(x.weight_kg, x.reps) > prev + 0.01; }); }).map(function (e) { return e.name; });
     try {
-      var w = await C.logStrength(ctx, { date: d.date, title: draftTitle(d), exercises: exercises, edit_id: d.editId || undefined });
+      var w = await C.logStrength(ctx, { date: d.date, title: draftTitle(d), exercises: exercises, edit_id: d.editId || undefined, duration_min: d.editId && !d.resume ? undefined : sessionMinutes(d) || undefined });
       var keep = clone(d);
       S.draft = newDraft(); saveDraft(true);
       var vol = setsVolume([].concat.apply([], exercises.map(function (e) { return e.sets.map(function (x) { return { weightKg: x.weight_kg, reps: x.reps }; }); })));
       /* Lagret for tidlig? «Fortsett» legger økta tilbake i loggen akkurat slik den var, og neste lagring oppdaterer den samme økta. */
-      toast((d.editId ? 'Økten er oppdatert' : w.merged ? 'Lagret sammen med Garmin-økten' : 'Økt lagret') + (vol ? ' · ' + kgTxt(vol) + ' løftet' : '') + (prs.length ? ' · Ny rekord: ' + prs.slice(0, 2).join(', ') : ''),
-        w && w.id ? 'Fortsett' : null, function () { keep.editId = w.id; keep.date = w.date || keep.date; S.draft = keep; saveDraft(true); S.trType = 'styrke'; renderTraining(); var lg = $('.logger .addexbtn'); if (lg) scrollInView(lg); });
+      function resume() { keep.editId = w.id; keep.resume = true; keep.date = w.date || keep.date; S.draft = keep; saveDraft(true); S.trType = 'styrke'; renderTraining(); var lg = $('.logger .addexbtn'); if (lg) scrollInView(lg); }
+      var rr = null; try { if (!d.editId || d.resume) rr = rateWorkout(w); } catch (er2) { diag('vurdering-feil', er2 && (er2.stack || er2.message)); }
+      if (!rr) toast((d.editId ? 'Økten er oppdatert' : w.merged ? 'Lagret sammen med Garmin-økten' : 'Økt lagret') + (vol ? ' · ' + kgTxt(vol) + ' løftet' : '') + (prs.length ? ' · Ny rekord: ' + prs.slice(0, 2).join(', ') : ''), w && w.id ? 'Fortsett' : null, resume);
       renderTraining();
+      if (rr) openSessionReview(w, rr, w && w.id ? resume : null);
     } catch (er) { msg.innerHTML = '<div class="notice bad">' + esc(er.message) + '</div>'; }
   }
   async function importNotes(text) {
@@ -8017,6 +8179,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
             '<div class="small muted">' + esc([cap(c.modality || ''), c.speedKmh ? fmt(c.speedKmh, 1) + ' km/t' : '', c.inclinePct ? c.inclinePct + ' % stigning' : '', c.intensity ? c.intensity : ''].filter(Boolean).join(' · ')) + '</div>' + (w.notes ? '<p class="small">' + esc(w.notes) + '</p>' : ''); })() : '') +
         (hasEx ? muscleMapCard(muscleLoad([w]), { compact: true }) : '') +
         (hasEx ? '<div class="tbl"><table><tbody>' + w.exercises.map(function (e) { var ev = setsVolume(e.sets, e.name); return '<tr><td>' + esc(e.name) + (ev ? '<div class="small faint">' + kgTxt(ev) + '</div>' : '') + '</td><td class="r">' + ((e.sets || []).map(setTxt).join('<br>') || '–') + '</td></tr>'; }).join('') + '</tbody></table></div>' : (w.type === 'styrke' ? '<p class="small muted">Ingen øvelser registrert på denne økten.</p>' : '')) +
+        (hasEx ? (function () { var rr = rateWorkout(w); return rr ? '<button type="button" class="srbtn" id="wo_rate"><span class="gradechip g' + rr.grade + '">' + rr.grade + '</span><span class="grow"><b>Vurdering: ' + esc(GRADE_TXT[rr.grade]) + '</b><small>' + esc(rr.highlights[0] || (rr.notes.filter(function (n) { return !n.ok; })[0] || rr.notes[0]).text) + '</small></span><svg class="srchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5l6.5 6.5-6.5 6.5"/></svg></button>' : ''; })() : '') +
         (w.type === 'styrke' ? '<div class="row"><button class="btn primary" id="wo_edit">' + (hasEx ? 'Endre' : 'Legg inn øvelser') + '</button>' + (hasEx ? '<button class="btn" id="wo_tpl">Bruk som mal i dag</button>' : '') + '</div>' : '') +
         '<button type="button" class="btn ghost danger-text" id="wo_del">Slett økta</button><div id="wo_delbox"></div></div>';
       $('#wo_del').onclick = function () {
@@ -8024,6 +8187,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         $('#wo_deln').onclick = function () { $('#wo_delbox').innerHTML = ''; };
         $('#wo_dely').onclick = async function () { try { await repo.del('workouts/' + w.id); closeSheet(); toast('Økta er slettet'); } catch (er) { toast(er.message); } };
       };
+      var rb = $('#wo_rate'); if (rb) rb.onclick = function () { openSessionReview(w, rateWorkout(w)); };
       var eb = $('#wo_edit');
       if (eb) eb.onclick = function () {
         var sp = SPLITS.find(function (x) { return C.norm(w.title || '').indexOf(C.norm(x)) === 0; }) || '';

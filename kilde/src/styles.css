@@ -1842,6 +1842,18 @@ html[data-theme="light"] .tiles .tile:first-child .k, html[data-theme="light"] .
 .gradebig span { font-size: 20px; font-weight: 800; }
 .gradebig em { font-style: normal; font-size: 12.5px; color: var(--ink-3); }
 @media (prefers-reduced-motion: no-preference) { .gradebig b { animation: gradeIn .6s cubic-bezier(.3, 1.5, .5, 1) both; } }
+/* Vurdering av styrkeøkt */
+.srbtn { font: inherit; color: inherit; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 16px; border: 1px solid var(--glass-edge); background: var(--surface-2); cursor: pointer; }
+.srbtn b { display: block; font-size: 15px; }
+.srbtn small { display: block; font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.srbtn .grow { min-width: 0; }
+.srbtn .gradechip { display: grid; place-items: center; }
+.srchev { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--ink-3); stroke-width: 2; }
+.srhigh { display: grid; gap: 6px; padding: 10px 12px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); font-weight: 650; font-size: 14px; }
+.srhigh div { display: flex; align-items: center; gap: 8px; }
+.srtips { padding: 12px 14px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--glass-edge); }
+.srtips b { display: block; font-size: 13px; color: var(--accent); margin-bottom: 4px; }
+.srtips p { margin: 4px 0 0; font-size: 14px; line-height: 1.4; }
 @keyframes gradeIn { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 .gradelist .li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 14.5px; }
 .gk { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; font-weight: 900; font-size: 14px; }

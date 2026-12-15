@@ -569,3 +569,22 @@ test('Karakter for dagen: treffer mål gir 6, halv dag gir maks 2', () => {
   const half = E.rateDay({ kcal: 900, protein: 80, carbs: 100, fat: 30, fiber: 15, sugars: 10 }, tg);
   assert.ok(half.grade <= 2 && half.low);
 });
+
+test('rateSession: fremgang, volum, reps, innsats og tid gir karakter 1–6', () => {
+  const base = { name: 'Lat pulldown', muscles: { 'Øvre rygg': 1, 'Biceps': 0.5 } };
+  const good = E.rateSession({ durationMin: 60, exercises: [
+    Object.assign({}, base, { sets: [{ weightKg: 40, reps: 10 }, { weightKg: 90, reps: 8 }, { weightKg: 90, reps: 7 }, { weightKg: 90, reps: 6 }], prev: [{ weightKg: 85, reps: 8 }], best: 100 }),
+    { name: 'Barbell curl', muscles: { 'Biceps': 1 }, sets: [{ weightKg: 20, reps: 10 }, { weightKg: 20, reps: 9 }, { weightKg: 20, reps: 8 }], prev: [{ weightKg: 20, reps: 8 }], best: 25 },
+    { name: 'Rows', muscles: { 'Øvre rygg': 1 }, sets: [{ weightKg: 80, reps: 8 }, { weightKg: 80, reps: 7 }, { weightKg: 80, reps: 6 }], prev: [{ weightKg: 80, reps: 7 }], best: 0 },
+    { name: 'Rear delts', muscles: { 'Bakre skulder': 1 }, sets: [{ weightKg: 10, reps: 12 }, { weightKg: 10, reps: 10 }, { weightKg: 10, reps: 9 }], prev: null, best: 0 }
+  ] });
+  assert.ok(good.grade >= 5, 'god økt: ' + good.grade);
+  assert.equal(good.sets, 12); // oppvarmingssettet (40 kg) telles ikke
+  assert.ok(good.highlights.some(h => /rekord/i.test(h)));
+  const poor = E.rateSession({ durationMin: 15, exercises: [
+    Object.assign({}, base, { sets: [{ weightKg: 70, reps: 3 }], prev: [{ weightKg: 90, reps: 8 }], best: 110 })
+  ] });
+  assert.ok(poor.grade <= 2, 'svak økt: ' + poor.grade);
+  assert.ok(poor.notes.some(n => n.tip));
+  assert.equal(E.rateSession({ exercises: [] }), null);
+});

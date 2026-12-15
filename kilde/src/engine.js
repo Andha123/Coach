@@ -160,6 +160,102 @@
     return { grade: grade, score: Math.round(score * 10) / 10, notes: notes, low: !!(tg.kcal && kc < tg.kcal * .5) };
   }
 
+  /* ---------- Vurdering av en styrkeøkt (1–6) ----------
+   * Bygger på oppsummert forskning:
+   * - Progresjon: mer vekt eller flere reps enn sist er det beste enkelttegnet på at treningen virker (progressiv overbelastning).
+   * - Volum: flere harde sett gir mer vekst, men per økt flater det ut rundt ~11 «brøk-sett» per muskel
+   *   (direkte sett = 1, sett der muskelen hjelper til = 0,5; Pelland mfl. 2024). Per uke: ca. 10–20 sett per muskel.
+   * - Reps: 5–30 reps gir omtrent lik vekst når settene går nær failure (Schoenfeld mfl. 2017, Lopez mfl. 2021);
+   *   tunge sett (1–5) gir mest maksstyrke.
+   * - Innsats: å stoppe 0–2 reps før failure gir like mye vekst som failure (Refalo mfl. 2024); nærhet til failure
+   *   betyr mer for vekst enn for styrke (Robinson mfl. 2024). Appen ser det indirekte: faller repsene utover i settene?
+   * - Pauser: over ~60 s gir litt mer vekst, over ~90 s lite ekstra (Singer mfl. 2024).
+   * Oppvarmingssett (under halvparten av tyngste vekt på øvelsen) telles ikke.
+   * input: { exercises: [{ name, sets:[{weightKg,reps}], prev:[sets]|null, best: tidligere beste e1RM, muscles:{navn:1|0.5}, bw }],
+   *          durationMin, volume } */
+  function sessionE(x) { var w = num(x.weightKg), r = num(x.reps); if (!r || r <= 0) return 0; return w ? w * (1 + Math.min(r, 15) / 30) : r; }
+  function workSets(sets) {
+    var v = (sets || []).filter(function (x) { return num(x.reps) > 0; });
+    var mw = v.reduce(function (a, x) { return Math.max(a, num(x.weightKg) || 0); }, 0);
+    return mw ? v.filter(function (x) { return (num(x.weightKg) || 0) >= mw * 0.5; }) : v;
+  }
+  function rateSession(inp) {
+    inp = inp || {};
+    var exs = (inp.exercises || []).map(function (e) { return Object.assign({}, e, { work: workSets(e.sets) }); }).filter(function (e) { return e.work.length; });
+    if (!exs.length) return null;
+    var pts = 0, max = 0, notes = [], highs = [];
+    function add(p, m, ok, text, tip) { p = Math.max(0, Math.min(m, p)); pts += p; max += m; notes.push({ ok: ok, text: text, tip: ok ? '' : tip || '', loss: m - p }); }
+    var N = exs.reduce(function (a, e) { return a + e.work.length; }, 0);
+    /* 1. Progresjon mot forrige sammenlignbare økt (maks 2) */
+    var cmp = [], up = [], same = [], down = [], prs = [];
+    exs.forEach(function (e) {
+      var top = Math.max.apply(null, e.work.map(sessionE));
+      if (e.best && top > e.best * 1.005 && !e.bw) prs.push(e.name);
+      var pw = e.prev ? workSets(e.prev) : [];
+      if (!pw.length) return;
+      var ptop = Math.max.apply(null, pw.map(sessionE)), d = ptop ? (top - ptop) / ptop : 0;
+      var vl = e.work.reduce(function (a, x) { return a + (num(x.weightKg) || 1) * num(x.reps); }, 0), pvl = pw.reduce(function (a, x) { return a + (num(x.weightKg) || 1) * num(x.reps); }, 0);
+      var st = d >= 0.01 || (d > -0.01 && vl > pvl * 1.03) ? 'up' : d > -0.01 ? 'same' : d > -0.04 ? 'slight' : 'down';
+      cmp.push(st); (st === 'up' ? up : st === 'same' ? same : down).push(e.name);
+    });
+    function list(a) { return a.length <= 3 ? a.slice(0, -1).join(', ') + (a.length > 1 ? ' og ' : '') + a[a.length - 1] : a.slice(0, 3).join(', ') + ' m.fl.'; }
+    if (prs.length) highs.push('Ny rekord på ' + list(prs));
+    if (!cmp.length) add(1.4, 2, true, 'Ingen tidligere tall å sammenligne med ennå. Denne økta blir grunnlaget.', '');
+    else {
+      var avg = cmp.reduce(function (a, s) { return a + (s === 'up' ? 1 : s === 'same' ? 0.65 : s === 'slight' ? 0.35 : 0); }, 0) / cmp.length;
+      add(2 * avg, 2, avg >= 0.6,
+        (up.length ? 'Fremgang på ' + up.length + ' av ' + cmp.length + ' øvelser' + (down.length ? ', tilbake på ' + list(down) : '') : down.length ? 'Tilbake på ' + list(down) : 'Samme nivå som sist på ' + (cmp.length === 1 ? 'øvelsen' : 'alle ' + cmp.length + ' øvelsene')) + ' sammenlignet med sist',
+        down.length > up.length ? 'når tallene går tilbake: sjekk søvn, mat og pauser, og prøv å slå repsene fra sist før du legger på vekt'
+          : 'på øvelsene som sto stille: ta én rep mer per sett, og legg på 2,5 kg når du klarer toppen av rep-området (dobbel progresjon)');
+      var upOnly = up.filter(function (n) { return prs.indexOf(n) < 0; });
+      if (upOnly.length) highs.push('Fremgang på ' + upOnly.slice(0, 3).join(', ') + (upOnly.length > 3 ? ' m.fl.' : ''));
+    }
+    /* 2. Volum (maks 1,5) */
+    var lo = inp.volume ? 12 : 9, hi = inp.volume ? 30 : 24;
+    var vp = N >= lo && N <= hi ? 1.5 : N >= lo - 3 && N <= hi + 6 ? 1 : N < lo - 3 ? 0.5 : 0.8;
+    var mus = {};
+    exs.forEach(function (e) { Object.keys(e.muscles || {}).forEach(function (m) { mus[m] = (mus[m] || 0) + e.work.length * e.muscles[m]; }); });
+    var over = Object.keys(mus).filter(function (m) { return mus[m] > 12; });
+    vp = Math.max(0.5, vp - 0.25 * over.length);
+    add(vp, 1.5, N >= lo && N <= hi && !over.length,
+      N + ' arbeidssett' + (N < lo ? ' – i minste laget' : N > hi ? ' – mye for én økt' : ' – passe mengde for én økt') + (over.length ? '; ' + over.join(' og ') + ' fikk over 12 sett' : ''),
+      N < lo ? 'litt mer volum: ' + lo + '–' + hi + ' harde sett er et godt nivå for en økt, f.eks. ett sett ekstra på de viktigste øvelsene'
+        : over.length ? 'fordel settene: over ~11 sett for én muskel i samme økt gir lite ekstra – flytt noen til en annen dag'
+        : 'færre sett, men tyngre: over ' + hi + ' sett i én økt gir lite ekstra og mer slitasje');
+    /* 3. Rep-område (maks 1) */
+    var allW = [].concat.apply([], exs.map(function (e) { return e.work; }));
+    var inR = allW.filter(function (x) { return x.reps >= 5 && x.reps <= 30; }).length, lowR = allW.filter(function (x) { return x.reps < 5; }).length;
+    var share = inR / allW.length;
+    add(share, 1, share >= 0.8, share >= 0.8 ? 'Repsene ligger der muskelvekst skjer (5–30 per sett)' : Math.round((1 - share) * 100) + ' % av settene er utenfor 5–30 reps',
+      lowR > allW.length - inR - lowR ? 'sett med 1–4 reps bygger mest styrke; for muskelvekst bør de fleste settene ha 5–30 reps' : 'over 30 reps tar lang tid: legg på vekt så du havner under 30');
+    /* 4. Innsats, sett indirekte (maks 0,5) */
+    var multi = 0, flat = 0, single = 0;
+    exs.forEach(function (e) {
+      if (e.work.length < 2) { single++; return; }
+      var tw = Math.max.apply(null, e.work.map(function (x) { return num(x.weightKg) || 0; }));
+      var at = e.work.filter(function (x) { return (num(x.weightKg) || 0) === tw; });
+      if (at.length < 2) return;
+      multi++;
+      if (at.every(function (x) { return x.reps === at[0].reps; }) && at[0].reps >= 8) flat++;
+    });
+    if (multi) add(0.5 * (1 - flat / multi), 0.5, flat / multi <= 0.5,
+      flat / multi <= 0.5 ? 'Repsene falt utover i settene – tegn på at du jobbet nær failure' : 'Like mange reps i alle settene på ' + flat + ' av ' + multi + ' øvelser',
+      'gå nærmere failure: stopp 0–2 reps før du ikke klarer flere. Klarer du like mange reps i alle sett, kan vekten opp');
+    if (single > exs.length / 2 && exs.length >= 3) notes.push({ ok: false, text: single + ' øvelser med bare ett sett', tip: 'ett sett fungerer hvis det går helt til failure, men 2–3 sett gir mer', loss: 0.2 });
+    /* 5. Tid og pauser (maks 1) */
+    var Nall = exs.reduce(function (a, e) { return a + (e.sets || []).filter(function (x) { return num(x.reps) > 0; }).length; }, 0);
+    var dur = num(inp.durationMin), mps = dur && Nall ? dur / Nall : null;
+    if (mps) {
+      var tp = mps >= 2 && mps <= 5.5 ? 1 : (mps >= 1.5 && mps < 2) || (mps > 5.5 && mps <= 7) ? 0.6 : 0.3;
+      add(tp, 1, tp === 1, Math.round(dur) + ' min, ca. ' + (Math.round(mps * 10) / 10).toString().replace('.', ',') + ' min per sett' + (mps < 2 ? ' – korte pauser' : mps > 5.5 ? ' – lange pauser' : ''),
+        mps < 2 ? 'litt lengre pauser: hvile over 60–90 sek mellom settene gir litt mer vekst' : 'kortere pauser: over ~3 min hvile gir lite ekstra, og økta blir lang');
+      if (dur > 110) notes.push({ ok: false, text: 'Økta varte over ' + Math.floor(dur / 60) + ' time' + (dur >= 120 ? 'r' : ''), tip: 'kutt øvelser som gir lite, og hold økta under ca. 90 min', loss: 0.1 });
+    }
+    var score = pts / max * 6, grade = Math.max(1, Math.min(6, Math.round(score)));
+    return { grade: grade, score: Math.round(score * 10) / 10, notes: notes, highlights: highs, sets: N, durationMin: dur || null, minPerSet: mps ? Math.round(mps * 10) / 10 : null,
+      muscles: Object.keys(mus).sort(function (a, b) { return mus[b] - mus[a]; }).map(function (m) { return { name: m, sets: Math.round(mus[m] * 10) / 10 }; }) };
+  }
+
   /* ---------- Måltidsforslag ----------
    * Fra det du har (f.eks. kyllingfilet, potet, brokkoli) og et mål for måltidet (kcal og protein):
    * grønnsaker får en vanlig porsjon, fettkilder litt, proteinkilden nok til proteinmålet og karbokilden resten av kaloriene.
@@ -606,7 +702,7 @@
 
   var api = {
     NUTRIENTS: NUTRIENTS, CORE: CORE, LABELS: LABELS,
-    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, rateDay: rateDay, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
+    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, rateDay: rateDay, rateSession: rateSession, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
     round: round, display: display, applyMods: applyMods, calcRecipe: calcRecipe, recipeFraction: recipeFraction,
     validateProduct: validateProduct, energyFromMacros: energyFromMacros, perServingTo100: perServingTo100,
     mifflin: mifflin, weightTrend: weightTrend, adaptiveTdee: adaptiveTdee, rollingAvg: rollingAvg,
