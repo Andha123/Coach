@@ -854,7 +854,8 @@ nav.tabs { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; }
 .lgtot > div { background: var(--surface-2); border: 1px solid var(--glass-edge); border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; }
 .lgtot > div:first-child { background: linear-gradient(155deg, color-mix(in srgb, var(--accent-2) 40%, transparent), color-mix(in srgb, var(--accent-3) 25%, transparent)); border-color: color-mix(in srgb, var(--tint) 30%, transparent); }
 .lgtot span { font-size: 12px; color: var(--ink-2); }
-.lgtot b { font-size: 22px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.lgtot b { font-size: clamp(17px, 5.4vw, 22px); font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lgtot > div { min-width: 0; }
 .updbar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 95; border: 1px solid color-mix(in srgb, var(--tint) 35%, transparent); background: color-mix(in srgb, var(--dk1) 92%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: var(--ink); border-radius: 999px; padding: 10px 16px; font: inherit; font-size: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); white-space: nowrap; }
 .updbar b { color: var(--accent); }
 .expchip.sugg { border-style: dashed; }
@@ -1999,7 +2000,7 @@ html[data-theme="light"] .tiles .tile:first-child .k, html[data-theme="light"] .
 .exrech { display: flex; align-items: center; gap: 10px; }
 .exrech small { display: block; font-size: 11.5px; color: var(--ink-3); }
 .exrech b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
-.exrech .grow { min-width: 0; }
+.exrech .grow { min-width: 0; cursor: pointer; }
 .exrecb { flex: none; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; font-weight: 900; font-size: 14px; background: var(--accent); color: var(--accent-ink); }
 .exrec.k-down .exrecb { background: var(--warn); color: #1a1006; }
 .exrec.k-hold .exrecb, .exrec.k-convert .exrecb { background: var(--surface-3); color: var(--ink); }
@@ -2009,3 +2010,32 @@ html[data-theme="light"] .tiles .tile:first-child .k, html[data-theme="light"] .
 .lgstartbtn { width: 100%; min-height: 54px; font-size: 17px; font-weight: 800; gap: 8px; }
 .lgstartbtn svg { width: 20px; height: 20px; fill: currentColor; }
 .gradechip.sm { width: 26px; height: 26px; border-radius: 8px; font-size: 14px; display: grid; place-items: center; margin-right: 8px; }
+
+.lgclock span { min-width: 3.4em; text-align: left; }
+
+/* Logoen følger designet: farger på ringene, gnisten og flisen bak */
+:root { --logo-a1: #ffd8b0; --logo-a2: #f4a261; --logo-a3: #e0782f; --logo-b1: #cfeaff; --logo-b2: #5fb2f5; --logo-dot: #ffd8b0; --logo-bg1: #3a2a1f; --logo-bg2: #15100c; }
+html[data-theme="gym"] { --logo-a1: #fff1c4; --logo-a2: #d6a33a; --logo-a3: #a87b2a; --logo-b1: #f4ead2; --logo-b2: #bfa77a; --logo-dot: #f6e0a0; --logo-bg1: #2a2216; --logo-bg2: #0d0b08; }
+html[data-theme="armor"] { --logo-a1: #ffd27a; --logo-a2: #f0b23e; --logo-a3: #d0901c; --logo-b1: #d9fbff; --logo-b2: #7fe9ff; --logo-dot: #fff1c9; --logo-bg1: #7a1016; --logo-bg2: #2a0508; }
+html[data-theme="steel"] { --logo-a1: #ffffff; --logo-a2: #cfdbe6; --logo-a3: #7d93a8; --logo-b1: #e9eef2; --logo-b2: #8d979f; --logo-dot: #ffffff; --logo-bg1: #323a43; --logo-bg2: #0c0e10; }
+html[data-theme="lava"] { --logo-a1: #ffe08a; --logo-a2: #ffb000; --logo-a3: #ff5a1f; --logo-b1: #ffd35c; --logo-b2: #d93a0a; --logo-dot: #ffe08a; --logo-bg1: #47170b; --logo-bg2: #0a0504; }
+html[data-theme="army"] { --logo-a1: #e0d5a4; --logo-a2: #cdbf86; --logo-a3: #a8995c; --logo-b1: #c9cf9e; --logo-b2: #6b6a3e; --logo-dot: #e0d5a4; --logo-bg1: #343a25; --logo-bg2: #11130c; }
+html[data-theme="retro"] { --logo-a1: #ffe46b; --logo-a2: #ffb86c; --logo-a3: #ff6ad5; --logo-b1: #b7fbff; --logo-b2: #2de2e6; --logo-dot: #ffe46b; --logo-bg1: #3a1466; --logo-bg2: #0d0221; }
+html[data-theme="neon"] { --logo-a1: #ffc2e3; --logo-a2: #ff4fa8; --logo-a3: #d22a82; --logo-b1: #c9f8ff; --logo-b2: #45e6ff; --logo-dot: #ffffff; --logo-bg1: #34205e; --logo-bg2: #0a0614; }
+html[data-theme="ocean"] { --logo-a1: #c9fff4; --logo-a2: #2ee6c5; --logo-a3: #12b8a0; --logo-b1: #d6f4ff; --logo-b2: #5ab8ff; --logo-dot: #8ff5e2; --logo-bg1: #154058; --logo-bg2: #03121c; }
+html[data-theme="forest"] { --logo-a1: #e6f5e8; --logo-a2: #7fcf8f; --logo-a3: #55a96a; --logo-b1: #f0e6c8; --logo-b2: #c9b27a; --logo-dot: #e6f5e8; --logo-bg1: #2b4030; --logo-bg2: #0a100c; }
+html[data-theme="arctic"] { --logo-a1: #ffffff; --logo-a2: #a3dcff; --logo-a3: #3d9bd6; --logo-b1: #e6f5ff; --logo-b2: #6cc6ff; --logo-dot: #ffffff; --logo-bg1: #23415a; --logo-bg2: #07101a; }
+html[data-theme="mono"] { --logo-a1: #ffffff; --logo-a2: #ffffff; --logo-a3: #ffffff; --logo-b1: #8a8a8a; --logo-b2: #8a8a8a; --logo-dot: #ffffff; --logo-bg1: #000000; --logo-bg2: #000000; }
+html[data-theme="light"] { --logo-a1: #ffd8b0; --logo-a2: #f4a261; --logo-a3: #e0782f; --logo-b1: #cfeaff; --logo-b2: #5fb2f5; --logo-dot: #ffd8b0; --logo-bg1: #3a2a1f; --logo-bg2: #15100c; }
+html[data-theme="marble"] { --logo-a1: #e9d08a; --logo-a2: #b08a2e; --logo-a3: #8f6d1c; --logo-b1: #c9c2b6; --logo-b2: #8a8276; --logo-dot: #b08a2e; --logo-bg1: #ffffff; --logo-bg2: #ece6da; }
+html[data-theme="paper"] { --logo-a1: #5a82db; --logo-a2: #2b59c3; --logo-a3: #1e43a0; --logo-b1: #e88a8a; --logo-b2: #d64545; --logo-dot: #2b59c3; --logo-bg1: #fffdf6; --logo-bg2: #ece4cf; }
+.coachlogo #lgA stop:nth-of-type(1) { stop-color: var(--logo-a1); } .coachlogo #lgA stop:nth-of-type(2) { stop-color: var(--logo-a2); } .coachlogo #lgA stop:nth-of-type(3) { stop-color: var(--logo-a3); }
+.coachlogo #lgB stop:nth-of-type(1) { stop-color: var(--logo-b1); } .coachlogo #lgB stop:nth-of-type(2) { stop-color: var(--logo-b2); }
+.coachlogo .lC { fill: var(--logo-dot); }
+html .brand .logo { background: linear-gradient(160deg, var(--logo-bg1), var(--logo-bg2)) !important; }
+html[data-light] .brand .logo { border-color: color-mix(in srgb, var(--accent) 30%, transparent); box-shadow: 0 6px 16px rgba(60, 45, 20, .12) !important; }
+html[data-theme="mono"] .brand .logo { border-color: rgba(255, 255, 255, .5); box-shadow: none !important; }
+html[data-shape="sharp"] .brand .logo { border-radius: 10px !important; } html[data-shape="square"] .brand .logo { border-radius: 3px !important; } html[data-shape="round"] .brand .logo { border-radius: 50% !important; }
+html[data-theme="retro"] .coachlogo, html[data-theme="neon"] .coachlogo { filter: drop-shadow(0 0 4px var(--logo-a2)); }
+html[data-theme="lava"] .coachlogo { filter: drop-shadow(0 0 5px rgba(255, 120, 30, .7)); }
+html[data-theme="armor"] .coachlogo .lB { filter: drop-shadow(0 0 4px #7fe9ff); }

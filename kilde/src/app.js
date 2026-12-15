@@ -3697,8 +3697,8 @@
     if (per < 0.67 && !d.timeManual) return null;
     return Math.min(240, Math.round(d.timeManual ? span + 1 : span + per));
   }
-  function elapsedTxt(d) { if (!d.startedAt) return ''; var m = Math.max(0, Math.floor((Date.now() - d.startedAt) / 60000)); return m >= 60 ? Math.floor(m / 60) + ' t ' + (m % 60) + ' min' : m + ' min'; }
-  setInterval(function () { if (!S.draft || !S.draft.startedAt) return; var t = elapsedTxt(S.draft), el = document.getElementById('lg_time'); if (el) el.textContent = t; document.querySelectorAll('[data-clock]').forEach(function (x) { x.textContent = t; }); }, 15000);
+  function elapsedTxt(d) { if (!d.startedAt) return ''; var t = Math.max(0, Math.floor((Date.now() - d.startedAt) / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = t % 60; return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + sec).slice(-2); }
+  setInterval(function () { if (!S.draft || !S.draft.startedAt) return; var t = elapsedTxt(S.draft), el = document.getElementById('lg_time'); if (el) el.textContent = t; document.querySelectorAll('[data-clock]').forEach(function (x) { x.textContent = t; }); }, 1000);
   /* Vurdering av en økt: tallene sammenlignes med forrige økt av samme slag (vanlig/volum) før denne. */
   function sessE(x) { var w = E.num(x.weightKg), r = E.num(x.reps); return r > 0 ? (w ? w * (1 + Math.min(r, 15) / 30) : r) : 0; }
   function rateWorkout(w) {
@@ -3733,8 +3733,8 @@
     if (!r) return '';
     var empty = !e.sets.some(function (x) { return String(x.w).trim() || String(x.r).trim(); });
     var ico = { up: '↑', down: '↓', reps: '+1', hold: '=', convert: '≈' }[r.kind] || '';
-    return '<div class="exrec k-' + r.kind + '"><div class="exrech"><span class="exrecb">' + esc(ico) + '</span><span class="grow"><small>Anbefalt i dag' + (r.range ? ' · ' + r.range[0] + '–' + r.range[1] + ' reps' : '') + '</small><b>' + esc(recLine(r)) + '</b></span>' +
-      (empty ? '<button type="button" class="btn sm primary" data-lg="userec">Bruk</button>' : '') + '</div><p>' + esc(r.why) + '</p></div>';
+    return '<div class="exrec k-' + r.kind + '"><div class="exrech"><span class="exrecb">' + esc(ico) + '</span><span class="grow" data-lg="recwhy" role="button"><small>Anbefalt i dag</small><b>' + esc(recLine(r)) + '</b></span>' +
+      (empty ? '<button type="button" class="btn sm primary" data-lg="userec">Bruk</button>' : '') + '</div><p hidden>' + esc(r.why) + '</p></div>';
   }
   function openSessionReview(w, r, onResume) {
     if (!r) return;
@@ -3822,8 +3822,7 @@
       '<div class="lghead"><div class="lgdate"><span>' + esc(d.date === today() ? 'I dag' : cap(dateLabel(d.date))) + '</span><input id="lg_date" type="text" readonly tabindex="-1" inputmode="none" data-datepick="workouts" value="' + esc(d.date) + '" aria-label="Dato"></div>' +
       (d.startedAt && (!d.editId || d.resume) ? '<button type="button" class="lgclock" data-lg="edittime" aria-label="Tid brukt, trykk for å endre starttid"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 3h4"/></svg><span data-clock>' + elapsedTxt(d) + '</span></button>' : '') +
       '<button type="button" class="voltoggle' + (d.volume ? ' on' : '') + '" id="lg_vol" aria-pressed="' + (!!d.volume) + '"><i></i>Volum</button></div>' +
-      (d.volume ? '<div class="small faint" style="margin:-4px 2px 0">Volumøkt: «Sist» og forslag hentes fra tidligere volumøkter.</div>' : '') +
-      (!d.editId && !d.startedAt && !draftHasValues(d) && d.date === today() ? '<button type="button" class="btn primary lgstartbtn" data-lg="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Start økt</button><p class="small faint" style="margin:-4px 2px 0;text-align:center">Klokka starter, og du får anbefalt vekt og reps for hver øvelse du velger.</p>' : '') +
+      (!d.editId && !d.startedAt && !draftHasValues(d) && d.date === today() ? '<button type="button" class="btn primary lgstartbtn" data-lg="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Start økt</button>' : '') +
       '<div class="splits">' + SPLITS.map(function (x) { return '<button type="button" class="splitbtn' + (d.split === x ? ' on' : '') + '" data-split="' + x + '">' + x + '</button>'; }).join('') + '</div>';
     var guess = guessSplit(d.exercises);
     if (!d.split && d.exercises.length && draftHasValues(d)) html += '<div class="notice splitwarn"><span>Ingen økttype er valgt. ' + (guess ? 'Økta lagres som <b>' + esc(guess + (d.volume ? ' (volum)' : '')) + '</b> ut fra øvelsene.' : 'Velg Push, Pull, Bein eller en annen type over, så blir «Sist» riktig neste gang.') + '</span>' + (guess ? '<button type="button" class="btn sm primary" data-fixsplit="' + esc(guess) + '">Velg ' + esc(guess) + '</button>' : '') + '</div>';
@@ -3858,7 +3857,7 @@
         (hidden > 0 ? '<button type="button" class="expmore" data-lg="expall">Vis alle (' + items.length + ')</button>' : (showAll && items.length > LIM + 2 ? '<button type="button" class="expmore" data-lg="expless">Vis færre</button>' : '')) +
         '<button type="button" class="expmore search" data-lg="picker">' + ICON.search + 'Søk i alle ' + EXLIB.list.length + '</button>' +
         '</div></div>';
-    } else if (!d.exercises.length) html += '<p class="small muted" style="margin:4px 2px">' + (d.split ? 'Ingen tidligere ' + esc(d.split.toLowerCase()) + '-økter ennå. Legg til øvelser under.' : 'Velg økt, så ser du øvelsene du har gjort før og hva du tok sist.') + '</p>';
+    }
     html += '<div class="exlist">' + d.exercises.map(function (e, i) {
       var hist = histFor(e.name, d.editId, d.volume), last = hist[0], prev = hist[1], rec = recFor(e.name, d);
       var otherType = last && isVol(last.title) !== !!d.volume ? ' <span class="faint">(' + (isVol(last.title) ? 'volumøkt' : 'vanlig økt') + ')</span>' : '';
@@ -3869,7 +3868,7 @@
           '<span class="exfv">' + (setsVolume(draftSets(e), e.name) ? kgTxt(setsVolume(draftSets(e), e.name)) : '') + '</span>' + CHEV_D + '</button></div>';
       }
       return '<div class="exrow" data-ex="' + i + '" data-key="' + esc(exKey(e.name)) + '"><div class="exhead"><button type="button" class="thumbbtn" data-lg="hist" aria-label="Se ' + esc(e.name) + '">' + exThumb(e.name, 'sm') + '</button><input class="exname" data-f="name" value="' + esc(e.name) + '" aria-label="Øvelse" list="lg_known"><button type="button" class="btn sm exdone" data-lg="fold" aria-expanded="true">Ferdig</button><button type="button" class="xbtn" data-lg="delex" aria-label="Fjern øvelse">×</button></div>' +
-        (last ? lastBlock(e.name, last, prev, d.volume && isVol(last.title), otherType) : (e.name.trim() ? '<div class="exnew">Ny øvelse, ingen tidligere tall. Velg en vekt du klarer 8–12 ganger med 1–2 reps igjen.</div>' : '')) +
+        (last ? lastBlock(e.name, last, prev, d.volume && isVol(last.title), otherType) : (e.name.trim() ? '<div class="exnew">Ny øvelse</div>' : '')) +
         recBlock(e, rec) +
         (function () { var f = bwFactor(e.name); if (f === null) return ''; return '<div class="bwhint"><b>Kroppsvekt</b>' + (isTimed(e.name) ? 'skriv sekunder' : 'la kg stå tomt, eller skriv ekstra vekt') + '</div>'; })() +
         e.sets.map(function (x, j) {
@@ -3886,8 +3885,8 @@
       '<button type="button" class="btn addexbtn" data-lg="picker">+ Legg til øvelse</button>' +
 
       (draftHasValues(d) ? '<div class="lgtot"><div class="lgvolbox"><span>Totalt løftet</span><b id="lg_total" data-v="' + (S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d)) + '">' + kgTxt(Math.round(S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d))) + '</b></div><div><span>Sett</span><b id="lg_sets">' + draftSetCount(d) + '</b></div>' + (d.startedAt && (!d.editId || d.resume) ? '<div class="lgtime" data-lg="edittime" role="button" tabindex="0" aria-label="Endre starttid"><span>Tid</span><b id="lg_time">' + elapsedTxt(d) + '</b></div>' : '') + '</div>' +
-        '<div class="small faint" style="text-align:center">Lagres fortløpende. Du kan gå ut av appen og fortsette senere.</div>' : '') +
-      '<div id="lg_msg"></div>' + (draftHasValues(d) && (!d.editId || d.resume) ? '<p class="small faint" style="margin:0 2px">Glemmer du å lagre, lagres økta automatisk 30 min etter siste endring.</p>' : '') + '<div class="row"><button type="button" class="btn primary grow" data-lg="save">' + (d.editId ? 'Lagre endringer' : 'Lagre økt') + '</button>' + (d.exercises.length ? '<button type="button" class="btn ghost" data-lg="clear">Tøm</button>' : '') + '</div></div>';
+        '' : '') +
+      '<div id="lg_msg"></div><div class="row"><button type="button" class="btn primary grow" data-lg="save">' + (d.editId ? 'Lagre endringer' : 'Lagre økt') + '</button>' + (d.exercises.length ? '<button type="button" class="btn ghost" data-lg="clear">Tøm</button>' : '') + '</div></div>';
     return html;
   }
 
@@ -3954,6 +3953,7 @@
         rerender();
       }
       if (act === 'start') { d.startedAt = Date.now(); d.timeManual = true; d.tN = draftSetCount(d); saveDraft(true); rerender(); toast('Økta er i gang. Velg økttype og øvelser.'); }
+      if (act === 'recwhy') { var wp = b.closest('.exrec').querySelector('p'); if (wp) wp.hidden = !wp.hidden; }
       if (act === 'userec') {
         var rex = d.exercises[i], rr0 = recFor(rex.name, d);
         if (rr0) { rex.sets = rr0.plan.map(function (x) { return { w: x.w === null ? '' : String(x.w).replace('.', ','), r: '' }; }); saveDraft(); rerender(); toast('Vekten er fylt inn. Skriv reps etter hvert sett.'); }

@@ -881,7 +881,8 @@ nav.tabs { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; }
 .lgtot > div { background: var(--surface-2); border: 1px solid var(--glass-edge); border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; }
 .lgtot > div:first-child { background: linear-gradient(155deg, color-mix(in srgb, var(--accent-2) 40%, transparent), color-mix(in srgb, var(--accent-3) 25%, transparent)); border-color: color-mix(in srgb, var(--tint) 30%, transparent); }
 .lgtot span { font-size: 12px; color: var(--ink-2); }
-.lgtot b { font-size: 22px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.lgtot b { font-size: clamp(17px, 5.4vw, 22px); font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lgtot > div { min-width: 0; }
 .updbar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 95; border: 1px solid color-mix(in srgb, var(--tint) 35%, transparent); background: color-mix(in srgb, var(--dk1) 92%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: var(--ink); border-radius: 999px; padding: 10px 16px; font: inherit; font-size: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); white-space: nowrap; }
 .updbar b { color: var(--accent); }
 .expchip.sugg { border-style: dashed; }
@@ -2026,7 +2027,7 @@ html[data-theme="light"] .tiles .tile:first-child .k, html[data-theme="light"] .
 .exrech { display: flex; align-items: center; gap: 10px; }
 .exrech small { display: block; font-size: 11.5px; color: var(--ink-3); }
 .exrech b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
-.exrech .grow { min-width: 0; }
+.exrech .grow { min-width: 0; cursor: pointer; }
 .exrecb { flex: none; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; font-weight: 900; font-size: 14px; background: var(--accent); color: var(--accent-ink); }
 .exrec.k-down .exrecb { background: var(--warn); color: #1a1006; }
 .exrec.k-hold .exrecb, .exrec.k-convert .exrecb { background: var(--surface-3); color: var(--ink); }
@@ -2037,12 +2038,41 @@ html[data-theme="light"] .tiles .tile:first-child .k, html[data-theme="light"] .
 .lgstartbtn svg { width: 20px; height: 20px; fill: currentColor; }
 .gradechip.sm { width: 26px; height: 26px; border-radius: 8px; font-size: 14px; display: grid; place-items: center; margin-right: 8px; }
 
+.lgclock span { min-width: 3.4em; text-align: left; }
+
+/* Logoen følger designet: farger på ringene, gnisten og flisen bak */
+:root { --logo-a1: #ffd8b0; --logo-a2: #f4a261; --logo-a3: #e0782f; --logo-b1: #cfeaff; --logo-b2: #5fb2f5; --logo-dot: #ffd8b0; --logo-bg1: #3a2a1f; --logo-bg2: #15100c; }
+html[data-theme="gym"] { --logo-a1: #fff1c4; --logo-a2: #d6a33a; --logo-a3: #a87b2a; --logo-b1: #f4ead2; --logo-b2: #bfa77a; --logo-dot: #f6e0a0; --logo-bg1: #2a2216; --logo-bg2: #0d0b08; }
+html[data-theme="armor"] { --logo-a1: #ffd27a; --logo-a2: #f0b23e; --logo-a3: #d0901c; --logo-b1: #d9fbff; --logo-b2: #7fe9ff; --logo-dot: #fff1c9; --logo-bg1: #7a1016; --logo-bg2: #2a0508; }
+html[data-theme="steel"] { --logo-a1: #ffffff; --logo-a2: #cfdbe6; --logo-a3: #7d93a8; --logo-b1: #e9eef2; --logo-b2: #8d979f; --logo-dot: #ffffff; --logo-bg1: #323a43; --logo-bg2: #0c0e10; }
+html[data-theme="lava"] { --logo-a1: #ffe08a; --logo-a2: #ffb000; --logo-a3: #ff5a1f; --logo-b1: #ffd35c; --logo-b2: #d93a0a; --logo-dot: #ffe08a; --logo-bg1: #47170b; --logo-bg2: #0a0504; }
+html[data-theme="army"] { --logo-a1: #e0d5a4; --logo-a2: #cdbf86; --logo-a3: #a8995c; --logo-b1: #c9cf9e; --logo-b2: #6b6a3e; --logo-dot: #e0d5a4; --logo-bg1: #343a25; --logo-bg2: #11130c; }
+html[data-theme="retro"] { --logo-a1: #ffe46b; --logo-a2: #ffb86c; --logo-a3: #ff6ad5; --logo-b1: #b7fbff; --logo-b2: #2de2e6; --logo-dot: #ffe46b; --logo-bg1: #3a1466; --logo-bg2: #0d0221; }
+html[data-theme="neon"] { --logo-a1: #ffc2e3; --logo-a2: #ff4fa8; --logo-a3: #d22a82; --logo-b1: #c9f8ff; --logo-b2: #45e6ff; --logo-dot: #ffffff; --logo-bg1: #34205e; --logo-bg2: #0a0614; }
+html[data-theme="ocean"] { --logo-a1: #c9fff4; --logo-a2: #2ee6c5; --logo-a3: #12b8a0; --logo-b1: #d6f4ff; --logo-b2: #5ab8ff; --logo-dot: #8ff5e2; --logo-bg1: #154058; --logo-bg2: #03121c; }
+html[data-theme="forest"] { --logo-a1: #e6f5e8; --logo-a2: #7fcf8f; --logo-a3: #55a96a; --logo-b1: #f0e6c8; --logo-b2: #c9b27a; --logo-dot: #e6f5e8; --logo-bg1: #2b4030; --logo-bg2: #0a100c; }
+html[data-theme="arctic"] { --logo-a1: #ffffff; --logo-a2: #a3dcff; --logo-a3: #3d9bd6; --logo-b1: #e6f5ff; --logo-b2: #6cc6ff; --logo-dot: #ffffff; --logo-bg1: #23415a; --logo-bg2: #07101a; }
+html[data-theme="mono"] { --logo-a1: #ffffff; --logo-a2: #ffffff; --logo-a3: #ffffff; --logo-b1: #8a8a8a; --logo-b2: #8a8a8a; --logo-dot: #ffffff; --logo-bg1: #000000; --logo-bg2: #000000; }
+html[data-theme="light"] { --logo-a1: #ffd8b0; --logo-a2: #f4a261; --logo-a3: #e0782f; --logo-b1: #cfeaff; --logo-b2: #5fb2f5; --logo-dot: #ffd8b0; --logo-bg1: #3a2a1f; --logo-bg2: #15100c; }
+html[data-theme="marble"] { --logo-a1: #e9d08a; --logo-a2: #b08a2e; --logo-a3: #8f6d1c; --logo-b1: #c9c2b6; --logo-b2: #8a8276; --logo-dot: #b08a2e; --logo-bg1: #ffffff; --logo-bg2: #ece6da; }
+html[data-theme="paper"] { --logo-a1: #5a82db; --logo-a2: #2b59c3; --logo-a3: #1e43a0; --logo-b1: #e88a8a; --logo-b2: #d64545; --logo-dot: #2b59c3; --logo-bg1: #fffdf6; --logo-bg2: #ece4cf; }
+.coachlogo #lgA stop:nth-of-type(1) { stop-color: var(--logo-a1); } .coachlogo #lgA stop:nth-of-type(2) { stop-color: var(--logo-a2); } .coachlogo #lgA stop:nth-of-type(3) { stop-color: var(--logo-a3); }
+.coachlogo #lgB stop:nth-of-type(1) { stop-color: var(--logo-b1); } .coachlogo #lgB stop:nth-of-type(2) { stop-color: var(--logo-b2); }
+.coachlogo .lC { fill: var(--logo-dot); }
+html .brand .logo { background: linear-gradient(160deg, var(--logo-bg1), var(--logo-bg2)) !important; }
+html[data-light] .brand .logo { border-color: color-mix(in srgb, var(--accent) 30%, transparent); box-shadow: 0 6px 16px rgba(60, 45, 20, .12) !important; }
+html[data-theme="mono"] .brand .logo { border-color: rgba(255, 255, 255, .5); box-shadow: none !important; }
+html[data-shape="sharp"] .brand .logo { border-radius: 10px !important; } html[data-shape="square"] .brand .logo { border-radius: 3px !important; } html[data-shape="round"] .brand .logo { border-radius: 50% !important; }
+html[data-theme="retro"] .coachlogo, html[data-theme="neon"] .coachlogo { filter: drop-shadow(0 0 4px var(--logo-a2)); }
+html[data-theme="lava"] .coachlogo { filter: drop-shadow(0 0 5px rgba(255, 120, 30, .7)); }
+html[data-theme="armor"] .coachlogo .lB { filter: drop-shadow(0 0 4px #7fe9ff); }
+
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797321551179';</script>
+<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797321645076';</script>
 <script>
 /* Coach-logoen: to aktivitetsringer som danner en «C», med en gnist der ringen slutter. Delt av app og innlogging. */
 window.COACH_LOGO_SVG = '<svg class="coachlogo" viewBox="0 0 64 64"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd8b0"/><stop offset=".55" stop-color="#f4a261"/><stop offset="1" stop-color="#e0782f"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#5fb2f5"/></linearGradient></defs>' +
@@ -7953,8 +7983,8 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     if (per < 0.67 && !d.timeManual) return null;
     return Math.min(240, Math.round(d.timeManual ? span + 1 : span + per));
   }
-  function elapsedTxt(d) { if (!d.startedAt) return ''; var m = Math.max(0, Math.floor((Date.now() - d.startedAt) / 60000)); return m >= 60 ? Math.floor(m / 60) + ' t ' + (m % 60) + ' min' : m + ' min'; }
-  setInterval(function () { if (!S.draft || !S.draft.startedAt) return; var t = elapsedTxt(S.draft), el = document.getElementById('lg_time'); if (el) el.textContent = t; document.querySelectorAll('[data-clock]').forEach(function (x) { x.textContent = t; }); }, 15000);
+  function elapsedTxt(d) { if (!d.startedAt) return ''; var t = Math.max(0, Math.floor((Date.now() - d.startedAt) / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = t % 60; return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + sec).slice(-2); }
+  setInterval(function () { if (!S.draft || !S.draft.startedAt) return; var t = elapsedTxt(S.draft), el = document.getElementById('lg_time'); if (el) el.textContent = t; document.querySelectorAll('[data-clock]').forEach(function (x) { x.textContent = t; }); }, 1000);
   /* Vurdering av en økt: tallene sammenlignes med forrige økt av samme slag (vanlig/volum) før denne. */
   function sessE(x) { var w = E.num(x.weightKg), r = E.num(x.reps); return r > 0 ? (w ? w * (1 + Math.min(r, 15) / 30) : r) : 0; }
   function rateWorkout(w) {
@@ -7989,8 +8019,8 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     if (!r) return '';
     var empty = !e.sets.some(function (x) { return String(x.w).trim() || String(x.r).trim(); });
     var ico = { up: '↑', down: '↓', reps: '+1', hold: '=', convert: '≈' }[r.kind] || '';
-    return '<div class="exrec k-' + r.kind + '"><div class="exrech"><span class="exrecb">' + esc(ico) + '</span><span class="grow"><small>Anbefalt i dag' + (r.range ? ' · ' + r.range[0] + '–' + r.range[1] + ' reps' : '') + '</small><b>' + esc(recLine(r)) + '</b></span>' +
-      (empty ? '<button type="button" class="btn sm primary" data-lg="userec">Bruk</button>' : '') + '</div><p>' + esc(r.why) + '</p></div>';
+    return '<div class="exrec k-' + r.kind + '"><div class="exrech"><span class="exrecb">' + esc(ico) + '</span><span class="grow" data-lg="recwhy" role="button"><small>Anbefalt i dag</small><b>' + esc(recLine(r)) + '</b></span>' +
+      (empty ? '<button type="button" class="btn sm primary" data-lg="userec">Bruk</button>' : '') + '</div><p hidden>' + esc(r.why) + '</p></div>';
   }
   function openSessionReview(w, r, onResume) {
     if (!r) return;
@@ -8078,8 +8108,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       '<div class="lghead"><div class="lgdate"><span>' + esc(d.date === today() ? 'I dag' : cap(dateLabel(d.date))) + '</span><input id="lg_date" type="text" readonly tabindex="-1" inputmode="none" data-datepick="workouts" value="' + esc(d.date) + '" aria-label="Dato"></div>' +
       (d.startedAt && (!d.editId || d.resume) ? '<button type="button" class="lgclock" data-lg="edittime" aria-label="Tid brukt, trykk for å endre starttid"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 3h4"/></svg><span data-clock>' + elapsedTxt(d) + '</span></button>' : '') +
       '<button type="button" class="voltoggle' + (d.volume ? ' on' : '') + '" id="lg_vol" aria-pressed="' + (!!d.volume) + '"><i></i>Volum</button></div>' +
-      (d.volume ? '<div class="small faint" style="margin:-4px 2px 0">Volumøkt: «Sist» og forslag hentes fra tidligere volumøkter.</div>' : '') +
-      (!d.editId && !d.startedAt && !draftHasValues(d) && d.date === today() ? '<button type="button" class="btn primary lgstartbtn" data-lg="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Start økt</button><p class="small faint" style="margin:-4px 2px 0;text-align:center">Klokka starter, og du får anbefalt vekt og reps for hver øvelse du velger.</p>' : '') +
+      (!d.editId && !d.startedAt && !draftHasValues(d) && d.date === today() ? '<button type="button" class="btn primary lgstartbtn" data-lg="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Start økt</button>' : '') +
       '<div class="splits">' + SPLITS.map(function (x) { return '<button type="button" class="splitbtn' + (d.split === x ? ' on' : '') + '" data-split="' + x + '">' + x + '</button>'; }).join('') + '</div>';
     var guess = guessSplit(d.exercises);
     if (!d.split && d.exercises.length && draftHasValues(d)) html += '<div class="notice splitwarn"><span>Ingen økttype er valgt. ' + (guess ? 'Økta lagres som <b>' + esc(guess + (d.volume ? ' (volum)' : '')) + '</b> ut fra øvelsene.' : 'Velg Push, Pull, Bein eller en annen type over, så blir «Sist» riktig neste gang.') + '</span>' + (guess ? '<button type="button" class="btn sm primary" data-fixsplit="' + esc(guess) + '">Velg ' + esc(guess) + '</button>' : '') + '</div>';
@@ -8114,7 +8143,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         (hidden > 0 ? '<button type="button" class="expmore" data-lg="expall">Vis alle (' + items.length + ')</button>' : (showAll && items.length > LIM + 2 ? '<button type="button" class="expmore" data-lg="expless">Vis færre</button>' : '')) +
         '<button type="button" class="expmore search" data-lg="picker">' + ICON.search + 'Søk i alle ' + EXLIB.list.length + '</button>' +
         '</div></div>';
-    } else if (!d.exercises.length) html += '<p class="small muted" style="margin:4px 2px">' + (d.split ? 'Ingen tidligere ' + esc(d.split.toLowerCase()) + '-økter ennå. Legg til øvelser under.' : 'Velg økt, så ser du øvelsene du har gjort før og hva du tok sist.') + '</p>';
+    }
     html += '<div class="exlist">' + d.exercises.map(function (e, i) {
       var hist = histFor(e.name, d.editId, d.volume), last = hist[0], prev = hist[1], rec = recFor(e.name, d);
       var otherType = last && isVol(last.title) !== !!d.volume ? ' <span class="faint">(' + (isVol(last.title) ? 'volumøkt' : 'vanlig økt') + ')</span>' : '';
@@ -8125,7 +8154,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
           '<span class="exfv">' + (setsVolume(draftSets(e), e.name) ? kgTxt(setsVolume(draftSets(e), e.name)) : '') + '</span>' + CHEV_D + '</button></div>';
       }
       return '<div class="exrow" data-ex="' + i + '" data-key="' + esc(exKey(e.name)) + '"><div class="exhead"><button type="button" class="thumbbtn" data-lg="hist" aria-label="Se ' + esc(e.name) + '">' + exThumb(e.name, 'sm') + '</button><input class="exname" data-f="name" value="' + esc(e.name) + '" aria-label="Øvelse" list="lg_known"><button type="button" class="btn sm exdone" data-lg="fold" aria-expanded="true">Ferdig</button><button type="button" class="xbtn" data-lg="delex" aria-label="Fjern øvelse">×</button></div>' +
-        (last ? lastBlock(e.name, last, prev, d.volume && isVol(last.title), otherType) : (e.name.trim() ? '<div class="exnew">Ny øvelse, ingen tidligere tall. Velg en vekt du klarer 8–12 ganger med 1–2 reps igjen.</div>' : '')) +
+        (last ? lastBlock(e.name, last, prev, d.volume && isVol(last.title), otherType) : (e.name.trim() ? '<div class="exnew">Ny øvelse</div>' : '')) +
         recBlock(e, rec) +
         (function () { var f = bwFactor(e.name); if (f === null) return ''; return '<div class="bwhint"><b>Kroppsvekt</b>' + (isTimed(e.name) ? 'skriv sekunder' : 'la kg stå tomt, eller skriv ekstra vekt') + '</div>'; })() +
         e.sets.map(function (x, j) {
@@ -8142,8 +8171,8 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       '<button type="button" class="btn addexbtn" data-lg="picker">+ Legg til øvelse</button>' +
 
       (draftHasValues(d) ? '<div class="lgtot"><div class="lgvolbox"><span>Totalt løftet</span><b id="lg_total" data-v="' + (S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d)) + '">' + kgTxt(Math.round(S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d))) + '</b></div><div><span>Sett</span><b id="lg_sets">' + draftSetCount(d) + '</b></div>' + (d.startedAt && (!d.editId || d.resume) ? '<div class="lgtime" data-lg="edittime" role="button" tabindex="0" aria-label="Endre starttid"><span>Tid</span><b id="lg_time">' + elapsedTxt(d) + '</b></div>' : '') + '</div>' +
-        '<div class="small faint" style="text-align:center">Lagres fortløpende. Du kan gå ut av appen og fortsette senere.</div>' : '') +
-      '<div id="lg_msg"></div>' + (draftHasValues(d) && (!d.editId || d.resume) ? '<p class="small faint" style="margin:0 2px">Glemmer du å lagre, lagres økta automatisk 30 min etter siste endring.</p>' : '') + '<div class="row"><button type="button" class="btn primary grow" data-lg="save">' + (d.editId ? 'Lagre endringer' : 'Lagre økt') + '</button>' + (d.exercises.length ? '<button type="button" class="btn ghost" data-lg="clear">Tøm</button>' : '') + '</div></div>';
+        '' : '') +
+      '<div id="lg_msg"></div><div class="row"><button type="button" class="btn primary grow" data-lg="save">' + (d.editId ? 'Lagre endringer' : 'Lagre økt') + '</button>' + (d.exercises.length ? '<button type="button" class="btn ghost" data-lg="clear">Tøm</button>' : '') + '</div></div>';
     return html;
   }
 
@@ -8210,6 +8239,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         rerender();
       }
       if (act === 'start') { d.startedAt = Date.now(); d.timeManual = true; d.tN = draftSetCount(d); saveDraft(true); rerender(); toast('Økta er i gang. Velg økttype og øvelser.'); }
+      if (act === 'recwhy') { var wp = b.closest('.exrec').querySelector('p'); if (wp) wp.hidden = !wp.hidden; }
       if (act === 'userec') {
         var rex = d.exercises[i], rr0 = recFor(rex.name, d);
         if (rr0) { rex.sets = rr0.plan.map(function (x) { return { w: x.w === null ? '' : String(x.w).replace('.', ','), r: '' }; }); saveDraft(); rerender(); toast('Vekten er fylt inn. Skriv reps etter hvert sett.'); }
