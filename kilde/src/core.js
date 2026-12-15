@@ -614,7 +614,7 @@
     var all = await ctx.repo.list('workouts');
     var target = null;
     if (args.edit_id) { target = all.find(function (w) { return w.id === args.edit_id; }) || null; if (!target) throw new Error('Fant ikke økten som skulle endres.'); }
-    else target = all.find(function (w) { return w.date === date && w.type === 'styrke' && !w.planned && !(w.exercises || []).length; }) || null;
+    else target = (args.id && all.find(function (w) { return w.id === args.id; })) || all.find(function (w) { return w.date === date && w.type === 'styrke' && !w.planned && !(w.exercises || []).length; }) || null;
     var title = String(args.title || '').trim();
     if (target) {
       var w = Object.assign({}, target, { date: date, title: title || (target.title === 'Styrketrening' ? 'Styrketrening' : target.title), exercises: exercises, notes: args.notes !== undefined ? String(args.notes) : (target.notes || ''), updatedAt: nowIso(ctx) });
@@ -624,7 +624,7 @@
       w.merged = !args.edit_id && target.source === 'garmin';
       return w;
     }
-    return logWorkout(ctx, { date: date, type: 'styrke', duration_min: args.duration_min, title: title || 'Styrketrening', exercises: exercises.map(function (e) { return { name: e.name, sets: e.sets.map(function (x) { return { reps: x.reps, weight_kg: x.weightKg, rir: x.rir, rpe: x.rpe }; }), notes: e.notes }; }), notes: args.notes || '', source: 'manuell' });
+    return logWorkout(ctx, { id: args.id, date: date, type: 'styrke', duration_min: args.duration_min, title: title || 'Styrketrening', exercises: exercises.map(function (e) { return { name: e.name, sets: e.sets.map(function (x) { return { reps: x.reps, weight_kg: x.weightKg, rir: x.rir, rpe: x.rpe }; }), notes: e.notes }; }), notes: args.notes || '', source: 'manuell' });
   }
 
   /* ---------- Skrivefelt uten AI ----------

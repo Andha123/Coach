@@ -1859,3 +1859,8 @@ html[data-theme="light"] .tiles .tile:first-child .k, html[data-theme="light"] .
 .gk { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; font-weight: 900; font-size: 14px; }
 .gk.ok { background: color-mix(in srgb, var(--ok) 22%, transparent); color: var(--ok); } .gk.no { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--warn); }
 .gk svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+.lgstart { display: grid; gap: 8px; }
+.lgstart .row { gap: 8px; align-items: center; }
+.lgstart .input { max-width: 130px; }
+.lgtime { cursor: pointer; }

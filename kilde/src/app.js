@@ -269,7 +269,7 @@
       S.weights = snap.docs.map(function (d) { return clone(d.data()); }).sort(byDate); mark('weights');
     }, err('weights'));
     db.collection('workouts').orderBy('date', 'desc').limit(300).onSnapshot(function (snap) {
-      S.workouts = snap.docs.map(function (d) { return clone(d.data()); }); mark('workouts');
+      S.workouts = snap.docs.map(function (d) { return clone(d.data()); }); mark('workouts'); if (!S.autoChk) { S.autoChk = 1; setTimeout(autoSaveCheck, 4000); }
     }, err('workouts'));
     db.collection('garmin').orderBy('date', 'desc').limit(90).onSnapshot(function (snap) {
       S.garmin = new Map(); snap.docs.forEach(function (d) { S.garmin.set(d.id, clone(d.data())); }); mark('garmin');
@@ -3536,6 +3536,7 @@
   function loadDraft() {
     if (!S.draft) { try { var d = JSON.parse(localStorage.getItem('coach.draft') || 'null'); if (d && d.exercises) S.draft = d; } catch (e) {} }
     if (!S.draft) S.draft = newDraft();
+    if (S.draft.tN === undefined && !S.draft.startedAt && draftHasValues(S.draft)) S.draft.preTimer = true;
     /* Et utkast uten tall som ikke er en redigering, gjelder alltid i dag (ellers lagres økta på datoen forrige økt ble lagret). */
     if (!S.draft.editId && S.draft.date < today() && !draftHasValues(S.draft)) S.draft.date = today();
     return S.draft;
@@ -3549,8 +3550,15 @@
     /* Tidtaking: klokka starter når første sett får reps, og «siste sett» flyttes hver gang et nytt sett fylles inn. */
     if (!S.draft.editId || S.draft.resume) {
       var nSets = draftSetCount(S.draft);
-      if (nSets > (S.draft.tN || 0)) { if (!S.draft.startedAt) S.draft.startedAt = Date.now(); S.draft.lastSetAt = Date.now(); }
-      if (!nSets) { delete S.draft.startedAt; delete S.draft.lastSetAt; }
+      if (nSets > (S.draft.tN || 0)) {
+        /* Klokka startes bare av første sett. Et utkast som hadde sett fra før uten klokke (startet før tidtakingen fantes),
+         * får heller spørsmålet «Når startet du?» i loggen. */
+        if (!S.draft.startedAt && !(S.draft.tN || 0) && nSets <= 2 && !S.draft.preTimer) S.draft.startedAt = Date.now();
+        S.draft.lastSetAt = Date.now();
+      }
+      /* Fast id for økta: lagres den to ganger (dobbelttrykk, to enheter, automatisk lagring), blir det fortsatt én økt. */
+      if (nSets && !S.draft.editId && !S.draft.wid) S.draft.wid = 'w-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      if (!nSets) { delete S.draft.startedAt; delete S.draft.lastSetAt; delete S.draft.preTimer; delete S.draft.timeManual; }
       S.draft.tN = nSets;
     }
     try { localStorage.setItem('coach.draft', JSON.stringify(S.draft)); } catch (e) {}
@@ -3672,8 +3680,8 @@
   function sessionMinutes(d) {
     if (!d.startedAt || !d.lastSetAt || (d.tN || 0) < 2) return null;
     var span = (d.lastSetAt - d.startedAt) / 60000, per = span / (d.tN - 1);
-    if (per < 0.67) return null;
-    return Math.min(240, Math.round(span + per));
+    if (per < 0.67 && !d.timeManual) return null;
+    return Math.min(240, Math.round(d.timeManual ? span + 1 : span + per));
   }
   function elapsedTxt(d) { if (!d.startedAt) return ''; var m = Math.max(0, Math.floor((Date.now() - d.startedAt) / 60000)); return m >= 60 ? Math.floor(m / 60) + ' t ' + (m % 60) + ' min' : m + ' min'; }
   setInterval(function () { var el = document.getElementById('lg_time'); if (el && S.draft && S.draft.startedAt) el.textContent = elapsedTxt(S.draft); }, 20000);
@@ -3782,6 +3790,11 @@
     var guess = guessSplit(d.exercises);
     if (!d.split && d.exercises.length && draftHasValues(d)) html += '<div class="notice splitwarn"><span>Ingen økttype er valgt. ' + (guess ? 'Økta lagres som <b>' + esc(guess + (d.volume ? ' (volum)' : '')) + '</b> ut fra øvelsene.' : 'Velg Push, Pull, Bein eller en annen type over, så blir «Sist» riktig neste gang.') + '</span>' + (guess ? '<button type="button" class="btn sm primary" data-fixsplit="' + esc(guess) + '">Velg ' + esc(guess) + '</button>' : '') + '</div>';
     if (guess && d.split && d.split !== guess && /^(Push|Pull|Bein)$/.test(d.split)) html += '<div class="notice splitwarn"><span>Øvelsene ser ut som en <b>' + esc(guess.toLowerCase()) + '</b>-økt, men økta er merket ' + esc(d.split) + '.</span><button type="button" class="btn sm primary" data-fixsplit="' + esc(guess) + '">Bytt til ' + esc(guess) + '</button></div>';
+    /* Økt startet uten klokke (f.eks. før oppdateringen), eller du vil rette starttiden: velg når du begynte. */
+    if (draftHasValues(d) && (!d.editId || d.resume) && d.date === today() && (!d.startedAt || S.editStart)) {
+      var guess = d.startedAt || (Date.now() - Math.max(10, draftSetCount(d) * 3) * 60000), gd = new Date(guess);
+      html += '<div class="notice lgstart"><span>' + (d.startedAt ? 'Når startet økta?' : 'Klokka gikk ikke for denne økta. Når startet du?') + '</span><div class="row"><input class="input" id="lg_start" type="time" value="' + ('0' + gd.getHours()).slice(-2) + ':' + ('0' + gd.getMinutes()).slice(-2) + '" aria-label="Starttid"><button type="button" class="btn sm primary" data-lg="settime">Bruk</button>' + (d.startedAt ? '<button type="button" class="btn sm ghost" data-lg="canceltime">Avbryt</button>' : '') + '</div></div>';
+    }
     var cat = splitCatalog(d.split, d.editId, d.volume), inDraft = {};
     d.exercises.forEach(function (e) { inDraft[exKey(e.name)] = 1; });
     if (d.split) {
@@ -3833,9 +3846,9 @@
       '<datalist id="lg_known">' + knownExercises().map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
       '<button type="button" class="btn addexbtn" data-lg="picker">+ Legg til øvelse</button>' +
 
-      (draftHasValues(d) ? '<div class="lgtot"><div class="lgvolbox"><span>Totalt løftet</span><b id="lg_total" data-v="' + (S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d)) + '">' + kgTxt(Math.round(S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d))) + '</b></div><div><span>Sett</span><b id="lg_sets">' + draftSetCount(d) + '</b></div>' + (d.startedAt && (!d.editId || d.resume) ? '<div><span>Tid</span><b id="lg_time">' + elapsedTxt(d) + '</b></div>' : '') + '</div>' +
+      (draftHasValues(d) ? '<div class="lgtot"><div class="lgvolbox"><span>Totalt løftet</span><b id="lg_total" data-v="' + (S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d)) + '">' + kgTxt(Math.round(S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d))) + '</b></div><div><span>Sett</span><b id="lg_sets">' + draftSetCount(d) + '</b></div>' + (d.startedAt && (!d.editId || d.resume) ? '<div class="lgtime" data-lg="edittime" role="button" tabindex="0" aria-label="Endre starttid"><span>Tid</span><b id="lg_time">' + elapsedTxt(d) + '</b></div>' : '') + '</div>' +
         '<div class="small faint" style="text-align:center">Lagres fortløpende. Du kan gå ut av appen og fortsette senere.</div>' : '') +
-      '<div id="lg_msg"></div><div class="row"><button type="button" class="btn primary grow" data-lg="save">' + (d.editId ? 'Lagre endringer' : 'Lagre økt') + '</button>' + (d.exercises.length ? '<button type="button" class="btn ghost" data-lg="clear">Tøm</button>' : '') + '</div></div>';
+      '<div id="lg_msg"></div>' + (draftHasValues(d) && (!d.editId || d.resume) ? '<p class="small faint" style="margin:0 2px">Glemmer du å lagre, lagres økta automatisk 30 min etter siste endring.</p>' : '') + '<div class="row"><button type="button" class="btn primary grow" data-lg="save">' + (d.editId ? 'Lagre endringer' : 'Lagre økt') + '</button>' + (d.exercises.length ? '<button type="button" class="btn ghost" data-lg="clear">Tøm</button>' : '') + '</div></div>';
     return html;
   }
 
@@ -3900,6 +3913,17 @@
       if (act === 'tplall') {
         templateFor(d.split, d.editId, d.volume).forEach(function (t) { if (!d.exercises.some(function (e) { return exKey(e.name) === exKey(t.name); })) d.exercises.push(t); });
         rerender();
+      }
+      if (act === 'edittime') { S.editStart = true; rerender(); }
+      if (act === 'canceltime') { S.editStart = false; rerender(); }
+      if (act === 'settime') {
+        var tv = ($('#lg_start') || {}).value || '', tm = /^(\d{1,2}):(\d{2})$/.exec(tv);
+        if (tm) {
+          var st = new Date(); st.setHours(+tm[1], +tm[2], 0, 0);
+          if (st.getTime() > Date.now()) st.setDate(st.getDate() - 1);
+          d.startedAt = st.getTime(); d.tN = draftSetCount(d); if (!d.lastSetAt || d.lastSetAt < d.startedAt) d.lastSetAt = Date.now();
+          d.timeManual = true; S.editStart = false; saveDraft(); rerender(); toast('Starttid satt til ' + tv);
+        }
       }
       if (act === 'expall') { S.expAll = d.split; rerender(); }
       if (act === 'expless') { S.expAll = null; rerender(); }
@@ -4064,13 +4088,16 @@
     S.workouts.forEach(function (w) { if (w.id === excludeId) return; (w.exercises || []).forEach(function (e) { if (exKey(e.name) !== n) return; (e.sets || []).forEach(function (x) { best = Math.max(best, setScore(x.weightKg, x.reps)); }); }); });
     return best;
   }
-  async function saveStrength() {
-    var d = loadDraft(), msg = $('#lg_msg');
+  async function saveStrength(opts) {
+    opts = opts || {};
+    if (S.savingStrength) return;
+    var d = loadDraft(), msg = $('#lg_msg') || { innerHTML: '' };
     var exercises = draftToExercises(d);
-    if (!exercises.length) { msg.innerHTML = '<div class="notice bad">Fyll inn vekt og reps på minst én øvelse.</div>'; return; }
+    if (!exercises.length) { if (!opts.auto) msg.innerHTML = '<div class="notice bad">Fyll inn vekt og reps på minst én øvelse.</div>'; return; }
+    S.savingStrength = true;
     var prs = exercises.filter(function (e) { var prev = bestE1rm(e.name, d.editId); return prev > 0 && e.sets.some(function (x) { return setScore(x.weight_kg, x.reps) > prev + 0.01; }); }).map(function (e) { return e.name; });
     try {
-      var w = await C.logStrength(ctx, { date: d.date, title: draftTitle(d), exercises: exercises, edit_id: d.editId || undefined, duration_min: d.editId && !d.resume ? undefined : sessionMinutes(d) || undefined });
+      var w = await C.logStrength(ctx, { id: d.editId ? undefined : d.wid, date: d.date, title: draftTitle(d), exercises: exercises, edit_id: d.editId || undefined, duration_min: d.editId && !d.resume ? undefined : sessionMinutes(d) || undefined });
       var keep = clone(d);
       S.draft = newDraft(); saveDraft(true);
       var vol = setsVolume([].concat.apply([], exercises.map(function (e) { return e.sets.map(function (x) { return { weightKg: x.weight_kg, reps: x.reps }; }); })));
@@ -4079,9 +4106,25 @@
       var rr = null; try { if (!d.editId || d.resume) rr = rateWorkout(w); } catch (er2) { diag('vurdering-feil', er2 && (er2.stack || er2.message)); }
       if (!rr) toast((d.editId ? 'Økten er oppdatert' : w.merged ? 'Lagret sammen med Garmin-økten' : 'Økt lagret') + (vol ? ' · ' + kgTxt(vol) + ' løftet' : '') + (prs.length ? ' · Ny rekord: ' + prs.slice(0, 2).join(', ') : ''), w && w.id ? 'Fortsett' : null, resume);
       renderTraining();
-      if (rr) openSessionReview(w, rr, w && w.id ? resume : null);
-    } catch (er) { msg.innerHTML = '<div class="notice bad">' + esc(er.message) + '</div>'; }
+      if (opts.auto) toast('Økta ' + (d.date === today() ? 'fra i dag' : 'fra ' + dateLabel(d.date)) + ' ble lagret automatisk' + (rr ? ' · karakter ' + rr.grade : ''), rr ? 'Se vurdering' : null, function () { openSessionReview(w, rr, resume); });
+      else if (rr) openSessionReview(w, rr, w && w.id ? resume : null);
+    } catch (er) { if (opts.auto) diag('autolagring-feil', er && er.message); else msg.innerHTML = '<div class="notice bad">' + esc(er.message) + '</div>'; }
+    finally { S.savingStrength = false; }
   }
+  /* Glemt å lagre? Har utkastet tall og ingen endring på 30 min, lagres det automatisk (med datoen og tiden fra økta).
+   * Sjekkes hvert minutt mens appen er åpen, og når du åpner appen igjen. */
+  var AUTO_SAVE_MS = 30 * 60000;
+  function autoSaveCheck() {
+    if (S.status !== 'ready' || !S.loaded.workouts || S.savingStrength) return;
+    var d = loadDraft();
+    if (!draftHasValues(d) || (d.editId && !d.resume)) return;
+    if (Date.now() - (d.updatedAt || Date.now()) < AUTO_SAVE_MS) return;
+    if (!draftToExercises(d).length) return;
+    var ae = document.activeElement; if (ae && ae.closest && ae.closest('.logger') && /INPUT|TEXTAREA/.test(ae.tagName)) return;
+    saveStrength({ auto: true });
+  }
+  setInterval(autoSaveCheck, 60000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(autoSaveCheck, 2500); });
   async function importNotes(text) {
     var d = loadDraft();
     var sessions = C.parseWorkoutNotes(text, { today: today(), date: d.date, title: draftTitle(d) });
