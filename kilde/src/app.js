@@ -637,6 +637,15 @@
         '<circle cx="110" cy="110" r="74" class="track" fill="none" stroke-width="8"/><circle cx="110" cy="110" r="74" class="arc rprot" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + (2 * Math.PI * 74).toFixed(1) + '" stroke-dashoffset="' + (2 * Math.PI * 74 * (1 - pr)).toFixed(1) + '" transform="rotate(-90 110 110)"' + (pr === 0 ? ' opacity="0"' : '') + '/>' +
         '<circle cx="110" cy="110" r="60" class="rcore"/></svg>';
     }
+    if (th === 'pencil') {
+      /* Blyanttegning: ujevn håndtegnet sirkel i blått blekk for kalorier, rød penn for protein, svak blyantlinje bak. */
+      var pc = 110, R1 = 94, R2 = 74, c1 = 2 * Math.PI * R1, c2 = 2 * Math.PI * R2, ink = over ? '#c8412f' : 'var(--accent)';
+      function arc(r, circ, pct, col, w, extra) { return '<circle cx="' + pc + '" cy="' + pc + '" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + (circ * (1 - pct)).toFixed(1) + '" transform="rotate(-92 ' + pc + ' ' + pc + ')"' + (pct ? '' : ' opacity="0"') + (extra || '') + '/>'; }
+      return '<svg viewBox="0 0 220 220" class="pencil" aria-hidden="true"><defs><filter id="pnc" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>' +
+        '<filter id="pnc2"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter></defs>' +
+        '<g filter="url(#pnc)"><circle cx="' + pc + '" cy="' + pc + '" r="' + R1 + '" fill="none" class="ptrack" stroke-width="2" stroke-dasharray="3 5"/><circle cx="' + pc + '" cy="' + pc + '" r="' + R2 + '" fill="none" class="ptrack" stroke-width="1.5" stroke-dasharray="2 6"/></g>' +
+        '<g filter="url(#pnc2)"><g filter="url(#pnc)">' + arc(R1, c1, k, ink, 9) + arc(R1 + 3, 2 * Math.PI * (R1 + 3), k * 0.97, ink, 2, ' opacity=".45"') + arc(R2, c2, pr, '#d64545', 5) + '</g></g></svg>';
+    }
     if (th === 'plate') {
       /* Vektskive: kanten fylles for kalorier, indre ring for protein, nav og grephull i midten. */
       var ring = ringSvg(220, [{ value: val.kcal, max: tg.kcal, color: kc }, { value: val.protein, max: tg.protein, color: 'url(#gProt)' }], 18);
@@ -5447,7 +5456,7 @@
     { id: 'mono', name: 'Minimal', sub: 'Svart, hvitt og ingenting ekstra', bg: '#000000', card: '#141414', accent: '#ffffff', ink: '#ffffff', metal: 'linear-gradient(#fff,#fff)', shape: 'sharp', surface: 'flat', isNew: 1 },
     { id: 'light', name: 'Lys dag', sub: 'Lyst og lett å lese ute', bg: '#f3eee8', card: '#ffffff', accent: '#e07a2e', ink: '#1d1813', metal: 'linear-gradient(100deg,#3a2f27,#a8968a 34%,#4a3d33 50%,#7a6a5e)', light: 1 },
     { id: 'marble', name: 'Marmor og gull', sub: 'Klassisk, lyst og elegant', bg: '#f2efe9', card: '#ffffff', accent: '#b08a2e', ink: '#1c1a17', metal: 'linear-gradient(100deg,#7a5a14,#b08a2e 25%,#e9d08a 40%,#b08a2e 55%,#6e5110)', font: 'family=Cinzel:wght@600;700', tf: '"Cinzel", Georgia, serif', shape: 'sharp', surface: 'flat', light: 1, up: 1, isNew: 1 },
-    { id: 'paper', name: 'Treningsdagbok', sub: 'Papir, linjer og blått blekk', bg: '#f6f1e3', card: '#fffdf6', accent: '#2b59c3', ink: '#1f2a44', metal: 'linear-gradient(#1f2a44,#2b59c3)', font: 'family=Caveat:wght@700&family=Patrick+Hand', tf: '"Caveat", cursive', surface: 'flat', light: 1, isNew: 1 }
+    { id: 'paper', name: 'Treningsdagbok', sub: 'Papir, linjer og blått blekk', bg: '#f6f1e3', card: '#fffdf6', accent: '#2b59c3', ink: '#1f2a44', metal: 'linear-gradient(#1f2a44,#2b59c3)', font: 'family=Caveat:wght@700&family=Patrick+Hand', tf: '"Caveat", cursive', surface: 'flat', light: 1, dial: 'pencil', isNew: 1 }
   ];
   function themeOf(id) { return THEMES.find(function (t) { return t.id === (id || ''); }) || THEMES[0]; }
   function applyTheme(id, save) {

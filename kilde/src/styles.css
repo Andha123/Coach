@@ -2083,3 +2083,29 @@ html[data-light] .exthumb img, html[data-light] .exframes img { filter: brightne
 html[data-light] .exthumb, html[data-light] .exart { background: radial-gradient(120% 120% at 30% 15%, color-mix(in srgb, var(--accent) 14%, #fff) 0%, var(--surface-deep) 60%, var(--dk2) 100%) !important; }
 html[data-theme="mono"] .exthumb, html[data-theme="mono"] .exart { background: #111 !important; }
 html[data-shape="sharp"] .exthumb, html[data-shape="sharp"] .exart { border-radius: 8px; } html[data-shape="square"] .exthumb, html[data-shape="square"] .exart { border-radius: 2px; } html[data-shape="round"] .exthumb { border-radius: 50%; }
+
+/* Treningsdagbok: stempler, klistremerker, tape og markeringstusj */
+html[data-theme="paper"] .pencil .ptrack { stroke: rgba(31, 42, 68, .28); }
+html[data-theme="paper"] h3 { display: inline; background: linear-gradient(transparent 58%, rgba(255, 226, 92, .65) 58%, rgba(255, 226, 92, .65) 92%, transparent 92%); padding: 0 3px; font-family: "Caveat", cursive; font-size: 1.45em; font-weight: 700; }
+html[data-theme="paper"] h3 { width: fit-content; max-width: 100%; }
+html[data-theme="paper"] .section > h3 { display: block; margin-bottom: 8px; }
+html[data-theme="paper"] .gradechip { background: transparent !important; color: color-mix(in srgb, var(--gc) 45%, #1a1a1a); border: 2.5px solid currentColor; border-radius: 7px; transform: rotate(-7deg); font-family: "Caveat", cursive; font-size: 20px; box-shadow: none; }
+html[data-theme="paper"] .gradechip.sm { font-size: 17px; border-width: 2px; }
+html[data-theme="paper"] .gradebig { background: var(--surface-solid); border: 1px solid rgba(31, 42, 68, .14); }
+html[data-theme="paper"] .gradebig b { font-family: "Caveat", cursive; font-size: 100px; color: color-mix(in srgb, var(--gc) 45%, #1a1a1a); border: 5px double currentColor; border-radius: 18px; padding: 0 26px; transform: rotate(-5deg); margin: 4px 0 8px; opacity: .88; }
+html[data-theme="paper"] .gradebig span { font-family: "Caveat", cursive; font-size: 28px; }
+html[data-theme="paper"] .exrecb, html[data-theme="paper"] .eltr { background: transparent !important; color: var(--accent); border: 2px solid currentColor; border-radius: 5px; transform: rotate(-4deg); font-family: "Caveat", cursive; font-size: 15px; letter-spacing: .02em; padding: 0 7px; }
+html[data-theme="paper"] .exrec.k-down .exrecb { color: #c8412f; }
+html[data-theme="paper"] .eltr.up { color: #2f8a50; } html[data-theme="paper"] .eltr.down { color: #8a8a8a; }
+html[data-theme="paper"] .elitetag { border: 2px solid #fff; transform: rotate(6deg); box-shadow: 1px 2px 4px rgba(0, 0, 0, .25); }
+html[data-theme="paper"] .medal, html[data-theme="paper"] .lvtile .medal { filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(1px 2px 2px rgba(0, 0, 0, .22)) !important; }
+html[data-theme="paper"] .lvtile .medal { transform: rotate(-6deg); }
+html[data-theme="paper"] .lvtile:nth-child(even) .medal { transform: rotate(5deg); }
+html[data-theme="paper"][data-surface="flat"] .hero::after { display: block; content: ""; position: absolute; top: -10px; left: 50%; width: 92px; height: 22px; padding: 0; margin-left: -46px; transform: rotate(-3deg); background: rgba(255, 214, 120, .6); border-radius: 2px; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); -webkit-mask: none; mask: none; z-index: 3; }
+html[data-theme="paper"] .exrec { background: repeating-linear-gradient(to bottom, transparent 0 22px, rgba(43, 89, 195, .08) 22px 23px), #fffef8; border-style: dashed; }
+html[data-theme="paper"] .gk.ok { background: transparent; color: #2f8a50; font-family: "Caveat", cursive; }
+html[data-theme="paper"] .splitbtn.on, html[data-theme="paper"] .expchip.on { box-shadow: 2px 2px 0 rgba(31, 42, 68, .25); }
+html[data-theme="paper"] .dial .center .n { font-family: "Caveat", cursive; font-size: 1.25em; }
+html[data-theme="paper"] .gradebig b { animation: stampIn .45s cubic-bezier(.3, 1.4, .5, 1) both !important; }
+@keyframes stampIn { from { transform: scale(1.7) rotate(-12deg); opacity: 0; } to { transform: rotate(-5deg); opacity: .9; } }
+html[data-theme="paper"][data-surface="flat"] .hero::after { background: rgba(255, 210, 110, .75); }
