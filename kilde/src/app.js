@@ -3732,9 +3732,15 @@
   function recBlock(e, r) {
     if (!r) return '';
     var empty = !e.sets.some(function (x) { return String(x.w).trim() || String(x.r).trim(); });
-    var ico = { up: '↑', down: '↓', reps: '+1', hold: '=', convert: '≈' }[r.kind] || '';
-    return '<div class="exrec k-' + r.kind + '"><div class="exrech"><span class="exrecb">' + esc(ico) + '</span><span class="grow" data-lg="recwhy" role="button"><small>Anbefalt i dag</small><b>' + esc(recLine(r)) + '</b></span>' +
-      (empty ? '<button type="button" class="btn sm primary" data-lg="userec">Bruk</button>' : '') + '</div><p hidden>' + esc(r.why) + '</p></div>';
+    var same = r.plan.every(function (x) { return x.w === r.plan[0].w; });
+    function chip(x, txt) { return '<span class="elr' + (same ? '' : ' wide') + (x.dr > 0 || x.dw > 0 ? ' up' : x.dr < 0 || x.dw < 0 ? ' dn' : '') + '">' + txt + '</span>'; }
+    var body = same
+      ? '<b class="elw">' + (r.plan[0].w === null ? 'KV' : fmt(r.plan[0].w, 2) + '<small>kg</small>') + '</b><span class="elx">×</span>' + r.plan.map(function (x) { return chip(x, fmt(x.r)); }).join('')
+      : r.plan.map(function (x) { return chip(x, (x.w === null ? 'KV' : fmt(x.w, 2)) + ' × ' + fmt(x.r)); }).join('');
+    return '<div class="exrec k-' + r.kind + '"><div class="elh"><span class="elt">I dag</span>' + (r.badge ? '<span class="exrecb">' + esc(r.badge) + '</span>' : '') +
+      '<button type="button" class="exrecq" data-lg="recwhy" aria-label="Hvorfor?" aria-expanded="false">Hvorfor<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></div>' +
+      '<div class="exrecrow"><span class="els">' + body + '</span>' + (empty ? '<button type="button" class="btn sm primary" data-lg="userec">Bruk</button>' : '') + '</div>' +
+      '<ul class="exrecwhy" hidden>' + (r.points || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>';
   }
   function openSessionReview(w, r, onResume) {
     if (!r) return;
@@ -3953,7 +3959,7 @@
         rerender();
       }
       if (act === 'start') { d.startedAt = Date.now(); d.timeManual = true; d.tN = draftSetCount(d); saveDraft(true); rerender(); toast('Økta er i gang. Velg økttype og øvelser.'); }
-      if (act === 'recwhy') { var wp = b.closest('.exrec').querySelector('p'); if (wp) wp.hidden = !wp.hidden; }
+      if (act === 'recwhy') { var wp = b.closest('.exrec').querySelector('.exrecwhy'); if (wp) { wp.hidden = !wp.hidden; b.setAttribute('aria-expanded', String(!wp.hidden)); } }
       if (act === 'userec') {
         var rex = d.exercises[i], rr0 = recFor(rex.name, d);
         if (rr0) { rex.sets = rr0.plan.map(function (x) { return { w: x.w === null ? '' : String(x.w).replace('.', ','), r: '' }; }); saveDraft(); rerender(); toast('Vekten er fylt inn. Skriv reps etter hvert sett.'); }

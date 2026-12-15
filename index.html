@@ -2022,16 +2022,23 @@ html[data-theme="light"] .tiles .tile:first-child .k, html[data-theme="light"] .
 .lgstart .input { max-width: 130px; }
 .lgtime { cursor: pointer; }
 
-/* Anbefalt vekt og reps */
-.exrec { margin: 2px 0 6px; padding: 9px 11px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
-.exrech { display: flex; align-items: center; gap: 10px; }
-.exrech small { display: block; font-size: 11.5px; color: var(--ink-3); }
-.exrech b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
-.exrech .grow { min-width: 0; cursor: pointer; }
-.exrecb { flex: none; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; font-weight: 900; font-size: 14px; background: var(--accent); color: var(--accent-ink); }
+/* Anbefalt vekt og reps: samme oppsett som «Sist», med fargede brikker der noe endres */
+.exrec { display: flex; flex-direction: column; gap: 7px; margin: 6px 0; padding: 9px 12px 10px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 9%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent); }
+.exrec .elt { color: var(--accent); }
+.exrecb { flex: none; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 .exrec.k-down .exrecb { background: var(--warn); color: #1a1006; }
 .exrec.k-hold .exrecb, .exrec.k-convert .exrecb { background: var(--surface-3); color: var(--ink); }
-.exrec p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.35; color: var(--ink-2); }
+.exrecq { flex: none; font: inherit; font-size: 12.5px; font-weight: 650; color: var(--ink-3); background: none; border: 0; padding: 2px 0 2px 6px; display: inline-flex; align-items: center; gap: 2px; cursor: pointer; }
+.exrecq svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform .2s ease; }
+.exrecq[aria-expanded="true"] svg { transform: rotate(180deg); }
+.exrecrow { display: flex; align-items: center; gap: 10px; }
+.exrecrow .els { flex: 1; min-width: 0; }
+.exrecrow .btn { flex: none; }
+.exrec .elr.up { background: var(--accent); color: var(--accent-ink); }
+.exrec .elr.dn { background: color-mix(in srgb, var(--warn) 30%, transparent); }
+.exrecwhy { list-style: none; margin: 0; padding: 7px 0 0; border-top: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); display: grid; gap: 4px; }
+.exrecwhy li { position: relative; padding-left: 14px; font-size: 13px; line-height: 1.35; color: var(--ink-2); }
+.exrecwhy li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 .lgclock { font: inherit; display: inline-flex; align-items: center; gap: 5px; margin-left: auto; margin-right: 8px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--glass-edge); background: var(--surface-2); color: var(--ink); font-weight: 700; font-size: 13.5px; font-variant-numeric: tabular-nums; cursor: pointer; }
 .lgclock svg { width: 15px; height: 15px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
 .lgstartbtn { width: 100%; min-height: 54px; font-size: 17px; font-weight: 800; gap: 8px; }
@@ -2072,7 +2079,7 @@ html[data-theme="armor"] .coachlogo .lB { filter: drop-shadow(0 0 4px #7fe9ff); 
 <body>
 <div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797321645076';</script>
+<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797321786401';</script>
 <script>
 /* Coach-logoen: to aktivitetsringer som danner en «C», med en gnist der ringen slutter. Delt av app og innlogging. */
 window.COACH_LOGO_SVG = '<svg class="coachlogo" viewBox="0 0 64 64"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd8b0"/><stop offset=".55" stop-color="#f4a261"/><stop offset="1" stop-color="#e0782f"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#5fb2f5"/></linearGradient></defs>' +
@@ -2814,25 +2821,28 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     var same = hist.filter(function (h) { return h.same; }), last = same[0], src = last || hist[0];
     var prevSets = src.work.slice(0, 4).map(function (x) { return { w: num(x.weightKg) || 0, r: num(x.reps) }; });
     if (prevSets.length === 1) prevSets.push({ w: prevSets[0].w, r: prevSets[0].r });
-    function out(plan, kind, why) {
-      plan = plan.map(function (x) { return { w: x.w > 0 ? Math.round(x.w * 100) / 100 : null, r: Math.max(1, Math.round(x.r)) }; });
-      return { plan: plan, weight: plan[0].w, reps: plan.map(function (x) { return x.r; }), sets: plan.length, range: o.timed ? null : range, kind: kind, why: why, step: step, from: src.date };
+    function out(plan, kind, why, badge, points) {
+      plan = plan.map(function (x, i) {
+        var w = x.w > 0 ? Math.round(x.w * 100) / 100 : null, r = Math.max(1, Math.round(x.r)), p = kind === 'convert' ? null : prevSets[i];
+        return { w: w, r: r, dw: p ? Math.round(((w || 0) - (p.w || 0)) * 100) / 100 : 0, dr: p ? r - p.r : 0 };
+      });
+      return { plan: plan, weight: plan[0].w, reps: plan.map(function (x) { return x.r; }), sets: plan.length, range: o.timed ? null : range, kind: kind, why: why, badge: badge || '', points: points || [why], step: step, from: src.date };
     }
     var W = Math.max.apply(null, prevSets.map(function (x) { return x.w; }));
-    if (o.timed) return out(prevSets.map(function (x) { return { w: x.w, r: x.r + 5 }; }), 'reps', 'Hold 5 sekunder lenger enn sist.');
-    if (!W) return out(prevSets.map(function (x, i) { return { w: 0, r: x.r + (i === 0 ? 1 : 0) }; }), 'reps', 'Kroppsvekt: prøv én rep mer enn sist på første sett. Klarer du ' + hi + '+ på alle sett, legg på litt ekstra vekt.');
+    if (o.timed) return out(prevSets.map(function (x) { return { w: x.w, r: x.r + 5 }; }), 'reps', 'Hold 5 sekunder lenger enn sist.', '+5 sek', ['5 sekunder lenger enn sist']);
+    if (!W) return out(prevSets.map(function (x, i) { return { w: 0, r: x.r + (i === 0 ? 1 : 0) }; }), 'reps', 'Kroppsvekt: én rep mer enn sist.', '+1 rep', ['Én rep mer på første sett', 'Ved ' + hi + '+ reps i alle sett: legg på ekstra vekt']);
     var drops = prevSets.map(function (x) { return prevSets[0].r - x.r; });
     if (!last) {
       var e0 = bestE(hist[0]), t = Math.round((lo + hi) / 2), w0 = roundStep(e0 / (1 + t / 30), step, base);
-      return out(drops.map(function (d) { return { w: w0, r: Math.max(lo, Math.min(hi, repsAt(e0, w0) - 1) - d) }; }), 'convert', 'Første gang som ' + (o.volume ? 'volumøkt' : 'vanlig økt') + ': regnet ut fra beste sett ellers (ca. ' + Math.round(e0) + ' kg 1RM), sikter mot ' + lo + '–' + hi + ' reps.');
+      return out(drops.map(function (d) { return { w: w0, r: Math.max(lo, Math.min(hi, repsAt(e0, w0) - 1) - d) }; }), 'convert', 'Regnet ut fra beste sett.', 'Beregnet', ['Første ' + (o.volume ? 'volumøkt' : 'vanlige økt') + ' med øvelsen', 'Ut fra beste sett ellers, ca. ' + Math.round(e0) + ' kg 1RM', 'Mål: ' + lo + '–' + hi + ' reps']);
     }
     var days = o.today && last.date ? Math.round((new Date(o.today + 'T12:00:00') - new Date(last.date + 'T12:00:00')) / 864e5) : 0;
-    if (days > 14) return out(prevSets, 'hold', days + ' dager siden sist: start på samme vekt og reps, og bygg videre neste gang.');
+    if (days > 14) return out(prevSets, 'hold', days + ' dager siden sist.', 'Samme', [days + ' dager siden sist', 'Start på samme nivå, bygg videre neste gang']);
     if (same.length >= 3) {
       var a = bestE(same[0]), b = bestE(same[1]), c = bestE(same[2]);
       if (a < b * 0.97 && b < c * 0.97) {
         var wd = roundStep(W * 0.9, step, base);
-        return out(drops.map(function (d) { return { w: wd, r: Math.min(hi, Math.max(lo, repsAt(c, wd) - 2 - d)) }; }), 'down', 'Tallene har gått ned to økter på rad. Ta rundt 10 % lettere i dag og bygg opp igjen. Sjekk søvn, mat og pauser.');
+        return out(drops.map(function (d) { return { w: wd, r: Math.min(hi, Math.max(lo, repsAt(c, wd) - 2 - d)) }; }), 'down', 'Ned to økter på rad.', '−10 %', ['Tallene har gått ned to økter på rad', 'Rundt 10 % lettere i dag, bygg opp igjen', 'Sjekk søvn, mat og pauser']);
       }
     }
     /* Sett for sett: klarte du toppen av området, går vekten opp (store hopp, over 10 %, først ved 2 reps over).
@@ -2847,10 +2857,10 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       return { w: x.w, r: Math.min(need, x.r + add) };
     });
     var fmtStep = String(Math.round(step * 100) / 100).replace('.', ',');
-    if (nUp) return out(plan, 'up', 'Du klarte toppen av rep-området (' + hi + ') sist. Legg på ' + fmtStep + ' kg der du klarte det, og sikt mot ' + lo + '–' + hi + ' reps.');
-    if (nDown) return out(plan, 'down', 'Sist ble det under ' + lo + ' reps. Litt lettere gir flere gode reps i området ' + lo + '–' + hi + '.');
+    if (nUp) return out(plan, 'up', 'Mer vekt.', '+' + fmtStep + ' kg', ['Du nådde ' + hi + ' reps sist', 'Mer vekt der du klarte det', 'Mål: ' + lo + '–' + hi + ' reps']);
+    if (nDown) return out(plan, 'down', 'Litt lettere.', '−' + fmtStep + ' kg', ['Under ' + lo + ' reps sist', 'Litt lettere gir flere gode reps', 'Mål: ' + lo + '–' + hi + ' reps']);
     var need0 = step / prevSets[0].w > 0.1 ? hi + 2 : hi;
-    return out(plan, 'reps', 'Samme vekt som sist, prøv én rep mer. Når du klarer ' + need0 + ' reps, går vekten opp ' + fmtStep + ' kg' + (need0 > hi ? ' (stort hopp på dette apparatet, så du tar et par ekstra reps først)' : '') + '.');
+    return out(plan, 'reps', 'Samme vekt, én rep mer.', '+1 rep', ['Samme vekt, én rep mer enn sist', 'Mål: ' + lo + '–' + need0 + ' reps', 'Ved ' + need0 + ' reps: +' + fmtStep + ' kg' + (need0 > hi ? ' (stort vekthopp)' : '')]);
   }
 
   /* ---------- Måltidsforslag ----------
@@ -8018,9 +8028,15 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   function recBlock(e, r) {
     if (!r) return '';
     var empty = !e.sets.some(function (x) { return String(x.w).trim() || String(x.r).trim(); });
-    var ico = { up: '↑', down: '↓', reps: '+1', hold: '=', convert: '≈' }[r.kind] || '';
-    return '<div class="exrec k-' + r.kind + '"><div class="exrech"><span class="exrecb">' + esc(ico) + '</span><span class="grow" data-lg="recwhy" role="button"><small>Anbefalt i dag</small><b>' + esc(recLine(r)) + '</b></span>' +
-      (empty ? '<button type="button" class="btn sm primary" data-lg="userec">Bruk</button>' : '') + '</div><p hidden>' + esc(r.why) + '</p></div>';
+    var same = r.plan.every(function (x) { return x.w === r.plan[0].w; });
+    function chip(x, txt) { return '<span class="elr' + (same ? '' : ' wide') + (x.dr > 0 || x.dw > 0 ? ' up' : x.dr < 0 || x.dw < 0 ? ' dn' : '') + '">' + txt + '</span>'; }
+    var body = same
+      ? '<b class="elw">' + (r.plan[0].w === null ? 'KV' : fmt(r.plan[0].w, 2) + '<small>kg</small>') + '</b><span class="elx">×</span>' + r.plan.map(function (x) { return chip(x, fmt(x.r)); }).join('')
+      : r.plan.map(function (x) { return chip(x, (x.w === null ? 'KV' : fmt(x.w, 2)) + ' × ' + fmt(x.r)); }).join('');
+    return '<div class="exrec k-' + r.kind + '"><div class="elh"><span class="elt">I dag</span>' + (r.badge ? '<span class="exrecb">' + esc(r.badge) + '</span>' : '') +
+      '<button type="button" class="exrecq" data-lg="recwhy" aria-label="Hvorfor?" aria-expanded="false">Hvorfor<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></div>' +
+      '<div class="exrecrow"><span class="els">' + body + '</span>' + (empty ? '<button type="button" class="btn sm primary" data-lg="userec">Bruk</button>' : '') + '</div>' +
+      '<ul class="exrecwhy" hidden>' + (r.points || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>';
   }
   function openSessionReview(w, r, onResume) {
     if (!r) return;
@@ -8239,7 +8255,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         rerender();
       }
       if (act === 'start') { d.startedAt = Date.now(); d.timeManual = true; d.tN = draftSetCount(d); saveDraft(true); rerender(); toast('Økta er i gang. Velg økttype og øvelser.'); }
-      if (act === 'recwhy') { var wp = b.closest('.exrec').querySelector('p'); if (wp) wp.hidden = !wp.hidden; }
+      if (act === 'recwhy') { var wp = b.closest('.exrec').querySelector('.exrecwhy'); if (wp) { wp.hidden = !wp.hidden; b.setAttribute('aria-expanded', String(!wp.hidden)); } }
       if (act === 'userec') {
         var rex = d.exercises[i], rr0 = recFor(rex.name, d);
         if (rr0) { rex.sets = rr0.plan.map(function (x) { return { w: x.w === null ? '' : String(x.w).replace('.', ','), r: '' }; }); saveDraft(); rerender(); toast('Vekten er fylt inn. Skriv reps etter hvert sett.'); }
