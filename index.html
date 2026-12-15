@@ -594,16 +594,21 @@ button.exlast > span { flex: 1; min-width: 0; }
 button.exlast b { color: var(--accent); font-weight: 700; }
 button.exlast i { font-style: normal; color: var(--accent); font-weight: 600; white-space: nowrap; }
 button.exlast:active { transform: scale(.985); }
-.expick { display: flex; flex-direction: column; gap: 8px; }
-.exphead { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 650; color: var(--ink-2); padding: 0 2px; }
-.exphead .btn { padding: 4px 8px; }
-.expchips { display: flex; flex-wrap: wrap; gap: 8px; }
-.expchip { font: inherit; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; border: 1px solid var(--glass-edge); background: var(--surface-2); color: var(--ink); border-radius: 14px; padding: 8px 12px; cursor: pointer; max-width: 100%; transition: transform .15s ease, background .2s ease, border-color .2s ease; }
-.expchip b { font-size: 14px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.expchip span { font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.expchip.on { border-color: var(--accent); background: var(--accent-soft); }
+.expick { display: flex; flex-direction: column; gap: 10px; }
+.exphead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 650; color: var(--ink-2); padding: 0 2px; }
+.explink { font: inherit; font-size: 13px; font-weight: 650; color: var(--accent); background: none; border: 0; padding: 4px 0; cursor: pointer; }
+.expchips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.expchip { position: relative; font: inherit; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-width: 0; min-height: 54px; text-align: left; border: 1px solid var(--glass-edge); background: var(--surface-2); color: var(--ink); border-radius: 14px; padding: 8px 12px; cursor: pointer; transition: transform .15s ease, background .2s ease, border-color .2s ease; }
+.expchip b { font-size: 14px; font-weight: 650; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.expchip span { font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.expchip.on { border-color: var(--accent); background: var(--accent-soft); padding-right: 30px; }
 .expchip.on b { color: var(--accent); }
+.expok { position: absolute; top: 50%; right: 9px; transform: translateY(-50%); width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--accent-ink, #1a1206); font-style: normal; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
 .expchip:active { transform: scale(.96); }
+.expfoot { display: flex; gap: 8px; }
+.expmore { flex: 1; min-width: 0; white-space: nowrap; font: inherit; font-size: 13px; font-weight: 650; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent); background: transparent; color: var(--accent); cursor: pointer; }
+.expmore svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+.expmore:active { transform: scale(.97); }
 .exrow.flash { animation: exflash 1.1s ease; }
 @keyframes exflash { 0% { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); } 100% { border-color: var(--glass-edge); box-shadow: none; } }
 .exhtiles { grid-template-columns: repeat(3, 1fr); margin-top: 0; }
@@ -1116,7 +1121,8 @@ button.gcol:active .gbar { transform: scaleY(.96); transform-origin: bottom; }
 /* Muskelkart med belastning */
 .mmscope { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 10px; }
 .mmscope::-webkit-scrollbar { display: none; }
-.mmscope .expchip { flex: none; }
+.mmscope .expchip { flex: none; min-height: 0; }
+.mmscope .expchip.on { padding-right: 12px; }
 .musmap { padding: 16px; display: flex; flex-direction: column; gap: 12px; margin-top: 0; }
 .musmap.compact { padding: 12px; }
 .mmfig { position: relative; border-radius: 18px; padding: 14px 10px 6px; background: radial-gradient(90% 80% at 50% 20%, color-mix(in srgb, var(--tint) 10%, transparent), rgba(0, 0, 0, .12)); }
@@ -1874,7 +1880,7 @@ html[data-theme="light"] .tiles .tile:first-child .k, html[data-theme="light"] .
 <body>
 <div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1795982318243';</script>
+<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797319822937';</script>
 <script>
 /* Coach-logoen: to aktivitetsringer som danner en «C», med en gnist der ringen slutter. Delt av app og innlogging. */
 window.COACH_LOGO_SVG = '<svg class="coachlogo" viewBox="0 0 64 64"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd8b0"/><stop offset=".55" stop-color="#f4a261"/><stop offset="1" stop-color="#e0782f"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#5fb2f5"/></linearGradient></defs>' +
@@ -7654,15 +7660,27 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     d.exercises.forEach(function (e) { inDraft[exKey(e.name)] = 1; });
     if (d.split) {
       var sugg = cat.length >= 6 ? [] : splitSuggestions(d.split, cat).slice(0, 10 - cat.length);
-      html += '<div class="expick"><div class="exphead"><span>Velg øvelse · ' + esc(d.split.toLowerCase()) + '</span>' +
-        (cat.some(function (c) { return !inDraft[c.key]; }) ? '<button type="button" class="btn ghost sm" data-lg="tplall">Hent forrige økt</button>' : '') + '</div>' +
-        '<div class="expchips">' + cat.map(function (c) {
-          var t = c.last ? topSet(c.last.sets) : null, on = inDraft[c.key];
-          return '<button type="button" class="expchip' + (on ? ' on' : '') + '" data-pick="' + esc(c.key) + '"><b>' + (on ? '✓ ' : '') + esc(c.name) + '</b><span>' + (t ? esc(setTxt(t)) + ' · ' + esc(shortDate(c.last.date)) : 'ingen tall') + '</span></button>';
-        }).join('') +
-        sugg.map(function (x) { var on = inDraft[exKey(x.name)]; return '<button type="button" class="expchip sugg' + (on ? ' on' : '') + '" data-sugg="' + esc(x.name) + '"><b>' + (on ? '✓ ' : '') + esc(x.name) + '</b><span>' + esc(EXLIB.groups[x.group] || '') + '</span></button>'; }).join('') +
-        '<button type="button" class="expchip more" data-lg="picker"><b>+ Flere øvelser</b><span>Søk blant ' + EXLIB.list.length + '</span></button>' +
-        '</div><p class="small faint" style="margin:0 2px">Trykk for å legge til. Trykk på en valgt øvelse for å se historikken.</p></div>';
+      /* Ryddig velger: to like kolonner, maks 6 synlige (pluss de du har valgt), resten bak «Vis alle». */
+      var LIM = 6, showAll = S.expAll === d.split || cat.length + sugg.length <= LIM + 2;
+      var items = cat.map(function (c) { return { c: c, on: !!inDraft[c.key] }; }).concat(sugg.map(function (x) { return { s: x, on: !!inDraft[exKey(x.name)] }; }));
+      var shown = showAll ? items : items.filter(function (it, ix) { return ix < LIM || it.on; });
+      var hidden = items.length - shown.length;
+      function chipMeta(c) {
+        var t = c.last ? topSet(c.last.sets) : null; if (!t) return 'ingen tall';
+        var hw = t.weightKg !== null && t.weightKg !== undefined;
+        return (hw ? fmt(t.weightKg, 2) + ' kg × ' + (t.reps === null || t.reps === undefined ? '–' : fmt(t.reps, 1)) : setTxt(t)) + ' · ' + shortDate(c.last.date);
+      }
+      html += '<div class="expick"><div class="exphead"><span>Dine ' + esc(d.split.toLowerCase()) + '-øvelser</span>' +
+        (cat.some(function (c) { return !inDraft[c.key]; }) ? '<button type="button" class="explink" data-lg="tplall">Hent forrige økt</button>' : '') + '</div>' +
+        '<div class="expchips">' + shown.map(function (it) {
+          var on = it.on, attr = it.c ? 'data-pick="' + esc(it.c.key) + '"' : 'data-sugg="' + esc(it.s.name) + '"';
+          var name = it.c ? it.c.name : it.s.name, meta = it.c ? chipMeta(it.c) : (EXLIB.groups[it.s.group] || 'forslag');
+          return '<button type="button" class="expchip' + (it.s ? ' sugg' : '') + (on ? ' on' : '') + '" ' + attr + ' aria-pressed="' + on + '"><b>' + esc(name) + '</b><span>' + esc(meta) + '</span>' + (on ? '<i class="expok" aria-hidden="true">✓</i>' : '') + '</button>';
+        }).join('') + '</div>' +
+        '<div class="expfoot">' +
+        (hidden > 0 ? '<button type="button" class="expmore" data-lg="expall">Vis alle (' + items.length + ')</button>' : (showAll && items.length > LIM + 2 ? '<button type="button" class="expmore" data-lg="expless">Vis færre</button>' : '')) +
+        '<button type="button" class="expmore search" data-lg="picker">' + ICON.search + 'Søk i alle ' + EXLIB.list.length + '</button>' +
+        '</div></div>';
     } else if (!d.exercises.length) html += '<p class="small muted" style="margin:4px 2px">' + (d.split ? 'Ingen tidligere ' + esc(d.split.toLowerCase()) + '-økter ennå. Legg til øvelser under.' : 'Velg økt, så ser du øvelsene du har gjort før og hva du tok sist.') + '</p>';
     html += '<div class="exlist">' + d.exercises.map(function (e, i) {
       var hist = histFor(e.name, d.editId, d.volume), last = hist[0], prev = hist[1];
@@ -7757,6 +7775,8 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         templateFor(d.split, d.editId, d.volume).forEach(function (t) { if (!d.exercises.some(function (e) { return exKey(e.name) === exKey(t.name); })) d.exercises.push(t); });
         rerender();
       }
+      if (act === 'expall') { S.expAll = d.split; rerender(); }
+      if (act === 'expless') { S.expAll = null; rerender(); }
       if (act === 'picker') { try { diag('picker', 'åpner'); openExercisePicker(d.split); diag('picker', 'åpnet · ' + !!$('#sheetBg')); } catch (er) { diag('picker-feil', er && (er.stack || er.message)); toast('Kunne ikke åpne øvelseslisten: ' + (er && er.message)); } }
       if (act === 'clear') { S.draft = newDraft(); saveDraft(true); renderTraining(); }
       if (act === 'canceledit') { S.draft = newDraft(); rerender(); }

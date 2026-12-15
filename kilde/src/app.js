@@ -3735,15 +3735,27 @@
     d.exercises.forEach(function (e) { inDraft[exKey(e.name)] = 1; });
     if (d.split) {
       var sugg = cat.length >= 6 ? [] : splitSuggestions(d.split, cat).slice(0, 10 - cat.length);
-      html += '<div class="expick"><div class="exphead"><span>Velg øvelse · ' + esc(d.split.toLowerCase()) + '</span>' +
-        (cat.some(function (c) { return !inDraft[c.key]; }) ? '<button type="button" class="btn ghost sm" data-lg="tplall">Hent forrige økt</button>' : '') + '</div>' +
-        '<div class="expchips">' + cat.map(function (c) {
-          var t = c.last ? topSet(c.last.sets) : null, on = inDraft[c.key];
-          return '<button type="button" class="expchip' + (on ? ' on' : '') + '" data-pick="' + esc(c.key) + '"><b>' + (on ? '✓ ' : '') + esc(c.name) + '</b><span>' + (t ? esc(setTxt(t)) + ' · ' + esc(shortDate(c.last.date)) : 'ingen tall') + '</span></button>';
-        }).join('') +
-        sugg.map(function (x) { var on = inDraft[exKey(x.name)]; return '<button type="button" class="expchip sugg' + (on ? ' on' : '') + '" data-sugg="' + esc(x.name) + '"><b>' + (on ? '✓ ' : '') + esc(x.name) + '</b><span>' + esc(EXLIB.groups[x.group] || '') + '</span></button>'; }).join('') +
-        '<button type="button" class="expchip more" data-lg="picker"><b>+ Flere øvelser</b><span>Søk blant ' + EXLIB.list.length + '</span></button>' +
-        '</div><p class="small faint" style="margin:0 2px">Trykk for å legge til. Trykk på en valgt øvelse for å se historikken.</p></div>';
+      /* Ryddig velger: to like kolonner, maks 6 synlige (pluss de du har valgt), resten bak «Vis alle». */
+      var LIM = 6, showAll = S.expAll === d.split || cat.length + sugg.length <= LIM + 2;
+      var items = cat.map(function (c) { return { c: c, on: !!inDraft[c.key] }; }).concat(sugg.map(function (x) { return { s: x, on: !!inDraft[exKey(x.name)] }; }));
+      var shown = showAll ? items : items.filter(function (it, ix) { return ix < LIM || it.on; });
+      var hidden = items.length - shown.length;
+      function chipMeta(c) {
+        var t = c.last ? topSet(c.last.sets) : null; if (!t) return 'ingen tall';
+        var hw = t.weightKg !== null && t.weightKg !== undefined;
+        return (hw ? fmt(t.weightKg, 2) + ' kg × ' + (t.reps === null || t.reps === undefined ? '–' : fmt(t.reps, 1)) : setTxt(t)) + ' · ' + shortDate(c.last.date);
+      }
+      html += '<div class="expick"><div class="exphead"><span>Dine ' + esc(d.split.toLowerCase()) + '-øvelser</span>' +
+        (cat.some(function (c) { return !inDraft[c.key]; }) ? '<button type="button" class="explink" data-lg="tplall">Hent forrige økt</button>' : '') + '</div>' +
+        '<div class="expchips">' + shown.map(function (it) {
+          var on = it.on, attr = it.c ? 'data-pick="' + esc(it.c.key) + '"' : 'data-sugg="' + esc(it.s.name) + '"';
+          var name = it.c ? it.c.name : it.s.name, meta = it.c ? chipMeta(it.c) : (EXLIB.groups[it.s.group] || 'forslag');
+          return '<button type="button" class="expchip' + (it.s ? ' sugg' : '') + (on ? ' on' : '') + '" ' + attr + ' aria-pressed="' + on + '"><b>' + esc(name) + '</b><span>' + esc(meta) + '</span>' + (on ? '<i class="expok" aria-hidden="true">✓</i>' : '') + '</button>';
+        }).join('') + '</div>' +
+        '<div class="expfoot">' +
+        (hidden > 0 ? '<button type="button" class="expmore" data-lg="expall">Vis alle (' + items.length + ')</button>' : (showAll && items.length > LIM + 2 ? '<button type="button" class="expmore" data-lg="expless">Vis færre</button>' : '')) +
+        '<button type="button" class="expmore search" data-lg="picker">' + ICON.search + 'Søk i alle ' + EXLIB.list.length + '</button>' +
+        '</div></div>';
     } else if (!d.exercises.length) html += '<p class="small muted" style="margin:4px 2px">' + (d.split ? 'Ingen tidligere ' + esc(d.split.toLowerCase()) + '-økter ennå. Legg til øvelser under.' : 'Velg økt, så ser du øvelsene du har gjort før og hva du tok sist.') + '</p>';
     html += '<div class="exlist">' + d.exercises.map(function (e, i) {
       var hist = histFor(e.name, d.editId, d.volume), last = hist[0], prev = hist[1];
@@ -3838,6 +3850,8 @@
         templateFor(d.split, d.editId, d.volume).forEach(function (t) { if (!d.exercises.some(function (e) { return exKey(e.name) === exKey(t.name); })) d.exercises.push(t); });
         rerender();
       }
+      if (act === 'expall') { S.expAll = d.split; rerender(); }
+      if (act === 'expless') { S.expAll = null; rerender(); }
       if (act === 'picker') { try { diag('picker', 'åpner'); openExercisePicker(d.split); diag('picker', 'åpnet · ' + !!$('#sheetBg')); } catch (er) { diag('picker-feil', er && (er.stack || er.message)); toast('Kunne ikke åpne øvelseslisten: ' + (er && er.message)); } }
       if (act === 'clear') { S.draft = newDraft(); saveDraft(true); renderTraining(); }
       if (act === 'canceledit') { S.draft = newDraft(); rerender(); }
