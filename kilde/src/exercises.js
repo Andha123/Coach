@@ -43,6 +43,7 @@
     ['Front raise', 'fronthev', 'skuldre'],
     ['*Rear delt fly', 'omvendt flyes, rear delts, bakre skulder, reverse fly', 'skuldre'],
     ['Reverse pec deck', 'omvendt butterfly, rear delt machine', 'skuldre'],
+    ['Cable rear delt fly', 'rear delt kabel, rear delts kabel, rear delt cable, rear delt cabel, kabel rear delt, bakre skulder kabel, cable reverse fly, omvendt flyes kabel, kryssende kabel bakre skulder', 'skuldre'],
     ['*Face pull', 'facepull, face pulls', 'skuldre'],
     ['Upright row', 'stående roing, opptrekk stående', 'skuldre'],
     ['Cable Y-raise', 'y raise', 'skuldre'],
@@ -168,7 +169,7 @@
   };
   var MUSCLES = {
     'Lateral raise': [[FD, BD], [TR]], 'Cable lateral raise': [[FD, BD], [TR]], 'Machine lateral raise': [[FD, BD], [TR]], 'Cable Y-raise': [[FD, BD], [TR]],
-    'Rear delt fly': [[BD], [TR, UB]], 'Reverse pec deck': [[BD], [TR, UB]], 'Face pull': [[BD], [TR, UB]], 'Upright row': [[FD, TR], [BD, BI]],
+    'Rear delt fly': [[BD], [TR, UB]], 'Reverse pec deck': [[BD], [TR, UB]], 'Cable rear delt fly': [[BD], [TR, UB]], 'Face pull': [[BD], [TR, UB]], 'Upright row': [[FD, TR], [BD, BI]],
     'Dips': [[TRI], [P, FD]], 'Close-grip bench press': [[TRI], [P, FD]], 'Machine dips': [[TRI], [P, FD]], 'Bench dips': [[TRI], [FD]], 'JM press': [[TRI], [P]],
     'Chest dips': [[P], [TRI, FD]], 'Push-up': [[P], [TRI, FD, AB]], 'Weighted push-up': [[P], [TRI, FD, AB]],
     'Deadlift': [[LB, GL, HA], [UB, TR, QU, FA]], 'Rack pull': [[LB, TR, GL], [UB, HA, FA]], 'Back extension': [[LB], [GL, HA]], 'Good morning': [[LB, HA], [GL]],
@@ -197,6 +198,7 @@
   });
   var SPLIT_GROUPS = {
     Push: ['bryst', 'skuldre', 'triceps'],
+    'Push + Pull': ['bryst', 'rygg', 'skuldre', 'triceps', 'biceps'],
     Pull: ['rygg', 'biceps', 'skuldre', 'trapes'],
     Bein: ['forside', 'bakside', 'legger', 'mage'],
     Overkropp: ['bryst', 'rygg', 'skuldre', 'biceps', 'triceps'],

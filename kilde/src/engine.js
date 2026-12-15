@@ -256,6 +256,73 @@
       muscles: Object.keys(mus).sort(function (a, b) { return mus[b] - mus[a]; }).map(function (m) { return { name: m, sets: Math.round(mus[m] * 10) / 10 }; }) };
   }
 
+  /* ---------- Anbefalt vekt og reps for i dag ----------
+   * Dobbel progresjon innenfor et rep-område, slik forskningen beskriver:
+   * - Øk vekten 2–10 % (minste steg på apparatet) når du klarer 1–2 reps over målet (ACSM 2009, progresjonsmodeller).
+   * - Ellers samme vekt og én rep mer; flere reps på samme vekt gir like mye vekst som mer vekt (Plotkin mfl. 2022).
+   * - Rep-område: vanlig økt 5–8 (basisøvelser) / 6–10 (isolasjon), volumøkt 8–12 / 10–15. Alt i 5–30 gir vekst når
+   *   settene går nær failure (Schoenfeld mfl. 2017), og 0–2 reps før failure er nok (Refalo mfl. 2024).
+   * - Ny vekt: reps regnes ut fra estimert 1RM (Epley), og fallet mellom settene fra sist beholdes.
+   * - Gikk tallene ned to økter på rad: ca. 10 % lettere i dag og bygg opp igjen. Lenge siden sist (> 14 dager): samme nivå.
+   * hist: [{ date, same (samme økttype), sets:[{weightKg,reps}] }] nyeste først. o: { compound, volume, timed, today } */
+  function roundStep(w, step, base) { var b = isNum(base) ? base : 0; return Math.round((b + Math.round((w - b) / step) * step) * 100) / 100; }
+  function recommendSets(hist, o) {
+    o = o || {};
+    hist = (hist || []).map(function (h) { return Object.assign({}, h, { work: workSets(h.sets) }); }).filter(function (h) { return h.work.length; });
+    if (!hist.length) return null;
+    var range = o.volume ? (o.compound ? [8, 12] : [10, 15]) : (o.compound ? [5, 8] : [6, 10]), lo = range[0], hi = range[1];
+    var ws = [];
+    hist.forEach(function (h) { h.work.forEach(function (x) { var w = num(x.weightKg); if (w > 0 && ws.indexOf(w) < 0) ws.push(w); }); });
+    ws.sort(function (a, b) { return a - b; });
+    var step = 0;
+    for (var i = 1; i < ws.length; i++) { var dd = Math.round((ws[i] - ws[i - 1]) * 100) / 100; if (dd >= 0.5 && (!step || dd < step)) step = dd; }
+    if (!step || step > 10) step = 2.5;
+    var base = ws.length ? ws[0] : 0;
+    function e1(x) { var w = num(x.weightKg), r = num(x.reps); return w > 0 && r > 0 ? w * (1 + Math.min(r, 15) / 30) : 0; }
+    function bestE(h) { return Math.max.apply(null, h.work.map(e1)); }
+    function repsAt(e, w) { return Math.max(1, Math.floor(30 * (e / w - 1))); }
+    var same = hist.filter(function (h) { return h.same; }), last = same[0], src = last || hist[0];
+    var prevSets = src.work.slice(0, 4).map(function (x) { return { w: num(x.weightKg) || 0, r: num(x.reps) }; });
+    if (prevSets.length === 1) prevSets.push({ w: prevSets[0].w, r: prevSets[0].r });
+    function out(plan, kind, why) {
+      plan = plan.map(function (x) { return { w: x.w > 0 ? Math.round(x.w * 100) / 100 : null, r: Math.max(1, Math.round(x.r)) }; });
+      return { plan: plan, weight: plan[0].w, reps: plan.map(function (x) { return x.r; }), sets: plan.length, range: o.timed ? null : range, kind: kind, why: why, step: step, from: src.date };
+    }
+    var W = Math.max.apply(null, prevSets.map(function (x) { return x.w; }));
+    if (o.timed) return out(prevSets.map(function (x) { return { w: x.w, r: x.r + 5 }; }), 'reps', 'Hold 5 sekunder lenger enn sist.');
+    if (!W) return out(prevSets.map(function (x, i) { return { w: 0, r: x.r + (i === 0 ? 1 : 0) }; }), 'reps', 'Kroppsvekt: prøv én rep mer enn sist på første sett. Klarer du ' + hi + '+ på alle sett, legg på litt ekstra vekt.');
+    var drops = prevSets.map(function (x) { return prevSets[0].r - x.r; });
+    if (!last) {
+      var e0 = bestE(hist[0]), t = Math.round((lo + hi) / 2), w0 = roundStep(e0 / (1 + t / 30), step, base);
+      return out(drops.map(function (d) { return { w: w0, r: Math.max(lo, Math.min(hi, repsAt(e0, w0) - 1) - d) }; }), 'convert', 'Første gang som ' + (o.volume ? 'volumøkt' : 'vanlig økt') + ': regnet ut fra beste sett ellers (ca. ' + Math.round(e0) + ' kg 1RM), sikter mot ' + lo + '–' + hi + ' reps.');
+    }
+    var days = o.today && last.date ? Math.round((new Date(o.today + 'T12:00:00') - new Date(last.date + 'T12:00:00')) / 864e5) : 0;
+    if (days > 14) return out(prevSets, 'hold', days + ' dager siden sist: start på samme vekt og reps, og bygg videre neste gang.');
+    if (same.length >= 3) {
+      var a = bestE(same[0]), b = bestE(same[1]), c = bestE(same[2]);
+      if (a < b * 0.97 && b < c * 0.97) {
+        var wd = roundStep(W * 0.9, step, base);
+        return out(drops.map(function (d) { return { w: wd, r: Math.min(hi, Math.max(lo, repsAt(c, wd) - 2 - d)) }; }), 'down', 'Tallene har gått ned to økter på rad. Ta rundt 10 % lettere i dag og bygg opp igjen. Sjekk søvn, mat og pauser.');
+      }
+    }
+    /* Sett for sett: klarte du toppen av området, går vekten opp (store hopp, over 10 %, først ved 2 reps over).
+     * Langt under området: litt lettere. Ellers samme vekt, og én rep mer på første sett som ikke er på toppen. */
+    var plusUsed = false, nUp = 0, nDown = 0;
+    var plan = prevSets.map(function (x, i) {
+      var big = step / x.w > 0.1, need = big ? hi + 2 : hi, e = x.w * (1 + Math.min(x.r, 15) / 30);
+      if (x.r >= need) { var wu = roundStep(x.w + step, step, base); nUp++; return { w: wu, r: Math.min(hi, Math.max(lo, repsAt(e, wu))) }; }
+      if (x.r < lo - 1 && x.w - step > 0) { var wl = roundStep(x.w - step, step, base); nDown++; return { w: wl, r: Math.min(hi, Math.max(lo, repsAt(e, wl))) }; }
+      var add = 0;
+      if (!plusUsed && x.r < need) { add = 1; plusUsed = true; } else if (i > 0 && x.r < prevSets[0].r - 1) add = 1;
+      return { w: x.w, r: Math.min(need, x.r + add) };
+    });
+    var fmtStep = String(Math.round(step * 100) / 100).replace('.', ',');
+    if (nUp) return out(plan, 'up', 'Du klarte toppen av rep-området (' + hi + ') sist. Legg på ' + fmtStep + ' kg der du klarte det, og sikt mot ' + lo + '–' + hi + ' reps.');
+    if (nDown) return out(plan, 'down', 'Sist ble det under ' + lo + ' reps. Litt lettere gir flere gode reps i området ' + lo + '–' + hi + '.');
+    var need0 = step / prevSets[0].w > 0.1 ? hi + 2 : hi;
+    return out(plan, 'reps', 'Samme vekt som sist, prøv én rep mer. Når du klarer ' + need0 + ' reps, går vekten opp ' + fmtStep + ' kg' + (need0 > hi ? ' (stort hopp på dette apparatet, så du tar et par ekstra reps først)' : '') + '.');
+  }
+
   /* ---------- Måltidsforslag ----------
    * Fra det du har (f.eks. kyllingfilet, potet, brokkoli) og et mål for måltidet (kcal og protein):
    * grønnsaker får en vanlig porsjon, fettkilder litt, proteinkilden nok til proteinmålet og karbokilden resten av kaloriene.
@@ -702,7 +769,7 @@
 
   var api = {
     NUTRIENTS: NUTRIENTS, CORE: CORE, LABELS: LABELS,
-    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, rateDay: rateDay, rateSession: rateSession, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
+    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, rateDay: rateDay, rateSession: rateSession, recommendSets: recommendSets, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
     round: round, display: display, applyMods: applyMods, calcRecipe: calcRecipe, recipeFraction: recipeFraction,
     validateProduct: validateProduct, energyFromMacros: energyFromMacros, perServingTo100: perServingTo100,
     mifflin: mifflin, weightTrend: weightTrend, adaptiveTdee: adaptiveTdee, rollingAvg: rollingAvg,

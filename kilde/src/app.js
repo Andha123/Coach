@@ -3531,12 +3531,13 @@
   /* ---------- Styrkelogg ----------
    * Utkast (S.draft) lagres lokalt mens du trener. Velg Push/Pull/…: øvelsene fra forrige økt av samme type
    * fylles inn, med forrige vekt × reps som hint. Lagre fyller Garmin-økten samme dag (varighet/puls). */
-  var SPLITS = ['Push', 'Pull', 'Bein', 'Overkropp', 'Fullkropp'];
+  var SPLITS = ['Push', 'Pull', 'Push + Pull', 'Bein', 'Overkropp', 'Fullkropp'];
   function newDraft() { return { date: today(), split: '', volume: false, title: '', exercises: [], editId: null }; }
   function loadDraft() {
     if (!S.draft) { try { var d = JSON.parse(localStorage.getItem('coach.draft') || 'null'); if (d && d.exercises) S.draft = d; } catch (e) {} }
     if (!S.draft) S.draft = newDraft();
     if (S.draft.tN === undefined && !S.draft.startedAt && draftHasValues(S.draft)) S.draft.preTimer = true;
+    if (S.draft.startedAt && !draftHasValues(S.draft) && Date.now() - S.draft.startedAt > 6 * 3600000) { delete S.draft.startedAt; delete S.draft.timeManual; delete S.draft.lastSetAt; }
     /* Et utkast uten tall som ikke er en redigering, gjelder alltid i dag (ellers lagres økta på datoen forrige økt ble lagret). */
     if (!S.draft.editId && S.draft.date < today() && !draftHasValues(S.draft)) S.draft.date = today();
     return S.draft;
@@ -3558,7 +3559,7 @@
       }
       /* Fast id for økta: lagres den to ganger (dobbelttrykk, to enheter, automatisk lagring), blir det fortsatt én økt. */
       if (nSets && !S.draft.editId && !S.draft.wid) S.draft.wid = 'w-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
-      if (!nSets) { delete S.draft.startedAt; delete S.draft.lastSetAt; delete S.draft.preTimer; delete S.draft.timeManual; }
+      if (!nSets && !S.draft.timeManual) { delete S.draft.startedAt; delete S.draft.lastSetAt; delete S.draft.preTimer; }
       S.draft.tN = nSets;
     }
     try { localStorage.setItem('coach.draft', JSON.stringify(S.draft)); } catch (e) {}
@@ -3598,7 +3599,9 @@
   function doneWorkouts(excludeId) { return S.workouts.filter(function (w) { return !w.planned && w.id !== excludeId && (w.exercises || []).length; }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }); }
   function exKey(n) { return C.exKey(n); }
   function hasVal(x) { return x && ((x.weightKg !== null && x.weightKg !== undefined) || (x.reps !== null && x.reps !== undefined)); }
-  function splitOf(title) { return SPLITS.find(function (x) { return C.norm(title || '').indexOf(C.norm(x)) === 0; }) || ''; }
+  /* Lengste navn først, så «Push + Pull» ikke leses som «Push». */
+  var SPLITS_LONG = SPLITS.slice().sort(function (a, b) { return b.length - a.length; });
+  function splitOf(title) { return SPLITS_LONG.find(function (x) { return C.norm(title || '').indexOf(C.norm(x)) === 0; }) || ''; }
   /* Alle tidligere ganger en øvelse er gjort (nyest først), uansett skrivemåte. */
   function exHistory(name, excludeId) {
     var k = exKey(name), out = []; if (!k) return out;
@@ -3624,6 +3627,14 @@
   /* Øvelsene du har gjort på økter av denne typen: nyeste økt først (samme volum-valg foran), i den rekkefølgen du tok dem. */
   function splitCatalog(split, excludeId, volume) {
     if (!split) return [];
+    if (split === 'Push + Pull') {
+      var seen = {}, all = [];
+      [splitCatalogOne(split, excludeId, volume), splitCatalogOne('Push', excludeId, volume), splitCatalogOne('Pull', excludeId, volume)].forEach(function (l) { l.forEach(function (c) { if (!seen[c.key]) { seen[c.key] = 1; all.push(c); } }); });
+      return all;
+    }
+    return splitCatalogOne(split, excludeId, volume);
+  }
+  function splitCatalogOne(split, excludeId, volume) {
     var ws = doneWorkouts(excludeId).filter(function (w) { return splitOf(w.title) === split; });
     ws.sort(function (a, b) { var va = /volum/i.test(a.title || '') === !!volume, vb = /volum/i.test(b.title || '') === !!volume; return va === vb ? 0 : va ? -1 : 1; });
     var m = {}, order = [];
@@ -3644,6 +3655,9 @@
   }
   function templateFor(split, excludeId, volume) {
     var cands = doneWorkouts(excludeId).filter(function (x) { return splitOf(x.title) === split; });
+    if (split === 'Push + Pull' && !cands.length) {
+      var seenT = {}; return templateFor('Push', excludeId, volume).concat(templateFor('Pull', excludeId, volume)).filter(function (t) { var k = exKey(t.name); if (seenT[k]) return false; seenT[k] = 1; return true; });
+    }
     var w = cands.find(function (x) { return /volum/i.test(x.title || '') === !!volume; }) || cands[0];
     return w ? w.exercises.map(function (e) { return { name: e.name, sets: (e.sets && e.sets.length ? e.sets : [{}]).map(function () { return { w: '', r: '' }; }) }; }) : [];
   }
@@ -3684,7 +3698,7 @@
     return Math.min(240, Math.round(d.timeManual ? span + 1 : span + per));
   }
   function elapsedTxt(d) { if (!d.startedAt) return ''; var m = Math.max(0, Math.floor((Date.now() - d.startedAt) / 60000)); return m >= 60 ? Math.floor(m / 60) + ' t ' + (m % 60) + ' min' : m + ' min'; }
-  setInterval(function () { var el = document.getElementById('lg_time'); if (el && S.draft && S.draft.startedAt) el.textContent = elapsedTxt(S.draft); }, 20000);
+  setInterval(function () { if (!S.draft || !S.draft.startedAt) return; var t = elapsedTxt(S.draft), el = document.getElementById('lg_time'); if (el) el.textContent = t; document.querySelectorAll('[data-clock]').forEach(function (x) { x.textContent = t; }); }, 15000);
   /* Vurdering av en økt: tallene sammenlignes med forrige økt av samme slag (vanlig/volum) før denne. */
   function sessE(x) { var w = E.num(x.weightKg), r = E.num(x.reps); return r > 0 ? (w ? w * (1 + Math.min(r, 15) / 30) : r) : 0; }
   function rateWorkout(w) {
@@ -3700,6 +3714,27 @@
       return { name: e.name, sets: e.sets || [], prev: hist[0] ? hist[0].sets : null, best: best, muscles: mus, bw: bwFactor(e.name) !== null };
     });
     return E.rateSession({ exercises: exs, durationMin: w.durationMin, volume: vol });
+  }
+  /* Anbefaling for i dag: bygger på alle tidligere økter med øvelsen (samme type, vanlig/volum, teller mest). */
+  var ISO_RE = /curl|fly|flye|raise|extension|kickback|pushdown|crunch|delt|pullover|shrug|calf|legger|abduction|adduction|lateral|pec deck|face pull|kabelflyes|side|bicep|tricep|leg curl|leg extension/i;
+  var COMP_RE = /press|row|roing|pulldown|nedtrekk|pull-up|pull up|chin|squat|knebøy|deadlift|markløft|lunge|utfall|dip|hip thrust|rdl|good morning|thruster|clean|snatch/i;
+  function isCompound(name) { var lx = libFor(name), t = (lx ? lx.name + ' ' : '') + name; return COMP_RE.test(t) || !ISO_RE.test(t); }
+  function recFor(name, d) {
+    if (!name || !name.trim()) return null;
+    var hist = histFor(name, d.editId, d.volume).filter(function (h) { return h.date <= d.date; }).map(function (h) { return { date: h.date, same: isVol(h.title) === !!d.volume, sets: h.sets }; });
+    try { return E.recommendSets(hist, { compound: isCompound(name), volume: !!d.volume, timed: isTimed(name), today: d.date }); } catch (e) { return null; }
+  }
+  function recLine(r) {
+    var same = r.plan.every(function (x) { return x.w === r.plan[0].w; });
+    function w(x) { return x.w === null ? 'KV' : fmt(x.w, 2) + ' kg'; }
+    return same ? w(r.plan[0]) + ' × ' + r.plan.map(function (x) { return fmt(x.r); }).join(', ') : r.plan.map(function (x) { return (x.w === null ? 'KV' : fmt(x.w, 2)) + '×' + fmt(x.r); }).join(', ');
+  }
+  function recBlock(e, r) {
+    if (!r) return '';
+    var empty = !e.sets.some(function (x) { return String(x.w).trim() || String(x.r).trim(); });
+    var ico = { up: '↑', down: '↓', reps: '+1', hold: '=', convert: '≈' }[r.kind] || '';
+    return '<div class="exrec k-' + r.kind + '"><div class="exrech"><span class="exrecb">' + esc(ico) + '</span><span class="grow"><small>Anbefalt i dag' + (r.range ? ' · ' + r.range[0] + '–' + r.range[1] + ' reps' : '') + '</small><b>' + esc(recLine(r)) + '</b></span>' +
+      (empty ? '<button type="button" class="btn sm primary" data-lg="userec">Bruk</button>' : '') + '</div><p>' + esc(r.why) + '</p></div>';
   }
   function openSessionReview(w, r, onResume) {
     if (!r) return;
@@ -3758,6 +3793,7 @@
       if (k) { n[k]++; tot++; }
     });
     if (tot < 3) return null;
+    if (!n.Bein && n.Push / tot >= 0.3 && n.Pull / tot >= 0.3) return 'Push + Pull';
     var best = Object.keys(n).sort(function (a, b) { return n[b] - n[a]; })[0];
     return n[best] / tot >= 0.7 ? best : null;
   }
@@ -3784,12 +3820,14 @@
     var html = '<div class="gcard logger">' +
       (d.editId ? '<div class="notice info small">Endrer økten fra ' + esc(dateLabel(d.date)) + '. <button class="btn ghost sm" type="button" data-lg="canceledit">Avbryt</button></div>' : '') +
       '<div class="lghead"><div class="lgdate"><span>' + esc(d.date === today() ? 'I dag' : cap(dateLabel(d.date))) + '</span><input id="lg_date" type="text" readonly tabindex="-1" inputmode="none" data-datepick="workouts" value="' + esc(d.date) + '" aria-label="Dato"></div>' +
+      (d.startedAt && (!d.editId || d.resume) ? '<button type="button" class="lgclock" data-lg="edittime" aria-label="Tid brukt, trykk for å endre starttid"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 3h4"/></svg><span data-clock>' + elapsedTxt(d) + '</span></button>' : '') +
       '<button type="button" class="voltoggle' + (d.volume ? ' on' : '') + '" id="lg_vol" aria-pressed="' + (!!d.volume) + '"><i></i>Volum</button></div>' +
       (d.volume ? '<div class="small faint" style="margin:-4px 2px 0">Volumøkt: «Sist» og forslag hentes fra tidligere volumøkter.</div>' : '') +
+      (!d.editId && !d.startedAt && !draftHasValues(d) && d.date === today() ? '<button type="button" class="btn primary lgstartbtn" data-lg="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Start økt</button><p class="small faint" style="margin:-4px 2px 0;text-align:center">Klokka starter, og du får anbefalt vekt og reps for hver øvelse du velger.</p>' : '') +
       '<div class="splits">' + SPLITS.map(function (x) { return '<button type="button" class="splitbtn' + (d.split === x ? ' on' : '') + '" data-split="' + x + '">' + x + '</button>'; }).join('') + '</div>';
     var guess = guessSplit(d.exercises);
     if (!d.split && d.exercises.length && draftHasValues(d)) html += '<div class="notice splitwarn"><span>Ingen økttype er valgt. ' + (guess ? 'Økta lagres som <b>' + esc(guess + (d.volume ? ' (volum)' : '')) + '</b> ut fra øvelsene.' : 'Velg Push, Pull, Bein eller en annen type over, så blir «Sist» riktig neste gang.') + '</span>' + (guess ? '<button type="button" class="btn sm primary" data-fixsplit="' + esc(guess) + '">Velg ' + esc(guess) + '</button>' : '') + '</div>';
-    if (guess && d.split && d.split !== guess && /^(Push|Pull|Bein)$/.test(d.split)) html += '<div class="notice splitwarn"><span>Øvelsene ser ut som en <b>' + esc(guess.toLowerCase()) + '</b>-økt, men økta er merket ' + esc(d.split) + '.</span><button type="button" class="btn sm primary" data-fixsplit="' + esc(guess) + '">Bytt til ' + esc(guess) + '</button></div>';
+    if (guess && d.split && d.split !== guess && /^(Push|Pull|Bein|Push \+ Pull)$/.test(d.split)) html += '<div class="notice splitwarn"><span>Øvelsene ser ut som en <b>' + esc(guess.toLowerCase()) + '</b>-økt, men økta er merket ' + esc(d.split) + '.</span><button type="button" class="btn sm primary" data-fixsplit="' + esc(guess) + '">Bytt til ' + esc(guess) + '</button></div>';
     /* Økt startet uten klokke (f.eks. før oppdateringen), eller du vil rette starttiden: velg når du begynte. */
     if (draftHasValues(d) && (!d.editId || d.resume) && d.date === today() && (!d.startedAt || S.editStart)) {
       var guess = d.startedAt || (Date.now() - Math.max(10, draftSetCount(d) * 3) * 60000), gd = new Date(guess);
@@ -3822,7 +3860,7 @@
         '</div></div>';
     } else if (!d.exercises.length) html += '<p class="small muted" style="margin:4px 2px">' + (d.split ? 'Ingen tidligere ' + esc(d.split.toLowerCase()) + '-økter ennå. Legg til øvelser under.' : 'Velg økt, så ser du øvelsene du har gjort før og hva du tok sist.') + '</p>';
     html += '<div class="exlist">' + d.exercises.map(function (e, i) {
-      var hist = histFor(e.name, d.editId, d.volume), last = hist[0], prev = hist[1];
+      var hist = histFor(e.name, d.editId, d.volume), last = hist[0], prev = hist[1], rec = recFor(e.name, d);
       var otherType = last && isVol(last.title) !== !!d.volume ? ' <span class="faint">(' + (isVol(last.title) ? 'volumøkt' : 'vanlig økt') + ')</span>' : '';
       if (e.folded) {
         var done = draftSets(e).map(function (x) { return { w: x.weightKg === null ? (bwFactor(e.name) !== null ? 'KV' : '') : numStr(x.weightKg), r: numStr(x.reps) }; });
@@ -3831,10 +3869,11 @@
           '<span class="exfv">' + (setsVolume(draftSets(e), e.name) ? kgTxt(setsVolume(draftSets(e), e.name)) : '') + '</span>' + CHEV_D + '</button></div>';
       }
       return '<div class="exrow" data-ex="' + i + '" data-key="' + esc(exKey(e.name)) + '"><div class="exhead"><button type="button" class="thumbbtn" data-lg="hist" aria-label="Se ' + esc(e.name) + '">' + exThumb(e.name, 'sm') + '</button><input class="exname" data-f="name" value="' + esc(e.name) + '" aria-label="Øvelse" list="lg_known"><button type="button" class="btn sm exdone" data-lg="fold" aria-expanded="true">Ferdig</button><button type="button" class="xbtn" data-lg="delex" aria-label="Fjern øvelse">×</button></div>' +
-        (last ? lastBlock(e.name, last, prev, d.volume && isVol(last.title), otherType) : (e.name.trim() ? '<div class="exnew">Ny øvelse, ingen tidligere tall</div>' : '')) +
+        (last ? lastBlock(e.name, last, prev, d.volume && isVol(last.title), otherType) : (e.name.trim() ? '<div class="exnew">Ny øvelse, ingen tidligere tall. Velg en vekt du klarer 8–12 ganger med 1–2 reps igjen.</div>' : '')) +
+        recBlock(e, rec) +
         (function () { var f = bwFactor(e.name); if (f === null) return ''; return '<div class="bwhint"><b>Kroppsvekt</b>' + (isTimed(e.name) ? 'skriv sekunder' : 'la kg stå tomt, eller skriv ekstra vekt') + '</div>'; })() +
         e.sets.map(function (x, j) {
-          var ph = last && last.sets[Math.min(j, last.sets.length - 1)] || {}, bw = bwFactor(e.name) !== null, tm = isTimed(e.name);
+          var rp = rec && rec.plan[Math.min(j, rec.plan.length - 1)], ph = rp ? { weightKg: rp.w, reps: rp.r } : (last && last.sets[Math.min(j, last.sets.length - 1)] || {}), bw = bwFactor(e.name) !== null, tm = isTimed(e.name);
           return '<div class="setrow' + (bw ? ' bw' : '') + '" data-set="' + j + '"><span class="setno">' + (j + 1) + '</span>' +
             '<label class="unitin"><input class="input" data-f="w" inputmode="decimal" value="' + esc(x.w) + '" placeholder="' + (ph.weightKg !== null && ph.weightKg !== undefined ? fmt(ph.weightKg, 2) : bw ? 'KV' : 'kg') + '"><span>' + (bw ? '+kg' : 'kg') + '</span></label>' +
             '<span class="times">×</span>' +
@@ -3914,6 +3953,11 @@
         templateFor(d.split, d.editId, d.volume).forEach(function (t) { if (!d.exercises.some(function (e) { return exKey(e.name) === exKey(t.name); })) d.exercises.push(t); });
         rerender();
       }
+      if (act === 'start') { d.startedAt = Date.now(); d.timeManual = true; d.tN = draftSetCount(d); saveDraft(true); rerender(); toast('Økta er i gang. Velg økttype og øvelser.'); }
+      if (act === 'userec') {
+        var rex = d.exercises[i], rr0 = recFor(rex.name, d);
+        if (rr0) { rex.sets = rr0.plan.map(function (x) { return { w: x.w === null ? '' : String(x.w).replace('.', ','), r: '' }; }); saveDraft(); rerender(); toast('Vekten er fylt inn. Skriv reps etter hvert sett.'); }
+      }
       if (act === 'edittime') { S.editStart = true; rerender(); }
       if (act === 'canceltime') { S.editStart = false; rerender(); }
       if (act === 'settime') {
@@ -3988,7 +4032,7 @@
   function splitSuggestions(split, cat) {
     var groups = EXLIB.splitGroups[split] || [], have = ownKeys();
     (cat || []).forEach(function (c) { have[c.key] = 1; });
-    var pullShoulder = { 'Rear delt fly': 1, 'Face pull': 1 };
+    var pullShoulder = { 'Rear delt fly': 1, 'Face pull': 1, 'Cable rear delt fly': 1, 'Reverse pec deck': 1 };
     return EXLIB.list.filter(function (x) {
       if (!x.core || groups.indexOf(x.group) < 0) return false;
       if (split === 'Pull' && x.group === 'skuldre' && !pullShoulder[x.name]) return false;
@@ -4447,7 +4491,7 @@
     var showAll = S.trShowAll || list.length <= 12;
     html += '<div class="section"><h3>Økter' + (list.length ? ' <span class="faint small">· ' + list.length + '</span>' : '') + '</h3>' + (list.length ? '<div class="list">' + (showAll ? list : list.slice(0, 12)).map(function (w) {
       var ns = w.exercises.reduce(function (s2, e) { return s2 + (e.sets || []).filter(hasVal).length; }, 0);
-      return '<button type="button" class="li" data-wid="' + esc(w.id) + '"><div class="tsdate"><b>' + new Date(w.date + 'T12:00:00').getDate() + '</b><span>' + MONTHS[+w.date.slice(5, 7) - 1] + '</span></div><div class="grow"><div class="t1">' + esc(w.title || 'Styrkeøkt') + '</div><div class="t2">' + esc([w.exercises.length + ' øvelser', ns + ' sett', w.durationMin ? fmt(w.durationMin) + ' min' : ''].filter(Boolean).join(' · ')) + '</div></div><div class="kc">' + kgTxt(workoutVolume(w)) + '</div></button>';
+      return '<button type="button" class="li" data-wid="' + esc(w.id) + '"><div class="tsdate"><b>' + new Date(w.date + 'T12:00:00').getDate() + '</b><span>' + MONTHS[+w.date.slice(5, 7) - 1] + '</span></div><div class="grow"><div class="t1">' + esc(w.title || 'Styrkeøkt') + '</div><div class="t2">' + esc([w.exercises.length + ' øvelser', ns + ' sett', w.durationMin ? fmt(w.durationMin) + ' min' : ''].filter(Boolean).join(' · ')) + '</div></div>' + (function () { try { var rg = rateWorkout(w); return rg ? '<span class="gradechip sm g' + rg.grade + '" title="Vurdering ' + rg.grade + ' av 6">' + rg.grade + '</span>' : ''; } catch (e) { return ''; } })() + '<div class="kc">' + kgTxt(workoutVolume(w)) + '</div></button>';
     }).join('') + '</div>' + (!showAll ? '<button type="button" class="btn ghost" id="ts_more" style="width:100%;margin-top:8px">Vis alle ' + list.length + ' økter</button>' : '') : '<p class="small muted">Ingen økter i perioden.</p>') + '</div>';
     /* Beste sett gjennom tidene */
     var best = {}, bestName = {};

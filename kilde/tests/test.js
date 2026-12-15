@@ -588,3 +588,16 @@ test('rateSession: fremgang, volum, reps, innsats og tid gir karakter 1–6', ()
   assert.ok(poor.notes.some(n => n.tip));
   assert.equal(E.rateSession({ exercises: [] }), null);
 });
+
+test('recommendSets: dobbel progresjon, vektøkning ved toppen av området og lettere ved tilbakegang', () => {
+  const T = '2026-12-15';
+  const reps = E.recommendSets([{ date: '2026-12-08', same: true, sets: [{ weightKg: 90, reps: 6 }, { weightKg: 90, reps: 6 }, { weightKg: 90, reps: 4 }] }, { date: '2026-12-01', same: true, sets: [{ weightKg: 85, reps: 7 }] }], { compound: true, today: T });
+  assert.equal(reps.kind, 'reps'); assert.equal(reps.weight, 90); assert.deepEqual(reps.reps, [7, 6, 5]);
+  const up = E.recommendSets([{ date: '2026-12-10', same: true, sets: [{ weightKg: 130, reps: 9 }, { weightKg: 130, reps: 8 }, { weightKg: 130, reps: 8 }] }, { date: '2026-12-02', same: true, sets: [{ weightKg: 120, reps: 9 }] }], { compound: true, today: T });
+  assert.equal(up.kind, 'up'); assert.equal(up.weight, 140); assert.ok(up.reps.every(r => r >= 4 && r <= 8));
+  const down = E.recommendSets([80, 85, 90].map((w, i) => ({ date: '2026-12-1' + (4 - i), same: true, sets: [{ weightKg: w, reps: 6 }] })), { compound: true, today: T });
+  assert.equal(down.kind, 'down'); assert.ok(down.weight < 80);
+  const conv = E.recommendSets([{ date: '2026-12-02', same: false, sets: [{ weightKg: 90, reps: 6 }] }], { compound: true, volume: true, today: T });
+  assert.equal(conv.kind, 'convert'); assert.ok(conv.reps[0] >= 8 && conv.weight < 90);
+  assert.equal(E.recommendSets([], {}), null);
+});
