@@ -2186,7 +2186,7 @@ html[data-light] .exthumb.photo img, html[data-light] .exart.photo .exframes img
 <body>
 <div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797403223232';</script>
+<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797409165371';</script>
 <script>
 /* Coach-logoen: to aktivitetsringer som danner en «C», med en gnist der ringen slutter. Delt av app og innlogging. */
 window.COACH_LOGO_SVG = '<svg class="coachlogo" viewBox="0 0 64 64"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd8b0"/><stop offset=".55" stop-color="#f4a261"/><stop offset="1" stop-color="#e0782f"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#5fb2f5"/></linearGradient></defs>' +
@@ -8365,10 +8365,11 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     var body = same
       ? '<b class="elw">' + (r.plan[0].w === null ? 'KV' : fmt(r.plan[0].w, 2) + '<small>kg</small>') + '</b><span class="elx">×</span>' + r.plan.map(function (x) { return chip(x, fmt(x.r)); }).join('')
       : r.plan.map(function (x) { return chip(x, (x.w === null ? 'KV' : fmt(x.w, 2)) + ' × ' + fmt(x.r)); }).join('');
-    return '<div class="exrec k-' + r.kind + '"><div class="elh"><span class="elt">I dag</span>' + (r.badge ? '<span class="exrecb">' + esc(r.badge) + '</span>' : '') +
-      '<button type="button" class="exrecq" data-lg="recwhy" aria-label="Hvorfor?" aria-expanded="false">Hvorfor<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></div>' +
+    var open = !!(S.recOpen && S.recOpen[(e.name || '').toLowerCase()]);
+    return '<div class="exrec k-' + r.kind + '" data-recname="' + esc((e.name || '').toLowerCase()) + '"><div class="elh"><span class="elt">I dag</span>' + (r.badge ? '<span class="exrecb">' + esc(r.badge) + '</span>' : '') +
+      '<button type="button" class="exrecq" data-lg="recwhy" aria-label="Hvorfor?" aria-expanded="' + open + '">Hvorfor<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></div>' +
       '<div class="exrecrow"><span class="els">' + body + '</span>' + (empty ? '<button type="button" class="btn sm primary" data-lg="userec">Bruk</button>' : '') + '</div>' +
-      '<ul class="exrecwhy" hidden>' + (r.points || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>';
+      '<ul class="exrecwhy"' + (open ? '' : ' hidden') + '>' + (r.points || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>';
   }
   function openSessionReview(w, r, onResume) {
     if (!r) return;
@@ -8587,7 +8588,11 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         rerender();
       }
       if (act === 'start') { d.startedAt = Date.now(); d.timeManual = true; d.tN = draftSetCount(d); saveDraft(true); rerender(); toast('Økta er i gang. Velg økttype og øvelser.'); }
-      if (act === 'recwhy') { var wp = b.closest('.exrec').querySelector('.exrecwhy'); if (wp) { wp.hidden = !wp.hidden; b.setAttribute('aria-expanded', String(!wp.hidden)); } }
+      if (act === 'recwhy') {
+        /* Husk at forklaringen er åpen, så den ikke lukkes når loggeren tegnes på nytt (klokka, synk). */
+        var box = b.closest('.exrec'), wp = box.querySelector('.exrecwhy');
+        if (wp) { wp.hidden = !wp.hidden; b.setAttribute('aria-expanded', String(!wp.hidden)); S.recOpen = S.recOpen || {}; S.recOpen[box.dataset.recname || ''] = !wp.hidden; }
+      }
       if (act === 'userec') {
         var rex = d.exercises[i], rr0 = recFor(rex.name, d);
         if (rr0) { rex.sets = rr0.plan.map(function (x) { return { w: x.w === null ? '' : String(x.w).replace('.', ','), r: '' }; }); saveDraft(); rerender(); toast('Vekten er fylt inn. Skriv reps etter hvert sett.'); }

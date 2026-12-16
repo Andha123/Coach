@@ -3786,10 +3786,11 @@
     var body = same
       ? '<b class="elw">' + (r.plan[0].w === null ? 'KV' : fmt(r.plan[0].w, 2) + '<small>kg</small>') + '</b><span class="elx">×</span>' + r.plan.map(function (x) { return chip(x, fmt(x.r)); }).join('')
       : r.plan.map(function (x) { return chip(x, (x.w === null ? 'KV' : fmt(x.w, 2)) + ' × ' + fmt(x.r)); }).join('');
-    return '<div class="exrec k-' + r.kind + '"><div class="elh"><span class="elt">I dag</span>' + (r.badge ? '<span class="exrecb">' + esc(r.badge) + '</span>' : '') +
-      '<button type="button" class="exrecq" data-lg="recwhy" aria-label="Hvorfor?" aria-expanded="false">Hvorfor<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></div>' +
+    var open = !!(S.recOpen && S.recOpen[(e.name || '').toLowerCase()]);
+    return '<div class="exrec k-' + r.kind + '" data-recname="' + esc((e.name || '').toLowerCase()) + '"><div class="elh"><span class="elt">I dag</span>' + (r.badge ? '<span class="exrecb">' + esc(r.badge) + '</span>' : '') +
+      '<button type="button" class="exrecq" data-lg="recwhy" aria-label="Hvorfor?" aria-expanded="' + open + '">Hvorfor<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></div>' +
       '<div class="exrecrow"><span class="els">' + body + '</span>' + (empty ? '<button type="button" class="btn sm primary" data-lg="userec">Bruk</button>' : '') + '</div>' +
-      '<ul class="exrecwhy" hidden>' + (r.points || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>';
+      '<ul class="exrecwhy"' + (open ? '' : ' hidden') + '>' + (r.points || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>';
   }
   function openSessionReview(w, r, onResume) {
     if (!r) return;
@@ -4008,7 +4009,11 @@
         rerender();
       }
       if (act === 'start') { d.startedAt = Date.now(); d.timeManual = true; d.tN = draftSetCount(d); saveDraft(true); rerender(); toast('Økta er i gang. Velg økttype og øvelser.'); }
-      if (act === 'recwhy') { var wp = b.closest('.exrec').querySelector('.exrecwhy'); if (wp) { wp.hidden = !wp.hidden; b.setAttribute('aria-expanded', String(!wp.hidden)); } }
+      if (act === 'recwhy') {
+        /* Husk at forklaringen er åpen, så den ikke lukkes når loggeren tegnes på nytt (klokka, synk). */
+        var box = b.closest('.exrec'), wp = box.querySelector('.exrecwhy');
+        if (wp) { wp.hidden = !wp.hidden; b.setAttribute('aria-expanded', String(!wp.hidden)); S.recOpen = S.recOpen || {}; S.recOpen[box.dataset.recname || ''] = !wp.hidden; }
+      }
       if (act === 'userec') {
         var rex = d.exercises[i], rr0 = recFor(rex.name, d);
         if (rr0) { rex.sets = rr0.plan.map(function (x) { return { w: x.w === null ? '' : String(x.w).replace('.', ','), r: '' }; }); saveDraft(); rerender(); toast('Vekten er fylt inn. Skriv reps etter hvert sett.'); }
