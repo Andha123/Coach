@@ -579,6 +579,7 @@
 
   function render() {
     applyMode();
+    if (!render._xm) { render._xm = 1; applyXmas(); }
     refreshProfileBtn();
     if (S.status === 'nodb') {
       $('#messages').innerHTML = '<div class="empty"><h3>Lagring er ikke tilgjengelig her</h3><p class="small">Åpne Coach i Claude (innlogget) for å bruke matloggen og coachen. Dataene dine lagres i appens egen database knyttet til kontoen din.</p></div>';
@@ -5551,6 +5552,7 @@
   /* ---------- Innstillinger: egen side med profil øverst og grupperte rader, som Innstillinger på iPhone ----------
    * Sider legges oppå hverandre (push), «Tilbake» går ett steg tilbake. Ark (kalkulator osv.) åpnes over sidene. */
   var PI = {
+    snow: '<svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>',
     mode: '<svg viewBox="0 0 24 24"><path d="M4 7h10M4 17h6"/><circle cx="17" cy="7" r="2.5"/><circle cx="13" cy="17" r="2.5"/><path d="M19.5 7H20M15.5 17H20"/></svg>',
     bell: '<svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
     doc: '<svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 12h6M9.5 15.5h6"/></svg>',
@@ -5697,7 +5699,8 @@
           pgRow('pg_garmin', PI.watch, 'linear-gradient(150deg,#9aa4b1,#56606d)', 'Garmin', S.garminAvail ? 'Tilkoblet' : '')
         ]) +
         pgGroup('Bruk', [pgRow('pg_mode', PI.mode, 'linear-gradient(150deg,#b9a6ff,#6a4fd6)', 'Hva bruker du Coach til', ({ begge: 'Mat og trening', trening: 'Bare trening', mat: 'Bare mat' })[appMode()])], 'Velg bare trening i ferien, så skjules mat og kalorier. Ingenting slettes.') +
-        pgGroup('Utseende', [pgRow('pg_theme', PI.palette, 'linear-gradient(150deg,#ffcf8a,#e0823d 45%,#c8102e)', 'Design', themeOf(document.documentElement.getAttribute('data-theme')).name)]) +
+        pgGroup('Utseende', [pgRow('pg_theme', PI.palette, 'linear-gradient(150deg,#ffcf8a,#e0823d 45%,#c8102e)', 'Design', themeOf(document.documentElement.getAttribute('data-theme')).name),
+          pgRow('pg_xmas', PI.snow, 'linear-gradient(150deg,#ff8f8f,#c8102e 55%,#1f7a4a)', 'Juledekor', xmasPrefs().on ? 'På' : 'Av')]) +
         (window.COACH_STANDALONE ? pgGroup('Appen', [
           pgRow('pg_push', PI.bell, 'linear-gradient(150deg,#ff8a7a,#e0453a)', 'Varsler', pushState()),
           pgRow('pg_scan', ICON.barcode, 'linear-gradient(150deg,#c9a2ff,#7f53d6)', 'Strekkodeskanner', scanMode() === 'live' ? 'Kamera i appen' : 'iPhone-kameraet'),
@@ -5715,6 +5718,7 @@
       on('pg_prof', openProfilePage);
       on('pg_theme', openThemePage);
       on('pg_mode', openModePage);
+      on('pg_xmas', openXmasPage);
       on('pg_goals', openProfilePage);
       on('pg_calc', openCalculator);
       on('pg_act', openActivityPage);
@@ -5814,6 +5818,65 @@
   async function pushPrefs(endpoint) {
     var r = await window.coachSupabase.from('push_subs').select('prefs').eq('endpoint', endpoint).maybeSingle();
     return (r && r.data && r.data.prefs) || { draft: true, food: '20:00', weekly: true };
+  }
+  /* ---------- Juledekor: nisselue på logoen, julelys i toppen, snø og snø på fanelinjen ----------
+   * Slås av og på uavhengig av tema (Innstillinger → Utseende → Juledekor). Fargene følger temaet via CSS. */
+  function xmasSeason() { var d = new Date(), m = d.getMonth(), dd = d.getDate(); return m === 11 || (m === 0 && dd <= 6); }
+  function xmasPrefs() {
+    var p = null; try { p = JSON.parse(localStorage.getItem('coach.xmas') || 'null'); } catch (e) {}
+    var def = xmasSeason();
+    p = p || {};
+    return { on: p.on === undefined ? def : !!p.on, hat: p.hat !== false, lights: p.lights !== false, snow: p.snow !== false };
+  }
+  function saveXmas(p) { try { localStorage.setItem('coach.xmas', JSON.stringify(p)); } catch (e) {} applyXmas(); }
+  var XMAS_HAT = '<svg class="xhat" viewBox="0 0 64 56" aria-hidden="true"><path class="xhat-red" d="M8 40 C14 22 26 8 44 6 C52 5 58 10 60 18 C55 14 49 14 46 18 C40 26 40 34 42 40 Z"/><path class="xhat-shade" d="M44 6 C52 5 58 10 60 18 C55 14 49 14 46 18 C44 13 44 9 44 6 Z"/><rect class="xhat-fur" x="3" y="36" width="44" height="12" rx="6"/><circle class="xhat-fur" cx="59" cy="20" r="5.5"/></svg>';
+  function applyXmas() {
+    var p = xmasPrefs(), root = document.documentElement;
+    root.toggleAttribute('data-xmas', p.on);
+    root.toggleAttribute('data-xhat', p.on && p.hat);
+    root.toggleAttribute('data-xlights', p.on && p.lights);
+    root.toggleAttribute('data-xsnow', p.on && p.snow);
+    var logo = document.querySelector('.brand .logo');
+    if (logo && !logo.querySelector('.xhat')) logo.insertAdjacentHTML('beforeend', XMAS_HAT);
+    var bar = document.querySelector('.topbar');
+    if (bar && !bar.querySelector('.xlights')) {
+      var n = 14, bulbs = '';
+      for (var i = 0; i < n; i++) {
+        var x = (i + 0.5) / n * 100, y = 6 + Math.sin((i + 0.5) / n * Math.PI * 3) * 2.2 + 2.2;
+        bulbs += '<i class="xb xb' + (i % 4) + '" style="left:' + x.toFixed(2) + '%;top:' + y.toFixed(1) + 'px;animation-delay:' + (-(i * 0.37) % 2.4).toFixed(2) + 's"></i>';
+      }
+      bar.insertAdjacentHTML('beforeend', '<div class="xlights" aria-hidden="true"><svg viewBox="0 0 100 14" preserveAspectRatio="none"><path d="M0 5 Q8.3 11 16.7 5 T33.3 5 T50 5 T66.7 5 T83.3 5 T100 5" /></svg>' + bulbs + '</div>');
+    }
+    var tabs = document.getElementById('tabs');
+    if (tabs && !tabs.querySelector('.xcap')) tabs.insertAdjacentHTML('afterbegin', '<span class="xcap" aria-hidden="true"></span>');
+    var host = document.getElementById('xsnow');
+    if (p.on && p.snow && !host) {
+      var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var flakes = '', N = calm ? 0 : 26;
+      for (var k = 0; k < N; k++) {
+        var size = 3 + Math.random() * 5, dur = 9 + Math.random() * 10;
+        flakes += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) + 'px;opacity:' + (0.45 + Math.random() * 0.5).toFixed(2) + ';animation-duration:' + dur.toFixed(1) + 's,' + (3 + Math.random() * 3).toFixed(1) + 's;animation-delay:' + (-Math.random() * dur).toFixed(1) + 's,' + (-Math.random() * 3).toFixed(1) + 's"></i>';
+      }
+      document.body.insertAdjacentHTML('afterbegin', '<div id="xsnow" aria-hidden="true">' + flakes + '</div>');
+    } else if ((!p.on || !p.snow) && host) host.remove();
+  }
+  function openXmasPage() {
+    openPage('Juledekor', function (body) {
+      function draw() {
+        var p = xmasPrefs();
+        function sw(id, label, sub, val, dis) { return '<label class="pusw' + (dis ? ' dis' : '') + '"><span><b>' + label + '</b><em>' + sub + '</em></span><input type="checkbox" switch id="' + id + '"' + (val ? ' checked' : '') + (dis ? ' disabled' : '') + '></label>'; }
+        body.innerHTML = '<div class="pgcard stack pulist">' + sw('xm_on', 'Juledekor', 'Gjelder alle design. Slås på av seg selv i desember.', p.on) + '</div>' +
+          '<div class="pggt">Hva som vises</div><div class="pgcard stack pulist">' +
+          sw('xm_hat', 'Nisselue på logoen', 'Luen sitter på C-en øverst.', p.hat, !p.on) +
+          sw('xm_lights', 'Julelys', 'En lysslynge langs toppen som blinker rolig.', p.lights, !p.on) +
+          sw('xm_snow', 'Snø', 'Snøfnugg som daler over skjermen, og snø på fanelinjen.', p.snow, !p.on) + '</div>';
+        body.querySelectorAll('input').forEach(function (inp) { inp.onchange = function () {
+          var q = xmasPrefs(); q.on = $('#xm_on').checked; q.hat = $('#xm_hat').checked; q.lights = $('#xm_lights').checked; q.snow = $('#xm_snow').checked;
+          saveXmas(q); haptic(); draw(); var r = document.querySelector('#pg_xmas .pgv'); if (r) r.textContent = q.on ? 'På' : 'Av';
+        }; });
+      }
+      draw();
+    });
   }
   function openModePage() {
     openPage('Hva bruker du Coach til', function (body) {

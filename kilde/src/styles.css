@@ -81,7 +81,7 @@ main { flex: 1; min-height: 0; position: relative; }
 .view.chatview { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
 
 nav.tabs {
-  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--surface); border-top: 1px solid var(--rule); box-shadow: 0 -6px 20px rgba(25, 40, 60, .05);
+  position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--surface); border-top: 1px solid var(--rule); box-shadow: 0 -6px 20px rgba(25, 40, 60, .05);
   padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
 }
 nav.tabs button { background: none; border: 0; padding: 7px 0 7px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink-3); font-size: 10.5px; font-weight: 700; letter-spacing: 0; min-width: 0; position: relative; }
@@ -2199,3 +2199,54 @@ button.tsbar { appearance: none; border: 0; background: none; padding: 0; font: 
 .tdvol { font-size: 15px; font-weight: 750; white-space: nowrap; margin-left: 8px; font-variant-numeric: tabular-nums; }
 .tiles.td3 { grid-template-columns: repeat(3, 1fr); }
 .tiles.td3 .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Juledekor (uavhengig av tema; fargene tilpasses hvert tema) ---------- */
+:root { --xl0: #ff4d4d; --xl1: #ffd24d; --xl2: #3ddc84; --xl3: #4db8ff; --xwire: color-mix(in srgb, var(--ink-3) 70%, transparent); --xsnow: rgba(255, 255, 255, .92); --xglow: 1; }
+html[data-light] { --xsnow: #b8c8dc; }
+html[data-theme="paper"] { --xl0: #c0392b; --xl1: #c79a1b; --xl2: #2e7d32; --xl3: #2a4bb0; --xwire: #2a3f8f; --xsnow: #9fb1cc; --xglow: 0; }
+html[data-theme="mono"] { --xl0: #ffffff; --xl1: #bdbdbd; --xl2: #e6e6e6; --xl3: #8f8f8f; }
+html[data-theme="neon"] { --xl0: #ff2bd6; --xl1: #ffd400; --xl2: #a6ff00; --xl3: #22f0ff; }
+html[data-theme="arctic"], html[data-theme="ocean"] { --xl0: #9be7ff; --xl1: #ffffff; --xl2: #5cc8ff; --xl3: #c4b5ff; }
+html[data-theme="lava"] { --xl0: #ff5a1f; --xl1: #ffb21f; --xl2: #ff2a2a; --xl3: #ffd98a; }
+html[data-theme="forest"], html[data-theme="army"] { --xl0: #e63946; --xl1: #f4d35e; --xl2: #ffffff; --xl3: #e9c46a; }
+html[data-theme="retro"] { --xl0: #ff6b6b; --xl1: #ffd166; --xl2: #06d6a0; --xl3: #118ab2; }
+html[data-theme="marble"], html[data-theme="light"] { --xl0: #c8102e; --xl1: #d4a017; --xl2: #1f7a4a; --xl3: #2a5db0; }
+
+/* Nisselue på logoen */
+.brand .logo { position: relative; overflow: visible !important; }
+.xhat { display: none; position: absolute; width: 34px; height: 30px; left: -9px; top: -17px; transform: rotate(-16deg); pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .28)); z-index: 2; }
+html[data-xhat] .xhat { display: block; }
+.xhat-red { fill: #d42a2a; }
+.xhat-shade { fill: #a51c1c; }
+.xhat-fur { fill: #fbfbf8; }
+html[data-theme="paper"] .xhat path, html[data-theme="paper"] .xhat rect, html[data-theme="paper"] .xhat circle { stroke: #1f2f6e; stroke-width: 2.2; stroke-linejoin: round; }
+html[data-theme="paper"] .xhat { filter: none; }
+html[data-light] .xhat-fur { stroke: rgba(0, 0, 0, .12); stroke-width: 1; }
+
+/* Julelys langs toppen */
+.topbar { position: relative; }
+.xlights { display: none; position: absolute; left: 10px; right: 10px; bottom: -12px; height: 20px; pointer-events: none; z-index: 3; }
+html[data-xlights] .xlights { display: block; }
+.xlights svg { position: absolute; inset: 0 0 auto 0; width: 100%; height: 14px; overflow: visible; }
+.xlights path { fill: none; stroke: var(--xwire); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.xb { position: absolute; width: 7px; height: 10px; margin-left: -3.5px; border-radius: 50% 50% 46% 46%; background: var(--c); box-shadow: 0 0 calc(9px * var(--xglow)) calc(2px * var(--xglow)) color-mix(in srgb, var(--c) 70%, transparent); animation: xtw 2.4s ease-in-out infinite; }
+.xb::before { content: ""; position: absolute; left: 1.5px; top: -3px; width: 4px; height: 3.5px; border-radius: 1px; background: var(--xwire); }
+.xb0 { --c: var(--xl0); } .xb1 { --c: var(--xl1); } .xb2 { --c: var(--xl2); } .xb3 { --c: var(--xl3); }
+html[data-theme="paper"] .xb { background: color-mix(in srgb, var(--c) 30%, transparent); border: 1.6px solid var(--c); box-shadow: none; }
+@keyframes xtw { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .xb { animation: none; } }
+
+/* Snø som daler */
+#xsnow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+/* Snøen faller bak kortene, så den aldri ligger over tekst */
+html[data-xsnow] .app { position: relative; z-index: 1; }
+#xsnow i { position: absolute; top: -14px; border-radius: 50%; background: var(--xsnow); animation-name: xfall, xsway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; will-change: transform; }
+html[data-light] #xsnow i { box-shadow: 0 0 2px rgba(80, 100, 130, .35); }
+@keyframes xfall { from { transform: translateY(0); } to { transform: translateY(calc(100vh + 30px)); } }
+@keyframes xsway { from { translate: -14px 0; } to { translate: 14px 0; } }
+
+/* Snø på fanelinjen */
+.xcap { display: none; position: absolute; left: 16px; right: 16px; top: -8px; height: 12px; pointer-events: none; z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath fill='%23fdfdfb' d='M0 14 C4 7 9 4 15 6 C19 2 27 1 31 6 C37 3 41 4 46 8 C51 3 60 2 66 6 C71 4 76 5 80 9 C86 4 96 2 102 6 C107 3 114 4 118 8 C124 2 133 2 139 6 C144 4 149 5 153 8 C159 3 168 2 174 6 C179 4 186 4 191 8 C195 6 198 8 200 10 L200 14 Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .25)); }
+html[data-xsnow] .xcap { display: block; }
+html[data-light] .xcap { filter: drop-shadow(0 1px 1px rgba(40, 60, 90, .35)); }

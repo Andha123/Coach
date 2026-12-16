@@ -108,7 +108,7 @@ main { flex: 1; min-height: 0; position: relative; }
 .view.chatview { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
 
 nav.tabs {
-  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--surface); border-top: 1px solid var(--rule); box-shadow: 0 -6px 20px rgba(25, 40, 60, .05);
+  position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--surface); border-top: 1px solid var(--rule); box-shadow: 0 -6px 20px rgba(25, 40, 60, .05);
   padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
 }
 nav.tabs button { background: none; border: 0; padding: 7px 0 7px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink-3); font-size: 10.5px; font-weight: 700; letter-spacing: 0; min-width: 0; position: relative; }
@@ -2227,12 +2227,63 @@ button.tsbar { appearance: none; border: 0; background: none; padding: 0; font: 
 .tiles.td3 { grid-template-columns: repeat(3, 1fr); }
 .tiles.td3 .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+/* ---------- Juledekor (uavhengig av tema; fargene tilpasses hvert tema) ---------- */
+:root { --xl0: #ff4d4d; --xl1: #ffd24d; --xl2: #3ddc84; --xl3: #4db8ff; --xwire: color-mix(in srgb, var(--ink-3) 70%, transparent); --xsnow: rgba(255, 255, 255, .92); --xglow: 1; }
+html[data-light] { --xsnow: #b8c8dc; }
+html[data-theme="paper"] { --xl0: #c0392b; --xl1: #c79a1b; --xl2: #2e7d32; --xl3: #2a4bb0; --xwire: #2a3f8f; --xsnow: #9fb1cc; --xglow: 0; }
+html[data-theme="mono"] { --xl0: #ffffff; --xl1: #bdbdbd; --xl2: #e6e6e6; --xl3: #8f8f8f; }
+html[data-theme="neon"] { --xl0: #ff2bd6; --xl1: #ffd400; --xl2: #a6ff00; --xl3: #22f0ff; }
+html[data-theme="arctic"], html[data-theme="ocean"] { --xl0: #9be7ff; --xl1: #ffffff; --xl2: #5cc8ff; --xl3: #c4b5ff; }
+html[data-theme="lava"] { --xl0: #ff5a1f; --xl1: #ffb21f; --xl2: #ff2a2a; --xl3: #ffd98a; }
+html[data-theme="forest"], html[data-theme="army"] { --xl0: #e63946; --xl1: #f4d35e; --xl2: #ffffff; --xl3: #e9c46a; }
+html[data-theme="retro"] { --xl0: #ff6b6b; --xl1: #ffd166; --xl2: #06d6a0; --xl3: #118ab2; }
+html[data-theme="marble"], html[data-theme="light"] { --xl0: #c8102e; --xl1: #d4a017; --xl2: #1f7a4a; --xl3: #2a5db0; }
+
+/* Nisselue på logoen */
+.brand .logo { position: relative; overflow: visible !important; }
+.xhat { display: none; position: absolute; width: 34px; height: 30px; left: -9px; top: -17px; transform: rotate(-16deg); pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .28)); z-index: 2; }
+html[data-xhat] .xhat { display: block; }
+.xhat-red { fill: #d42a2a; }
+.xhat-shade { fill: #a51c1c; }
+.xhat-fur { fill: #fbfbf8; }
+html[data-theme="paper"] .xhat path, html[data-theme="paper"] .xhat rect, html[data-theme="paper"] .xhat circle { stroke: #1f2f6e; stroke-width: 2.2; stroke-linejoin: round; }
+html[data-theme="paper"] .xhat { filter: none; }
+html[data-light] .xhat-fur { stroke: rgba(0, 0, 0, .12); stroke-width: 1; }
+
+/* Julelys langs toppen */
+.topbar { position: relative; }
+.xlights { display: none; position: absolute; left: 10px; right: 10px; bottom: -12px; height: 20px; pointer-events: none; z-index: 3; }
+html[data-xlights] .xlights { display: block; }
+.xlights svg { position: absolute; inset: 0 0 auto 0; width: 100%; height: 14px; overflow: visible; }
+.xlights path { fill: none; stroke: var(--xwire); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.xb { position: absolute; width: 7px; height: 10px; margin-left: -3.5px; border-radius: 50% 50% 46% 46%; background: var(--c); box-shadow: 0 0 calc(9px * var(--xglow)) calc(2px * var(--xglow)) color-mix(in srgb, var(--c) 70%, transparent); animation: xtw 2.4s ease-in-out infinite; }
+.xb::before { content: ""; position: absolute; left: 1.5px; top: -3px; width: 4px; height: 3.5px; border-radius: 1px; background: var(--xwire); }
+.xb0 { --c: var(--xl0); } .xb1 { --c: var(--xl1); } .xb2 { --c: var(--xl2); } .xb3 { --c: var(--xl3); }
+html[data-theme="paper"] .xb { background: color-mix(in srgb, var(--c) 30%, transparent); border: 1.6px solid var(--c); box-shadow: none; }
+@keyframes xtw { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .xb { animation: none; } }
+
+/* Snø som daler */
+#xsnow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+/* Snøen faller bak kortene, så den aldri ligger over tekst */
+html[data-xsnow] .app { position: relative; z-index: 1; }
+#xsnow i { position: absolute; top: -14px; border-radius: 50%; background: var(--xsnow); animation-name: xfall, xsway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; will-change: transform; }
+html[data-light] #xsnow i { box-shadow: 0 0 2px rgba(80, 100, 130, .35); }
+@keyframes xfall { from { transform: translateY(0); } to { transform: translateY(calc(100vh + 30px)); } }
+@keyframes xsway { from { translate: -14px 0; } to { translate: 14px 0; } }
+
+/* Snø på fanelinjen */
+.xcap { display: none; position: absolute; left: 16px; right: 16px; top: -8px; height: 12px; pointer-events: none; z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath fill='%23fdfdfb' d='M0 14 C4 7 9 4 15 6 C19 2 27 1 31 6 C37 3 41 4 46 8 C51 3 60 2 66 6 C71 4 76 5 80 9 C86 4 96 2 102 6 C107 3 114 4 118 8 C124 2 133 2 139 6 C144 4 149 5 153 8 C159 3 168 2 174 6 C179 4 186 4 191 8 C195 6 198 8 200 10 L200 14 Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .25)); }
+html[data-xsnow] .xcap { display: block; }
+html[data-light] .xcap { filter: drop-shadow(0 1px 1px rgba(40, 60, 90, .35)); }
+
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797411333522';</script>
+<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797411641169';</script>
 <script>
 /* Coach-logoen: to aktivitetsringer som danner en «C», med en gnist der ringen slutter. Delt av app og innlogging. */
 window.COACH_LOGO_SVG = '<svg class="coachlogo" viewBox="0 0 64 64"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd8b0"/><stop offset=".55" stop-color="#f4a261"/><stop offset="1" stop-color="#e0782f"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#5fb2f5"/></linearGradient></defs>' +
@@ -5212,6 +5263,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
 
   function render() {
     applyMode();
+    if (!render._xm) { render._xm = 1; applyXmas(); }
     refreshProfileBtn();
     if (S.status === 'nodb') {
       $('#messages').innerHTML = '<div class="empty"><h3>Lagring er ikke tilgjengelig her</h3><p class="small">Åpne Coach i Claude (innlogget) for å bruke matloggen og coachen. Dataene dine lagres i appens egen database knyttet til kontoen din.</p></div>';
@@ -10184,6 +10236,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   /* ---------- Innstillinger: egen side med profil øverst og grupperte rader, som Innstillinger på iPhone ----------
    * Sider legges oppå hverandre (push), «Tilbake» går ett steg tilbake. Ark (kalkulator osv.) åpnes over sidene. */
   var PI = {
+    snow: '<svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>',
     mode: '<svg viewBox="0 0 24 24"><path d="M4 7h10M4 17h6"/><circle cx="17" cy="7" r="2.5"/><circle cx="13" cy="17" r="2.5"/><path d="M19.5 7H20M15.5 17H20"/></svg>',
     bell: '<svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
     doc: '<svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 12h6M9.5 15.5h6"/></svg>',
@@ -10330,7 +10383,8 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
           pgRow('pg_garmin', PI.watch, 'linear-gradient(150deg,#9aa4b1,#56606d)', 'Garmin', S.garminAvail ? 'Tilkoblet' : '')
         ]) +
         pgGroup('Bruk', [pgRow('pg_mode', PI.mode, 'linear-gradient(150deg,#b9a6ff,#6a4fd6)', 'Hva bruker du Coach til', ({ begge: 'Mat og trening', trening: 'Bare trening', mat: 'Bare mat' })[appMode()])], 'Velg bare trening i ferien, så skjules mat og kalorier. Ingenting slettes.') +
-        pgGroup('Utseende', [pgRow('pg_theme', PI.palette, 'linear-gradient(150deg,#ffcf8a,#e0823d 45%,#c8102e)', 'Design', themeOf(document.documentElement.getAttribute('data-theme')).name)]) +
+        pgGroup('Utseende', [pgRow('pg_theme', PI.palette, 'linear-gradient(150deg,#ffcf8a,#e0823d 45%,#c8102e)', 'Design', themeOf(document.documentElement.getAttribute('data-theme')).name),
+          pgRow('pg_xmas', PI.snow, 'linear-gradient(150deg,#ff8f8f,#c8102e 55%,#1f7a4a)', 'Juledekor', xmasPrefs().on ? 'På' : 'Av')]) +
         (window.COACH_STANDALONE ? pgGroup('Appen', [
           pgRow('pg_push', PI.bell, 'linear-gradient(150deg,#ff8a7a,#e0453a)', 'Varsler', pushState()),
           pgRow('pg_scan', ICON.barcode, 'linear-gradient(150deg,#c9a2ff,#7f53d6)', 'Strekkodeskanner', scanMode() === 'live' ? 'Kamera i appen' : 'iPhone-kameraet'),
@@ -10348,6 +10402,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       on('pg_prof', openProfilePage);
       on('pg_theme', openThemePage);
       on('pg_mode', openModePage);
+      on('pg_xmas', openXmasPage);
       on('pg_goals', openProfilePage);
       on('pg_calc', openCalculator);
       on('pg_act', openActivityPage);
@@ -10447,6 +10502,65 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   async function pushPrefs(endpoint) {
     var r = await window.coachSupabase.from('push_subs').select('prefs').eq('endpoint', endpoint).maybeSingle();
     return (r && r.data && r.data.prefs) || { draft: true, food: '20:00', weekly: true };
+  }
+  /* ---------- Juledekor: nisselue på logoen, julelys i toppen, snø og snø på fanelinjen ----------
+   * Slås av og på uavhengig av tema (Innstillinger → Utseende → Juledekor). Fargene følger temaet via CSS. */
+  function xmasSeason() { var d = new Date(), m = d.getMonth(), dd = d.getDate(); return m === 11 || (m === 0 && dd <= 6); }
+  function xmasPrefs() {
+    var p = null; try { p = JSON.parse(localStorage.getItem('coach.xmas') || 'null'); } catch (e) {}
+    var def = xmasSeason();
+    p = p || {};
+    return { on: p.on === undefined ? def : !!p.on, hat: p.hat !== false, lights: p.lights !== false, snow: p.snow !== false };
+  }
+  function saveXmas(p) { try { localStorage.setItem('coach.xmas', JSON.stringify(p)); } catch (e) {} applyXmas(); }
+  var XMAS_HAT = '<svg class="xhat" viewBox="0 0 64 56" aria-hidden="true"><path class="xhat-red" d="M8 40 C14 22 26 8 44 6 C52 5 58 10 60 18 C55 14 49 14 46 18 C40 26 40 34 42 40 Z"/><path class="xhat-shade" d="M44 6 C52 5 58 10 60 18 C55 14 49 14 46 18 C44 13 44 9 44 6 Z"/><rect class="xhat-fur" x="3" y="36" width="44" height="12" rx="6"/><circle class="xhat-fur" cx="59" cy="20" r="5.5"/></svg>';
+  function applyXmas() {
+    var p = xmasPrefs(), root = document.documentElement;
+    root.toggleAttribute('data-xmas', p.on);
+    root.toggleAttribute('data-xhat', p.on && p.hat);
+    root.toggleAttribute('data-xlights', p.on && p.lights);
+    root.toggleAttribute('data-xsnow', p.on && p.snow);
+    var logo = document.querySelector('.brand .logo');
+    if (logo && !logo.querySelector('.xhat')) logo.insertAdjacentHTML('beforeend', XMAS_HAT);
+    var bar = document.querySelector('.topbar');
+    if (bar && !bar.querySelector('.xlights')) {
+      var n = 14, bulbs = '';
+      for (var i = 0; i < n; i++) {
+        var x = (i + 0.5) / n * 100, y = 6 + Math.sin((i + 0.5) / n * Math.PI * 3) * 2.2 + 2.2;
+        bulbs += '<i class="xb xb' + (i % 4) + '" style="left:' + x.toFixed(2) + '%;top:' + y.toFixed(1) + 'px;animation-delay:' + (-(i * 0.37) % 2.4).toFixed(2) + 's"></i>';
+      }
+      bar.insertAdjacentHTML('beforeend', '<div class="xlights" aria-hidden="true"><svg viewBox="0 0 100 14" preserveAspectRatio="none"><path d="M0 5 Q8.3 11 16.7 5 T33.3 5 T50 5 T66.7 5 T83.3 5 T100 5" /></svg>' + bulbs + '</div>');
+    }
+    var tabs = document.getElementById('tabs');
+    if (tabs && !tabs.querySelector('.xcap')) tabs.insertAdjacentHTML('afterbegin', '<span class="xcap" aria-hidden="true"></span>');
+    var host = document.getElementById('xsnow');
+    if (p.on && p.snow && !host) {
+      var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var flakes = '', N = calm ? 0 : 26;
+      for (var k = 0; k < N; k++) {
+        var size = 3 + Math.random() * 5, dur = 9 + Math.random() * 10;
+        flakes += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) + 'px;opacity:' + (0.45 + Math.random() * 0.5).toFixed(2) + ';animation-duration:' + dur.toFixed(1) + 's,' + (3 + Math.random() * 3).toFixed(1) + 's;animation-delay:' + (-Math.random() * dur).toFixed(1) + 's,' + (-Math.random() * 3).toFixed(1) + 's"></i>';
+      }
+      document.body.insertAdjacentHTML('afterbegin', '<div id="xsnow" aria-hidden="true">' + flakes + '</div>');
+    } else if ((!p.on || !p.snow) && host) host.remove();
+  }
+  function openXmasPage() {
+    openPage('Juledekor', function (body) {
+      function draw() {
+        var p = xmasPrefs();
+        function sw(id, label, sub, val, dis) { return '<label class="pusw' + (dis ? ' dis' : '') + '"><span><b>' + label + '</b><em>' + sub + '</em></span><input type="checkbox" switch id="' + id + '"' + (val ? ' checked' : '') + (dis ? ' disabled' : '') + '></label>'; }
+        body.innerHTML = '<div class="pgcard stack pulist">' + sw('xm_on', 'Juledekor', 'Gjelder alle design. Slås på av seg selv i desember.', p.on) + '</div>' +
+          '<div class="pggt">Hva som vises</div><div class="pgcard stack pulist">' +
+          sw('xm_hat', 'Nisselue på logoen', 'Luen sitter på C-en øverst.', p.hat, !p.on) +
+          sw('xm_lights', 'Julelys', 'En lysslynge langs toppen som blinker rolig.', p.lights, !p.on) +
+          sw('xm_snow', 'Snø', 'Snøfnugg som daler over skjermen, og snø på fanelinjen.', p.snow, !p.on) + '</div>';
+        body.querySelectorAll('input').forEach(function (inp) { inp.onchange = function () {
+          var q = xmasPrefs(); q.on = $('#xm_on').checked; q.hat = $('#xm_hat').checked; q.lights = $('#xm_lights').checked; q.snow = $('#xm_snow').checked;
+          saveXmas(q); haptic(); draw(); var r = document.querySelector('#pg_xmas .pgv'); if (r) r.textContent = q.on ? 'På' : 'Av';
+        }; });
+      }
+      draw();
+    });
   }
   function openModePage() {
     openPage('Hva bruker du Coach til', function (body) {
