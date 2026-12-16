@@ -579,7 +579,7 @@
 
   function render() {
     applyMode();
-    if (!render._xm) { render._xm = 1; applyXmas(); }
+    if (!render._xm) { render._xm = 1; applyXmas(); setTimeout(xmasHello, 2500); }
     refreshProfileBtn();
     if (S.status === 'nodb') {
       $('#messages').innerHTML = '<div class="empty"><h3>Lagring er ikke tilgjengelig her</h3><p class="small">Åpne Coach i Claude (innlogget) for å bruke matloggen og coachen. Dataene dine lagres i appens egen database knyttet til kontoen din.</p></div>';
@@ -5700,7 +5700,7 @@
         ]) +
         pgGroup('Bruk', [pgRow('pg_mode', PI.mode, 'linear-gradient(150deg,#b9a6ff,#6a4fd6)', 'Hva bruker du Coach til', ({ begge: 'Mat og trening', trening: 'Bare trening', mat: 'Bare mat' })[appMode()])], 'Velg bare trening i ferien, så skjules mat og kalorier. Ingenting slettes.') +
         pgGroup('Utseende', [pgRow('pg_theme', PI.palette, 'linear-gradient(150deg,#ffcf8a,#e0823d 45%,#c8102e)', 'Design', themeOf(document.documentElement.getAttribute('data-theme')).name),
-          pgRow('pg_xmas', PI.snow, 'linear-gradient(150deg,#ff8f8f,#c8102e 55%,#1f7a4a)', 'Juledekor', xmasPrefs().on ? 'På' : 'Av')]) +
+          pgRow('pg_xmas', PI.snow, 'linear-gradient(150deg,#ff8f8f,#c8102e 55%,#1f7a4a)', 'Juledekor', !xmasSeason() ? 'I desember' : xmasPrefs().on ? 'På' : 'Av')]) +
         (window.COACH_STANDALONE ? pgGroup('Appen', [
           pgRow('pg_push', PI.bell, 'linear-gradient(150deg,#ff8a7a,#e0453a)', 'Varsler', pushState()),
           pgRow('pg_scan', ICON.barcode, 'linear-gradient(150deg,#c9a2ff,#7f53d6)', 'Strekkodeskanner', scanMode() === 'live' ? 'Kamera i appen' : 'iPhone-kameraet'),
@@ -5821,21 +5821,35 @@
   }
   /* ---------- Juledekor: nisselue på logoen, julelys i toppen, snø og snø på fanelinjen ----------
    * Slås av og på uavhengig av tema (Innstillinger → Utseende → Juledekor). Fargene følger temaet via CSS. */
-  function xmasSeason() { var d = new Date(), m = d.getMonth(), dd = d.getDate(); return m === 11 || (m === 0 && dd <= 6); }
+  /* Juledekoren gjelder hele desember for alle brukere og slås av for alle 1. januar. */
+  function xmasSeason() { return new Date().getMonth() === 11; }
   function xmasPrefs() {
     var p = null; try { p = JSON.parse(localStorage.getItem('coach.xmas') || 'null'); } catch (e) {}
-    var def = xmasSeason();
     p = p || {};
-    return { on: p.on === undefined ? def : !!p.on, hat: p.hat !== false, lights: p.lights !== false, snow: p.snow !== false };
+    return { on: xmasSeason() && p.on !== false, hat: p.hat !== false, lights: p.lights !== false, snow: p.snow !== false, deco: p.deco !== false };
   }
   function saveXmas(p) { try { localStorage.setItem('coach.xmas', JSON.stringify(p)); } catch (e) {} applyXmas(); }
-  var XMAS_HAT = '<svg class="xhat" viewBox="0 0 64 56" aria-hidden="true"><path class="xhat-red" d="M8 40 C14 22 26 8 44 6 C52 5 58 10 60 18 C55 14 49 14 46 18 C40 26 40 34 42 40 Z"/><path class="xhat-shade" d="M44 6 C52 5 58 10 60 18 C55 14 49 14 46 18 C44 13 44 9 44 6 Z"/><rect class="xhat-fur" x="3" y="36" width="44" height="12" rx="6"/><circle class="xhat-fur" cx="59" cy="20" r="5.5"/></svg>';
+  var XMAS_HAT = '<svg class="xhat" viewBox="0 0 64 60" aria-hidden="true"><defs><linearGradient id="xhR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a4e"/><stop offset=".55" stop-color="#d6262a"/><stop offset="1" stop-color="#9c1418"/></linearGradient><radialGradient id="xhW" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f3f3ef"/><stop offset="1" stop-color="#d9dcdf"/></radialGradient></defs><path class="xhat-body" fill="url(#xhR)" d="M9 41 C10 27 18 13 32 9 C43 6 53 10 57 19 C60 26 58 33 54 37 C53 31 50 27 46 27 C40 28 37 33 37 41 Z"/><path d="M17 30 C21 20 28 14 37 12" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.2" stroke-linecap="round"/><path class="xhat-fur" fill="url(#xhW)" d="M5 40 C7 36 11 37 13 37 C15 34 19 35 21 36 C23 33 28 34 30 36 C33 33 37 35 39 37 C42 35 46 37 46 41 C48 44 46 49 42 49 C40 52 35 51 33 50 C30 53 25 52 23 50 C20 53 15 52 13 50 C9 52 5 50 5 47 C2 45 3 41 5 40 Z"/><circle class="xhat-fur" fill="url(#xhW)" cx="54" cy="40" r="6.5"/></svg>';
+  var XMAS_SNOWMAN = '<svg class="xdeco xsnowman" viewBox="0 0 44 56" aria-hidden="true"><ellipse cx="22" cy="54" rx="16" ry="2.5" class="xsh"/>' +
+    '<circle cx="22" cy="40" r="13.5" class="xsw"/><circle cx="22" cy="20" r="9.5" class="xsw"/>' +
+    '<path d="M9 33 L1 27 M3 29 L1 31 M35 33 L43 26 M41 27.5 L43 29.5" class="xarm"/>' +
+    '<path d="M12.5 26.5 C17 30 27 30 31.5 26.5 L32 30.5 C27 33.5 17 33.5 12 30.5 Z" class="xscarf"/><path d="M27 30 L30 39 L26.5 39.5 L24.5 31 Z" class="xscarf"/>' +
+    '<rect x="13.5" y="9.5" width="17" height="3" rx="1.2" class="xtop"/><rect x="16" y="0.5" width="12" height="10" rx="1.5" class="xtop"/><rect x="16" y="6.5" width="12" height="2.2" class="xband"/>' +
+    '<circle cx="18.5" cy="18" r="1.3" class="xcoal"/><circle cx="25.5" cy="18" r="1.3" class="xcoal"/><path d="M22 20.5 L29.5 22.2 L22 23 Z" class="xcarrot"/>' +
+    '<circle cx="22" cy="36" r="1.3" class="xcoal"/><circle cx="22" cy="41" r="1.3" class="xcoal"/><circle cx="22" cy="46" r="1.3" class="xcoal"/></svg>';
+  var XMAS_TREE = '<svg class="xdeco xtree" viewBox="0 0 40 56" aria-hidden="true"><ellipse cx="20" cy="54" rx="14" ry="2.3" class="xsh"/>' +
+    '<rect x="17" y="45" width="6" height="8" rx="1" class="xtrunk"/>' +
+    '<path d="M20 4 L31 20 L26 20 L35 32 L29 32 L38 45 L2 45 L11 32 L5 32 L14 20 L9 20 Z" class="xfir"/>' +
+    '<path d="M11 32 Q20 36 29 32 M14 20 Q20 23 26 20" class="xgarland"/>' +
+    '<circle cx="15" cy="26" r="2" class="xorn xo0"/><circle cx="25" cy="28" r="2" class="xorn xo1"/><circle cx="12" cy="39" r="2.2" class="xorn xo2"/><circle cx="21" cy="40" r="2.2" class="xorn xo3"/><circle cx="29" cy="38" r="2" class="xorn xo0"/><circle cx="20" cy="15" r="1.7" class="xorn xo2"/>' +
+    '<path d="M20 0 L21.6 3.6 L25.5 3.9 L22.5 6.4 L23.5 10.2 L20 8.1 L16.5 10.2 L17.5 6.4 L14.5 3.9 L18.4 3.6 Z" class="xstar"/></svg>';
   function applyXmas() {
     var p = xmasPrefs(), root = document.documentElement;
     root.toggleAttribute('data-xmas', p.on);
     root.toggleAttribute('data-xhat', p.on && p.hat);
     root.toggleAttribute('data-xlights', p.on && p.lights);
     root.toggleAttribute('data-xsnow', p.on && p.snow);
+    root.toggleAttribute('data-xdeco', p.on && p.deco);
     var logo = document.querySelector('.brand .logo');
     if (logo && !logo.querySelector('.xhat')) logo.insertAdjacentHTML('beforeend', XMAS_HAT);
     var bar = document.querySelector('.topbar');
@@ -5848,7 +5862,9 @@
       bar.insertAdjacentHTML('beforeend', '<div class="xlights" aria-hidden="true"><svg viewBox="0 0 100 14" preserveAspectRatio="none"><path d="M0 5 Q8.3 11 16.7 5 T33.3 5 T50 5 T66.7 5 T83.3 5 T100 5" /></svg>' + bulbs + '</div>');
     }
     var tabs = document.getElementById('tabs');
-    if (tabs && !tabs.querySelector('.xcap')) tabs.insertAdjacentHTML('afterbegin', '<span class="xcap" aria-hidden="true"></span>');
+    if (tabs && !tabs.querySelector('.xcap')) tabs.insertAdjacentHTML('afterbegin', '<span class="xcap" aria-hidden="true"></span>' + XMAS_TREE + XMAS_SNOWMAN);
+    /* Gammel lue fra en tidligere versjon byttes ut */
+    var oldHat = logo && logo.querySelector('.xhat'); if (oldHat && !oldHat.querySelector('#xhR')) { oldHat.remove(); logo.insertAdjacentHTML('beforeend', XMAS_HAT); }
     var host = document.getElementById('xsnow');
     if (p.on && p.snow && !host) {
       var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -5860,18 +5876,35 @@
       document.body.insertAdjacentHTML('afterbegin', '<div id="xsnow" aria-hidden="true">' + flakes + '</div>');
     } else if ((!p.on || !p.snow) && host) host.remove();
   }
+  /* Én gang per enhet i desember: fortell at juledekoren er her og hvordan den slås av. */
+  function xmasHello() {
+    if (!xmasSeason()) return;
+    if (S.status !== 'ready') { setTimeout(xmasHello, 4000); return; }
+    var key = 'coach.xmasHello.' + new Date().getFullYear();
+    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) { return; }
+    if (document.querySelector('.onb') || document.querySelector('#sheetHost .sheet')) { try { localStorage.removeItem(key); } catch (e) {} setTimeout(xmasHello, 8000); return; }
+    openSheet('God jul fra Coach', function (body) {
+      body.innerHTML = '<div class="stack xhello"><p style="margin:0">Coach har pyntet seg til jul med nisselue, julelys, snø, snømann og juletre. Pynten passer til alle designene og tas ned av seg selv 1. januar.</p>' +
+        '<div class="notice small" style="margin:0"><b>Vil du ikke ha det?</b> Trykk på profilbildet øverst til høyre, så <b>Utseende → Juledekor</b>. Der kan du slå av alt, eller bare deler av pynten.</div>' +
+        '<div class="row" style="gap:10px"><button type="button" class="btn primary grow" id="xh_keep">Behold julepynten</button><button type="button" class="btn ghost" id="xh_off">Slå av</button></div></div>';
+      $('#xh_keep').onclick = function () { closeSheet(); };
+      $('#xh_off').onclick = function () { var q = xmasPrefs(); q.on = false; saveXmas(q); closeSheet(); toast('Juledekoren er slått av. Du kan slå den på igjen under Utseende → Juledekor.'); };
+    });
+  }
   function openXmasPage() {
     openPage('Juledekor', function (body) {
       function draw() {
         var p = xmasPrefs();
         function sw(id, label, sub, val, dis) { return '<label class="pusw' + (dis ? ' dis' : '') + '"><span><b>' + label + '</b><em>' + sub + '</em></span><input type="checkbox" switch id="' + id + '"' + (val ? ' checked' : '') + (dis ? ' disabled' : '') + '></label>'; }
-        body.innerHTML = '<div class="pgcard stack pulist">' + sw('xm_on', 'Juledekor', 'Gjelder alle design. Slås på av seg selv i desember.', p.on) + '</div>' +
+        if (!xmasSeason()) { body.innerHTML = '<div class="pgcard"><p class="small" style="margin:0">Juledekoren er tatt ned for i år. Den kommer tilbake 1. desember.</p></div>'; return; }
+        body.innerHTML = '<div class="pgcard stack pulist">' + sw('xm_on', 'Juledekor', 'Gjelder alle design, hele desember. Tas ned av seg selv 1. januar.', p.on) + '</div>' +
           '<div class="pggt">Hva som vises</div><div class="pgcard stack pulist">' +
           sw('xm_hat', 'Nisselue på logoen', 'Luen sitter på C-en øverst.', p.hat, !p.on) +
           sw('xm_lights', 'Julelys', 'En lysslynge langs toppen som blinker rolig.', p.lights, !p.on) +
-          sw('xm_snow', 'Snø', 'Snøfnugg som daler over skjermen, og snø på fanelinjen.', p.snow, !p.on) + '</div>';
+          sw('xm_snow', 'Snø', 'Snøfnugg som daler over skjermen, og snø på fanelinjen.', p.snow, !p.on) +
+          sw('xm_deco', 'Snømann og juletre', 'Står på fanelinjen nederst.', p.deco, !p.on) + '</div>';
         body.querySelectorAll('input').forEach(function (inp) { inp.onchange = function () {
-          var q = xmasPrefs(); q.on = $('#xm_on').checked; q.hat = $('#xm_hat').checked; q.lights = $('#xm_lights').checked; q.snow = $('#xm_snow').checked;
+          var q = xmasPrefs(); q.on = $('#xm_on').checked; q.hat = $('#xm_hat').checked; q.lights = $('#xm_lights').checked; q.snow = $('#xm_snow').checked; q.deco = $('#xm_deco').checked;
           saveXmas(q); haptic(); draw(); var r = document.querySelector('#pg_xmas .pgv'); if (r) r.textContent = q.on ? 'På' : 'Av';
         }; });
       }

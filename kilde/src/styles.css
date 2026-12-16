@@ -2214,14 +2214,11 @@ html[data-theme="marble"], html[data-theme="light"] { --xl0: #c8102e; --xl1: #d4
 
 /* Nisselue på logoen */
 .brand .logo { position: relative; overflow: visible !important; }
-.xhat { display: none; position: absolute; width: 34px; height: 30px; left: -9px; top: -17px; transform: rotate(-16deg); pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .28)); z-index: 2; }
+.xhat { display: none; position: absolute; width: 38px; height: 36px; left: -10px; top: -20px; transform: rotate(-14deg); pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .28)); z-index: 2; }
 html[data-xhat] .xhat { display: block; }
-.xhat-red { fill: #d42a2a; }
-.xhat-shade { fill: #a51c1c; }
-.xhat-fur { fill: #fbfbf8; }
-html[data-theme="paper"] .xhat path, html[data-theme="paper"] .xhat rect, html[data-theme="paper"] .xhat circle { stroke: #1f2f6e; stroke-width: 2.2; stroke-linejoin: round; }
+html[data-theme="paper"] .xhat-body, html[data-theme="paper"] .xhat-fur { stroke: #1f2f6e; stroke-width: 1.8; stroke-linejoin: round; }
 html[data-theme="paper"] .xhat { filter: none; }
-html[data-light] .xhat-fur { stroke: rgba(0, 0, 0, .12); stroke-width: 1; }
+html[data-light] .xhat-fur { stroke: rgba(0, 0, 0, .14); stroke-width: .8; }
 
 /* Julelys langs toppen */
 .topbar { position: relative; }
@@ -2250,3 +2247,30 @@ html[data-light] #xsnow i { box-shadow: 0 0 2px rgba(80, 100, 130, .35); }
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath fill='%23fdfdfb' d='M0 14 C4 7 9 4 15 6 C19 2 27 1 31 6 C37 3 41 4 46 8 C51 3 60 2 66 6 C71 4 76 5 80 9 C86 4 96 2 102 6 C107 3 114 4 118 8 C124 2 133 2 139 6 C144 4 149 5 153 8 C159 3 168 2 174 6 C179 4 186 4 191 8 C195 6 198 8 200 10 L200 14 Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .25)); }
 html[data-xsnow] .xcap { display: block; }
 html[data-light] .xcap { filter: drop-shadow(0 1px 1px rgba(40, 60, 90, .35)); }
+
+/* Snømann og juletre på fanelinjen */
+.xdeco { display: none; position: absolute; bottom: calc(100% - 4px); pointer-events: none; z-index: 3; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); }
+html[data-xdeco] .xdeco { display: block; }
+.xtree { left: 22px; width: 30px; height: 42px; }
+.xsnowman { right: 24px; width: 32px; height: 41px; animation: xwob 5s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes xwob { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(2.5deg); } }
+@media (prefers-reduced-motion: reduce) { .xsnowman { animation: none; } }
+.xsw { fill: #fbfcff; stroke: #c9d4e2; stroke-width: 1; }
+.xsh { fill: rgba(0, 0, 0, .18); }
+.xarm { stroke: #6b4a2b; stroke-width: 1.8; stroke-linecap: round; fill: none; }
+.xscarf { fill: #d6262a; }
+.xtop { fill: #1d1d22; }
+.xband { fill: #d6262a; }
+.xcoal { fill: #1d1d22; }
+.xcarrot { fill: #f08a24; }
+.xtrunk { fill: #6b4a2b; }
+.xfir { fill: #1f7a4a; stroke: #155c36; stroke-width: 1; stroke-linejoin: round; }
+.xgarland { fill: none; stroke: #ffd24d; stroke-width: 1; stroke-dasharray: 1.5 1.5; }
+.xorn { stroke: rgba(0, 0, 0, .15); stroke-width: .5; }
+.xo0 { fill: var(--xl0); } .xo1 { fill: var(--xl1); } .xo2 { fill: var(--xl3); } .xo3 { fill: var(--xl2); }
+.xstar { fill: #ffd24d; stroke: #d9a514; stroke-width: .6; }
+html[data-theme="paper"] .xdeco { filter: none; }
+html[data-theme="paper"] .xsw, html[data-theme="paper"] .xfir, html[data-theme="paper"] .xstar { stroke: #1f2f6e; stroke-width: 1.3; }
+html[data-theme="paper"] .xfir { fill: color-mix(in srgb, #2e7d32 35%, #fbf7f2); }
+html[data-theme="mono"] .xfir { fill: #3a3a3a; stroke: #1c1c1c; }
+html[data-theme="mono"] .xscarf, html[data-theme="mono"] .xband { fill: #9a9a9a; }
