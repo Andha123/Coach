@@ -613,3 +613,14 @@ test('muscleLevels: 6 nivåer, Elite krever 120 % av Strength Levels «Elite» o
   assert.equal(E.stdKeyFor('Skulderpress maskin', 'Machine shoulder press'), 'machine_shoulder');
   assert.equal(E.stdKeyFor('Seated dumbbell shoulder press', ''), 'db_shoulder');
 });
+
+test('protein: referansevekt ved BMI over 25 og egne anbefalinger fra 65 år', () => {
+  const en = E.estimateEnergy({ sex: 'mann', age: 72, heightCm: 176, weightKg: 84, strength: { sessionsPerWeek: 2, minutes: 45 }, cardio: { minutesPerWeek: 0 } });
+  const old = E.computeTargets(en, { weightKg: 84, heightCm: 176, age: 72, goal: 'fettreduksjon', pace: 'moderat' });
+  assert.ok(old.protein >= 100 && old.protein <= 125, 'eldre: ' + old.protein);
+  const en2 = E.estimateEnergy({ sex: 'kvinne', age: 31, heightCm: 170, weightKg: 78, strength: { sessionsPerWeek: 2, minutes: 45 }, cardio: { minutesPerWeek: 0 } });
+  const t = E.computeTargets(en2, { weightKg: 78, heightCm: 170, age: 31, goal: 'fettreduksjon', pace: 'moderat' });
+  assert.equal(t.protein, 160); // 2,2 g/kg × 72,3 kg (BMI 25)
+  const lean = E.computeTargets(en2, { weightKg: 60, heightCm: 170, age: 31, goal: 'fettreduksjon', pace: 'moderat' });
+  assert.equal(lean.protein, 130);
+});

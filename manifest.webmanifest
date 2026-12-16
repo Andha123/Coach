@@ -1,10 +1,33 @@
 {
+  "id": "./",
   "name": "Coach",
   "short_name": "Coach",
+  "description": "Matlogg, styrketrening og fremgang på ett sted.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
+  "categories": [
+    "health",
+    "fitness",
+    "food"
+  ],
+  "shortcuts": [
+    {
+      "name": "Start økt",
+      "short_name": "Økt",
+      "url": "./#trening"
+    },
+    {
+      "name": "Logg mat",
+      "short_name": "Mat",
+      "url": "./#idag"
+    },
+    {
+      "name": "Fremgang",
+      "url": "./#fremgang"
+    }
+  ],
   "background_color": "#120e0b",
   "theme_color": "#120e0b",
   "lang": "nb",

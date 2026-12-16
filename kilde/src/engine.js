@@ -190,12 +190,14 @@
     var cmp = [], up = [], same = [], down = [], prs = [];
     exs.forEach(function (e) {
       var top = Math.max.apply(null, e.work.map(sessionE));
-      if (e.best && top > e.best * 1.005 && !e.bw) prs.push(e.name);
+      var isPr = !!(e.best && top > e.best * 1.005 && !e.bw);
+      if (isPr) prs.push(e.name);
       var pw = e.prev ? workSets(e.prev) : [];
       if (!pw.length) return;
       var ptop = Math.max.apply(null, pw.map(sessionE)), d = ptop ? (top - ptop) / ptop : 0;
       var vl = e.work.reduce(function (a, x) { return a + (num(x.weightKg) || 1) * num(x.reps); }, 0), pvl = pw.reduce(function (a, x) { return a + (num(x.weightKg) || 1) * num(x.reps); }, 0);
-      var st = d >= 0.01 || (d > -0.01 && vl > pvl * 1.03) ? 'up' : d > -0.01 ? 'same' : d > -0.04 ? 'slight' : 'down';
+      /* En ny rekord er alltid fremgang, også når den bare er litt over forrige økt. */
+      var st = isPr || d >= 0.01 || (d > -0.01 && vl > pvl * 1.03) ? 'up' : d > -0.01 ? 'same' : d > -0.04 ? 'slight' : 'down';
       cmp.push(st); (st === 'up' ? up : st === 'same' ? same : down).push(e.name);
     });
     function list(a) { return a.length <= 3 ? a.slice(0, -1).join(', ') + (a.length > 1 ? ' og ' : '') + a[a.length - 1] : a.slice(0, 3).join(', ') + ' m.fl.'; }
@@ -277,7 +279,11 @@
     var step = 0;
     for (var i = 1; i < ws.length; i++) { var dd = Math.round((ws[i] - ws[i - 1]) * 100) / 100; if (dd >= 0.5 && (!step || dd < step)) step = dd; }
     if (!step || step > 10) step = 2.5;
-    var base = ws.length ? ws[0] : 0;
+    /* Minste fornuftige økning: små hopp som 0,5 kg på 100+ kg kommer oftest av avrunding (lb → kg), ikke av utstyret. */
+    var wMax = ws.length ? ws[ws.length - 1] : 0, minStep = wMax >= 40 ? 2.5 : wMax >= 15 ? 1 : 0.5;
+    var floored = step < minStep;
+    if (floored) step = minStep;
+    var base = ws.length && !floored ? ws[0] : 0;
     function e1(x) { var w = num(x.weightKg), r = num(x.reps); return w > 0 && r > 0 ? w * (1 + Math.min(r, 15) / 30) : 0; }
     function bestE(h) { return Math.max.apply(null, h.work.map(e1)); }
     function repsAt(e, w) { return Math.max(1, Math.floor(30 * (e / w - 1))); }
@@ -764,10 +770,19 @@
     var floor = round50(energy.bmr * 1.1);
     if (kcal < floor) { kcal = floor; warnings.push('Kalorimålet er ikke satt lavere enn ca. hvileforbrenning × 1,1.'); }
     var pPerKg = goal === 'fettreduksjon' ? 2.2 : goal === 'muskelvekst' ? 1.8 : 1.6;
-    var protein = round5(pPerKg * kg);
-    why.push(goal === 'fettreduksjon'
+    /* Proteinet regnes ut fra en referansevekt: ved BMI over 25 brukes vekten ved BMI 25, fordi behovet følger muskelmassen,
+     * ikke fettet. Fra 65 år gjelder egne anbefalinger: 1,2–1,5 g/kg for aktive eldre (PROT-AGE, Bauer mfl. 2013; ESPEN 2014). */
+    var hM = num(opts.heightCm) ? num(opts.heightCm) / 100 : 0, age = num(opts.age), refKg = kg;
+    if (hM && kg > 25 * hM * hM) refKg = Math.round(25 * hM * hM * 10) / 10;
+    var older = age >= 65;
+    if (older) pPerKg = goal === 'muskelvekst' || goal === 'fettreduksjon' ? 1.5 : 1.3;
+    var protein = round5(pPerKg * refKg);
+    why.push(older
+      ? 'Protein ' + fmtN(pPerKg, 1) + ' g/kg: for aktive over 65 år anbefales 1,2–1,5 g per kg kroppsvekt per dag, gjerne fordelt på 25–30 g per måltid (PROT-AGE, Bauer mfl. 2013).'
+      : goal === 'fettreduksjon'
       ? 'Protein ' + fmtN(pPerKg, 1) + ' g/kg: i kaloriunderskudd beskytter høyt proteininntak muskelmassen. Anbefalt er 2,3–3,1 g per kg fettfri masse (Helms mfl. 2014), som for de fleste tilsvarer rundt 2–2,4 g per kg kroppsvekt.'
       : 'Protein ' + fmtN(pPerKg, 1) + ' g/kg: muskelveksten flater ut rundt 1,6 g/kg, med øvre anslag opp mot 2,2 g/kg (Morton mfl. 2018).');
+    if (refKg < kg) why.push('Proteinet er regnet ut fra ' + fmtN(refKg, 0) + ' kg (vekten ved BMI 25 for din høyde), fordi behovet følger muskelmassen og ikke den totale vekten.');
     var fat = round5(Math.min(kcal * 0.35 / 9, Math.max(0.8 * kg, kcal * 0.25 / 9)));
     why.push('Fett ' + fat + ' g (ca. ' + Math.round(fat * 9 / kcal * 100) + ' % av energien). Nordiske næringsanbefalinger (NNR 2023) anbefaler 25–40 %, og for trening anbefales 20–35 % (Iraki mfl. 2019).');
     var carbs = round5((kcal - protein * 4 - fat * 9) / 4);

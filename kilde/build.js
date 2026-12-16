@@ -17,6 +17,12 @@ ${src('styles.css')}
 ${src('logo.js')}
 </script>
 <script>
+${src('policy.js')}
+</script>
+<script>
+${src('exercises-db.js')}
+</script>
+<script>
 ${src('exercises.js')}
 </script>
 <script>
@@ -87,6 +93,12 @@ ${src('logo.js')}
 ${src('standalone.js')}
 </script>
 <script>
+${src('policy.js')}
+</script>
+<script>
+${src('exercises-db.js')}
+</script>
+<script>
 ${src('exercises.js')}
 </script>
 <script>
@@ -113,7 +125,13 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
 fs.mkdirSync(out('web'), { recursive: true });
 fs.writeFileSync(out('web', 'index.html'), web);
 fs.writeFileSync(out('web', 'manifest.webmanifest'), JSON.stringify({
-  name: 'Coach', short_name: 'Coach', start_url: './', scope: './', display: 'standalone', orientation: 'portrait',
+  id: './', name: 'Coach', short_name: 'Coach', description: 'Matlogg, styrketrening og fremgang på ett sted.', start_url: './', scope: './', display: 'standalone', orientation: 'portrait',
+  categories: ['health', 'fitness', 'food'],
+  shortcuts: [
+    { name: 'Start økt', short_name: 'Økt', url: './#trening' },
+    { name: 'Logg mat', short_name: 'Mat', url: './#idag' },
+    { name: 'Fremgang', url: './#fremgang' }
+  ],
   background_color: '#120e0b', theme_color: '#120e0b', lang: 'nb',
   icons: [
     { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -134,6 +152,22 @@ self.addEventListener('fetch', e => {
   const html = e.request.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('.html');
   e.respondWith(fetch(html ? new Request(u.href, { cache: 'no-store', credentials: 'same-origin' }) : e.request).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
 });
+// Pushvarsler (påminnelser fra Coach). Safari på iPhone krever at hvert push viser et varsel.
+self.addEventListener('push', e => {
+  let m = {}; try { m = e.data ? e.data.json() : {}; } catch (er) { m = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(m.title || 'Coach', { body: m.body || '', tag: m.tag || undefined, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: m.url || './' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) { if ('focus' in c) { c.postMessage({ coachNav: url }); return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
+});
 `);
+// Personvernerklæringen som egen side (App Store krever en adresse til den).
+{ const w = { window: {} }; new Function('window', fs.readFileSync(path.join(__dirname, 'src', 'policy.js'), 'utf8'))(w.window);
+  fs.writeFileSync(out('web', 'personvern.html'), '<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Personvernerklæring – Coach</title><style>body{font:16px/1.55 -apple-system,system-ui,sans-serif;max-width:680px;margin:0 auto;padding:28px 20px 60px;color:#211a14;background:#fbf7f2}h3{font-size:26px;margin:0 0 4px}h4{margin:26px 0 6px}a{color:#c45a12}</style></head><body>' + w.window.COACH_POLICY + '</body></html>'); }
 fs.writeFileSync(out('web', '.nojekyll'), '');
 console.log('dist/web/index.html', (web.length / 1024).toFixed(1) + ' KB');

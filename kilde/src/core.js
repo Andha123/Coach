@@ -25,7 +25,7 @@
   var EX_WORD = { flies: 'fly', flyes: 'fly', flys: 'fly', bech: 'bench', benk: 'bench', benkpress: 'bench', cabel: 'cable', kabel: 'cable', dumbell: 'dumbbell', db: 'dumbbell', manual: 'dumbbell', manualer: 'dumbbell', skulderpress: 'shoulder', skråbenk: 'incline' };
   var EX_DROP = { press: 1, pres: 1, the: 1, med: 1 };
   function exKey(name) {
-    var w = norm(name).split(' ').filter(Boolean).map(function (x) { x = EX_WORD[x] || x; if (x.length > 3 && /s$/.test(x) && !/ss$/.test(x)) x = x.slice(0, -1); return EX_WORD[x] || x; });
+    var w = norm(name).replace(/\blow to high\b/g, 'lowtohigh').replace(/\bhigh to low\b/g, 'hightolow').split(' ').filter(Boolean).map(function (x) { x = EX_WORD[x] || x; if (x.length > 3 && /s$/.test(x) && !/ss$/.test(x)) x = x.slice(0, -1); return EX_WORD[x] || x; });
     var hasCurl = w.indexOf('curl') >= 0;
     if (hasCurl && w.indexOf('stående') >= 0 && !w.some(function (x) { return x === 'bicep' || x === 'hammer' || x === 'leg'; })) w.push('bicep');
     if (w.indexOf('incline') >= 0 && w.indexOf('smith') >= 0 && w.indexOf('bench') < 0) w.push('bench');
@@ -884,7 +884,7 @@
     if (missing.length) return { ok: false, missing: missing };
     var energy = E.estimateEnergy(inp);
     var trainDays = (inp.strength.sessionsPerWeek || 0) + ((inp.cardio.minutesPerWeek || 0) > 0 ? Math.min(7, (inp.cardio.minutesPerWeek || 0) / 30) : 0);
-    var targets = E.computeTargets(energy, { weightKg: inp.weightKg, goal: inp.goal, pace: inp.pace, sex: inp.sex, trainingDaysPerWeek: Math.min(7, trainDays) });
+    var targets = E.computeTargets(energy, { weightKg: inp.weightKg, heightCm: inp.heightCm, age: inp.age, goal: inp.goal, pace: inp.pace, sex: inp.sex, trainingDaysPerWeek: Math.min(7, trainDays) });
     var end = localDate(ctx.now ? ctx.now() : new Date());
     var days = (await ctx.repo.list('days')).filter(function (d) { return d.date >= addDays(end, -27) && d.date < end; });
     var dt = days.map(function (d) { var x = E.dayTotals(d); return { date: d.date, kcal: x.values.kcal, complete: !!d.complete || x.items >= 3 }; });

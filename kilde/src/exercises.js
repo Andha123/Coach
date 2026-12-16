@@ -84,7 +84,7 @@
     ['Inverted row', 'australske pullups, kroppsroing', 'rygg'],
     // Biceps
     ['*Barbell curl', 'bicepscurl stang, stangcurl, biceps curl', 'biceps'],
-    ['*Dumbbell curl', 'bicepscurl manualer, manualcurl, biceps curls', 'biceps'],
+    ['*Dumbbell curl', 'bicepscurl manualer, manualcurl', 'biceps'],
     ['EZ-bar curl', 'ez curl, ez stang', 'biceps'],
     ['*Hammer curl', 'hammercurl, hammer curls', 'biceps'],
     ['Incline dumbbell curl', 'skrå curl, incline curl', 'biceps'],
@@ -191,10 +191,19 @@
   var BW = { 'Pull-up': 1, 'Chin-up': 1, 'Dips': .95, 'Chest dips': .95, 'Bench dips': .5, 'Push-up': .64, 'Inverted row': .55, 'Back extension': .45, 'Nordic curl': .5,
     'Hanging leg raise': 0, 'Captain\'s chair leg raise': 0, 'Plank': 0, 'Side plank': 0, 'Crunch': 0, 'Decline sit-up': 0, 'Dead bug': 0, 'Ab wheel rollout': 0, 'Russian twist': 0, 'Burpee': 0 };
   var TIMED = { 'Plank': 1, 'Side plank': 1 };
+  /* Rettede bilder og ekstra søkeord for de håndplukkede øvelsene, og den store utvidede banken (exercises-db.js). */
+  var FIX = root.COACH_EX_ARTFIX || {}, XAL = root.COACH_EX_ALIAS || {}, XTRA = root.COACH_EX_EXTRA || [];
   var list = L.map(function (x) {
     var core = x[0].charAt(0) === '*', name = core ? x[0].slice(1) : x[0];
-    return { name: name, aliases: x[1].split(',').map(function (a) { return a.trim(); }).filter(Boolean), group: x[2], core: core, art: ART[name] || null, muscles: MUSCLES[name] || GROUP_MUSCLES[x[2]],
+    var al = x[1].split(',').map(function (a) { return a.trim(); }).filter(Boolean).concat((XAL[name] || []).filter(function (a) { return a.toLowerCase() !== name.toLowerCase(); }));
+    return { name: name, aliases: al, group: x[2], core: core, cur: true, art: FIX.hasOwnProperty(name) ? FIX[name] : (ART[name] || null), muscles: MUSCLES[name] || GROUP_MUSCLES[x[2]],
       bw: BW.hasOwnProperty(name) ? BW[name] : null, timed: !!TIMED[name] };
+  });
+  var BW_RE = /push-up|pull-up|chin-up|chin\b|dips?\b|sit-up|crunch|plank|leg raise|hip raise|pull-in|muscle up|inverted row|body row|bodyweight|supermans|bridge|flutter|jackknife|heel touch|elbow to knee|side bridge|hanging pike|scapular pull|leg lift|butt-up/i;
+  XTRA.forEach(function (x) {
+    var ms = (x[4] && x[4].length) ? [x[4], x[5] || []] : GROUP_MUSCLES[x[2]];
+    var bw = BW_RE.test(x[0]) && !/weighted|band|cable|machine|dumbbell|barbell|kettlebell|smith|press sit-up/i.test(x[0]) ? (/push-up/i.test(x[0]) ? .64 : /dip/i.test(x[0]) ? .95 : /pull-up|chin|muscle up/i.test(x[0]) ? 1 : 0) : null;
+    list.push({ name: x[0], aliases: (x[1] || '').split(',').map(function (a) { return a.trim(); }).filter(Boolean), group: x[2], core: false, cur: false, art: x[3] || null, muscles: ms, bw: bw, timed: /plank|side bridge|wall sit|hold\b/i.test(x[0]) });
   });
   var SPLIT_GROUPS = {
     Push: ['bryst', 'skuldre', 'triceps'],
