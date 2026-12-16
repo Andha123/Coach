@@ -968,7 +968,7 @@ em.du { color: #8fe0a8; } em.dd { color: var(--accent); } em.dz { color: var(--i
 .tsgb i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-3), var(--accent-2)); }
 .tsdate { width: 42px; height: 42px; flex: none; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--glass-edge); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
 .tsdate b { font-size: 17px; font-weight: 750; }
-.tsdate span { font-size: 10.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
+.tsdate span { font-size: 10px; max-width: 100%; overflow: hidden; white-space: nowrap; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
 .prbadge { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; color: var(--accent-ink); background: linear-gradient(150deg, color-mix(in srgb, var(--accent-2) 70%, #fff), var(--accent-3)); box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent); }
 .tsbest { margin-top: 14px; }
 .ts-empty { margin-top: 12px; padding: 14px; }
@@ -2181,12 +2181,32 @@ html[data-light] .exthumb.photo img, html[data-light] .exart.photo .exframes img
 .lvtile.lvnone svg { opacity: .35; filter: grayscale(1); }
 .lvtile.lvnone small { opacity: .8; }
 
+/* Søylene i «Volum per måned/dag» kan trykkes på */
+button.tsbar { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tsbar i { transition: opacity .2s, transform .2s; }
+.tsbar.dimmed i { opacity: .35; }
+.tsbar.sel i { box-shadow: 0 0 0 2px var(--accent), 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent); }
+.tsbar.sel span { color: var(--accent); font-weight: 750; }
+.tsbar:active i { transform: scaleY(.97); transform-origin: bottom; }
+.tsdet { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); animation: tsIn .2s ease; }
+@keyframes tsIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.tsdeth { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.tsdeth b { font-size: 16px; }
+.tsx { appearance: none; border: 0; background: var(--surface-2, rgba(127,127,127,.12)); color: var(--ink-2); width: 32px; height: 32px; border-radius: 50%; font-size: 20px; line-height: 1; cursor: pointer; }
+.tsdetn { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tsdetn > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tsdetn span { font-size: 11.5px; color: var(--ink-3); }
+.tsdetn b { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tsdetn .delta, .tsdetn small { font-size: 11px; }
+.tsdett { margin: 8px 0 6px; line-height: 1.4; }
+.tsdetl .li { padding: 9px 12px; }
+
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797409979222';</script>
+<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797410822031';</script>
 <script>
 /* Coach-logoen: to aktivitetsringer som danner en «C», med en gnist der ringen slutter. Delt av app og innlogging. */
 window.COACH_LOGO_SVG = '<svg class="coachlogo" viewBox="0 0 64 64"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd8b0"/><stop offset=".55" stop-color="#f4a261"/><stop offset="1" stop-color="#e0782f"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#5fb2f5"/></linearGradient></defs>' +
@@ -9053,7 +9073,8 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   }
   function periodSeg(per) { return '<div class="seg trper" role="group" aria-label="Periode">' + PERIODS.map(function (p) { return '<button type="button" data-per="' + p[0] + '" aria-pressed="' + (per === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>'; }
   function bindStats(v, rerender) {
-    v.querySelectorAll('[data-per]').forEach(function (b) { b.onclick = function () { S.trPeriod = b.dataset.per; rerender(); }; });
+    v.querySelectorAll('[data-per]').forEach(function (b) { b.onclick = function () { S.trPeriod = b.dataset.per; S.tsSel = null; rerender(); }; });
+    v.querySelectorAll('[data-tsk]').forEach(function (b) { b.onclick = function () { S.tsSel = S.tsSel === b.dataset.tsk ? null : b.dataset.tsk; haptic(); rerender(); }; });
     v.querySelectorAll('[data-wid]').forEach(function (b) { b.onclick = function () { openWorkout(b.dataset.wid); }; });
     v.querySelectorAll('[data-exh]').forEach(function (b) { b.onclick = function () { openExHistory(b.dataset.exh); }; });
     var more = v.querySelector('#ts_more'); if (more) more.onclick = function () { S.trShowAll = true; rerender(); };
@@ -9125,9 +9146,27 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       }
       if (buckets.length) {
         var mx = Math.max.apply(null, buckets.map(function (x) { return x.v; }).concat([1]));
-        html += '<div class="gcard tschart"><div class="small muted" style="margin-bottom:8px">Volum per ' + (per === 'uke' || per === 'maned' ? 'dag' : 'måned') + '</div><div class="tsbars' + (buckets.length > 14 ? ' dense' : '') + '">' + buckets.map(function (x) {
-          return '<div class="tsbar' + (x.today ? ' now' : '') + '" title="' + esc(x.k + ': ' + kgTxt(x.v)) + '"><i style="height:' + (x.v ? Math.max(4, Math.round(x.v / mx * 100)) : 0) + '%"></i><span>' + esc(x.l) + '</span></div>';
-        }).join('') + '</div></div>';
+        var isDay = per === 'uke' || per === 'maned';
+        var selK = buckets.some(function (x) { return x.k === S.tsSel; }) ? S.tsSel : null;
+        html += '<div class="gcard tschart"><div class="small muted" style="margin-bottom:8px">Volum per ' + (isDay ? 'dag' : 'måned') + ' <span class="faint">· trykk på en søyle</span></div><div class="tsbars' + (buckets.length > 14 ? ' dense' : '') + '">' + buckets.map(function (x) {
+          return '<button type="button" class="tsbar' + (x.today ? ' now' : '') + (x.k === selK ? ' sel' : '') + (selK && x.k !== selK ? ' dimmed' : '') + '" data-tsk="' + esc(x.k) + '" aria-label="' + esc(x.k + ': ' + kgTxt(x.v)) + '"><i style="height:' + (x.v ? Math.max(4, Math.round(x.v / mx * 100)) : 0) + '%"></i><span>' + esc(x.l) + '</span></button>';
+        }).join('') + '</div>';
+        if (selK) {
+          /* Detaljer for søylen du trykket på: tall, endring fra forrige søyle, øvelser og økter */
+          var bi = buckets.findIndex(function (x) { return x.k === selK; }), bx = buckets[bi], pv = bi > 0 ? buckets[bi - 1] : null;
+          var ws = cur.filter(function (w) { return isDay ? w.date === selK : w.date.slice(0, 7) === selK; });
+          var st = sessionStats(ws);
+          var lbl = isDay ? cap(dateLabel(selK)) : cap(new Date(selK + '-15T12:00:00').toLocaleDateString('nb-NO', { month: 'long', year: 'numeric' }));
+          var exv = {};
+          ws.forEach(function (w) { w.exercises.forEach(function (e) { var k = exKey(e.name); if (!k) return; var o = exv[k] || (exv[k] = { name: e.name, vol: 0 }); o.vol += setsVolume(e.sets, e.name); }); });
+          var tops = Object.keys(exv).map(function (k) { return exv[k]; }).sort(function (x, y) { return y.vol - x.vol; }).slice(0, 3);
+          html += '<div class="tsdet"><div class="tsdeth"><b>' + esc(lbl) + '</b><button type="button" class="tsx" data-tsk="' + esc(selK) + '" aria-label="Lukk">×</button></div>' +
+            (ws.length ? '<div class="tsdetn"><div><span>Løftet</span><b>' + kgTxt(bx.v) + '</b>' + (pv && !isDay ? deltaTxt(bx.v, pv.v) : '') + '</div><div><span>Økter</span><b>' + st.n + '</b></div><div><span>Sett</span><b>' + fmt(st.sets) + '</b></div><div><span>Tid</span><b>' + (st.min ? (st.min >= 120 ? fmt(st.min / 60, 1) + ' t' : fmt(st.min) + ' min') : '–') + '</b></div></div>' +
+              (tops.length ? '<div class="small muted tsdett">Mest: ' + tops.map(function (o) { return esc(o.name) + ' ' + kgTxt(o.vol); }).join(' · ') + '</div>' : '') +
+              '<div class="list tsdetl">' + ws.map(function (w) { var ns = w.exercises.reduce(function (a2, e) { return a2 + (e.sets || []).filter(hasVal).length; }, 0); return '<button type="button" class="li" data-wid="' + esc(w.id) + '"><div class="grow"><div class="t1">' + esc(w.title || 'Styrkeøkt') + '</div><div class="t2">' + esc(shortDate(w.date)) + ' · ' + ns + ' sett · ' + kgTxt(workoutVolume(w)) + '</div></div></button>'; }).join('') + '</div>'
+              : '<p class="small muted" style="margin:6px 0 0">Ingen styrkeøkter ' + (isDay ? 'denne dagen' : 'denne måneden') + '.</p>') + '</div>';
+        }
+        html += '</div>';
       }
       /* Muskler: hele perioden eller én økt */
       if (!opts.noMuscles) html += muscleSectionHtml(cur);
@@ -9935,7 +9974,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   }
   /* ---------- Egen kalender (i stedet for iPhone sin datovelger) ----------
    * Måned med mandag først, i dag markert med ring, valgt dag fylt, prikk på dager med økter. Sveip eller piler bytter måned. */
-  var MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
+  var MONTHS_LONG = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
   function openDatePicker(anchor, value, opts, cb) {
     opts = opts || {};
     var sel = value || today(), cur = sel.slice(0, 7), max = opts.max || today();
@@ -9957,7 +9996,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         var iso = cur + '-' + String(dd).padStart(2, '0'), dis = iso > max;
         cells += '<button type="button" data-d="' + iso + '" class="' + (iso === sel ? 'sel ' : '') + (iso === t ? 'now ' : '') + (marks[iso] ? 'mk ' : '') + '"' + (dis ? ' disabled' : '') + '>' + dd + '</button>';
       }
-      card.innerHTML = '<div class="dphd"><b>' + cap(MONTHS[m]) + ' <span>' + y + '</span></b><button type="button" class="dpnav" data-n="-1" aria-label="Forrige måned">' + PI.back + '</button><button type="button" class="dpnav" data-n="1" aria-label="Neste måned"' + (shift(cur, 1) > ym(max) ? ' disabled' : '') + '>' + PI.chevron + '</button></div>' +
+      card.innerHTML = '<div class="dphd"><b>' + cap(MONTHS_LONG[m]) + ' <span>' + y + '</span></b><button type="button" class="dpnav" data-n="-1" aria-label="Forrige måned">' + PI.back + '</button><button type="button" class="dpnav" data-n="1" aria-label="Neste måned"' + (shift(cur, 1) > ym(max) ? ' disabled' : '') + '>' + PI.chevron + '</button></div>' +
         '<div class="dpwk">' + ['ma', 'ti', 'on', 'to', 'fr', 'lø', 'sø'].map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>' +
         '<div class="dpgrid' + (dir ? (dir > 0 ? ' inR' : ' inL') : '') + '">' + cells + '</div>' +
         '<div class="dpft">' + [['I dag', t], ['I går', C.addDays(t, -1)]].map(function (q) { return '<button type="button" class="dpq' + (q[1] === sel ? ' on' : '') + '" data-d="' + q[1] + '">' + q[0] + '</button>'; }).join('') +

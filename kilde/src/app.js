@@ -4466,7 +4466,8 @@
   }
   function periodSeg(per) { return '<div class="seg trper" role="group" aria-label="Periode">' + PERIODS.map(function (p) { return '<button type="button" data-per="' + p[0] + '" aria-pressed="' + (per === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>'; }
   function bindStats(v, rerender) {
-    v.querySelectorAll('[data-per]').forEach(function (b) { b.onclick = function () { S.trPeriod = b.dataset.per; rerender(); }; });
+    v.querySelectorAll('[data-per]').forEach(function (b) { b.onclick = function () { S.trPeriod = b.dataset.per; S.tsSel = null; rerender(); }; });
+    v.querySelectorAll('[data-tsk]').forEach(function (b) { b.onclick = function () { S.tsSel = S.tsSel === b.dataset.tsk ? null : b.dataset.tsk; haptic(); rerender(); }; });
     v.querySelectorAll('[data-wid]').forEach(function (b) { b.onclick = function () { openWorkout(b.dataset.wid); }; });
     v.querySelectorAll('[data-exh]').forEach(function (b) { b.onclick = function () { openExHistory(b.dataset.exh); }; });
     var more = v.querySelector('#ts_more'); if (more) more.onclick = function () { S.trShowAll = true; rerender(); };
@@ -4538,9 +4539,27 @@
       }
       if (buckets.length) {
         var mx = Math.max.apply(null, buckets.map(function (x) { return x.v; }).concat([1]));
-        html += '<div class="gcard tschart"><div class="small muted" style="margin-bottom:8px">Volum per ' + (per === 'uke' || per === 'maned' ? 'dag' : 'måned') + '</div><div class="tsbars' + (buckets.length > 14 ? ' dense' : '') + '">' + buckets.map(function (x) {
-          return '<div class="tsbar' + (x.today ? ' now' : '') + '" title="' + esc(x.k + ': ' + kgTxt(x.v)) + '"><i style="height:' + (x.v ? Math.max(4, Math.round(x.v / mx * 100)) : 0) + '%"></i><span>' + esc(x.l) + '</span></div>';
-        }).join('') + '</div></div>';
+        var isDay = per === 'uke' || per === 'maned';
+        var selK = buckets.some(function (x) { return x.k === S.tsSel; }) ? S.tsSel : null;
+        html += '<div class="gcard tschart"><div class="small muted" style="margin-bottom:8px">Volum per ' + (isDay ? 'dag' : 'måned') + ' <span class="faint">· trykk på en søyle</span></div><div class="tsbars' + (buckets.length > 14 ? ' dense' : '') + '">' + buckets.map(function (x) {
+          return '<button type="button" class="tsbar' + (x.today ? ' now' : '') + (x.k === selK ? ' sel' : '') + (selK && x.k !== selK ? ' dimmed' : '') + '" data-tsk="' + esc(x.k) + '" aria-label="' + esc(x.k + ': ' + kgTxt(x.v)) + '"><i style="height:' + (x.v ? Math.max(4, Math.round(x.v / mx * 100)) : 0) + '%"></i><span>' + esc(x.l) + '</span></button>';
+        }).join('') + '</div>';
+        if (selK) {
+          /* Detaljer for søylen du trykket på: tall, endring fra forrige søyle, øvelser og økter */
+          var bi = buckets.findIndex(function (x) { return x.k === selK; }), bx = buckets[bi], pv = bi > 0 ? buckets[bi - 1] : null;
+          var ws = cur.filter(function (w) { return isDay ? w.date === selK : w.date.slice(0, 7) === selK; });
+          var st = sessionStats(ws);
+          var lbl = isDay ? cap(dateLabel(selK)) : cap(new Date(selK + '-15T12:00:00').toLocaleDateString('nb-NO', { month: 'long', year: 'numeric' }));
+          var exv = {};
+          ws.forEach(function (w) { w.exercises.forEach(function (e) { var k = exKey(e.name); if (!k) return; var o = exv[k] || (exv[k] = { name: e.name, vol: 0 }); o.vol += setsVolume(e.sets, e.name); }); });
+          var tops = Object.keys(exv).map(function (k) { return exv[k]; }).sort(function (x, y) { return y.vol - x.vol; }).slice(0, 3);
+          html += '<div class="tsdet"><div class="tsdeth"><b>' + esc(lbl) + '</b><button type="button" class="tsx" data-tsk="' + esc(selK) + '" aria-label="Lukk">×</button></div>' +
+            (ws.length ? '<div class="tsdetn"><div><span>Løftet</span><b>' + kgTxt(bx.v) + '</b>' + (pv && !isDay ? deltaTxt(bx.v, pv.v) : '') + '</div><div><span>Økter</span><b>' + st.n + '</b></div><div><span>Sett</span><b>' + fmt(st.sets) + '</b></div><div><span>Tid</span><b>' + (st.min ? (st.min >= 120 ? fmt(st.min / 60, 1) + ' t' : fmt(st.min) + ' min') : '–') + '</b></div></div>' +
+              (tops.length ? '<div class="small muted tsdett">Mest: ' + tops.map(function (o) { return esc(o.name) + ' ' + kgTxt(o.vol); }).join(' · ') + '</div>' : '') +
+              '<div class="list tsdetl">' + ws.map(function (w) { var ns = w.exercises.reduce(function (a2, e) { return a2 + (e.sets || []).filter(hasVal).length; }, 0); return '<button type="button" class="li" data-wid="' + esc(w.id) + '"><div class="grow"><div class="t1">' + esc(w.title || 'Styrkeøkt') + '</div><div class="t2">' + esc(shortDate(w.date)) + ' · ' + ns + ' sett · ' + kgTxt(workoutVolume(w)) + '</div></div></button>'; }).join('') + '</div>'
+              : '<p class="small muted" style="margin:6px 0 0">Ingen styrkeøkter ' + (isDay ? 'denne dagen' : 'denne måneden') + '.</p>') + '</div>';
+        }
+        html += '</div>';
       }
       /* Muskler: hele perioden eller én økt */
       if (!opts.noMuscles) html += muscleSectionHtml(cur);
@@ -5348,7 +5367,7 @@
   }
   /* ---------- Egen kalender (i stedet for iPhone sin datovelger) ----------
    * Måned med mandag først, i dag markert med ring, valgt dag fylt, prikk på dager med økter. Sveip eller piler bytter måned. */
-  var MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
+  var MONTHS_LONG = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
   function openDatePicker(anchor, value, opts, cb) {
     opts = opts || {};
     var sel = value || today(), cur = sel.slice(0, 7), max = opts.max || today();
@@ -5370,7 +5389,7 @@
         var iso = cur + '-' + String(dd).padStart(2, '0'), dis = iso > max;
         cells += '<button type="button" data-d="' + iso + '" class="' + (iso === sel ? 'sel ' : '') + (iso === t ? 'now ' : '') + (marks[iso] ? 'mk ' : '') + '"' + (dis ? ' disabled' : '') + '>' + dd + '</button>';
       }
-      card.innerHTML = '<div class="dphd"><b>' + cap(MONTHS[m]) + ' <span>' + y + '</span></b><button type="button" class="dpnav" data-n="-1" aria-label="Forrige måned">' + PI.back + '</button><button type="button" class="dpnav" data-n="1" aria-label="Neste måned"' + (shift(cur, 1) > ym(max) ? ' disabled' : '') + '>' + PI.chevron + '</button></div>' +
+      card.innerHTML = '<div class="dphd"><b>' + cap(MONTHS_LONG[m]) + ' <span>' + y + '</span></b><button type="button" class="dpnav" data-n="-1" aria-label="Forrige måned">' + PI.back + '</button><button type="button" class="dpnav" data-n="1" aria-label="Neste måned"' + (shift(cur, 1) > ym(max) ? ' disabled' : '') + '>' + PI.chevron + '</button></div>' +
         '<div class="dpwk">' + ['ma', 'ti', 'on', 'to', 'fr', 'lø', 'sø'].map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>' +
         '<div class="dpgrid' + (dir ? (dir > 0 ? ' inR' : ' inL') : '') + '">' + cells + '</div>' +
         '<div class="dpft">' + [['I dag', t], ['I går', C.addDays(t, -1)]].map(function (q) { return '<button type="button" class="dpq' + (q[1] === sel ? ' on' : '') + '" data-d="' + q[1] + '">' + q[0] + '</button>'; }).join('') +

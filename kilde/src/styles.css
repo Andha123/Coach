@@ -941,7 +941,7 @@ em.du { color: #8fe0a8; } em.dd { color: var(--accent); } em.dz { color: var(--i
 .tsgb i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-3), var(--accent-2)); }
 .tsdate { width: 42px; height: 42px; flex: none; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--glass-edge); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
 .tsdate b { font-size: 17px; font-weight: 750; }
-.tsdate span { font-size: 10.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
+.tsdate span { font-size: 10px; max-width: 100%; overflow: hidden; white-space: nowrap; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
 .prbadge { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; color: var(--accent-ink); background: linear-gradient(150deg, color-mix(in srgb, var(--accent-2) 70%, #fff), var(--accent-3)); box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent); }
 .tsbest { margin-top: 14px; }
 .ts-empty { margin-top: 12px; padding: 14px; }
@@ -2153,3 +2153,23 @@ html[data-light] .exthumb.photo img, html[data-light] .exart.photo .exframes img
 
 .lvtile.lvnone svg { opacity: .35; filter: grayscale(1); }
 .lvtile.lvnone small { opacity: .8; }
+
+/* Søylene i «Volum per måned/dag» kan trykkes på */
+button.tsbar { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tsbar i { transition: opacity .2s, transform .2s; }
+.tsbar.dimmed i { opacity: .35; }
+.tsbar.sel i { box-shadow: 0 0 0 2px var(--accent), 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent); }
+.tsbar.sel span { color: var(--accent); font-weight: 750; }
+.tsbar:active i { transform: scaleY(.97); transform-origin: bottom; }
+.tsdet { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); animation: tsIn .2s ease; }
+@keyframes tsIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.tsdeth { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.tsdeth b { font-size: 16px; }
+.tsx { appearance: none; border: 0; background: var(--surface-2, rgba(127,127,127,.12)); color: var(--ink-2); width: 32px; height: 32px; border-radius: 50%; font-size: 20px; line-height: 1; cursor: pointer; }
+.tsdetn { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tsdetn > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tsdetn span { font-size: 11.5px; color: var(--ink-3); }
+.tsdetn b { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tsdetn .delta, .tsdetn small { font-size: 11px; }
+.tsdett { margin: 8px 0 6px; line-height: 1.4; }
+.tsdetl .li { padding: 9px 12px; }
