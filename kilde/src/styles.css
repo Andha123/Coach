@@ -2173,3 +2173,29 @@ button.tsbar { appearance: none; border: 0; background: none; padding: 0; font: 
 .tsdetn .delta, .tsdetn small { font-size: 11px; }
 .tsdett { margin: 8px 0 6px; line-height: 1.4; }
 .tsdetl .li { padding: 9px 12px; }
+
+/* Bruksmåte: valg i innstillinger */
+.modelist { display: flex; flex-direction: column; gap: 10px; }
+.modeopt { appearance: none; display: flex; align-items: center; gap: 14px; text-align: left; padding: 16px; border-radius: var(--r-card, 18px); border: 1.5px solid var(--line); background: var(--surface-solid, var(--card)); color: var(--ink); font: inherit; cursor: pointer; }
+.modeopt b { display: block; font-size: 16.5px; margin-bottom: 3px; }
+.modeopt em { display: block; font-style: normal; font-size: 13.5px; color: var(--ink-3); line-height: 1.4; }
+.modeopt.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.modeck { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-strong, var(--ink-3)); position: relative; }
+.modeopt.on .modeck { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 4px var(--surface-solid, #fff); }
+/* «I dag» i bare trening */
+.tdhero { padding-top: 6px; }
+.tdcard { display: flex; flex-direction: column; gap: 12px; padding: 18px; }
+.tdk { font-size: 21px; font-weight: 800; letter-spacing: -.01em; }
+.tdsug { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 15px; color: var(--ink-2); }
+.tdsug b { color: var(--accent); }
+.tdsug span { font-size: 13px; color: var(--ink-3); }
+.tdstart { min-height: 54px; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.tdstart svg { width: 22px; height: 22px; }
+.tdlive { display: flex; align-items: center; gap: 12px; }
+.tdlive b { display: block; font-size: 17px; }
+.tdlive span { font-size: 14px; color: var(--ink-3); }
+.tddot { width: 12px; height: 12px; border-radius: 50%; background: var(--good, #2bb673); box-shadow: 0 0 0 4px color-mix(in srgb, var(--good, #2bb673) 25%, transparent); animation: tdpulse 1.6s ease-in-out infinite; flex: none; }
+@keyframes tdpulse { 50% { box-shadow: 0 0 0 8px transparent; } }
+.tdvol { font-size: 15px; font-weight: 750; white-space: nowrap; margin-left: 8px; font-variant-numeric: tabular-nums; }
+.tiles.td3 { grid-template-columns: repeat(3, 1fr); }
+.tiles.td3 .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
