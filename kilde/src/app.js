@@ -4064,10 +4064,12 @@
   }
   /* Bilder: strektegninger fra Everkinetic (ek####) eller foto fra free-exercise-db (fd/…). */
   function isPhoto(x) { return !!(x && x.art && String(x.art).indexOf('fd/') === 0); }
-  function artSrc(x, f) { return IMG_BASE + (isPhoto(x) ? x.art : 'ek' + x.art) + f + '.webp'; }
+  /* Nye tegninger fra Canva ligger som cv/<navn>{a,t}.webp: ett bilde per øvelse, samme stil for alle. */
+  function isCv(x) { return !!(x && x.art && String(x.art).indexOf('cv/') === 0); }
+  function artSrc(x, f) { if (isCv(x) && f === 'b') f = 'a'; return IMG_BASE + (isPhoto(x) || isCv(x) ? x.art : 'ek' + x.art) + f + '.webp'; }
   function exArtCard(x) {
     if (!x) return '';
-    return '<div class="exart' + (isPhoto(x) ? ' photo' : '') + '">' + (x.art ? '<div class="exframes"><img src="' + artSrc(x, 'a') + '" alt="' + esc(x.name) + ', start"><img class="b" src="' + artSrc(x, 'b') + '" alt="' + esc(x.name) + ', slutt"></div>' : '') +
+    return '<div class="exart' + (isPhoto(x) ? ' photo' : '') + (isCv(x) ? ' cv' : '') + '">' + (x.art ? '<div class="exframes"><img src="' + artSrc(x, 'a') + '" alt="' + esc(x.name) + (isCv(x) ? '' : ', start') + '">' + (isCv(x) ? '' : '<img class="b" src="' + artSrc(x, 'b') + '" alt="' + esc(x.name) + ', slutt">') + '</div>' : '') +
       '<div class="exmapbox' + (x.art ? '' : ' solo') + '">' + bodySvg(x) + '</div></div>' + musclesTxt(x);
   }
   var libByKey = null, libCache = {};

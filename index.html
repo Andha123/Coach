@@ -2186,7 +2186,7 @@ html[data-light] .exthumb.photo img, html[data-light] .exart.photo .exframes img
 <body>
 <div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797409165371';</script>
+<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797409979222';</script>
 <script>
 /* Coach-logoen: to aktivitetsringer som danner en «C», med en gnist der ringen slutter. Delt av app og innlogging. */
 window.COACH_LOGO_SVG = '<svg class="coachlogo" viewBox="0 0 64 64"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd8b0"/><stop offset=".55" stop-color="#f4a261"/><stop offset="1" stop-color="#e0782f"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#5fb2f5"/></linearGradient></defs>' +
@@ -2446,6 +2446,12 @@ window.COACH_EX_ALIAS = {"Crunch":["Crunch"],"Push-up":["Push-up"],"Pull-up":["P
 
 </script>
 <script>
+/* Nye øvelsestegninger laget i Canva, én felles stil. Navn i øvelsesbanken → bildemappe (ex/cv/<slug>a.webp og t.webp).
+ * Fylles av vedlikeholdsjobben når tegningene er sjekket og godkjent. Tom til alt er klart. */
+window.COACH_EX_CANVA = {};
+
+</script>
+<script>
 /* Øvelsesbank: vanlige styrkeøvelser med navnet de fleste bruker på treningssenteret (engelsk), norske navn og
  * andre skrivemåter som søkeord, og muskelgruppe. «*» = vanlig grunnøvelse som foreslås når du velger økt. */
 (function (root) {
@@ -2640,7 +2646,7 @@ window.COACH_EX_ALIAS = {"Crunch":["Crunch"],"Push-up":["Push-up"],"Pull-up":["P
     'Hanging leg raise': 0, 'Captain\'s chair leg raise': 0, 'Plank': 0, 'Side plank': 0, 'Crunch': 0, 'Decline sit-up': 0, 'Dead bug': 0, 'Ab wheel rollout': 0, 'Russian twist': 0, 'Burpee': 0 };
   var TIMED = { 'Plank': 1, 'Side plank': 1 };
   /* Rettede bilder og ekstra søkeord for de håndplukkede øvelsene, og den store utvidede banken (exercises-db.js). */
-  var FIX = root.COACH_EX_ARTFIX || {}, XAL = root.COACH_EX_ALIAS || {}, XTRA = root.COACH_EX_EXTRA || [];
+  var FIX = root.COACH_EX_ARTFIX || {}, CV = root.COACH_EX_CANVA || {}, XAL = root.COACH_EX_ALIAS || {}, XTRA = root.COACH_EX_EXTRA || [];
   var list = L.map(function (x) {
     var core = x[0].charAt(0) === '*', name = core ? x[0].slice(1) : x[0];
     var al = x[1].split(',').map(function (a) { return a.trim(); }).filter(Boolean).concat((XAL[name] || []).filter(function (a) { return a.toLowerCase() !== name.toLowerCase(); }));
@@ -2653,6 +2659,8 @@ window.COACH_EX_ALIAS = {"Crunch":["Crunch"],"Push-up":["Push-up"],"Pull-up":["P
     var bw = BW_RE.test(x[0]) && !/weighted|band|cable|machine|dumbbell|barbell|kettlebell|smith|press sit-up/i.test(x[0]) ? (/push-up/i.test(x[0]) ? .64 : /dip/i.test(x[0]) ? .95 : /pull-up|chin|muscle up/i.test(x[0]) ? 1 : 0) : null;
     list.push({ name: x[0], aliases: (x[1] || '').split(',').map(function (a) { return a.trim(); }).filter(Boolean), group: x[2], core: false, cur: false, art: x[3] || null, muscles: ms, bw: bw, timed: /plank|side bridge|wall sit|hold\b/i.test(x[0]) });
   });
+  /* Canva-tegninger erstatter alle andre bilder når de finnes (én felles stil). */
+  list.forEach(function (x) { if (CV[x.name]) x.art = CV[x.name]; });
   var SPLIT_GROUPS = {
     Push: ['bryst', 'skuldre', 'triceps'],
     'Push + Pull': ['bryst', 'rygg', 'skuldre', 'triceps', 'biceps'],
@@ -8643,10 +8651,12 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   }
   /* Bilder: strektegninger fra Everkinetic (ek####) eller foto fra free-exercise-db (fd/…). */
   function isPhoto(x) { return !!(x && x.art && String(x.art).indexOf('fd/') === 0); }
-  function artSrc(x, f) { return IMG_BASE + (isPhoto(x) ? x.art : 'ek' + x.art) + f + '.webp'; }
+  /* Nye tegninger fra Canva ligger som cv/<navn>{a,t}.webp: ett bilde per øvelse, samme stil for alle. */
+  function isCv(x) { return !!(x && x.art && String(x.art).indexOf('cv/') === 0); }
+  function artSrc(x, f) { if (isCv(x) && f === 'b') f = 'a'; return IMG_BASE + (isPhoto(x) || isCv(x) ? x.art : 'ek' + x.art) + f + '.webp'; }
   function exArtCard(x) {
     if (!x) return '';
-    return '<div class="exart' + (isPhoto(x) ? ' photo' : '') + '">' + (x.art ? '<div class="exframes"><img src="' + artSrc(x, 'a') + '" alt="' + esc(x.name) + ', start"><img class="b" src="' + artSrc(x, 'b') + '" alt="' + esc(x.name) + ', slutt"></div>' : '') +
+    return '<div class="exart' + (isPhoto(x) ? ' photo' : '') + (isCv(x) ? ' cv' : '') + '">' + (x.art ? '<div class="exframes"><img src="' + artSrc(x, 'a') + '" alt="' + esc(x.name) + (isCv(x) ? '' : ', start') + '">' + (isCv(x) ? '' : '<img class="b" src="' + artSrc(x, 'b') + '" alt="' + esc(x.name) + ', slutt">') + '</div>' : '') +
       '<div class="exmapbox' + (x.art ? '' : ' solo') + '">' + bodySvg(x) + '</div></div>' + musclesTxt(x);
   }
   var libByKey = null, libCache = {};

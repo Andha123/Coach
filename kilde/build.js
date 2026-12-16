@@ -23,6 +23,9 @@ ${src('policy.js')}
 ${src('exercises-db.js')}
 </script>
 <script>
+${src('exercises-art.js')}
+</script>
+<script>
 ${src('exercises.js')}
 </script>
 <script>
@@ -97,6 +100,9 @@ ${src('policy.js')}
 </script>
 <script>
 ${src('exercises-db.js')}
+</script>
+<script>
+${src('exercises-art.js')}
 </script>
 <script>
 ${src('exercises.js')}

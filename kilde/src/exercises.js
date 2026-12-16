@@ -192,7 +192,7 @@
     'Hanging leg raise': 0, 'Captain\'s chair leg raise': 0, 'Plank': 0, 'Side plank': 0, 'Crunch': 0, 'Decline sit-up': 0, 'Dead bug': 0, 'Ab wheel rollout': 0, 'Russian twist': 0, 'Burpee': 0 };
   var TIMED = { 'Plank': 1, 'Side plank': 1 };
   /* Rettede bilder og ekstra søkeord for de håndplukkede øvelsene, og den store utvidede banken (exercises-db.js). */
-  var FIX = root.COACH_EX_ARTFIX || {}, XAL = root.COACH_EX_ALIAS || {}, XTRA = root.COACH_EX_EXTRA || [];
+  var FIX = root.COACH_EX_ARTFIX || {}, CV = root.COACH_EX_CANVA || {}, XAL = root.COACH_EX_ALIAS || {}, XTRA = root.COACH_EX_EXTRA || [];
   var list = L.map(function (x) {
     var core = x[0].charAt(0) === '*', name = core ? x[0].slice(1) : x[0];
     var al = x[1].split(',').map(function (a) { return a.trim(); }).filter(Boolean).concat((XAL[name] || []).filter(function (a) { return a.toLowerCase() !== name.toLowerCase(); }));
@@ -205,6 +205,8 @@
     var bw = BW_RE.test(x[0]) && !/weighted|band|cable|machine|dumbbell|barbell|kettlebell|smith|press sit-up/i.test(x[0]) ? (/push-up/i.test(x[0]) ? .64 : /dip/i.test(x[0]) ? .95 : /pull-up|chin|muscle up/i.test(x[0]) ? 1 : 0) : null;
     list.push({ name: x[0], aliases: (x[1] || '').split(',').map(function (a) { return a.trim(); }).filter(Boolean), group: x[2], core: false, cur: false, art: x[3] || null, muscles: ms, bw: bw, timed: /plank|side bridge|wall sit|hold\b/i.test(x[0]) });
   });
+  /* Canva-tegninger erstatter alle andre bilder når de finnes (én felles stil). */
+  list.forEach(function (x) { if (CV[x.name]) x.art = CV[x.name]; });
   var SPLIT_GROUPS = {
     Push: ['bryst', 'skuldre', 'triceps'],
     'Push + Pull': ['bryst', 'rygg', 'skuldre', 'triceps', 'biceps'],
