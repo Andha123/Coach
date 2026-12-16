@@ -5588,7 +5588,7 @@
     var depth = host.children.length;
     var pg = document.createElement('section');
     pg.className = 'page'; pg.setAttribute('role', 'dialog'); pg.setAttribute('aria-label', title);
-    pg.innerHTML = '<div class="pghd"><button type="button" class="pgback" aria-label="' + (depth ? 'Tilbake' : 'Lukk') + '">' + PI.back + '<span>' + esc(depth ? o.backLabel || 'Innstillinger' : 'Tilbake') + '</span></button><h2>' + esc(title) + '</h2><span></span></div><div class="pgbody"></div>';
+    pg.innerHTML = '<div class="pghd"><button type="button" class="pgback" aria-label="' + (depth ? 'Tilbake' : 'Lukk') + '">' + PI.back + '<span>' + esc(depth ? o.backLabel || 'Innstillinger' : 'Tilbake') + '</span></button><h2 class="vh">' + esc(title) + '</h2></div><div class="pgbody"></div>';
     host.appendChild(pg);
     var body = pg.querySelector('.pgbody');
     function draw() { bodyFn(body, draw); }
@@ -5614,7 +5614,7 @@
     return '<button type="button" class="pgrow' + (o.danger ? ' danger' : '') + '" id="' + id + '"><span class="pgic" style="background:' + color + '">' + icon + '</span><span class="pgl">' + esc(label) + '</span>' +
       (value ? '<span class="pgv">' + esc(value) + '</span>' : '') + (o.noChevron ? '' : '<span class="pgch">' + PI.chevron + '</span>') + '</button>';
   }
-  function pgGroup(title, rows, foot) { return (title ? '<div class="pggt">' + esc(title) + '</div>' : '<div class="pggap"></div>') + '<div class="pggroup">' + rows.join('') + '</div>' + (foot ? '<p class="pgfoot">' + foot + '</p>' : ''); }
+  function pgGroup(title, rows, foot) { return (title ? '<div class="pggt">' + esc(title) + '</div>' : '<div class="pggap"></div>') + '<div class="list pggroup">' + rows.join('') + '</div>' + (foot ? '<p class="pgfoot">' + foot + '</p>' : ''); }
 
   /* ---------- Design ----------
    * Velges under Innstillinger → Design. Lagres på telefonen (gjelder med en gang neste gang appen åpnes) og i profilen. */
@@ -5690,7 +5690,7 @@
       var facts = [p.age ? fmt(p.age) + ' år' : '', p.heightCm ? fmt(p.heightCm) + ' cm' : '', p.weightKg ? fmt(p.weightKg, 1) + ' kg' : ''].filter(Boolean);
       var goalTxt = { fettreduksjon: 'Gå ned i fett', vedlikehold: 'Holde vekten', muskelvekst: 'Bygge muskler' }[p.goalType] || '';
       body.innerHTML =
-        '<button type="button" class="pfcard" id="pg_prof"><span class="pfbig">' + (i ? esc(i) : PI.person) + '</span><span class="pfinfo"><b>' + esc(p.name || 'Din profil') + '</b>' +
+        '<button type="button" class="gcard pfcard" id="pg_prof"><span class="pfbig">' + (i ? esc(i) : PI.person) + '</span><span class="pfinfo"><b>' + esc(p.name || 'Din profil') + '</b>' +
           (window.coachEmail ? '<span>' + esc(window.coachEmail) + '</span>' : '') + '<em>' + esc(facts.length ? facts.join(' · ') : 'Legg inn alder, høyde og vekt') + '</em></span><span class="pgch">' + PI.chevron + '</span></button>' +
         pgGroup('Mål', [
           pgRow('pg_goals', PI.target, 'linear-gradient(150deg,#f7b77e,#e0823d)', 'Daglige mål', p.kcalTarget ? fmt(p.kcalTarget) + ' kcal' + (p.proteinTarget ? ' · ' + fmt(p.proteinTarget) + ' g P' : '') : 'Ikke satt'),
@@ -5724,7 +5724,7 @@
       on('pg_goals', openProfilePage);
       on('pg_calc', openCalculator);
       on('pg_act', openActivityPage);
-      on('pg_garmin', function () { openPage('Garmin', function (b) { b.innerHTML = '<div class="pgcard">' + garminCard() + '</div>'; bindGarminCard(b); }); });
+      on('pg_garmin', function () { openPage('Garmin', function (b) { b.innerHTML = '<div class="gcard pgcard">' + garminCard() + '</div>'; bindGarminCard(b); }); });
       on('pg_scan', openScanPage);
       on('pg_push', openPushPage);
       on('pg_policy', openPolicyPage);
@@ -5749,15 +5749,15 @@
     openPage('Profil og mål', function (body) {
       var p = S.profile || {};
       body.innerHTML = '<form id="pf_form" class="stack pgform" novalidate>' +
-        '<div class="pgcard stack">' + profField('s_name', 'Navn', p.name, false, 'Fornavn') +
+        '<div class="gcard pgcard stack">' + profField('s_name', 'Navn', p.name, false, 'Fornavn') +
         '<div class="grid2">' + profField('s_age', 'Alder', p.age, 1) + profSel('s_sex', 'Kjønn', p.sex || 'mann', ['mann', 'kvinne']) + profField('s_h', 'Høyde (cm)', p.heightCm, 1) + profField('s_w', 'Vekt (kg)', p.weightKg, 1) + '</div></div>' +
-        '<div class="pggt">Daglige mål</div><div class="pgcard stack"><div class="grid2">' + profField('s_kcal', 'Kalorier (kcal)', p.kcalTarget, 1) + profField('s_prot', 'Protein (g)', p.proteinTarget, 1) + '</div>' +
+        '<div class="pggt">Daglige mål</div><div class="gcard pgcard stack"><div class="grid2">' + profField('s_kcal', 'Kalorier (kcal)', p.kcalTarget, 1) + profField('s_prot', 'Protein (g)', p.proteinTarget, 1) + '</div>' +
         '<div id="s_sugg"></div>' +
         (p.weightKg ? '<p class="small muted" style="margin:0">Anbefalt protein ved ' + fmt(p.weightKg, 1) + ' kg: ' + fmt(p.weightKg * 1.6) + '–' + fmt(p.weightKg * 2.2) + ' g per dag (1,6–2,2 g/kg).</p>' : '') +
         '<button type="button" class="btn" id="s_calc2">Åpne kalkulatoren</button></div>' +
-        '<div class="pggt">Målet ditt</div><div class="pgcard stack"><div class="grid2">' + profSel('s_gtype', 'Måltype', p.goalType || 'fettreduksjon', [['fettreduksjon', 'Gå ned i fett'], ['vedlikehold', 'Holde vekten'], ['muskelvekst', 'Bygge muskler']]) + profSel('s_pace', 'Tempo', p.pace || 'moderat', ['rolig', 'moderat', 'raskere']) + '</div>' +
+        '<div class="pggt">Målet ditt</div><div class="gcard pgcard stack"><div class="grid2">' + profSel('s_gtype', 'Måltype', p.goalType || 'fettreduksjon', [['fettreduksjon', 'Gå ned i fett'], ['vedlikehold', 'Holde vekten'], ['muskelvekst', 'Bygge muskler']]) + profSel('s_pace', 'Tempo', p.pace || 'moderat', ['rolig', 'moderat', 'raskere']) + '</div>' +
         profField('s_goal', 'Med egne ord', p.goal, false, 'F.eks. ned 4 kg til sommeren') + '</div>' +
-        ((p.notes || []).length ? '<div class="pggt">Notater</div><div class="pgcard"><ul class="small" style="margin:0;padding-left:18px">' + p.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>' : '') +
+        ((p.notes || []).length ? '<div class="pggt">Notater</div><div class="gcard pgcard"><ul class="small" style="margin:0;padding-left:18px">' + p.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>' : '') +
         '<div id="sf_msg"></div><button class="btn primary pgsave" type="submit">Lagre</button></form>';
       fillSuggestion();
       $('#s_calc2').onclick = openCalculator;
@@ -5771,8 +5771,8 @@
     openPage('Aktivitet og trening', function (body) {
       var p = S.profile || {};
       body.innerHTML = '<form id="act_form" class="stack pgform" novalidate><p class="pgfoot" style="margin-top:0">Brukes til å beregne energibehovet. Skritt og økter hentes fra Garmin og treningsloggen når det finnes nok data.</p>' +
-        '<div class="pgcard stack"><div class="grid2">' + profSel('s_job', 'Jobb/skole', p.jobActivity || '', [['', 'velg'], 'sittende', 'stående', 'fysisk']) + profField('s_steps', 'Skritt per dag', p.avgSteps, 1) + '</div></div>' +
-        '<div class="pggt">Trening</div><div class="pgcard stack"><div class="grid2">' + profField('s_ss', 'Styrkeøkter per uke', p.strengthSessions, 1) + profField('s_sm', 'Minutter per styrkeøkt', p.strengthMinutes, 1) +
+        '<div class="gcard pgcard stack"><div class="grid2">' + profSel('s_job', 'Jobb/skole', p.jobActivity || '', [['', 'velg'], 'sittende', 'stående', 'fysisk']) + profField('s_steps', 'Skritt per dag', p.avgSteps, 1) + '</div></div>' +
+        '<div class="pggt">Trening</div><div class="gcard pgcard stack"><div class="grid2">' + profField('s_ss', 'Styrkeøkter per uke', p.strengthSessions, 1) + profField('s_sm', 'Minutter per styrkeøkt', p.strengthMinutes, 1) +
         profField('s_cm', 'Kondisjon, min per uke', p.cardioMinutes, 1) + profSel('s_ci', 'Intensitet kondisjon', p.cardioIntensity || 'moderat', ['lett', 'moderat', 'hard']) + '</div></div>' +
         '<div id="act_msg"></div><button class="btn primary pgsave" type="submit">Lagre</button></form>';
       $('#act_form').onsubmit = function (e) {
@@ -5795,8 +5795,8 @@
   }
   function openPrivacyPage() {
     openPage('Personvern og status', function (body) {
-      body.innerHTML = '<div class="pgcard"><p class="small" style="margin:0">' + (window.COACH_STANDALONE ? 'Alt lagres i appens egen database, knyttet til kontoen din. Bare du kan lese og skrive dataene dine.' : 'Alt lagres i denne appens egen database, knyttet til Claude-kontoen din. Bare du (eieren) kan lese og skrive. Når du chatter, sendes profil, matdatabase, oppskrifter, dagens logg og de siste meldingene til Claude for å svare. Bilder du legger ved, sendes til Claude og lagres i appen.') + '</p></div>' +
-        '<div class="pggt">Status</div><div class="pgcard"><dl class="kv small" style="margin:0"><dt>Database</dt><dd>' + (S.db ? 'tilkoblet' : 'ikke tilgjengelig') + '</dd>' +
+      body.innerHTML = '<div class="gcard pgcard"><p class="small" style="margin:0">' + (window.COACH_STANDALONE ? 'Alt lagres i appens egen database, knyttet til kontoen din. Bare du kan lese og skrive dataene dine.' : 'Alt lagres i denne appens egen database, knyttet til Claude-kontoen din. Bare du (eieren) kan lese og skrive. Når du chatter, sendes profil, matdatabase, oppskrifter, dagens logg og de siste meldingene til Claude for å svare. Bilder du legger ved, sendes til Claude og lagres i appen.') + '</p></div>' +
+        '<div class="pggt">Status</div><div class="gcard pgcard"><dl class="kv small" style="margin:0"><dt>Database</dt><dd>' + (S.db ? 'tilkoblet' : 'ikke tilgjengelig') + '</dd>' +
         (window.COACH_STANDALONE ? '' : '<dt>Claude</dt><dd>' + (S.sample ? 'tilgjengelig' : 'ikke tilgjengelig') + '</dd><dt>Bilder</dt><dd>' + (S.imagesOk ? 'kan sendes' : 'ikke tilgjengelig') + '</dd>') +
         '<dt>Garmin</dt><dd>' + (S.garminAvail ? 'tilkoblet' : 'ikke tilkoblet her') + '</dd>' +
         (window.coachViewport ? (function () { var q = window.coachViewport(); return '<dt>Skjerm</dt><dd>' + q.screen + ' / app ' + q.root + ' / vindu ' + q.inner + '</dd>'; })() : '') + '</dl></div>';
@@ -5934,9 +5934,9 @@
       function draw() {
         var p = xmasPrefs();
         function sw(id, label, sub, val, dis) { return '<label class="pusw' + (dis ? ' dis' : '') + '"><span><b>' + label + '</b><em>' + sub + '</em></span><input type="checkbox" switch id="' + id + '"' + (val ? ' checked' : '') + (dis ? ' disabled' : '') + '></label>'; }
-        if (!xmasSeason()) { body.innerHTML = '<div class="pgcard"><p class="small" style="margin:0">Juledekoren er tatt ned for i år. Den kommer tilbake 1. desember.</p></div>'; return; }
-        body.innerHTML = '<div class="pgcard stack pulist">' + sw('xm_on', 'Juledekor', 'Gjelder alle design, hele desember. Tas ned av seg selv 1. januar.', p.on) + '</div>' +
-          '<div class="pggt">Hva som vises</div><div class="pgcard stack pulist">' +
+        if (!xmasSeason()) { body.innerHTML = '<div class="gcard pgcard"><p class="small" style="margin:0">Juledekoren er tatt ned for i år. Den kommer tilbake 1. desember.</p></div>'; return; }
+        body.innerHTML = '<div class="gcard pgcard stack pulist">' + sw('xm_on', 'Juledekor', 'Gjelder alle design, hele desember. Tas ned av seg selv 1. januar.', p.on) + '</div>' +
+          '<div class="pggt">Hva som vises</div><div class="gcard pgcard stack pulist">' +
           sw('xm_hat', 'Nisselue på logoen', 'Luen sitter på C-en øverst.', p.hat, !p.on) +
           sw('xm_lights', 'Julelys', 'En lysslynge langs toppen som blinker rolig.', p.lights, !p.on) +
           sw('xm_snow', 'Snø', 'Snøfnugg som daler over skjermen, og snø på fanelinjen.', p.snow, !p.on) +
@@ -5969,7 +5969,7 @@
     openPage('Varsler', function (body) {
       async function draw() {
         if (!pushSupported()) {
-          body.innerHTML = '<div class="pgcard stack"><p class="small" style="margin:0">' + (isIOS() && !isStandalone()
+          body.innerHTML = '<div class="gcard pgcard stack"><p class="small" style="margin:0">' + (isIOS() && !isStandalone()
             ? 'På iPhone kan Coach sende varsler når appen ligger på Hjem-skjermen. Åpne Coach i Safari, trykk <b>Del</b> og <b>Legg til på Hjem-skjerm</b>, og åpne Coach derfra. Da kan du slå på varsler her.'
             : 'Denne nettleseren støtter ikke varsler. På iPhone trenger du iOS 16.4 eller nyere, og Coach må ligge på Hjem-skjermen.') + '</p></div>';
           return;
@@ -5977,7 +5977,7 @@
         var cur = null; try { cur = (await pushSub()).sub; } catch (e) {}
         var on = !!cur && Notification.permission === 'granted';
         if (!on) {
-          body.innerHTML = '<div class="pgcard stack"><p class="small" style="margin:0">Få beskjed når en økt ikke er lagret, når du ikke har logget mat på kvelden, og en kort oppsummering av uka på søndager. Du velger selv hva du vil ha.</p>' +
+          body.innerHTML = '<div class="gcard pgcard stack"><p class="small" style="margin:0">Få beskjed når en økt ikke er lagret, når du ikke har logget mat på kvelden, og en kort oppsummering av uka på søndager. Du velger selv hva du vil ha.</p>' +
             (Notification.permission === 'denied' ? '<div class="notice bad">Varsler er blokkert for Coach. Slå dem på i Innstillinger på iPhonen: Varslinger → Coach.</div>' : '<button class="btn primary" id="pu_on">Slå på varsler</button>') + '<div id="pu_msg" class="small"></div></div>';
           var b = $('#pu_on'); if (b) b.onclick = async function () {
             b.disabled = true; $('#pu_msg').textContent = 'Slår på …';
@@ -5996,12 +5996,12 @@
         }
         var pr = await pushPrefs(cur.endpoint).catch(function () { return { draft: true, food: '20:00', weekly: true }; });
         function sw(id, label, sub, val) { return '<label class="pusw"><span><b>' + label + '</b><em>' + sub + '</em></span><input type="checkbox" switch id="' + id + '"' + (val ? ' checked' : '') + '></label>'; }
-        body.innerHTML = '<div class="pggt">Påminnelser</div><div class="pgcard stack pulist">' +
+        body.innerHTML = '<div class="pggt">Påminnelser</div><div class="gcard pgcard stack pulist">' +
           sw('pu_draft', 'Ulagret økt', 'Når du har logget sett, men ikke lagret økta etter 35 minutter', pr.draft !== false) +
           sw('pu_food', 'Mat ikke logget', 'Hvis ingenting er logget i løpet av dagen', !!pr.food) +
           '<div class="field" id="pu_tbox"' + (pr.food ? '' : ' hidden') + '><label for="pu_time">Klokkeslett</label><input class="input" type="time" id="pu_time" value="' + esc(pr.food || '20:00') + '"></div>' +
           sw('pu_week', 'Ukesoppsummering', 'Søndag kveld: økter og dager med logget mat', pr.weekly !== false) + '</div>' +
-          '<div class="pgcard stack"><button class="btn" id="pu_test">Send et testvarsel</button><button class="btn ghost danger" id="pu_off">Slå av varsler på denne telefonen</button><div id="pu_msg" class="small"></div></div>';
+          '<div class="gcard pgcard stack"><button class="btn" id="pu_test">Send et testvarsel</button><button class="btn ghost danger" id="pu_off">Slå av varsler på denne telefonen</button><div id="pu_msg" class="small"></div></div>';
         async function save() {
           var np = { draft: $('#pu_draft').checked, food: $('#pu_food').checked ? ($('#pu_time').value || '20:00') : null, weekly: $('#pu_week').checked };
           $('#pu_tbox').hidden = !np.food;
@@ -6032,13 +6032,13 @@
 
   function openPolicyPage() {
     openPage('Personvernerklæring', function (body) {
-      body.innerHTML = '<div class="pgcard policy">' + (window.COACH_POLICY || '') + '</div>';
+      body.innerHTML = '<div class="gcard pgcard policy">' + (window.COACH_POLICY || '') + '</div>';
     });
   }
 
   function openWipePage() {
     openPage('Slett data', function (body) {
-      body.innerHTML = '<div class="pgcard stack"><p class="small" style="margin:0">Velg hva som skal slettes. Dette kan ikke angres. Skriv SLETT for å bekrefte.</p>' +
+      body.innerHTML = '<div class="gcard pgcard stack"><p class="small" style="margin:0">Velg hva som skal slettes. Dette kan ikke angres. Skriv SLETT for å bekrefte.</p>' +
         profSel('s_wscope', 'Hva', 'logs', [['logs', 'Matlogg, vekt, trening og chat'], ['all', 'Alt, inkludert matvarer og oppskrifter']].concat(window.COACH_STANDALONE ? [['account', 'Hele kontoen min (alt slettes, og du logges ut)']] : [])) +
         profField('s_wtext', 'Bekreft', '', false, 'SLETT') + '<button class="btn danger" id="s_wgo">Slett</button><div id="s_wres" class="small"></div></div>';
       $('#s_wgo').onclick = async function () {
