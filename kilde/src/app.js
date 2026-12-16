@@ -580,6 +580,7 @@
   function render() {
     applyMode();
     if (!render._xm) { render._xm = 1; applyXmas(); setTimeout(xmasHello, 2500); }
+    applySnowPile();
     refreshProfileBtn();
     if (S.status === 'nodb') {
       $('#messages').innerHTML = '<div class="empty"><h3>Lagring er ikke tilgjengelig her</h3><p class="small">Åpne Coach i Claude (innlogget) for å bruke matloggen og coachen. Dataene dine lagres i appens egen database knyttet til kontoen din.</p></div>';
@@ -4255,6 +4256,7 @@
       var vol = setsVolume([].concat.apply([], exercises.map(function (e) { return e.sets.map(function (x) { return { weightKg: x.weight_kg, reps: x.reps }; }); })));
       /* Lagret for tidlig? «Fortsett» legger økta tilbake i loggen akkurat slik den var, og neste lagring oppdaterer den samme økta. */
       function resume() { keep.editId = w.id; keep.resume = true; keep.date = w.date || keep.date; S.draft = keep; saveDraft(true); S.trType = 'styrke'; renderTraining(); var lg = $('.logger .addexbtn'); if (lg) scrollInView(lg); }
+      try { if (!d.editId && document.getElementById('xpile')) meltSnowPile(); } catch (eM) {}
       var rr = null; try { if (!d.editId || d.resume) rr = rateWorkout(w); } catch (er2) { diag('vurdering-feil', er2 && (er2.stack || er2.message)); }
       if (!rr) toast((d.editId ? 'Økten er oppdatert' : w.merged ? 'Lagret sammen med Garmin-økten' : 'Økt lagret') + (vol ? ' · ' + kgTxt(vol) + ' løftet' : '') + (prs.length ? ' · Ny rekord: ' + prs.slice(0, 2).join(', ') : ''), w && w.id ? 'Fortsett' : null, resume);
       renderTraining();
@@ -5826,9 +5828,9 @@
   function xmasPrefs() {
     var p = null; try { p = JSON.parse(localStorage.getItem('coach.xmas') || 'null'); } catch (e) {}
     p = p || {};
-    return { on: xmasSeason() && p.on !== false, hat: p.hat !== false, lights: p.lights !== false, snow: p.snow !== false, deco: p.deco !== false };
+    return { on: xmasSeason() && p.on !== false, hat: p.hat !== false, lights: p.lights !== false, snow: p.snow !== false, deco: p.deco !== false, pile: p.pile !== false };
   }
-  function saveXmas(p) { try { localStorage.setItem('coach.xmas', JSON.stringify(p)); } catch (e) {} applyXmas(); }
+  function saveXmas(p) { try { localStorage.setItem('coach.xmas', JSON.stringify(p)); } catch (e) {} applyXmas(); applySnowPile(true); }
   var XMAS_HAT = '<svg class="xhat" viewBox="0 0 64 60" aria-hidden="true"><defs><linearGradient id="xhR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a4e"/><stop offset=".55" stop-color="#d6262a"/><stop offset="1" stop-color="#9c1418"/></linearGradient><radialGradient id="xhW" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f3f3ef"/><stop offset="1" stop-color="#d9dcdf"/></radialGradient></defs><path class="xhat-body" fill="url(#xhR)" d="M9 41 C10 27 18 13 32 9 C43 6 53 10 57 19 C60 26 58 33 54 37 C53 31 50 27 46 27 C40 28 37 33 37 41 Z"/><path d="M17 30 C21 20 28 14 37 12" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.2" stroke-linecap="round"/><path class="xhat-fur" fill="url(#xhW)" d="M5 40 C7 36 11 37 13 37 C15 34 19 35 21 36 C23 33 28 34 30 36 C33 33 37 35 39 37 C42 35 46 37 46 41 C48 44 46 49 42 49 C40 52 35 51 33 50 C30 53 25 52 23 50 C20 53 15 52 13 50 C9 52 5 50 5 47 C2 45 3 41 5 40 Z"/><circle class="xhat-fur" fill="url(#xhW)" cx="54" cy="40" r="6.5"/></svg>';
   var XMAS_SNOWMAN = '<svg class="xdeco xsnowman" viewBox="0 0 44 56" aria-hidden="true"><ellipse cx="22" cy="54" rx="16" ry="2.5" class="xsh"/>' +
     '<circle cx="22" cy="40" r="13.5" class="xsw"/><circle cx="22" cy="20" r="9.5" class="xsw"/>' +
@@ -5891,6 +5893,42 @@
       $('#xh_off').onclick = function () { var q = xmasPrefs(); q.on = false; saveXmas(q); closeSheet(); toast('Juledekoren er slått av. Du kan slå den på igjen under Utseende → Juledekor.'); };
     });
   }
+  /* ---------- Snøfonna: jo lenger siden forrige økt, jo mer snø hoper seg opp i appen. En økt får den til å smelte. ----------
+   * Bare i desember med juledekor og «Snøfonn» på. I «bare mat» teller dager siden du sist logget mat. */
+  function idleDays() {
+    var last = null;
+    if (appMode() === 'mat') { S.days.forEach(function (d, date) { if ((d.meals || []).some(function (m) { return (m.items || []).length; }) && (!last || date > last)) last = date; }); }
+    else { var ws = strengthSessions(null); last = ws.length ? ws[0].date : null; }
+    if (!last) return 0;
+    return Math.max(0, Math.round((Date.parse(today() + 'T12:00:00') - Date.parse(last + 'T12:00:00')) / 864e5));
+  }
+  function pileLevel() { var p = xmasPrefs(); if (!p.on || !p.pile || S.status !== 'ready') return 0; var d = idleDays(); return Math.max(0, Math.min(1, (d - 1) / 9)); }
+  var XPILE_SVG = '<svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L0 26 C30 10 55 14 80 22 C110 31 130 8 165 12 C195 15 210 30 240 26 C270 22 290 6 325 10 C352 13 372 24 400 18 L400 60 Z"/></svg>';
+  function applySnowPile(force) {
+    var L = pileLevel(), root = document.documentElement, el = document.getElementById('xpile');
+    if (!force && el && +el.dataset.l === Math.round(L * 100)) return;
+    if (L <= 0) { if (el) el.remove(); root.removeAttribute('data-xpile'); return; }
+    if (!el) {
+      var app = document.querySelector('.app'); if (!app) return;
+      app.insertAdjacentHTML('beforeend', '<div id="xpile" aria-hidden="true"><div class="xpdrift">' + XPILE_SVG + '<div class="xpbody"></div></div><div class="xpfrost"></div><div class="xpsign"></div></div>');
+      el = document.getElementById('xpile');
+    }
+    el.dataset.l = Math.round(L * 100);
+    root.setAttribute('data-xpile', '');
+    root.style.setProperty('--xpile', L.toFixed(3));
+    var d = idleDays();
+    el.querySelector('.xpsign').textContent = d >= 3 ? (appMode() === 'mat' ? d + ' dager uten matlogg' : d + ' dager siden forrige økt') : '';
+    if (L >= 0.2) {
+      var key = 'coach.xpileMsg.' + today();
+      try { if (!localStorage.getItem(key)) { localStorage.setItem(key, '1'); setTimeout(function () { toast(appMode() === 'mat' ? 'Det har snødd i ' + d + ' dager. Logg et måltid, så smelter snøen.' : 'Det har snødd i ' + d + ' dager siden forrige økt. Ta en økt, så smelter snøen.'); }, 3500); } } catch (e) {}
+    }
+  }
+  function meltSnowPile() {
+    var el = document.getElementById('xpile'); if (!el) return;
+    el.classList.add('melt');
+    setTimeout(function () { el.remove(); document.documentElement.removeAttribute('data-xpile'); applySnowPile(true); }, 2600);
+    setTimeout(function () { toast('Snøen smelter. Godt jobba!'); }, 900);
+  }
   function openXmasPage() {
     openPage('Juledekor', function (body) {
       function draw() {
@@ -5902,9 +5940,10 @@
           sw('xm_hat', 'Nisselue på logoen', 'Luen sitter på C-en øverst.', p.hat, !p.on) +
           sw('xm_lights', 'Julelys', 'En lysslynge langs toppen som blinker rolig.', p.lights, !p.on) +
           sw('xm_snow', 'Snø', 'Snøfnugg som daler over skjermen, og snø på fanelinjen.', p.snow, !p.on) +
-          sw('xm_deco', 'Snømann og juletre', 'Står på fanelinjen nederst.', p.deco, !p.on) + '</div>';
+          sw('xm_deco', 'Snømann og juletre', 'Står på fanelinjen nederst.', p.deco, !p.on) +
+          sw('xm_pile', 'Snøfonn', 'Jo lenger siden forrige økt, jo mer snø hoper seg opp. En økt smelter den.', p.pile, !p.on) + '</div>';
         body.querySelectorAll('input').forEach(function (inp) { inp.onchange = function () {
-          var q = xmasPrefs(); q.on = $('#xm_on').checked; q.hat = $('#xm_hat').checked; q.lights = $('#xm_lights').checked; q.snow = $('#xm_snow').checked; q.deco = $('#xm_deco').checked;
+          var q = xmasPrefs(); q.on = $('#xm_on').checked; q.hat = $('#xm_hat').checked; q.lights = $('#xm_lights').checked; q.snow = $('#xm_snow').checked; q.deco = $('#xm_deco').checked; q.pile = $('#xm_pile').checked;
           saveXmas(q); haptic(); draw(); var r = document.querySelector('#pg_xmas .pgv'); if (r) r.textContent = q.on ? 'På' : 'Av';
         }; });
       }
