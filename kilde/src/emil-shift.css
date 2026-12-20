@@ -1,0 +1,18 @@
+/* ---------- Layout shift (fix-layout-shift) ----------
+ * Lastetilstander har samme størrelse som innholdet de erstatter, så ingenting hopper når dataene kommer. */
+
+/* Matvarer: skjelettrader er ekte .li.prow-rader med samme høyde; bare tekstene er byttet med rolige streker */
+.prow.skel { pointer-events: none; }
+.prow.skel .t1 i, .prow.skel .t2 i, .prow.skel .pkc b i { display: inline-block; vertical-align: middle; height: .7em; border-radius: 6px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.prow.skel .t1 i { width: 52%; }
+.prow.skel .t2 i { width: 30%; height: .6em; }
+.prow.skel .pkc b i { width: 2.2ch; }
+.prow.skel .pkc small { color: transparent; }
+
+/* Fremgang: plassen muskeldelen hadde sist holdes av mens øktene hentes */
+.pgtop.pgload { display: flex; flex-direction: column; }
+.pgtop.pgload .pgskel { flex: 1; min-height: 200px; margin-top: 12px; border-radius: var(--r-card, 22px); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+
+/* Lagre økt: feilmeldingen ligger under knappen og skyver den ikke ned under fingeren */
+#lg_msg:not(:empty) { margin-top: 10px; }
+#lg_msg .notice { margin: 0; }

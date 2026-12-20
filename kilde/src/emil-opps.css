@@ -1,0 +1,18 @@
+/* Bevegelse der den hjelper (find-animation-opportunities + choreograph):
+ * 1) Lister som endres glir på plass (FLIP i setHTML, 240 ms ease-out, bare transform).
+ * 2) En ny vare eller et nytt sett kommer inn kort og lavt (200 ms, opacity + 6 px), resten av listen glir samtidig.
+ * 3) Proteinmålet nås: flisen gir et lite, ett-gangs «pop» og en ring som toner ut. Én gang, bare når grensen krysses. */
+:root { --mk-ease: cubic-bezier(.23, 1, .32, 1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Den nye raden kommer litt etter at resten har begynt å gli, så knappen under aldri ligger oppå teksten i den nye raden */
+  .mkarrive { animation: mkArrive 200ms 90ms var(--mk-ease) both; }
+  @keyframes mkArrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .tile.protein { position: relative; }
+  .tile.protein.goalhit { animation: mkGoal 520ms var(--mk-ease); }
+  .tile.protein.goalhit::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 0 2px var(--protein, var(--accent)); animation: mkRing 700ms var(--mk-ease) forwards; }
+  @keyframes mkGoal { 0% { transform: scale(1); } 35% { transform: scale(1.045); } 100% { transform: scale(1); } }
+  @keyframes mkRing { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.12); } }
+}
