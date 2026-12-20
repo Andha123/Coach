@@ -4,7 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Coach</title>
-<meta name="description" content="Coach – mat, trening og fremgang.">
+<meta name="description" content="Coach er en personlig app for matlogg, styrketrening og fremgang. Logg mat og økter, få anbefalt vekt og repetisjoner, og se musklene og kroppsvekten utvikle seg.">
+<link rel="canonical" href="https://andha123.github.io/Coach/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Coach">
+<meta property="og:title" content="Coach – mat, trening og fremgang på ett sted">
+<meta property="og:description" content="Logg mat og styrkeøkter, få anbefalt vekt og repetisjoner, og se fremgangen din uke for uke.">
+<meta property="og:url" content="https://andha123.github.io/Coach/">
+<meta property="og:image" content="https://andha123.github.io/Coach/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Coach-appen på en telefon med dagens kalorier og protein, ved siden av logoen og teksten «Mat, trening og fremgang på ett sted».">
+<meta property="og:locale" content="nb_NO">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Coach – mat, trening og fremgang på ett sted">
+<meta name="twitter:description" content="Logg mat og styrkeøkter, få anbefalt vekt og repetisjoner, og se fremgangen din uke for uke.">
+<meta name="twitter:image" content="https://andha123.github.io/Coach/preview.png">
 <meta name="theme-color" content="#120e0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2363,12 +2378,320 @@ html[data-theme="paper"] .pgic { background: transparent !important; border: 1.8
 .pgtick { border-color: var(--line, rgba(127, 127, 127, .3)); }
 .pgfoot { margin: 8px 8px 0; }
 
+/* Design-polish: color
+ * Tips 4 (alle gråtoner i designets egen fargetone), 10 (tokens fra designsystemet i stedet for hardkodede farger)
+ * og 16 (skygger under fargede elementer tones med elementets egen farge).
+ * Lastes etter styles.css og overstyrer derfor bare det som står her. */
+
+/* ---------- Tokens ---------- */
+:root {
+  /* Skyggefarge: nesten svart, men dratt mot designets bakgrunn (varm brun, lilla, blå …) */
+  --shadow-c: color-mix(in srgb, var(--bg) 45%, #000);
+  /* Skillelinje: designets egen tint, ikke nøytral grå (var brukt med grå reserve flere steder uten å være definert) */
+  --line: color-mix(in srgb, var(--tint) 11%, transparent);
+  --line-strong: color-mix(in srgb, var(--tint) 26%, transparent);
+  --good: var(--ok);
+  /* Glasskortene: kant og skygger i designets tone */
+  --lg-edge: color-mix(in srgb, var(--tint) 17%, transparent);
+  --lg-shadow: inset 0 1px 0 color-mix(in srgb, var(--tint) 22%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--shadow-c) 28%, transparent),
+    inset 1px 0 0 color-mix(in srgb, var(--tint) 5%, transparent), 0 20px 44px -14px color-mix(in srgb, var(--shadow-c) 60%, transparent),
+    0 2px 6px color-mix(in srgb, var(--shadow-c) 18%, transparent);
+  --shadow: 0 18px 40px color-mix(in srgb, var(--shadow-c) 35%, transparent), inset 0 1px 0 color-mix(in srgb, var(--tint) 6%, transparent);
+  --scrim: color-mix(in srgb, var(--shadow-c) 50%, transparent);
+}
+/* Lyse design: --tint er mørk blekk-/brunfarge der. Skyggen tones mot tint og aksent, ikke svart;
+ * kanten blir en mørk tint i stedet for en lys kremkant som ikke synes på lys bakgrunn. */
+html[data-light] {
+  --shadow-c: color-mix(in srgb, var(--tint) 78%, var(--accent) 22%);
+  --line: color-mix(in srgb, var(--tint) 10%, transparent);
+  --line-strong: color-mix(in srgb, var(--tint) 22%, transparent);
+  --lg-edge: color-mix(in srgb, var(--tint) 10%, transparent);
+  --lg-shadow: inset 0 1px 0 color-mix(in srgb, var(--bg) 40%, #fff), 0 14px 32px -14px color-mix(in srgb, var(--shadow-c) 26%, transparent),
+    0 2px 6px color-mix(in srgb, var(--shadow-c) 8%, transparent);
+}
+
+/* ---------- Faste svarte/kremfargede verdier i styles.css, nå tonet ---------- */
+/* Fanelinjen (glass) */
+nav.tabs { border-color: color-mix(in srgb, var(--tint) 16%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tint) 20%, transparent), 0 18px 40px color-mix(in srgb, var(--shadow-c) 50%, transparent); }
+html[data-light] nav.tabs { border-color: var(--lg-edge); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--bg) 40%, #fff), 0 14px 32px -10px color-mix(in srgb, var(--shadow-c) 28%, transparent); }
+/* Valgt fane: linsen får et svakt skjær av aksentfargen under seg */
+nav.tabs button[aria-current="page"] {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tint) 35%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--shadow-c) 20%, transparent),
+    0 6px 16px -4px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+html[data-light] nav.tabs button[aria-current="page"] {
+  box-shadow: inset 0 1px 0 #fff, 0 6px 16px -6px color-mix(in srgb, var(--accent) 40%, transparent), 0 1px 3px color-mix(in srgb, var(--shadow-c) 14%, transparent);
+}
+/* Valgt segment (Dag/Uke/Måned …): hvit linse og mørk tekst i designets tone, ikke fast varm hvit/brun */
+html:not([data-light]) .seg button[aria-pressed="true"] {
+  background: radial-gradient(120% 160% at 30% 0%, #fff, color-mix(in srgb, var(--tint) 82%, #fff) 70%);
+  color: color-mix(in srgb, var(--bg) 80%, #000);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--shadow-c) 30%, transparent), inset 0 1px 0 #fff;
+}
+/* Felt, datovelger, ark og menyer: kremfargede kanter og svarte skygger byttet til tint */
+html:not([data-light]) .input, html:not([data-light]) select.input, html:not([data-light]) textarea.input, html:not([data-light]) .cselect { border-color: color-mix(in srgb, var(--tint) 12%, transparent); }
+.dp { border-color: color-mix(in srgb, var(--tint) 16%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tint) 16%, transparent), 0 24px 60px color-mix(in srgb, var(--shadow-c) 55%, transparent); }
+.exlast2 { border-color: color-mix(in srgb, var(--tint) 10%, transparent); }
+.pgrow + .pgrow::before { background: var(--line); }
+.pgtick { border-color: var(--line-strong); }
+.voltoggle i::after { box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow-c) 40%, transparent); }
+.mmdot, .mmpill i { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--shadow-c) 22%, transparent); }
+
+/* ---------- Mine nye tillegg: tokens i stedet for faste farger ---------- */
+.pgrow.danger .pgl { color: var(--bad); }
+.pgrow.danger .pgic { background: var(--bad-soft, color-mix(in srgb, var(--bad) 14%, transparent)) !important; }
+.pgrow.danger .pgic svg { stroke: var(--bad) !important; }
+.tsx { background: var(--surface-2); color: var(--ink-2); }
+.tsdet { border-top-color: var(--line); }
+.modeopt { border-color: var(--line); background: var(--surface-solid); }
+.modeopt.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), 0 10px 24px -12px color-mix(in srgb, var(--accent) 45%, transparent); }
+.modeck { border-color: var(--line-strong); }
+.modeopt.on .modeck { box-shadow: inset 0 0 0 4px var(--surface-solid); }
+.pusw em, .modeopt em { color: var(--ink-3); }
+.tddot { background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft, color-mix(in srgb, var(--ok) 25%, transparent)); }
+.lvtile.lvnone svg { filter: grayscale(1) sepia(.15); }
+.estdot { color: var(--warn); }
+
+/* ---------- Tonede skygger under fargede elementer (tips 16) ---------- */
+/* Hovedknapp: skyggen har knappens egen farge, i to lag (nær og myk) */
+html:not([data-theme="paper"]) .btn.primary {
+  box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--accent-3) 55%, transparent), 0 2px 6px -1px color-mix(in srgb, var(--accent-3) 30%, transparent);
+}
+html:not([data-theme="paper"]) .btn.primary:active { box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--accent-3) 50%, transparent); }
+/* Fylt flis (protein på I dag) og fylt total i loggeren */
+html:not([data-theme="paper"]) .tiles .tile:first-child, html:not([data-theme="paper"]) .lgtot > div:first-child {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 35%, transparent), 0 16px 32px -14px color-mix(in srgb, var(--accent-3) 60%, transparent),
+    0 2px 6px -2px color-mix(in srgb, var(--accent-3) 30%, transparent);
+}
+/* Karakterbrikke: skygge og tekst i brikkens egen farge */
+.gradechip { color: color-mix(in srgb, var(--gc) 22%, #0b0d0a); }
+html:not([data-theme="paper"]) .gradechip { box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--gc) 75%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 45%, transparent); }
+/* Flytende +-knapp (Matvarer) */
+html:not([data-theme="paper"]) .fab { box-shadow: 0 12px 26px -8px color-mix(in srgb, var(--accent-3) 60%, transparent), 0 3px 8px -2px color-mix(in srgb, var(--accent-3) 35%, transparent); }
+/* Valgte brikker (øvelser, økttyper, perioder) */
+html:not([data-theme="paper"]) .expchip.on, html:not([data-theme="paper"]) .splitbtn[aria-pressed="true"], html:not([data-theme="paper"]) .splitbtn.on {
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+/* Profilknappens tannhjul */
+html:not([data-theme="paper"]) .profbtn .pfgear { box-shadow: 0 3px 8px -2px color-mix(in srgb, var(--accent-3) 60%, transparent) !important; }
+/* Valgt søyle i volumgrafen og valgt bruksmåte har allerede aksentskygge; tonet glød på karakterkortet */
+html:not([data-theme="paper"]) .tsbar.sel i { box-shadow: 0 0 0 2px var(--accent), 0 8px 18px -6px color-mix(in srgb, var(--accent) 50%, transparent); }
+/* Snøfonnets skilt: skyggen i trefargen */
+.xpsign { box-shadow: 0 4px 10px -2px color-mix(in srgb, #7a5230 55%, var(--shadow-c)); }
+
+/* ---------- Design-polish: layout og tekst ----------
+ * Tips 12: ingenting scroller sidelengs (rader brytes i stedet).
+ * Tips 5: knappetekst holder seg på én linje.
+ * Tips 13: ingen tynn, liten tekst (minst 12 px, og minst vekt 500 opp til 13 px). */
+
+/* 12 · Rader som brytes i stedet for å scrolle sidelengs */
+.splits, .xpgroups, .chips, .afchips, .afunits, .afmt, .mmscope.mmmus {
+  flex-wrap: wrap; overflow-x: visible; overflow: visible; }
+.splits { gap: 8px; }
+.splits > * { flex: 0 0 auto; }
+.xpgroups { gap: 6px; margin: 0; padding: 0; }
+.chips { padding-block: 2px 4px; }
+.afchips { margin: 0; padding: 0; gap: 7px; }
+.afunits, .afmt { gap: 4px; }
+.afunits > *, .afmt > * { flex: 1 1 auto; }
+/* Fremgang: Alt/Push/Pull og økter som jevne ruter */
+.mmscope:not(.mmmus) { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; overflow: visible; padding: 2px 0 10px; }
+.mmscope:not(.mmmus) > .expchip { width: auto; min-width: 0; }
+/* Mange økter: høyst tre rader, resten rulles opp og ned i boksen */
+.mmscope.mmsess { max-height: 174px; overflow-y: auto; overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 22px), transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 22px), transparent 100%); }
+.mmscope.mmmus { gap: 6px; padding: 2px 0 10px; }
+
+/* 5 · Knappetekst på én linje */
+.btn, .seg button, .splitbtn, .mmpill, .expchip b, .expchip span, .afchips button, .afunits button, .afmt button, .chip, .pgchip, nav.tabs button span {
+  white-space: nowrap; }
+.btn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.expchip b, .expchip span { overflow: hidden; text-overflow: ellipsis; display: block; max-width: 100%; }
+.pgrow .pgl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.pgrow .pgl small, .pgrow .pgl b { white-space: normal; }
+.pgrow .pgl:has(+ .pgv) { flex: 1 0 auto; max-width: 64%; }
+.pgrow .pgv { flex: 1 1 0; min-width: 0; max-width: none; text-align: right; }
+.trtype button { padding: 10px 4px; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 389px) { .trtype button { font-size: 13.5px; } .trtype .ci { width: 17px; height: 17px; } }
+
+/* 13 · Ingen tekst under 12 px */
+nav.tabs button { font-size: 12px; font-weight: 600; letter-spacing: -.01em; }
+nav.tabs button span { font-size: 12px; }
+.msg .meta, .tile .t, .items td.n .sub, .items td.k span, .li .kc .faint, .glab, .gtip, .gline span, .donut .dc span,
+.expchip span, .exbar span, .setrow .unitin span, .fck em, .tsbar span, .tsdate span, .pgmini span, .pggoal span,
+.pggoal b small, .pgwk-g span, .pgwk-g b small, .pgwk-g em, .mmlbl, .mmscale, .mmrow b small, .mmchips small, .mmstats span,
+.dpwk span, .elt, .eltr, .bwhint b, .ocrwarn label em, .mbrole, .thnew, .afdc .afdl, .exrecb, .elitetag, .lvladder small,
+.lvnext small, .perhd, .pkc small, .tsdetn span, .tsdetn .delta, .tsdetn small, .exthumbwrap .exok, .kc .faint, .stkw em {
+  font-size: 12px; }
+.chart text, .wchart .wlbl { font-size: 12px; }
+.tsbars.dense .tsbar span { font-size: 11.5px; font-weight: 600; }
+.tsdate span { letter-spacing: .02em; }
+/* Liten tekst får nok vekt til å leses */
+.tile .t, .li .t2, .t2, .glab, .gs, .of, .perhd, .pgbn, .pgfoot, .pfinfo em, .stkw em, .afeq, .afsub, .afm span, .afdc .afdv,
+.expchip span, .gline span, .mmlbl, .mmscale, .pgmini span, .pgwk-h span, .pgwk-g em, .tsbar span, .tsdate span, .pkc small,
+.afdc .afdl, .li .kc .faint, .kc .faint, .msg .meta, .items td.n .sub, .donut .dc span, .tsdetn span, .lvladder small,
+.mmstats span, .exbar span, .setrow .unitin span { font-weight: 500; }
+:where(small, .small):not(b small, strong small, b .small) { font-weight: 500; }
+
+/* Etter sammenslåing: muskelpiller uten data i perioden skjules (rekken ble lang når den brytes), valgt pille vises alltid */
+.mmmus .mmpill.cold:not(.on) { display: none; }
+/* Innstillingsrader: etiketten tar bare plassen den trenger, verdien får resten før den kuttes */
+.pgrow .pgl { flex: 0 1 auto; }
+.pgrow .pgv { flex: 1 1 auto; min-width: 0; max-width: none; text-align: right; }
+.pgrow .pgch { margin-left: auto; }
+
+/* Design-polish: motion
+ * Tips 3 (jevn bevegelse), 6 (easede gradienter), 8 (overlappende lag fades som én gruppe), 15 (svh/dvh). */
+
+/* ---- 8: Øvelsesbildene krysstoner uten at bakgrunnen skinner gjennom ----
+ * Før: begge bildene animerte opasitet motsatt vei, så midt i overgangen var begge ~50 % og kortet ble halvgjennomsiktig.
+ * Nå: startbildet står fast; bare sluttbildet (.b) fader inn og ut oppå. Strektegningene er gjennomsiktige,
+ * så startbildet dempes litt mens sluttbildet vises, uten at noe blir borte. */
+@media (prefers-reduced-motion: no-preference) {
+  .exframes img:not(.b) { animation: exUnder 2.6s cubic-bezier(.45, 0, .55, 1) infinite; opacity: 1; }
+  .exframes img.b { animation: exOver 2.6s cubic-bezier(.45, 0, .55, 1) infinite; }
+  /* Foto (ugjennomsiktig) dekker helt: underste bilde trenger ikke dempes */
+  .exart.photo .exframes img:not(.b) { animation: none; opacity: 1; }
+  @keyframes exOver { 0%, 30% { opacity: 0; } 50%, 80% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes exUnder { 0%, 30% { opacity: 1; } 50%, 80% { opacity: .08; } 100% { opacity: 1; } }
+}
+.exframes { isolation: isolate; }
+
+/* ---- 8: Ark og bakteppe ----
+ * Bakteppet fader allerede som gruppe. Arket hadde i tillegg sin egen opasitet (0,6 → 1 og 1 → 0),
+ * så innholdet bak skinte gjennom arket i overgangen. Nå glir arket bare; bakteppet tar fadingen. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sheetUp { from { transform: translateY(40px); } to { transform: none; } }
+  @keyframes sheetDown { to { transform: translateY(100%); } }
+  .sheet-bg .sheet, .sheet-bg.closing .sheet { will-change: transform; }
+}
+
+/* ---- 8 + 3: Snøfonna smelter som én gruppe, og med transform i stedet for høyde ----
+ * Før: fonna, frosten og skiltet fadet hver for seg (skiltet ble gjennomsiktig oppå fonna), og høyden animertes
+ * (layout hvert bilde). Nå fader hele #xpile samlet, og fonna synker med transform (GPU, 60 fps). */
+.xpdrift { transition: none; will-change: transform; transform: translateZ(0); }
+#xpile { transition: opacity 2.4s cubic-bezier(.4, 0, .2, 1); }
+#xpile .xpdrift, #xpile .xpsign { transition: transform 2.4s cubic-bezier(.4, 0, .2, 1); }
+#xpile .xpfrost { transition: none; }
+#xpile.melt { opacity: 0; }
+#xpile.melt .xpdrift { height: calc(70px + var(--xpile, 0) * 34vh); height: calc(70px + var(--xpile, 0) * 34svh); opacity: calc(.75 + var(--xpile, 0) * .23); transform: translateY(65%); }
+#xpile.melt .xpfrost { box-shadow: inset 0 0 calc(10px + var(--xpile, 0) * 70px) calc(var(--xpile, 0) * 22px) rgba(235, 244, 255, .75); }
+#xpile.melt .xpsign { opacity: 1; transform: translateX(-50%) translateY(120px) rotate(-3deg); }
+
+/* ---- 15: Høyder i svh/dvh (vh som reserve) ----
+ * vh på iPhone er høyden uten adresselinje/verktøylinje, så ting havner under kanten. */
+.xpdrift { height: calc(70px + var(--xpile, 0) * 34vh); height: calc(70px + var(--xpile, 0) * 34svh); }
+.xpsign { bottom: calc(96px + var(--xpile, 0) * 34vh * .55); bottom: calc(96px + var(--xpile, 0) * 34svh * .55); }
+@keyframes xfall { from { transform: translateY(0); } to { transform: translateY(calc(100vh + 30px)); } }
+@supports (height: 100svh) { @keyframes xfall { from { transform: translateY(0); } to { transform: translateY(calc(100lvh + 30px)); } } }
+/* Fullskjermflater er festet med inset: 0; i tillegg minst like høye som det synlige vinduet */
+.onb, .scanner, .authwrap, .page { min-height: 100vh; min-height: 100dvh; }
+.scanner.rot .scanui { width: 100vh; width: 100dvh; }
+.sheet { max-height: 92vh; max-height: min(92%, 92dvh); }
+.sheet.tall { max-height: calc(100vh - 6px - env(safe-area-inset-top, 0px)); max-height: min(calc(100% - 6px - env(safe-area-inset-top, 0px)), calc(100dvh - 6px - env(safe-area-inset-top, 0px))); }
+html.kb .sheet { max-height: 96%; }
+
+/* ---- 3: Jevn bevegelse ----
+ * Ingen animasjon bruker steps() utenom markøren som blinker (bevisst av/på). Snøfall, lys, øvelsesbilder,
+ * ark og sider animerer bare transform/opacity. Fonna over er flyttet fra høyde til transform. */
+
+/* ---- 6: Easede gradienter (overgang i ni trinn etter en ease-inn-ut-kurve, ingen synlig kant) ---- */
+body::after {
+  background:
+    radial-gradient(42% 30% at 88% 4%, color-mix(in srgb, var(--accent) 38%, transparent) 0.0%, color-mix(in srgb, var(--accent) 36.14%, transparent) 10.8%, color-mix(in srgb, var(--accent) 31.35%, transparent) 20.3%, color-mix(in srgb, var(--accent) 24.62%, transparent) 28.8%, color-mix(in srgb, var(--accent) 17.1%, transparent) 37.0%, color-mix(in srgb, var(--accent) 9.84%, transparent) 45.4%, color-mix(in srgb, var(--accent) 3.95%, transparent) 54.2%, color-mix(in srgb, var(--accent) 0.49%, transparent) 64.3%, color-mix(in srgb, var(--accent) 0%, transparent) 70.0%),
+    radial-gradient(40% 32% at 6% 26%, color-mix(in srgb, var(--accent) 42%, transparent) 0.0%, color-mix(in srgb, var(--accent) 39.94%, transparent) 11.2%, color-mix(in srgb, var(--accent) 34.65%, transparent) 20.9%, color-mix(in srgb, var(--accent) 27.22%, transparent) 29.6%, color-mix(in srgb, var(--accent) 18.9%, transparent) 38.1%, color-mix(in srgb, var(--accent) 10.88%, transparent) 46.7%, color-mix(in srgb, var(--accent) 4.37%, transparent) 55.8%, color-mix(in srgb, var(--accent) 0.55%, transparent) 66.2%, color-mix(in srgb, var(--accent) 0%, transparent) 72.0%),
+    radial-gradient(50% 36% at 76% 58%, color-mix(in srgb, var(--accent) 50%, transparent) 0.0%, color-mix(in srgb, var(--accent) 47.55%, transparent) 11.2%, color-mix(in srgb, var(--accent) 41.25%, transparent) 20.9%, color-mix(in srgb, var(--accent) 32.4%, transparent) 29.6%, color-mix(in srgb, var(--accent) 22.5%, transparent) 38.1%, color-mix(in srgb, var(--accent) 12.95%, transparent) 46.7%, color-mix(in srgb, var(--accent) 5.2%, transparent) 55.8%, color-mix(in srgb, var(--accent) 0.65%, transparent) 66.2%, color-mix(in srgb, var(--accent) 0%, transparent) 72.0%),
+    radial-gradient(46% 34% at 18% 82%, color-mix(in srgb, var(--accent) 24%, transparent) 0.0%, color-mix(in srgb, var(--accent) 22.82%, transparent) 10.8%, color-mix(in srgb, var(--accent) 19.8%, transparent) 20.3%, color-mix(in srgb, var(--accent) 15.55%, transparent) 28.8%, color-mix(in srgb, var(--accent) 10.8%, transparent) 37.0%, color-mix(in srgb, var(--accent) 6.22%, transparent) 45.4%, color-mix(in srgb, var(--accent) 2.5%, transparent) 54.2%, color-mix(in srgb, var(--accent) 0.31%, transparent) 64.3%, color-mix(in srgb, var(--accent) 0%, transparent) 70.0%),
+    radial-gradient(30% 22% at 55% 30%, rgba(255, 220, 180, 0.1) 0.0%, rgba(255, 220, 180, 0.095) 10.8%, rgba(255, 220, 180, 0.083) 20.3%, rgba(255, 220, 180, 0.065) 28.8%, rgba(255, 220, 180, 0.045) 37.0%, rgba(255, 220, 180, 0.026) 45.4%, rgba(255, 220, 180, 0.01) 54.2%, rgba(255, 220, 180, 0.001) 64.3%, rgba(255, 220, 180, 0.0) 70.0%),
+    linear-gradient(180deg, #1f1712 0%, #140f0c 55%, #0e0a08 100%);
+}
+.page::before { background: radial-gradient(60% 30% at 85% 0%, color-mix(in srgb, var(--accent) 16%, transparent) 0.0%, color-mix(in srgb, var(--accent) 15.22%, transparent) 10.8%, color-mix(in srgb, var(--accent) 13.2%, transparent) 20.3%, color-mix(in srgb, var(--accent) 10.37%, transparent) 28.8%, color-mix(in srgb, var(--accent) 7.2%, transparent) 37.0%, color-mix(in srgb, var(--accent) 4.14%, transparent) 45.4%, color-mix(in srgb, var(--accent) 1.66%, transparent) 54.2%, color-mix(in srgb, var(--accent) 0.21%, transparent) 64.3%, color-mix(in srgb, var(--accent) 0%, transparent) 70.0%), radial-gradient(50% 30% at 0% 30%, rgba(120, 82, 54, 0.25) 0.0%, rgba(120, 82, 54, 0.238) 11.2%, rgba(120, 82, 54, 0.206) 20.9%, rgba(120, 82, 54, 0.162) 29.6%, rgba(120, 82, 54, 0.113) 38.1%, rgba(120, 82, 54, 0.065) 46.7%, rgba(120, 82, 54, 0.026) 55.8%, rgba(120, 82, 54, 0.003) 66.2%, rgba(120, 82, 54, 0.0) 72.0%); }
+main::before { background: linear-gradient(to bottom, color-mix(in srgb, var(--dk1) 96%, transparent) 0.0%, color-mix(in srgb, var(--dk1) 91.3%, transparent) 15.5%, color-mix(in srgb, var(--dk1) 79.2%, transparent) 29.0%, color-mix(in srgb, var(--dk1) 62.21%, transparent) 41.1%, color-mix(in srgb, var(--dk1) 43.2%, transparent) 52.9%, color-mix(in srgb, var(--dk1) 24.86%, transparent) 64.8%, color-mix(in srgb, var(--dk1) 9.98%, transparent) 77.5%, color-mix(in srgb, var(--dk1) 1.25%, transparent) 91.9%, color-mix(in srgb, var(--dk1) 0%, transparent) 100.0%); }
+.app::after { background: linear-gradient(to bottom, color-mix(in srgb, var(--dk1) 0%, transparent) 0%, color-mix(in srgb, var(--dk1) 1.2%, transparent) 15.5%, color-mix(in srgb, var(--dk1) 9.57%, transparent) 29%, color-mix(in srgb, var(--dk1) 23.83%, transparent) 41.1%, color-mix(in srgb, var(--dk1) 41.4%, transparent) 52.9%, color-mix(in srgb, var(--dk1) 59.62%, transparent) 64.8%, color-mix(in srgb, var(--dk1) 75.9%, transparent) 77.5%, color-mix(in srgb, var(--dk1) 87.49%, transparent) 91.9%, color-mix(in srgb, var(--dk1) 92%, transparent) 100%); }
+
+/* Design-polish: detail
+ * Færre justeringslinjer, tydelige valgte tilstander, fokusring, alvor i ord,
+ * null med strek i kodetekst og hengende anførselstegn. Lastes etter styles.css. */
+
+/* ---------- 1. Færre justeringslinjer ----------
+ * Tre venstrelinjer i hele appen: sidekanten (16 px), små komponenter (fliser og chips, 28 px)
+ * og innholdet i kort og lister (32 px). */
+.gcard { padding-left: 15px; padding-right: 15px; }          /* 16 kant + 1 ramme + 15 = 32 */
+.gcard.pgcard, .gcard.pfcard { padding-left: 15px; padding-right: 15px; }
+.list .li, .li { padding-left: 15px; padding-right: 15px; }   /* 16 + 1 + 15 = 32 */
+.tile { padding-left: 11px; padding-right: 11px; }            /* 16 + 1 + 11 = 28 */
+.mmscope .expchip, .expchips .expchip { padding-left: 11px; } /* samme linje som flisene */
+.section > h3, .section h3:first-child, h2.vh { margin-left: 0; padding-left: 0; }
+html[data-theme="paper"] .section > h3, html[data-theme="paper"] .section h3 { margin-left: -3px; padding-left: 3px; } /* markeringen stikker ut, teksten står på linjen */
+.pgfoot, .pggt { margin-left: 0; margin-right: 0; }
+.pggt { padding-left: 0; }
+.gcard > .small:first-child, .gcard > .muted:first-child { margin-left: 0; }
+
+/* ---------- 9. Det som er valgt skal skille seg tydelig ut ----------
+ * Fylt med aksentfarge, kraftigere skrift og en ring som ikke endrer størrelsen (box-shadow, ikke tykkere kant). */
+.expchip.on, .mmpill.on, .xpgroups button[aria-pressed="true"], .chips button[aria-pressed="true"], .afchips button[aria-pressed="true"], .pgchip.on, .chiptoggle[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface-2, transparent)) !important;
+  border-color: var(--accent) !important;
+  box-shadow: inset 0 0 0 1px var(--accent), 0 4px 14px -4px color-mix(in srgb, var(--accent) 55%, transparent) !important;
+  color: var(--ink);
+}
+.expchip.on b, .mmpill.on { color: var(--accent); font-weight: 750; }
+.expchip.on span { color: color-mix(in srgb, var(--accent) 55%, var(--ink-2)); }
+.expchip:not(.on):not(.more), .mmpill:not(.on) { opacity: .92; }
+.expchip.dim:not(.on) { opacity: .62; }
+.seg button[aria-pressed="true"] { font-weight: 750; }
+.seg button:not([aria-pressed="true"]) { color: var(--ink-3); }
+.splitbtn.on, .splitbtn[aria-pressed="true"] { font-weight: 750; }
+.splitbtn:not(.on):not([aria-pressed="true"]) { color: var(--ink-2); }
+nav.tabs button[aria-current="page"] { font-weight: 750; }
+nav.tabs button:not([aria-current="page"]) { opacity: .78; }
+.tsbar.sel span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.tsbar.dimmed i { opacity: .28; }
+/* Lyse design: aksentfyll mot lys flate */
+html[data-light] .expchip.on, html[data-light] .mmpill.on { background: color-mix(in srgb, var(--accent) 14%, #fff) !important; }
+/* Dagbok: valgt = understreket med blyant og kraftigere blekk */
+html[data-theme="paper"] .expchip.on, html[data-theme="paper"] .mmpill.on { background: color-mix(in srgb, var(--accent) 10%, #fffef8) !important; box-shadow: inset 0 0 0 1.5px var(--accent) !important; }
+
+/* ---------- 11. Behold fokusringen ----------
+ * Tydelig ring i aksentfargen for tastatur og hjelpemidler; ingen ring ved vanlig trykk (focus-visible). */
+:focus { outline: none; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible, summary:focus-visible, .li:focus-visible, .pgrow:focus-visible,
+.expchip:focus-visible, .splitbtn:focus-visible, .mmpill:focus-visible, .seg button:focus-visible, .tsbar:focus-visible, nav.tabs button:focus-visible, .profbtn:focus-visible {
+  outline: 2.5px solid var(--accent); outline-offset: 2px; position: relative; z-index: 1;
+}
+.list .li:focus-visible, .pggroup .pgrow:focus-visible { outline-offset: -3px; border-radius: inherit; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); }
+input[type="checkbox"]:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+html[data-theme="paper"] :focus-visible { outline-style: dashed; }
+
+/* ---------- 14. Alvor i ord, ikke bare farge ---------- */
+.estdot { font-size: 12px; font-weight: 650; color: var(--warn); white-space: nowrap; letter-spacing: 0; }
+.overw { font-style: normal; font-size: 12px; font-weight: 700; color: var(--bad); white-space: nowrap; margin-left: 4px; }
+.tile .t .overw { margin-left: 0; }
+.dd, .du, .dz { font-style: normal; font-weight: 650; }
+
+/* ---------- 7. Null med strek i kodetekst (strekkoder, ID-er) ---------- */
+.mono, code, kbd, samp, dd.mono {
+  font-variant-numeric: slashed-zero tabular-nums;
+  font-feature-settings: "zero" 1, "tnum" 1;
+  letter-spacing: .02em;
+}
+
+/* ---------- 17. Hengende anførselstegn ---------- */
+p, li, dd, .small, .notice, .pgfoot, .gs, .t2, .sheet p, .page p, .bubble, .pgl small, .pusw em, .modeopt em, blockquote {
+  hanging-punctuation: first allow-end last;
+}
+
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797412609792';</script>
+<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797757495673';</script>
 <script>
 /* Coach-logoen: to aktivitetsringer som danner en «C», med en gnist der ringen slutter. Delt av app og innlogging. */
 window.COACH_LOGO_SVG = '<svg class="coachlogo" viewBox="0 0 64 64"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd8b0"/><stop offset=".55" stop-color="#f4a261"/><stop offset="1" stop-color="#e0782f"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#5fb2f5"/></linearGradient></defs>' +
@@ -5374,7 +5697,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     return '<div class="afdh"><span>' + (date === today() ? 'I dag' : cap(dateLabel(date))) + ' med dette</span>' + (left !== null ? '<em' + (left < 0 ? ' class="over"' : '') + '>' + (left >= 0 ? fmt(left) + ' kcal igjen' : fmt(-left) + ' kcal over') + '</em>' : '') + '</div><div class="afdg">' +
       rows.map(function (r) {
         var now = cur[r[0]] || 0, a = add[r[0]] || 0, tot = now + a, tg = r[2], pn = tg ? Math.min(100, now / tg * 100) : 0, pa = tg ? Math.max(0, Math.min(100 - pn, a / tg * 100)) : 0;
-        return '<div class="afdc ' + r[0] + (tg && tot > tg * 1.03 ? ' over' : '') + '"><span class="afdl">' + r[1] + '</span><span class="afdv"><b>' + fmt(tot) + '</b>' + (tg ? '/' + fmt(tg) : '') + '</span><span class="afdb"><i style="width:' + pn.toFixed(1) + '%"></i><b style="width:' + pa.toFixed(1) + '%"></b></span></div>';
+        return '<div class="afdc ' + r[0] + (tg && tot > tg * 1.03 ? ' over' : '') + '"><span class="afdl">' + r[1] + (tg && tot > tg * 1.03 ? ' <em class="overw">over</em>' : '') + '</span><span class="afdv"><b>' + fmt(tot) + '</b>' + (tg ? '/' + fmt(tg) : '') + '</span><span class="afdb"><i style="width:' + pn.toFixed(1) + '%"></i><b style="width:' + pa.toFixed(1) + '%"></b></span></div>';
       }).join('') + '</div>';
   }
   var GRADE_TXT = { 6: 'Supert', 5: 'Veldig bra', 4: 'Bra', 3: 'Greit', 2: 'Svakt', 1: 'Dårlig' };
@@ -5400,7 +5723,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   function meterHtml(label, val, target, unit, cls) {
     var pct = target ? Math.min(100, val / target * 100) : 0;
     var over = target && val > target * 1.03;
-    return '<div class="meter"><div class="lbl"><span>' + label + '</span><span><b>' + fmt(val, unit === 'g' ? 0 : 0) + '</b> / ' + (target ? fmt(target) : '–') + ' ' + unit + '</span></div>' +
+    return '<div class="meter"><div class="lbl"><span>' + label + (over && cls !== 'protein' ? ' <em class="overw">over mål</em>' : '') + '</span><span><b>' + fmt(val, unit === 'g' ? 0 : 0) + '</b> / ' + (target ? fmt(target) : '–') + ' ' + unit + '</span></div>' +
       '<div class="bar ' + (cls || '') + (over && cls !== 'protein' ? ' over' : '') + '"><i style="width:' + pct.toFixed(1) + '%"></i></div></div>';
   }
 
@@ -6567,7 +6890,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     function tile(cls, k, value, unit, target, extra) {
       var pct = target ? Math.min(100, value / target * 100) : null;
       return '<div class="tile ' + cls + '"><div class="k">' + k + '</div><div class="v">' + fmt(value) + '<small>' + unit + '</small></div>' +
-        (pct !== null ? '<div class="bar ' + cls + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : '') + '<div class="t">' + (extra || '') + '</div></div>';
+        (pct !== null ? '<div class="bar ' + cls + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : '') + '<div class="t">' + (target && (cls === 'carbs' || cls === 'fat') && value > target * 1.03 ? '<em class="overw">over mål</em>' : (extra || '')) + '</div></div>';
     }
     var needSetup = !tg.kcal;
     var html = (needSetup ? '<div class="gcard setupcard"><div><div class="sct">Kom i gang</div><div class="small muted">Legg inn vekt, alder og høyde, og velg om du vil ned eller opp i vekt. Da regner Coach ut kalorier, protein, karbo, fett og fiber for deg.</div></div><button type="button" class="btn primary" id="btnSetup">Regn ut mine mål</button></div>' : '') +
@@ -6733,7 +7056,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   }
   function prodRow(p, extra) {
     var est = p.status === 'estimat' || p.needsVerification;
-    return '<button type="button" class="li prow" ' + (extra || 'data-pid="' + esc(p.id) + '"') + '><div class="grow"><div class="t1">' + esc(p.name) + (est ? ' <span class="estdot" title="Anslag">≈</span>' : '') + '</div>' +
+    return '<button type="button" class="li prow" ' + (extra || 'data-pid="' + esc(p.id) + '"') + '><div class="grow"><div class="t1">' + esc(p.name) + (est ? ' <span class="estdot" title="Næringsverdiene er et anslag">≈ anslag</span>' : '') + '</div>' +
       '<div class="t2">' + esc([p.brand, p._sub].filter(Boolean).join(' · ')) + '</div></div>' +
       '<div class="pkc"><b>' + fmt(p.per100.kcal) + '</b><small>kcal</small></div><div class="pkc pp"><b>' + fmt(p.per100.protein, 1) + '</b><small>g prot.</small></div></button>';
   }
@@ -7378,7 +7701,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   }
   function offCard(p) {
     var x = p.per100;
-    return '<div class="card stack" style="gap:6px"><div class="eyebrow">' + esc((p.source && p.source.name) || 'Open Food Facts') + (p.barcode ? ' · ' + esc(p.barcode) : '') + '</div>' +
+    return '<div class="card stack" style="gap:6px"><div class="eyebrow">' + esc((p.source && p.source.name) || 'Open Food Facts') + (p.barcode ? ' · <span class="mono">' + esc(p.barcode) + '</span>' : '') + '</div>' +
       '<div style="font-size:20px;font-weight:700;letter-spacing:-.02em">' + esc(p.name || 'Uten navn') + '</div><div class="small muted">' + esc([p.brand, p.packageSize ? fmt(p.packageSize) + ' ' + p.basis : ''].filter(Boolean).join(' · ')) + '</div>' +
       '<div class="small">Per 100 ' + p.basis + ': <b>' + fmt(x.kcal) + ' kcal</b> · ' + fmt(x.protein, 1) + ' g protein · ' + fmt(x.carbs, 1) + ' g karbo · ' + fmt(x.fat, 1) + ' g fett' + (x.fiber !== null ? ' · ' + fmt(x.fiber, 1) + ' g fiber' : '') + '</div>' +
       (['protein', 'carbs', 'fat'].some(function (k) { return x[k] === null; }) ? '<div class="notice small">Noen tall mangler. Sjekk mot etiketten før du lagrer.</div>' : '') + '</div>';
@@ -9298,8 +9621,8 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     } else scoped = cur.filter(function (w) { return w.id === scope; });
     function chip(val, t1, t2, dim) { return '<button type="button" class="expchip' + (scope === val ? ' on' : '') + (dim ? ' dim' : '') + '" data-mscope="' + esc(val) + '"><b>' + esc(t1) + '</b><span>' + esc(t2) + '</span></button>'; }
     return '<div class="mmsection">' + (opts.title === false ? '' : '<h3>Muskler</h3>') +
-      '<div class="mmscope">' + chip('all', 'Alt', cur.length + ' økter') +
-      types.map(function (k) { var n = cur.filter(function (w) { return typeMatch(w, k); }).length; return chip('type:' + k, k, n ? n + ' økt' + (n === 1 ? '' : 'er') : 'ingen i perioden', !n); }).join('') + '</div>' +
+      '<div class="mmscope">' + chip('all', 'Alt', cur.length + (cur.length === 1 ? ' økt' : ' økter')) +
+      types.map(function (k) { var n = cur.filter(function (w) { return typeMatch(w, k); }).length; return chip('type:' + k, k, n ? n + ' økt' + (n === 1 ? '' : 'er') : 'ingen', !n); }).join('') + '</div>' +
       (cur.length ? '<div class="mmscope mmsess">' + cur.slice(0, 30).map(function (w) { return chip(w.id, w.title || 'Økt', shortDate(w.date)); }).join('') + '</div>' : '') +
       (note ? '<div class="small faint" style="margin:0 2px 8px">' + esc(note) + '</div>' : '') +
       muscleMapCard(muscleLoad(scoped), { sel: S.musSel, picker: true }) + '</div>';
@@ -10469,7 +10792,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
           pgRow('pg_act', PI.run, 'linear-gradient(150deg,#8fb3ff,#3f6fd8)', 'Aktivitet og trening', p.strengthSessions ? fmt(p.strengthSessions) + ' økter/uke' : ''),
           pgRow('pg_garmin', PI.watch, 'linear-gradient(150deg,#9aa4b1,#56606d)', 'Garmin', S.garminAvail ? 'Tilkoblet' : '')
         ]) +
-        pgGroup('Bruk', [pgRow('pg_mode', PI.mode, 'linear-gradient(150deg,#b9a6ff,#6a4fd6)', 'Hva bruker du Coach til', ({ begge: 'Mat og trening', trening: 'Bare trening', mat: 'Bare mat' })[appMode()])], 'Velg bare trening i ferien, så skjules mat og kalorier. Ingenting slettes.') +
+        pgGroup('Bruk', [pgRow('pg_mode', PI.mode, 'linear-gradient(150deg,#b9a6ff,#6a4fd6)', 'Bruksmåte', ({ begge: 'Mat og trening', trening: 'Bare trening', mat: 'Bare mat' })[appMode()])], 'Velg bare trening i ferien, så skjules mat og kalorier. Ingenting slettes.') +
         pgGroup('Utseende', [pgRow('pg_theme', PI.palette, 'linear-gradient(150deg,#ffcf8a,#e0823d 45%,#c8102e)', 'Design', themeOf(document.documentElement.getAttribute('data-theme')).name),
           pgRow('pg_xmas', PI.snow, 'linear-gradient(150deg,#ff8f8f,#c8102e 55%,#1f7a4a)', 'Juledekor', !xmasSeason() ? 'I desember' : xmasPrefs().on ? 'På' : 'Av')]) +
         (window.COACH_STANDALONE ? pgGroup('Appen', [
@@ -10720,7 +11043,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     });
   }
   function openModePage() {
-    openPage('Hva bruker du Coach til', function (body) {
+    openPage('Bruksmåte', function (body) {
       function draw() {
         var m = appMode();
         var O = [['begge', 'Mat og trening', 'Alt: matlogg, kalorier og protein, styrketrening og fremgang.'],
