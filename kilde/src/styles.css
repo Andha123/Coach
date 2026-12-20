@@ -2222,8 +2222,10 @@ html[data-light] .xhat-fur { stroke: rgba(0, 0, 0, .14); stroke-width: .8; }
 
 /* Julelys langs toppen */
 .topbar { position: relative; }
-.xlights { display: none; position: absolute; left: 10px; right: 10px; bottom: -12px; height: 20px; pointer-events: none; z-index: 3; }
+.xlights { display: none; position: absolute; left: 10px; right: 10px; bottom: 2px; height: 20px; pointer-events: none; z-index: 3; }
 html[data-xlights] .xlights { display: block; }
+/* Lysene henger inne i toppfeltet, så de aldri legger seg over innholdet som scrolles */
+html[data-xlights] .topbar { padding-bottom: 24px; }
 .xlights svg { position: absolute; inset: 0 0 auto 0; width: 100%; height: 14px; overflow: visible; }
 .xlights path { fill: none; stroke: var(--xwire); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
 .xb { position: absolute; width: 7px; height: 10px; margin-left: -3.5px; border-radius: 50% 50% 46% 46%; background: var(--c); box-shadow: 0 0 calc(9px * var(--xglow)) calc(2px * var(--xglow)) color-mix(in srgb, var(--c) 70%, transparent); animation: xtw 2.4s ease-in-out infinite; }
@@ -2235,6 +2237,8 @@ html[data-theme="paper"] .xb { background: color-mix(in srgb, var(--c) 30%, tran
 
 /* Snø som daler */
 #xsnow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+/* Snøen daler i toppen og forsvinner før den når kortene, så den aldri ligger som prikker i teksten */
+#xsnow { -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 12%, transparent 40%); mask-image: linear-gradient(to bottom, #000 0, #000 12%, transparent 40%); }
 /* Snøen faller bak kortene, så den aldri ligger over tekst */
 html[data-xsnow] .app { position: relative; z-index: 1; }
 #xsnow i { position: absolute; top: -14px; border-radius: 50%; background: var(--xsnow); animation-name: xfall, xsway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; will-change: transform; }
@@ -2248,7 +2252,15 @@ html[data-light] #xsnow i { box-shadow: 0 0 2px rgba(80, 100, 130, .35); }
 html[data-xsnow] .xcap { display: block; }
 html[data-light] .xcap { filter: drop-shadow(0 1px 1px rgba(40, 60, 90, .35)); }
 
-/* Snømann og juletre på fanelinjen */
+/* Snømann og juletre står i en liten snøscene nederst på hver side, ikke over innholdet */
+nav.tabs .xdeco { display: none !important; }
+.xscene { display: none; position: relative; height: 54px; margin: 22px 2px 0; pointer-events: none; }
+html[data-xdeco] .xscene { display: block; }
+.xscene::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath fill='%23fdfdfb' d='M0 14 C4 7 9 4 15 6 C19 2 27 1 31 6 C37 3 41 4 46 8 C51 3 60 2 66 6 C71 4 76 5 80 9 C86 4 96 2 102 6 C107 3 114 4 118 8 C124 2 133 2 139 6 C144 4 149 5 153 8 C159 3 168 2 174 6 C179 4 186 4 191 8 C195 6 198 8 200 10 L200 14 Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .2)); }
+html[data-light] .xscene::after { filter: drop-shadow(0 1px 1px rgba(40, 60, 90, .35)); }
+.xscene .xdeco { display: block; bottom: 4px; z-index: 1; }
+/* Snømann og juletre (tidligere på fanelinjen) */
 .xdeco { display: none; position: absolute; bottom: calc(100% - 4px); pointer-events: none; z-index: 3; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); }
 html[data-xdeco] .xdeco { display: block; }
 .xtree { left: 22px; width: 30px; height: 42px; }
@@ -2293,6 +2305,8 @@ html[data-theme="mono"] .xscarf, html[data-theme="mono"] .xband { fill: #9a9a9a;
 @media (prefers-reduced-motion: reduce) { .xpdrift, .xpfrost { transition: none; } }
 html[data-xpile] .app { position: relative; }
 html[data-xpile] nav.tabs { z-index: 20; }
+/* Sidene får like mye ekstra luft nederst som fonna er høy, så alt innhold kan scrolles opp over snøen */
+html[data-xpile] .view:not(.chatview) { padding-bottom: calc(28px + var(--xpile, 0) * 34vh); padding-bottom: calc(28px + var(--xpile, 0) * 34svh); }
 
 /* ---------- Innstillinger i appens eget uttrykk (følger designet: skrift, kort, form og farger) ---------- */
 .profbtn { width: 44px; height: 44px; border-radius: 14px; }

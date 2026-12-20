@@ -27,7 +27,8 @@ html[data-theme="paper"] .section > h3, html[data-theme="paper"] .section h3 { m
 .expchip.on b, .mmpill.on { color: var(--accent); font-weight: 750; }
 .expchip.on span { color: color-mix(in srgb, var(--accent) 55%, var(--ink-2)); }
 .expchip:not(.on):not(.more), .mmpill:not(.on) { opacity: .92; }
-.expchip.dim:not(.on) { opacity: .62; }
+/* Tomme valg dempes med farge, ikke gjennomsiktighet, så ingenting bak skinner gjennom teksten */
+.expchip.dim:not(.on), .expchip.dim:not(.on) * { color: var(--ink-3); }
 .seg button[aria-pressed="true"] { font-weight: 750; }
 .seg button:not([aria-pressed="true"]) { color: var(--ink-3); }
 .splitbtn.on, .splitbtn[aria-pressed="true"] { font-weight: 750; }

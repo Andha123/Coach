@@ -5845,6 +5845,22 @@
     '<path d="M11 32 Q20 36 29 32 M14 20 Q20 23 26 20" class="xgarland"/>' +
     '<circle cx="15" cy="26" r="2" class="xorn xo0"/><circle cx="25" cy="28" r="2" class="xorn xo1"/><circle cx="12" cy="39" r="2.2" class="xorn xo2"/><circle cx="21" cy="40" r="2.2" class="xorn xo3"/><circle cx="29" cy="38" r="2" class="xorn xo0"/><circle cx="20" cy="15" r="1.7" class="xorn xo2"/>' +
     '<path d="M20 0 L21.6 3.6 L25.5 3.9 L22.5 6.4 L23.5 10.2 L20 8.1 L16.5 10.2 L17.5 6.4 L14.5 3.9 L18.4 3.6 Z" class="xstar"/></svg>';
+  /* Snøscenen (juletre og snømann) ligger sist i hver side, så den aldri dekker tekst. Sidene tegnes om ofte,
+     så en observer legger den tilbake nederst når innholdet byttes. */
+  var XMAS_SCENE = '<div class="xscene" aria-hidden="true">' + XMAS_TREE + XMAS_SNOWMAN + '</div>';
+  function xmasScenes() {
+    if (xmasScenes._on) return; xmasScenes._on = 1;
+    var fix = function (v) {
+      var last = v.lastElementChild;
+      if (last && last.classList.contains('xscene')) return;
+      var old = v.querySelector(':scope > .xscene'); if (old) old.remove();
+      v.insertAdjacentHTML('beforeend', XMAS_SCENE);
+    };
+    document.querySelectorAll('.view:not(.chatview)').forEach(function (v) {
+      fix(v);
+      if (window.MutationObserver) new MutationObserver(function () { fix(v); }).observe(v, { childList: true });
+    });
+  }
   function applyXmas() {
     var p = xmasPrefs(), root = document.documentElement;
     root.toggleAttribute('data-xmas', p.on);
@@ -5863,6 +5879,7 @@
       }
       bar.insertAdjacentHTML('beforeend', '<div class="xlights" aria-hidden="true"><svg viewBox="0 0 100 14" preserveAspectRatio="none"><path d="M0 5 Q8.3 11 16.7 5 T33.3 5 T50 5 T66.7 5 T83.3 5 T100 5" /></svg>' + bulbs + '</div>');
     }
+    xmasScenes();
     var tabs = document.getElementById('tabs');
     if (tabs && !tabs.querySelector('.xcap')) tabs.insertAdjacentHTML('afterbegin', '<span class="xcap" aria-hidden="true"></span>' + XMAS_TREE + XMAS_SNOWMAN);
     /* Gammel lue fra en tidligere versjon byttes ut */
@@ -5870,7 +5887,7 @@
     var host = document.getElementById('xsnow');
     if (p.on && p.snow && !host) {
       var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var flakes = '', N = calm ? 0 : 26;
+      var flakes = '', N = calm ? 0 : 16;
       for (var k = 0; k < N; k++) {
         var size = 3 + Math.random() * 5, dur = 9 + Math.random() * 10;
         flakes += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) + 'px;opacity:' + (0.45 + Math.random() * 0.5).toFixed(2) + ';animation-duration:' + dur.toFixed(1) + 's,' + (3 + Math.random() * 3).toFixed(1) + 's;animation-delay:' + (-Math.random() * dur).toFixed(1) + 's,' + (-Math.random() * 3).toFixed(1) + 's"></i>';
@@ -5902,8 +5919,21 @@
     if (!last) return 0;
     return Math.max(0, Math.round((Date.parse(today() + 'T12:00:00') - Date.parse(last + 'T12:00:00')) / 864e5));
   }
-  function pileLevel() { var p = xmasPrefs(); if (!p.on || !p.pile || S.status !== 'ready') return 0; var d = idleDays(); return Math.max(0, Math.min(1, (d - 1) / 9)); }
+  /* Timer siden forrige økt (eller måltid i «bare mat»). Bruker lagringstidspunktet når det er samme dag, ellers kvelden den dagen. */
+  function idleHours() {
+    var last = null, ts = 0;
+    if (appMode() === 'mat') { S.days.forEach(function (d, date) { if ((d.meals || []).some(function (m) { return (m.items || []).length; }) && (!last || date > last)) last = date; }); if (last) ts = Date.parse(last + 'T20:00:00'); }
+    else {
+      var ws = strengthSessions(null), w = ws[0]; if (!w) return 0;
+      var t = Date.parse(w.updatedAt || w.createdAt || '');
+      ts = t && C.localDate(new Date(t)) === w.date ? t : Date.parse(w.date + 'T18:00:00');
+    }
+    return ts ? Math.max(0, (Date.now() - ts) / 36e5) : 0;
+  }
+  /* Snøen begynner å legge seg etter 8 timer og synes godt etter et døgn; full fonn etter ni dager. */
+  function pileLevel() { var p = xmasPrefs(); if (!p.on || !p.pile || S.status !== 'ready') return 0; var h = idleHours(); return h <= 8 ? 0 : Math.min(1, Math.pow((h - 8) / 208, 0.7)); }
   var XPILE_SVG = '<svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L0 26 C30 10 55 14 80 22 C110 31 130 8 165 12 C195 15 210 30 240 26 C270 22 290 6 325 10 C352 13 372 24 400 18 L400 60 Z"/></svg>';
+  setInterval(function () { if (!document.hidden) applySnowPile(); }, 20 * 60e3);
   function applySnowPile(force) {
     var L = pileLevel(), root = document.documentElement, el = document.getElementById('xpile');
     if (!force && el && +el.dataset.l === Math.round(L * 100)) return;
@@ -5918,7 +5948,7 @@
     root.style.setProperty('--xpile', L.toFixed(3));
     var d = idleDays();
     el.querySelector('.xpsign').textContent = d >= 3 ? (appMode() === 'mat' ? d + ' dager uten matlogg' : d + ' dager siden forrige økt') : '';
-    if (L >= 0.2) {
+    if (L >= 0.2 && d >= 2) {
       var key = 'coach.xpileMsg.' + today();
       try { if (!localStorage.getItem(key)) { localStorage.setItem(key, '1'); setTimeout(function () { toast(appMode() === 'mat' ? 'Det har snødd i ' + d + ' dager. Logg et måltid, så smelter snøen.' : 'Det har snødd i ' + d + ' dager siden forrige økt. Ta en økt, så smelter snøen.'); }, 3500); } } catch (e) {}
     }
@@ -5939,8 +5969,8 @@
           '<div class="pggt">Hva som vises</div><div class="gcard pgcard stack pulist">' +
           sw('xm_hat', 'Nisselue på logoen', 'Luen sitter på C-en øverst.', p.hat, !p.on) +
           sw('xm_lights', 'Julelys', 'En lysslynge langs toppen som blinker rolig.', p.lights, !p.on) +
-          sw('xm_snow', 'Snø', 'Snøfnugg som daler over skjermen, og snø på fanelinjen.', p.snow, !p.on) +
-          sw('xm_deco', 'Snømann og juletre', 'Står på fanelinjen nederst.', p.deco, !p.on) +
+          sw('xm_snow', 'Snø', 'Snøfnugg som daler i toppen, og snø på fanelinjen.', p.snow, !p.on) +
+          sw('xm_deco', 'Snømann og juletre', 'Står i snøen nederst på hver side.', p.deco, !p.on) +
           sw('xm_pile', 'Snøfonn', 'Jo lenger siden forrige økt, jo mer snø hoper seg opp. En økt smelter den.', p.pile, !p.on) + '</div>';
         body.querySelectorAll('input').forEach(function (inp) { inp.onchange = function () {
           var q = xmasPrefs(); q.on = $('#xm_on').checked; q.hat = $('#xm_hat').checked; q.lights = $('#xm_lights').checked; q.snow = $('#xm_snow').checked; q.deco = $('#xm_deco').checked; q.pile = $('#xm_pile').checked;

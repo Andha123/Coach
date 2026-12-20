@@ -58,3 +58,5 @@ nav.tabs button span { font-size: 12px; }
 .pgrow .pgl { flex: 0 1 auto; }
 .pgrow .pgv { flex: 1 1 auto; min-width: 0; max-width: none; text-align: right; }
 .pgrow .pgch { margin-left: auto; }
+/* «løftet» under kiloene i øvelseslisten fikk for lite luft og lå inntil tallet */
+.li .kc .faint { margin-top: 3px; line-height: 1.25; }
