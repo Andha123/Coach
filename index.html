@@ -115,7 +115,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .brand small { display: block; font-family: var(--f-body); font-size: 12.5px; color: var(--ink-2); letter-spacing: 0; font-weight: 600; }
 .topbar .spacer { flex: 1; }
 .iconbtn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--surface); box-shadow: var(--shadow); display: grid; place-items: center; color: var(--ink-2); flex: none; }
-.iconbtn:hover { color: var(--ink); background: var(--surface-3); }
+@media (hover: hover) and (pointer: fine) { .iconbtn:hover { color: var(--ink); background: var(--surface-3); } }
 .iconbtn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
 main { flex: 1; min-height: 0; position: relative; }
@@ -146,9 +146,9 @@ h3 { font-size: 17px; font-weight: 800; color: var(--ink); }
 
 /* Knapper og felter */
 .btn { border: 0; background: var(--surface); box-shadow: 0 0 0 1px var(--surface-3) inset; border-radius: 999px; padding: 10px 16px; font-weight: 600; font-size: 15px; display: inline-flex; gap: 6px; align-items: center; justify-content: center; }
-.btn:hover { background: var(--surface-3); }
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--surface-3); } }
 .btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
-.btn.primary:hover { background: var(--accent-2); }
+@media (hover: hover) and (pointer: fine) { .btn.primary:hover { background: var(--accent-2); } }
 .btn.ghost { background: transparent; color: var(--ink-2); box-shadow: none; }
 .btn.danger { color: var(--bad); background: var(--bad-soft); box-shadow: none; }
 .btn.sm { padding: 7px 12px; font-size: 13.5px; }
@@ -232,7 +232,7 @@ textarea.input { resize: vertical; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-block: 2px 8px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; border: 0; background: var(--surface); box-shadow: var(--shadow); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 700; white-space: nowrap; color: var(--ink); }
-.chip:hover { border-color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .chip:hover { border-color: var(--accent); } }
 .composer { display: flex; flex-direction: column; gap: 6px; padding-block: 8px 12px; }
 .composer .row { flex-wrap: nowrap; align-items: flex-end; gap: 8px; background: var(--surface); box-shadow: var(--shadow); border-radius: 26px; padding: 5px; }
 .composer textarea { flex: 1; min-width: 0; resize: none; max-height: 150px; border: 0; background: transparent; padding: 10px 6px; line-height: 1.4; font-size: 16px; }
@@ -287,9 +287,9 @@ textarea.input { resize: vertical; }
 .slot .mk { font-family: var(--f-display); font-weight: 800; font-size: 16px; text-align: right; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .slot .mk em { display: block; font-style: normal; font-size: 12px; font-weight: 700; color: var(--protein); }
 .addbtn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--accent-soft); color: var(--accent); font-size: 22px; font-weight: 700; line-height: 1; flex: none; display: grid; place-items: center; }
-.addbtn:hover { background: var(--accent); color: var(--accent-ink); }
+@media (hover: hover) and (pointer: fine) { .addbtn:hover { background: var(--accent); color: var(--accent-ink); } }
 .slotempty { border: 1.5px dashed var(--surface-3); background: transparent; border-radius: var(--r-sm); padding: 10px; color: var(--ink-3); font-weight: 700; font-size: 14px; }
-.slotempty:hover { border-color: var(--accent); color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .slotempty:hover { border-color: var(--accent); color: var(--accent); } }
 .slot.isempty { box-shadow: none; background: rgba(255, 255, 255, .55); }
 .meal { border-top: 1px solid var(--rule); padding-top: 8px; }
 .meal .mhead { display: flex; align-items: center; gap: 8px; }
@@ -314,13 +314,13 @@ textarea.input { resize: vertical; }
 .amt input:focus { border-color: var(--accent); outline: none; }
 .amt span { font-size: 12px; color: var(--ink-3); }
 .xbtn { border: 0; background: none; color: var(--ink-3); width: 30px; height: 30px; border-radius: 50%; font-size: 18px; line-height: 1; }
-.xbtn:hover { background: var(--bad-soft); color: var(--bad); }
+@media (hover: hover) and (pointer: fine) { .xbtn:hover { background: var(--bad-soft); color: var(--bad); } }
 .est { color: var(--warn); font-weight: 800; margin-left: 2px; }
 
 .card { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 14px 16px; }
 .list { display: flex; flex-direction: column; gap: 8px; }
 .li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--surface); border: 0; border-radius: var(--r-sm); box-shadow: var(--shadow); text-align: left; width: 100%; color: var(--ink); }
-button.li:hover { background: var(--surface-2); }
+@media (hover: hover) and (pointer: fine) { button.li:hover { background: var(--surface-2); } }
 .li .grow { flex: 1; min-width: 0; }
 .li .t1 { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .li .t2 { font-size: 13px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -448,7 +448,7 @@ h1, h2, h3, .brand .bt, h2.vh, .hero .center .n, .face .big, .tile .v { letter-s
 .brand .logo { border-radius: 13px !important; width: 40px; height: 40px; background: linear-gradient(150deg, var(--accent-2), var(--accent-3)) !important; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 35%, transparent) !important; }
 .topbar { padding-block: 10px 8px; }
 .iconbtn { background: var(--surface-2); color: var(--ink); width: 38px; height: 38px; border: 1px solid var(--glass-edge); box-shadow: none; }
-.iconbtn:hover { background: var(--surface-3); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .iconbtn:hover { background: var(--surface-3); color: var(--ink); } }
 .iconbtn svg { width: 19px; height: 19px; }
 h2.vh { font-size: 28px; font-weight: 700; }
 h3 { font-size: 19px; font-weight: 650; }
@@ -474,7 +474,7 @@ h3 { font-size: 19px; font-weight: 650; }
 .list { gap: 0; border-radius: var(--r); overflow: hidden; }
 .list .li { background: transparent; border: 0; border-radius: 0; box-shadow: inset 0 -1px 0 var(--rule); color: var(--ink); }
 .list .li:last-child { box-shadow: none; }
-button.li:hover { background: var(--surface-2); }
+@media (hover: hover) and (pointer: fine) { button.li:hover { background: var(--surface-2); } }
 .li { background: var(--surface); border: 1px solid var(--glass-edge); color: var(--ink); }
 .action { background: var(--surface-flat); border: 1px solid var(--glass-edge); box-shadow: none; color: var(--ink); }
 
@@ -492,9 +492,9 @@ nav.tabs button[aria-current="page"] svg { background: none; color: var(--accent
 
 /* Knapper, felt, segmenter: piller */
 .btn { border-radius: 999px; box-shadow: none; background: var(--surface-2); border: 1px solid var(--glass-edge); font-weight: 600; color: var(--ink); }
-.btn:hover { background: var(--surface-3); }
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--surface-3); } }
 .btn.primary { background: linear-gradient(150deg, var(--accent-2), var(--accent-3)); color: var(--accent-ink); border-color: transparent; box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 30%, transparent); }
-.btn.primary:hover { background: linear-gradient(150deg, var(--accent-2), var(--accent)); }
+@media (hover: hover) and (pointer: fine) { .btn.primary:hover { background: linear-gradient(150deg, var(--accent-2), var(--accent)); } }
 .btn.ghost { color: var(--accent); background: transparent; border-color: transparent; }
 .btn.danger { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
 .chip { background: var(--surface-2); color: var(--ink); border: 1px solid var(--glass-edge); font-weight: 500; border-radius: 999px; box-shadow: none; }
@@ -530,7 +530,7 @@ select.input option { background: #241d18; color: var(--ink); }
 .hero .legend { color: var(--ink-2); }
 .addbtn { background: var(--accent-soft); color: var(--accent); }
 .slotempty { border: 1px dashed var(--glass-edge); background: transparent; color: var(--ink-3); font-weight: 500; }
-.slotempty:hover { color: var(--accent); border-color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .slotempty:hover { color: var(--accent); border-color: var(--accent); } }
 .slot.isempty { background: var(--surface-flat); box-shadow: none; }
 .slot .sd.frokost { background: var(--carbs); } .slot .sd.lunsj { background: var(--fiber); } .slot .sd.middag { background: var(--accent); } .slot .sd.kvelds { background: var(--protein); }
 .meal header .mt { background: var(--accent-soft); color: var(--accent); }
@@ -2264,8 +2264,10 @@ html[data-light] .xhat-fur { stroke: rgba(0, 0, 0, .14); stroke-width: .8; }
 
 /* Julelys langs toppen */
 .topbar { position: relative; }
-.xlights { display: none; position: absolute; left: 10px; right: 10px; bottom: -12px; height: 20px; pointer-events: none; z-index: 3; }
+.xlights { display: none; position: absolute; left: 10px; right: 10px; bottom: 2px; height: 20px; pointer-events: none; z-index: 3; }
 html[data-xlights] .xlights { display: block; }
+/* Lysene henger inne i toppfeltet, så de aldri legger seg over innholdet som scrolles */
+html[data-xlights] .topbar { padding-bottom: 24px; }
 .xlights svg { position: absolute; inset: 0 0 auto 0; width: 100%; height: 14px; overflow: visible; }
 .xlights path { fill: none; stroke: var(--xwire); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
 .xb { position: absolute; width: 7px; height: 10px; margin-left: -3.5px; border-radius: 50% 50% 46% 46%; background: var(--c); box-shadow: 0 0 calc(9px * var(--xglow)) calc(2px * var(--xglow)) color-mix(in srgb, var(--c) 70%, transparent); animation: xtw 2.4s ease-in-out infinite; }
@@ -2277,6 +2279,8 @@ html[data-theme="paper"] .xb { background: color-mix(in srgb, var(--c) 30%, tran
 
 /* Snø som daler */
 #xsnow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+/* Snøen daler i toppen og forsvinner før den når kortene, så den aldri ligger som prikker i teksten */
+#xsnow { -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 12%, transparent 40%); mask-image: linear-gradient(to bottom, #000 0, #000 12%, transparent 40%); }
 /* Snøen faller bak kortene, så den aldri ligger over tekst */
 html[data-xsnow] .app { position: relative; z-index: 1; }
 #xsnow i { position: absolute; top: -14px; border-radius: 50%; background: var(--xsnow); animation-name: xfall, xsway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; will-change: transform; }
@@ -2290,7 +2294,15 @@ html[data-light] #xsnow i { box-shadow: 0 0 2px rgba(80, 100, 130, .35); }
 html[data-xsnow] .xcap { display: block; }
 html[data-light] .xcap { filter: drop-shadow(0 1px 1px rgba(40, 60, 90, .35)); }
 
-/* Snømann og juletre på fanelinjen */
+/* Snømann og juletre står i en liten snøscene nederst på hver side, ikke over innholdet */
+nav.tabs .xdeco { display: none !important; }
+.xscene { display: none; position: relative; height: 54px; margin: 22px 2px 0; pointer-events: none; }
+html[data-xdeco] .xscene { display: block; }
+.xscene::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath fill='%23fdfdfb' d='M0 14 C4 7 9 4 15 6 C19 2 27 1 31 6 C37 3 41 4 46 8 C51 3 60 2 66 6 C71 4 76 5 80 9 C86 4 96 2 102 6 C107 3 114 4 118 8 C124 2 133 2 139 6 C144 4 149 5 153 8 C159 3 168 2 174 6 C179 4 186 4 191 8 C195 6 198 8 200 10 L200 14 Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .2)); }
+html[data-light] .xscene::after { filter: drop-shadow(0 1px 1px rgba(40, 60, 90, .35)); }
+.xscene .xdeco { display: block; bottom: 4px; z-index: 1; }
+/* Snømann og juletre (tidligere på fanelinjen) */
 .xdeco { display: none; position: absolute; bottom: calc(100% - 4px); pointer-events: none; z-index: 3; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); }
 html[data-xdeco] .xdeco { display: block; }
 .xtree { left: 22px; width: 30px; height: 42px; }
@@ -2335,6 +2347,8 @@ html[data-theme="mono"] .xscarf, html[data-theme="mono"] .xband { fill: #9a9a9a;
 @media (prefers-reduced-motion: reduce) { .xpdrift, .xpfrost { transition: none; } }
 html[data-xpile] .app { position: relative; }
 html[data-xpile] nav.tabs { z-index: 20; }
+/* Sidene får like mye ekstra luft nederst som fonna er høy, så alt innhold kan scrolles opp over snøen */
+html[data-xpile] .view:not(.chatview) { padding-bottom: calc(108px + max(0px, env(safe-area-inset-bottom, 0px) - 8px) + var(--xpile, 0) * 34vh); padding-bottom: calc(108px + max(0px, env(safe-area-inset-bottom, 0px) - 8px) + var(--xpile, 0) * 34svh); }
 
 /* ---------- Innstillinger i appens eget uttrykk (følger designet: skrift, kort, form og farger) ---------- */
 .profbtn { width: 44px; height: 44px; border-radius: 14px; }
@@ -2541,6 +2555,8 @@ nav.tabs button span { font-size: 12px; }
 .pgrow .pgl { flex: 0 1 auto; }
 .pgrow .pgv { flex: 1 1 auto; min-width: 0; max-width: none; text-align: right; }
 .pgrow .pgch { margin-left: auto; }
+/* «løftet» under kiloene i øvelseslisten fikk for lite luft og lå inntil tallet */
+.li .kc .faint { margin-top: 3px; line-height: 1.25; }
 
 /* Design-polish: motion
  * Tips 3 (jevn bevegelse), 6 (easede gradienter), 8 (overlappende lag fades som én gruppe), 15 (svh/dvh). */
@@ -2640,7 +2656,8 @@ html[data-theme="paper"] .section > h3, html[data-theme="paper"] .section h3 { m
 .expchip.on b, .mmpill.on { color: var(--accent); font-weight: 750; }
 .expchip.on span { color: color-mix(in srgb, var(--accent) 55%, var(--ink-2)); }
 .expchip:not(.on):not(.more), .mmpill:not(.on) { opacity: .92; }
-.expchip.dim:not(.on) { opacity: .62; }
+/* Tomme valg dempes med farge, ikke gjennomsiktighet, så ingenting bak skinner gjennom teksten */
+.expchip.dim:not(.on), .expchip.dim:not(.on) * { color: var(--ink-3); }
 .seg button[aria-pressed="true"] { font-weight: 750; }
 .seg button:not([aria-pressed="true"]) { color: var(--ink-3); }
 .splitbtn.on, .splitbtn[aria-pressed="true"] { font-weight: 750; }
@@ -2686,12 +2703,237 @@ p, li, dd, .small, .notice, .pgfoot, .gs, .t2, .sheet p, .page p, .bubble, .pgl 
   hanging-punctuation: first allow-end last;
 }
 
+/* Emil mobile-native: små plattformgrep som får Coach til å oppføre seg som en installert app på iPhone.
+   (Hover-reglene i styles.css er i tillegg pakket inn i @media (hover: hover) and (pointer: fine), så de ikke henger igjen etter et trykk.) */
+
+/* Langt trykk på en knapp skal ikke markere teksten eller vise «Kopier»-boblen. Gjelder bare kontroller, aldri innhold. */
+button, [role="button"], .chip, .seg, .ckseg, nav.tabs, .pusw, .numpad, .kpkeys {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+/* Bilder inni knapper (øvelsestegninger, ikoner) skal ikke kunne «holdes inne og lagres» eller dras ut. */
+button img, [role="button"] img, .exthumbwrap img { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; }
+
+/* Trykkrespons på kontroller som manglet den: responsen kommer når fingeren lander, ikke når den slipper. */
+@media (prefers-reduced-motion: no-preference) {
+  .lvtile, .corner, .ffbuild, .pgback { transition: transform .12s cubic-bezier(.23, 1, .32, 1); }
+  .lvtile:active, .ffbuild:active { transform: scale(.97); }
+  .corner:active { transform: scale(.9); }
+  .pgback:active { transform: translateX(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lvtile:active, .ffbuild:active, .corner:active, .pgback:active { opacity: .7; }
+}
+
+/* Bevegelse etter Emil Kowalskis regler (emil-design-eng, review-animations, animation-performance, remove-animations).
+ * Lastes sist. Hovedgrep: sterk ease-out på alt som kommer inn eller går ut, ingen ease-in, kortere tider på det
+ * som skjer titalls ganger om dagen (fanebytte, toasts, sett som logges), ingen sprett i vanlig UI,
+ * ingen filter-animasjon på helskjermflater, ingen scale(0), og reduced-motion også der det manglet. */
+
+:root {
+  --e-out: cubic-bezier(.23, 1, .32, 1);       /* sterk ease-out for UI */
+  --e-in-out: cubic-bezier(.77, 0, .175, 1);   /* bevegelse på skjermen */
+  --e-drawer: cubic-bezier(.32, .72, 0, 1);    /* iOS-lik skuff/ark */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---- Fanebytte (titalls ganger om dagen): kort og rask, ingen ease-in på det som forsvinner ---- */
+  ::view-transition-old(root) { animation: vtOut .14s var(--e-out) both; }
+  ::view-transition-new(root) { animation: vtInR .24s var(--e-out) both; }
+  html[data-vdir="l"]::view-transition-new(root) { animation-name: vtInL; }
+  @keyframes vtInR { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+  @keyframes vtInL { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+  .view.enter.fromR, .view.enter.fromL, .view.enter:not(.fromR):not(.fromL) { animation: viewFade .2s var(--e-out); }
+
+  /* Markøren i fanelinja: flytter seg på skjermen -> ease-in-out, uten sprett og uten å henge etter */
+  nav.tabs .tabind { transition: transform .28s var(--e-in-out), width .28s var(--e-in-out), opacity .2s ease; }
+  nav.tabs button svg { transition: transform .2s var(--e-out), color .2s ease; }
+
+  /* ---- Ark: iOS-kurve inn, rask og ease-out ut ---- */
+  .sheet-bg { animation: fadeIn .24s var(--e-out); }
+  .sheet-bg .sheet { animation: sheetUp2 .42s var(--e-drawer); }
+  .sheet-bg.closing { animation: fadeOut .2s var(--e-out) forwards; }
+  .sheet-bg.closing .sheet { animation: sheetDown .22s var(--e-drawer) forwards; }
+  .sheet { transition: transform .32s var(--e-drawer); }
+
+  /* ---- Sider (Innstillinger): ingen brightness-filter på hele siden under (maling hvert bilde);
+     et mørkt lag som fader med opacity gir samme uttrykk. Ut: ease-out, ikke ease-in. ---- */
+  .page { transition: transform .38s var(--e-drawer); }
+  .page.out { transition: transform .26s var(--e-drawer); }
+  .page::after { transition: opacity .38s var(--e-drawer); }
+
+  /* ---- Toast (kommer ved hver lagring): ease-out uten sprett, ut uten ease-in ---- */
+  .toast { animation: toastIn2 .36s var(--e-out); }
+  .toast.closing { animation: toastOut .2s var(--e-out) forwards; }
+  @keyframes toastIn2 { from { opacity: 0; transform: translate(-50%, 16px) scale(.97); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+  /* ---- Andre lukkinger som brukte ease-in ---- */
+  .scanner.closing, .cpick-bg.closing, .dp-bg.out { animation: fadeOut .16s var(--e-out) forwards; }
+  .onb.closing { animation: fadeOut .22s var(--e-out) forwards; }
+  .dp { animation: dpIn .2s var(--e-out); }
+
+  /* ---- Totalt løftet: skjer hver gang et sett logges -> kort puls, ikke over et sekund ---- */
+  .lgvolbox.bump { animation: volBump .42s var(--e-out); }
+  @keyframes volBump { 0% { transform: scale(1); } 30% { transform: scale(1.025); } 100% { transform: scale(1); } }
+
+  /* ---- Måler og ringer: samme kurve, kortere ---- */
+  .bar > i { transition: width .45s var(--e-out); }
+  .ring .arc, .dial .arc { transition: stroke-dashoffset .6s var(--e-out); }
+
+  /* ---- Tittelen «Coach»: glansen gikk i evig løkke (maling hvert bilde på noe som alltid synes).
+     Nå glinser den én gang når appen åpnes. ---- */
+  .brand .bt { animation: btShine 1.6s var(--e-out) .3s 1 both; }
+
+  /* ---- Intro: vises ved hver oppstart, så den er komprimert fra ~2,5 s til ~1,5 s ---- */
+  .splogo { animation-duration: .6s; }
+  .splash .lA { animation-duration: .55s; animation-delay: .1s; }
+  .splash .lB { animation-duration: .5s; animation-delay: .2s; }
+  .splash .lC { transform: scale(.5); opacity: 0; animation: spSpark .3s .55s var(--e-out) forwards; }
+  @keyframes spSpark { to { transform: scale(1); opacity: 1; } }
+  .spname { animation-duration: .6s, 1s; animation-delay: .25s, .3s; }
+  .sptag { animation-duration: .6s; animation-delay: .35s; }
+  .splash.out { animation: spOut .32s var(--e-out) forwards; }
+}
+
+/* Mørkt lag over siden som ligger under en åpen side (erstatter filter: brightness(.6)) */
+.page { filter: none !important; }
+.page::after { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 60; }
+.page.under::after { opacity: .4; }
+
+/* Haken i skanneren: aldri fra ingenting */
+.scanframe b { transform: scale(.5); opacity: 0; transition: transform .26s var(--e-out), opacity .16s var(--e-out); }
+.scanner.hit .scanframe b { transform: scale(1); opacity: 1; }
+
+/* will-change bare mens arket faktisk dras (er satt i .sheet.dragging); ikke et fast lag for hvert åpent ark */
+.sheet-bg .sheet, .sheet-bg.closing .sheet { will-change: auto; }
+.sheet.dragging { will-change: transform; }
+
+/* ---- Redusert bevegelse: fjern forflytning og skalering, behold rolige fades ---- */
+@media (prefers-reduced-motion: reduce) {
+  nav.tabs .tabind { transition: opacity .2s ease; }
+  nav.tabs button svg, nav.tabs button[aria-current="page"] svg { transition: color .2s ease; transform: none; }
+  .sheet { transition: none; }
+  .toast { transition: opacity .2s ease; }
+  .dp, .scanner { animation: fadeIn .15s ease; }
+  .tsdet { animation: none; }
+  .tddot { animation: none; }
+  .scanframe b { transform: none; transition: opacity .16s ease; }
+  #xpile .xpdrift, #xpile .xpsign { transition: none; }
+  #xpile { transition: opacity .6s ease; }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { to { opacity: 0; } }
+
+/* Emil-skills: gestures + interrupt-ui
+ * Ark styres nå av en fjær i JS (transform direkte hvert bilde, starter fra der arket er og med farten det har).
+ * Keyframes kan ikke snus eller fanges midt i, og en CSS-overgang på .sheet ville fått arket til å henge etter fingeren,
+ * så begge slås av for ark. Bakteppet er et eget lag hvis opasitet følger arkets posisjon (én kilde). */
+.sheet-bg, .sheet-bg.closing, .sheet-bg .sheet, .sheet-bg.closing .sheet { animation: none !important; }
+.sheet-bg .sheet { transition: none !important; will-change: transform; }
+.sheet-bg { background: transparent !important; transition: none; }
+.sheet-dim { position: absolute; inset: 0; background: var(--scrim); pointer-events: none; will-change: opacity; }
+.sheet-bg > .sheet { position: relative; }
+/* Siden under følger draget uten egen overgang (ellers henger den etter fingeren) */
+.page.dragging { transition: none !important; }
+/* Dra-håndtaket: større treffområde uten å endre utseendet */
+.sheet .sh { touch-action: none; }
+/* Kantsveip: det mørke laget over siden under (fra emil-motion) følger fingeren via --dimo, uten egen overgang mens man drar */
+.page.under::after { opacity: var(--dimo, .4); }
+.page.dragging::after { transition: none !important; }
+
+/* ---------- Verste-fall-data (break-ui): lange navn, store tall, lange enheter ---------- */
+
+/* Lange tall krymper i stedet for å flyte ut av ringen og flisene (klassene settes av fitc() i app.js) */
+/* (dagbok-designet har allerede et smalt, mindre håndskrifttall og trenger det ikke) */
+html:not([data-theme="paper"]) .hero .center .n.fit1 { zoom: .8; }
+html:not([data-theme="paper"]) .hero .center .n.fit2 { zoom: .68; }
+.tile .v.fit1 { zoom: .86; }
+.tile .v.fit2 { zoom: .74; }
+.tile .v { white-space: nowrap; }
+.pgmini b { white-space: nowrap; }
+.pgmini b.fit1 { zoom: .88; }
+.pgmini b.fit2 { zoom: .78; }
+
+/* Mengdefeltet i måltidet har plass til fire sifre (1250 ml, 2500 g) */
+.amt input { width: 62px; padding-inline: 6px; }
+/* Enheter som «g m/skall» eller «beger (200 g)» får maks to linjer i stedet for tre */
+.amt span { flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 4.2em; line-height: 1.15; overflow-wrap: break-word; }
+
+/* Lang e-post på profilkortet brytes i stedet for å kuttes */
+.pfinfo span { white-space: normal; overflow-wrap: anywhere; }
+
+/* Smale skjermer (320 px): matlinjen må få plass med kcal og krysset innenfor kortet */
+.items td.n .nm { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+@media (max-width: 359px) {
+  .amt input { width: 50px; padding-inline: 4px; }
+  .amt span { max-width: 3.4em; }
+  .items td.n { padding-right: 4px; }
+  .items td.k { width: auto; font-size: 14px; }
+  .items td.x { width: 22px; }
+}
+
+/* Økt-ark: «211,6 tonn» skal ikke flyte inn i naboflisen. Første flis får litt mer plass, og alt kuttes pent som siste utvei */
+.lgtot { grid-template-columns: minmax(0, 1.45fr); grid-auto-columns: minmax(0, 1fr); }
+.lgtot b { overflow: hidden; text-overflow: ellipsis; }
+/* Settene (250 × 20) brytes aldri midt i et sett */
+.tbl td.r { white-space: nowrap; }
+
+/* Loggføring: lange øvelsesnavn får «…» i stedet for å kuttes midt i et ord */
+.exname { text-overflow: ellipsis; }
+/* Vektfeltet har plass til 102,5 og 252,5 kg: litt bredere enn reps, og mindre tom luft til høyre for «kg» */
+.setrow { grid-template-columns: 22px minmax(0, 1.25fr) 14px minmax(0, 1fr) 30px; }
+.setrow .unitin .input[data-f="w"] { padding-left: 10px; padding-right: 32px; }
+.setrow.bw .unitin .input[data-f="w"] { padding-right: 40px; }
+.setrow .unitin .input[data-f="w"] + span { right: 10px; }
+
+/* Målstreken i kaloriuka: tallet (4 850) havnet bak en høy søyle i dag. Streken og tallet ligger nå over søylene,
+   tallet på en liten bakgrunn så det alltid kan leses. */
+.gline { z-index: 2; pointer-events: none; }
+.gline span { top: -9px; padding: 1px 6px; border-radius: 8px; line-height: 1.3; background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+/* ---------- Layout shift (fix-layout-shift) ----------
+ * Lastetilstander har samme størrelse som innholdet de erstatter, så ingenting hopper når dataene kommer. */
+
+/* Matvarer: skjelettrader er ekte .li.prow-rader med samme høyde; bare tekstene er byttet med rolige streker */
+.prow.skel { pointer-events: none; }
+.prow.skel .t1 i, .prow.skel .t2 i, .prow.skel .pkc b i { display: inline-block; vertical-align: middle; height: .7em; border-radius: 6px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.prow.skel .t1 i { width: 52%; }
+.prow.skel .t2 i { width: 30%; height: .6em; }
+.prow.skel .pkc b i { width: 2.2ch; }
+.prow.skel .pkc small { color: transparent; }
+
+/* Fremgang: plassen muskeldelen hadde sist holdes av mens øktene hentes */
+.pgtop.pgload { display: flex; flex-direction: column; }
+.pgtop.pgload .pgskel { flex: 1; min-height: 200px; margin-top: 12px; border-radius: var(--r-card, 22px); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+
+/* Lagre økt: feilmeldingen ligger under knappen og skyver den ikke ned under fingeren */
+#lg_msg:not(:empty) { margin-top: 10px; }
+#lg_msg .notice { margin: 0; }
+
+/* Bevegelse der den hjelper (find-animation-opportunities + choreograph):
+ * 1) Lister som endres glir på plass (FLIP i setHTML, 240 ms ease-out, bare transform).
+ * 2) En ny vare eller et nytt sett kommer inn kort og lavt (200 ms, opacity + 6 px), resten av listen glir samtidig.
+ * 3) Proteinmålet nås: flisen gir et lite, ett-gangs «pop» og en ring som toner ut. Én gang, bare når grensen krysses. */
+:root { --mk-ease: cubic-bezier(.23, 1, .32, 1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Den nye raden kommer litt etter at resten har begynt å gli, så knappen under aldri ligger oppå teksten i den nye raden */
+  .mkarrive { animation: mkArrive 200ms 90ms var(--mk-ease) both; }
+  @keyframes mkArrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .tile.protein { position: relative; }
+  .tile.protein.goalhit { animation: mkGoal 520ms var(--mk-ease); }
+  .tile.protein.goalhit::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 0 2px var(--protein, var(--accent)); animation: mkRing 700ms var(--mk-ease) forwards; }
+  @keyframes mkGoal { 0% { transform: scale(1); } 35% { transform: scale(1.045); } 100% { transform: scale(1); } }
+  @keyframes mkRing { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.12); } }
+}
+
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
-<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797757495673';</script>
+<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797783573291';</script>
 <script>
 /* Coach-logoen: to aktivitetsringer som danner en «C», med en gnist der ringen slutter. Delt av app og innlogging. */
 window.COACH_LOGO_SVG = '<svg class="coachlogo" viewBox="0 0 64 64"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd8b0"/><stop offset=".55" stop-color="#f4a261"/><stop offset="1" stop-color="#e0782f"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#5fb2f5"/></linearGradient></defs>' +
@@ -5298,8 +5540,9 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     el.className = 'splash';
     el.innerHTML = '<div class="splogo">' + LOGO_SVG + '</div><div class="spname">Coach.</div><div class="sptag">Mat. Trening. Fremgang.</div>';
     document.body.appendChild(el);
-    setTimeout(function () { el.classList.add('out'); }, 1900);
-    setTimeout(function () { el.remove(); }, 2450);
+    /* Intro ved hver oppstart: kort, så appen er klar raskt (var 2,45 s) */
+    setTimeout(function () { el.classList.add('out'); }, 1150);
+    setTimeout(function () { el.remove(); }, 1500);
   }
 
   async function boot() {
@@ -5559,6 +5802,57 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     if (el.scrollTop !== st) el.scrollTop = st;
     return true;
   }
+  /* FLIP for lister som tegnes på nytt: elementer med fast nøkkel måles før og etter, og glir fra gammel til ny plass.
+   * Nye rader (maks to) kommer inn med en kort fade. Bare transform og opacity; av ved redusert bevegelse. */
+  var FLIP_SEL = '[data-item],[data-meal],.slot[data-slotk],.slotdone,.daydone,.exrow[data-key],.setrow[data-set],.addset,.addexbtn,.lgtot,[data-lg="save"]';
+  function flipKey(n) {
+    if (n.dataset.item) return 'i' + n.dataset.item;
+    if (n.dataset.meal) return 'm' + n.dataset.meal;
+    if (n.dataset.slotk) return 'k' + n.dataset.slotk;
+    var ex = n.closest('.exrow[data-key]'), sl = n.closest('.slot[data-slotk]');
+    if (n.classList.contains('exrow')) return 'e' + n.dataset.key;
+    if (n.classList.contains('setrow') && ex) return 's' + ex.dataset.key + '#' + n.dataset.set;
+    if (n.classList.contains('addset') && ex) return 'a' + ex.dataset.key;
+    if (n.classList.contains('slotdone') && sl) return 'd' + sl.dataset.slotk;
+    if (n.classList.contains('daydone')) return 'dd';
+    if (n.classList.contains('lgtot')) return 'lt';
+    if (n.classList.contains('addexbtn')) return 'ax';
+    if (n.dataset.lg === 'save') return 'ls';
+    return null;
+  }
+  function flipCapture(el) {
+    var base = el.getBoundingClientRect().top - el.scrollTop, m = {};
+    el.querySelectorAll(FLIP_SEL).forEach(function (n) { var k = flipKey(n); if (k && !(k in m)) m[k] = n.getBoundingClientRect().top - base; });
+    return m;
+  }
+  function flipPlay(el, old) {
+    var base = el.getBoundingClientRect().top - el.scrollTop, now = {}, nodes = [];
+    el.querySelectorAll(FLIP_SEL).forEach(function (n) { var k = flipKey(n); if (!k || k in now) return; now[k] = n.getBoundingClientRect().top - base; nodes.push([k, n]); });
+    var nodeOf = {}; nodes.forEach(function (x) { nodeOf[x[0]] = x[1]; });
+    var anc = function (n) { for (var p = n.parentElement; p && p !== el; p = p.parentElement) { if (p.matches && p.matches(FLIP_SEL)) { var k = flipKey(p); if (k && k in old && nodeOf[k] === p) return k; } } return null; };
+    var moves = [], arrivals = [], kept = 0;
+    nodes.forEach(function (x) {
+      var k = x[0], n = x[1];
+      if (!(k in old)) { arrivals.push(n); return; }
+      kept++;
+      var a = anc(n), dy = (old[k] - now[k]) - (a ? old[a] - now[a] : 0);
+      if (Math.abs(dy) < 1 || Math.abs(dy) > 600) return;
+      moves.push([n, dy]);
+    });
+    /* Bare små, lokale endringer animeres; et helt nytt innhold (annen dag, annen økt) bare byttes. */
+    if (!kept || moves.length > 40) return;
+    moves.forEach(function (m) { m[0].style.transition = 'none'; m[0].style.transform = 'translateY(' + m[1].toFixed(1) + 'px)'; });
+    var arr = arrivals.filter(function (n) { return n.matches('[data-item],[data-meal],.setrow,.exrow') && !arrivals.some(function (o) { return o !== n && o.contains(n); }); });
+    if (arr.length && arr.length <= 2) arr.forEach(function (n) { n.classList.add('mkarrive'); n.addEventListener('animationend', function () { n.classList.remove('mkarrive'); }, { once: true }); });
+    if (!moves.length) return;
+    void el.offsetWidth;
+    moves.forEach(function (m) {
+      var n = m[0];
+      n.style.transition = 'transform 220ms var(--mk-ease)'; n.style.transform = '';
+      var done = function () { n.style.transition = ''; n.removeEventListener('transitionend', done); };
+      n.addEventListener('transitionend', done); setTimeout(done, 1000);
+    });
+  }
   function setHTML(el, html) {
     if (!el) return false;
     if (el._html === html) return false;
@@ -5566,8 +5860,12 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     var oldBars = Array.prototype.map.call(el.querySelectorAll('.bar > i'), function (b) { return b.style.width; });
     var first = el._html === undefined;
     var st = el.scrollTop;
+    /* Når innholdet i samme liste endres (vare lagt til/fjernet, sett lagt til/fjernet), glir resten på plass i stedet for å hoppe. */
+    var flipOld = MOTION && !first && el._flip !== undefined && el._flip === el._flipPrev ? flipCapture(el) : null;
+    el._flipPrev = el._flip;
     el.innerHTML = html; el._html = html;
     if (el.scrollTop !== st) el.scrollTop = st;
+    if (flipOld) flipPlay(el, flipOld);
     if (!MOTION) return true;
     var arcs = el.querySelectorAll('.arc'), bars = el.querySelectorAll('.bar > i'), moves = [];
     Array.prototype.forEach.call(arcs, function (a, i) {
@@ -6290,6 +6588,10 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   function nominal(p) { return !!(p && (p.stkNominal || (p.perStk && p.source && /^Burger King/.test(p.source.name || '')))); }
   function isCount(u) { return u === 'stk' || u === 'porsjon' || u === 'pakke' || String(u || '').indexOf('p:') === 0; }
   /* Kort navn på enheten, også for navngitte størrelser («stk stor»). */
+  /* Lange tall (11 115 kcal, 9 333 g) får en klasse som krymper dem litt, så de holder seg innenfor ringen og flisene. */
+  /* Prosent fra en nesten tom forrige økt kan bli 41567 %; over 999 sier tallet ingenting, så det vises som «999+». */
+  function pctCap(n) { return n > 999 ? '999+' : String(n); }
+  function fitc(str, a, b) { var n = String(str).replace(/<[^>]*>/g, '').length; return n >= b ? ' fit2' : n >= a ? ' fit1' : ''; }
   function unitShort(u, p) {
     if (String(u || '').indexOf('p:') === 0) { var po = p ? E.portionOf(p, u) : null; return po ? po.short : 'stk'; }
     return u === 'g_med_skall' ? 'g m/skall' : u || 'g';
@@ -6880,6 +7182,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     if (appMode() === 'trening') return renderTodayTraining();
     var v = $('#v-idag');
     var date = S.date;
+    v._flip = 'dag:' + date;
     var day = S.days.get(date) || { date: date, meals: [] };
     var t = E.dayTotals(day), tg = targets(), val = t.values;
     var remK = tg.kcal ? tg.kcal - val.kcal : null;
@@ -6889,15 +7192,16 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     var gd = S.garmin.get(date);
     function tile(cls, k, value, unit, target, extra) {
       var pct = target ? Math.min(100, value / target * 100) : null;
-      return '<div class="tile ' + cls + '"><div class="k">' + k + '</div><div class="v">' + fmt(value) + '<small>' + unit + '</small></div>' +
+      return '<div class="tile ' + cls + '"><div class="k">' + k + '</div><div class="v' + fitc(fmt(value), 5, 7) + '">' + fmt(value) + '<small>' + unit + '</small></div>' +
         (pct !== null ? '<div class="bar ' + cls + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : '') + '<div class="t">' + (target && (cls === 'carbs' || cls === 'fat') && value > target * 1.03 ? '<em class="overw">over mål</em>' : (extra || '')) + '</div></div>';
     }
-    var needSetup = !tg.kcal;
+    /* «Kom i gang» vises først når profilen er hentet; ellers blinker kortet i et halvt sekund ved oppstart og alt hopper opp når det forsvinner */
+    var needSetup = !tg.kcal && !!S.loaded.profile;
     var html = (needSetup ? '<div class="gcard setupcard"><div><div class="sct">Kom i gang</div><div class="small muted">Legg inn vekt, alder og høyde, og velg om du vil ned eller opp i vekt. Da regner Coach ut kalorier, protein, karbo, fett og fiber for deg.</div></div><button type="button" class="btn primary" id="btnSetup">Regn ut mine mål</button></div>' : '') +
       '<div class="datenav"><button class="iconbtn" id="dPrev" aria-label="Forrige dag">' + ICON.left + '</button><div class="d">' + esc(cap(dateLabel(date))) + '<small>' + esc(new Date(date + 'T12:00:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' })) + '</small></div><button class="iconbtn" id="dNext" aria-label="Neste dag">' + ICON.right + '</button></div>' +
       '<div class="hero" aria-label="Dagens energi og protein">' +
       '<div class="dial ring dial-' + (document.documentElement.getAttribute('data-theme') || 'std') + (themeOf(document.documentElement.getAttribute('data-theme')).dial === 'plate' ? ' dial-steel' : '') + '">' + dialSvg(val, tg) +
-      '<div class="center"><div class="eyebrow">' + (remK === null ? 'Spist' : remK >= 0 ? 'Igjen' : 'Over målet') + '</div><div class="n' + (remK !== null && remK < 0 ? ' over' : '') + '">' + fmt(remK === null ? val.kcal : Math.abs(remK)) + '</div><div class="of">kcal</div></div></div>' +
+      '<div class="center"><div class="eyebrow">' + (remK === null ? 'Spist' : remK >= 0 ? 'Igjen' : 'Over målet') + '</div><div class="n' + (remK !== null && remK < 0 ? ' over' : '') + fitc(fmt(remK === null ? val.kcal : Math.abs(remK)), 6, 7) + '">' + fmt(remK === null ? val.kcal : Math.abs(remK)) + '</div><div class="of">kcal</div></div></div>' +
       '<div class="legend"><span><i class="dot" style="background:var(--energy)"></i>Spist <b>' + fmt(val.kcal) + '</b> / ' + (tg.kcal ? fmt(tg.kcal) : '–') + '</span>' +
       '<span><i class="dot" style="background:var(--protein)"></i>Protein <b>' + fmt(val.protein) + '</b> / ' + (tg.protein ? fmt(tg.protein) : '–') + ' g</span></div></div>' +
       '<div class="tiles">' + tile('protein', 'Protein', val.protein, 'g', tg.protein, tg.protein ? (tg.protein - val.protein > 0 ? fmt(tg.protein - val.protein) + ' g igjen' : 'Mål nådd') : '') +
@@ -6924,7 +7228,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       var ms = meals.filter(function (m) { return m.type === type; });
       var sum = E.sum([].concat.apply([], ms.map(function (m) { return m.items.map(function (i) { return i.values; }); }))).values;
       var closed = ms.length && slotClosed(date, type), nItems = ms.reduce(function (n, m) { return n + m.items.length; }, 0);
-      html += '<div class="slot' + (ms.length ? '' : ' isempty') + (closed ? ' closed' : '') + '"><header>' +
+      html += '<div class="slot' + (ms.length ? '' : ' isempty') + (closed ? ' closed' : '') + '" data-slotk="' + esc(type) + '"><header>' +
         (ms.length ? '<button type="button" class="slottog" data-togslot="' + esc(type) + '" aria-expanded="' + !closed + '" aria-label="' + (closed ? 'Åpne ' : 'Lukk ') + esc(SLOT_LABEL[type] || type) + '">' : '<span class="slottog">') +
         '<span class="sd ' + esc(type) + '">' + (closed ? ICON.check : '') + '</span><span class="st">' + esc(SLOT_LABEL[type] || type) +
         (ms.length ? '<small>' + (closed ? esc(nItems + (nItems === 1 ? ' vare' : ' varer') + ' · trykk for å åpne') : '') + '</small>' : '') + '</span>' +
@@ -6954,6 +7258,13 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     html += '<div class="daydone"><label class="row small muted"><input type="checkbox" id="dayComplete"' + (day.complete ? ' checked' : '') + '> Alt jeg spiste denne dagen er registrert</label>' + (day.complete && day.grade ? '<button type="button" class="gradechip g' + day.grade + '" id="dayGrade" aria-label="Se karakteren for dagen">' + day.grade + '</button>' : '') + '</div></div>';
     if (appMode() !== 'mat') html += '<div class="section"><h3>Trening</h3>' + (workouts.length ? workouts.map(workoutLine).join('') : '<p class="small muted">Ingen økter registrert.</p>') + '</div>';
     if (!setHTML(v, html)) return;
+    /* Proteinmålet nås: én liten markering idet grensen krysses (ikke ved hver tegning eller ved bytte av dag). */
+    var protHit = !!(tg.protein && val.protein >= tg.protein);
+    if (MOTION && v._prot && v._prot.date === date && !v._prot.hit && protHit) {
+      var ptile = v.querySelector('.tile.protein');
+      if (ptile) { ptile.classList.add('goalhit'); setTimeout(function () { ptile.classList.remove('goalhit'); }, 800); }
+    }
+    v._prot = { date: date, hit: protHit };
 
     $('#dPrev').onclick = function () { S.date = C.addDays(S.date, -1); renderToday(); };
     v.querySelectorAll('[data-goto]').forEach(function (b) { b.onclick = function () { go(b.dataset.goto); }; });
@@ -7092,10 +7403,17 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   function renderProducts() {
     renderMvtHits();
     var el = $('#prodList');
-    if (S.status === 'connecting') { setHTML(el, '<p class="small faint">Henter matvarer …</p>'); return; }
-    var q = S.prodQuery.trim(), mode = S.prodMode || 'top', U = foodUsage();
-    var all = Array.from(S.products.values()).filter(function (p) { return !p.archived && p.per100; });
+    var q = S.prodQuery.trim(), mode = S.prodMode || 'top';
     var segs = '<div class="seg prodseg" role="group">' + [['top', 'Mest brukt'], ['recent', 'Nylig'], ['az', 'A–Å'], ['own', 'Egne']].map(function (m) { return '<button type="button" data-pm="' + m[0] + '" aria-pressed="' + (mode === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div>';
+    /* Mens matvarene hentes: den ekte listen i lastetilstand (samme rader, samme høyde), ikke en kort «Henter»-linje som hopper til en lang liste */
+    if (S.status === 'connecting') {
+      var nSk = 10; try { nSk = Math.max(3, Math.min(12, +localStorage.getItem('coach.prodN') || 10)); } catch (e) {}
+      var sk = ''; for (var si = 0; si < nSk; si++) sk += '<div class="li prow skel" aria-hidden="true"><div class="grow"><div class="t1"><i></i></div><div class="t2"><i></i></div></div><div class="pkc"><b><i></i></b><small>kcal</small></div><div class="pkc pp"><b><i></i></b><small>g prot.</small></div></div>';
+      setHTML(el, (q ? '' : segs + '<div class="perhd">per 100 g</div>') + '<div class="list" aria-busy="true" aria-label="Henter matvarer">' + sk + '</div>');
+      return;
+    }
+    var U = foodUsage();
+    var all = Array.from(S.products.values()).filter(function (p) { return !p.archived && p.per100; });
     if (!all.length && !q) { setHTML(el, '<div class="empty"><h3>Ingen matvarer ennå</h3><p class="small">Søk over, eller trykk + for å skanne eller lage din egen.</p></div>'); return; }
     var list, html = '';
     if (q) {
@@ -7114,6 +7432,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       } else html = '<div class="list">' + list.slice(0, mode === 'top' ? 40 : 200).map(function (p) { return prodRow(p); }).join('') + '</div>';
       if (!list.length) html = '<p class="small muted" style="margin:6px 4px">Ingen her ennå.</p>';
     }
+    if (!q && list && list.length) { try { localStorage.setItem('coach.prodN', String(Math.min(12, list.length))); } catch (e) {} }
     if (!setHTML(el, (q ? '' : segs + '<div class="perhd">per 100 g</div>') + html)) return;
     el.querySelectorAll('[data-pid]').forEach(function (b) { b.onclick = function () { openProduct(b.dataset.pid); }; });
     el.querySelectorAll('[data-pm]').forEach(function (b) { b.onclick = function () { S.prodMode = b.dataset.pm; renderProducts(); }; });
@@ -7134,21 +7453,64 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       hapticEl.click();
     } catch (e) {}
   }
-  /* Dra et ark ned for å lukke det (som på iPhone). Arket følger fingeren via requestAnimationFrame (ett bilde om gangen),
-   * uten at bakgrunnen tegnes på nytt underveis. Starter bare når arket er rullet helt opp og du drar nedover. */
+  /* Fjær for ark: arket flyttes med transform direkte hvert bilde, og fjæra starter alltid fra der arket er og med
+   * farten det har. Da kan et ark som åpnes eller lukkes fanges med fingeren og snus midt i, uten hopp.
+   * Bakteppet følger arkets posisjon (én kilde), så det alltid er nøyaktig så mørkt som arket er åpent. */
+  function sheetCtl(bg) {
+    var sh = bg.querySelector('.sheet'), dim = bg.querySelector('.sheet-dim');
+    var c = { y: 0, v: 0, raf: 0, H: Math.max(1, sh.offsetHeight), done: null, exit: false };
+    c.set = function (y) {
+      c.y = y; sh.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0)';
+      if (dim) dim.style.opacity = String(Math.max(0, Math.min(1, 1 - y / c.H)));
+    };
+    c.stop = function () { if (c.raf) cancelAnimationFrame(c.raf); c.raf = 0; };
+    function finish(y) { c.stop(); c.set(y); c.v = 0; var d = c.done; c.done = null; if (d) d(); }
+    /* target i px, v i px/s, k = stivhet, z = demping (1 = ingen sprett, under 1 = litt sprett). exit: ferdig når arket er ute av skjermen. */
+    c.to = function (target, v, k, z, done, exit) {
+      c.stop(); c.v = v || 0; c.done = done || null; c.exit = !!exit;
+      if (!MOTION) { finish(exit ? c.H : target); return; }
+      var w = Math.sqrt(k), damp = 2 * z * w, last = 0;
+      function step(t) {
+        /* Følger klokka også når bildene kommer ujevnt (treg telefon): tiden deles opp i små steg på ~4 ms. */
+        var dt = last ? Math.min(.1, (t - last) / 1000) : 1 / 120; last = t;
+        for (var i = 0, n = Math.ceil(dt / .004), h = dt / n; i < n; i++) { c.v += (-k * (c.y - target) - damp * c.v) * h; c.y += c.v * h; }
+        if (c.exit && c.y >= c.H) { finish(c.H); return; }
+        if (Math.abs(c.y - target) < .4 && Math.abs(c.v) < 10) { finish(target); return; }
+        c.set(c.y); c.raf = requestAnimationFrame(step);
+      }
+      c.raf = requestAnimationFrame(step);
+    };
+    return c;
+  }
+  /* Motstand forbi grensen: arket kan dras litt oppover, men stadig tyngre (maks ~70 px), i stedet for å stoppe brått. */
+  function rubber(d, max) { return (1 - 1 / (d * .55 / max + 1)) * max; }
+  /* Fart ved slipp: målt over de siste ~90 ms, så et drag som stopper før slipp ikke regnes som et kast. */
+  function velTracker() {
+    var pts = [];
+    return {
+      add: function (t, y) { pts.push([t, y]); while (pts.length > 2 && t - pts[0][0] > 90) pts.shift(); },
+      v: function (now) { if (pts.length < 2) return 0; var a = pts[0], b = pts[pts.length - 1]; if (now - b[0] > 70) return 0; return (b[1] - a[1]) / Math.max(8, b[0] - a[0]); },
+      reset: function () { pts = []; }
+    };
+  }
+  /* Dra et ark ned for å lukke det (som på iPhone). Arket følger fingeren 1:1 (transform direkte, ingen overgang),
+   * lukkes ut fra avstand eller fart ved slipp, og fjæra fortsetter med fingerens fart. Et ark som er i bevegelse kan fanges. */
   function sheetDrag(bg) {
-    var sh = bg.querySelector('.sheet'); if (!sh) return;
-    /* Åpne-animasjonen skal bare gå én gang; ellers starter den på nytt når draget slippes og arket hopper. */
-    sh.addEventListener('animationend', function () { sh.style.animation = 'none'; }, { once: true });
-    setTimeout(function () { sh.style.animation = 'none'; }, 700);
-    var y0 = 0, x0 = 0, dy = 0, lastY = 0, lastT = 0, vel = 0, mode = 0, raf = 0, grab = false;
-    function paint() { raf = 0; sh.style.transform = 'translate3d(0,' + dy + 'px,0)'; }
+    var sh = bg.querySelector('.sheet'), c = bg._ctl; if (!sh || !c) return;
+    var y0 = 0, x0 = 0, base = 0, dy = 0, mode = 0, raf = 0, grab = false, vt = velTracker();
+    function paint() { raf = 0; c.set(dy); }
     sh.addEventListener('touchstart', function (e) {
+      if (bg.classList.contains('closing')) { mode = -1; return; }
       if (e.touches.length !== 1) { mode = -1; return; }
-      var t = e.target;
+      var t = e.target, moving = !!c.raf || Math.abs(c.y) > .5;
       grab = !!t.closest('.sh') || (e.touches[0].clientY - sh.getBoundingClientRect().top) < 34;
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; vt.reset(); vt.add(e.timeStamp, y0);
+      if (moving) {
+        /* Fang arket der det er: fjæra stoppes og fingeren tar over fra samme posisjon. */
+        c.stop(); c.H = Math.max(1, sh.offsetHeight); base = c.y; dy = c.y; mode = 1; sh.classList.add('dragging'); bg.classList.add('dragging'); return;
+      }
       if (!grab && t.closest('input, textarea, select, .afchips, .mmscope, .numpad')) { mode = -1; return; }
-      y0 = lastY = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; vel = 0; lastT = e.timeStamp; mode = grab || sh.scrollTop <= 0 ? 0 : -1;
+      base = 0; dy = 0; mode = grab || sh.scrollTop <= 0 ? 0 : -1;
     }, { passive: true });
     sh.addEventListener('touchmove', function (e) {
       if (mode < 0) return;
@@ -7157,84 +7519,104 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         /* Hindre at iPhone begynner å rulle/strekke innholdet før vi har bestemt oss: da følger bare arket fingeren. */
         if (y >= 0 && (grab || sh.scrollTop <= 0) && e.cancelable) e.preventDefault();
         if (Math.abs(y) < 5 && Math.abs(x) < 5) return;
-        if (y > 0 && y >= Math.abs(x) * .8 && (grab || sh.scrollTop <= 0)) { mode = 1; y0 = cy - 1; sh.classList.add('dragging'); bg.classList.add('dragging'); }
+        if (y > 0 && y >= Math.abs(x) * .8 && (grab || sh.scrollTop <= 0)) { mode = 1; y0 = cy; c.stop(); c.H = Math.max(1, sh.offsetHeight); sh.classList.add('dragging'); bg.classList.add('dragging'); }
         else { mode = -1; return; }
       }
       if (e.cancelable) e.preventDefault();
-      var dt = Math.max(1, e.timeStamp - lastT); vel = .8 * ((cy - lastY) / dt) + .2 * vel; lastY = cy; lastT = e.timeStamp;
-      dy = Math.max(0, cy - y0);
+      vt.add(e.timeStamp, cy);
+      var raw = base + (cy - y0);
+      dy = raw >= 0 ? raw : -rubber(-raw, 70);
       if (!raf) raf = requestAnimationFrame(paint);
     }, { passive: false });
-    function end() {
+    function end(e) {
       if (mode !== 1) { mode = 0; return; }
-      mode = 0; if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      mode = 0; if (raf) { cancelAnimationFrame(raf); raf = 0; } c.set(dy);
       sh.classList.remove('dragging'); bg.classList.remove('dragging');
-      if (dy > Math.min(150, sh.offsetHeight * .28) || (vel > .5 && dy > 30)) {
-        haptic();
-        var ms = Math.max(160, Math.min(300, (sh.offsetHeight - dy) / Math.max(1.2, vel)));
-        closeSheet(true, ms);
-      } else {
-        sh.style.transition = 'transform .42s cubic-bezier(.22, 1, .36, 1)'; sh.style.transform = '';
-        setTimeout(function () { sh.style.transition = ''; }, 440);
-      }
+      var v = vt.v(e && e.timeStamp || performance.now()); /* px/ms, positiv = nedover */
+      if ((v > .4 && dy > 12) || (dy > Math.min(150, c.H * .28) && v > -.2)) { haptic(); closeSheet(true, v * 1000); }
+      else c.to(0, v * 1000, 420, .82);
     }
     sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
   }
-  /* Sveip fra venstre kant for å gå tilbake på en side. */
+  /* Sveip fra venstre kant for å gå tilbake på en side. Siden følger fingeren 1:1, siden under lysner i takt,
+   * og ved slipp fortsetter siden med fingerens fart i stedet for å starte fra stillstand. */
   function pageSwipe(pg) {
-    var x0 = 0, y0 = 0, dx = 0, t0 = 0, mode = 0;
+    var x0 = 0, y0 = 0, dx = 0, mode = 0, vt = velTracker(), prev = null;
     pg.addEventListener('touchstart', function (e) {
       var t = e.touches[0]; if (t.clientX > 28) { mode = -1; return; }
-      x0 = t.clientX; y0 = t.clientY; dx = 0; t0 = Date.now(); mode = 0;
+      x0 = t.clientX; y0 = t.clientY; dx = 0; mode = 0; vt.reset(); vt.add(e.timeStamp, x0);
     }, { passive: true });
     pg.addEventListener('touchmove', function (e) {
       if (mode < 0) return;
       var x = e.touches[0].clientX - x0, y = e.touches[0].clientY - y0;
-      if (mode === 0) { if (x > 10 && x > Math.abs(y)) { mode = 1; pg.classList.add('dragging'); } else if (Math.abs(y) > 10) { mode = -1; return; } else return; }
-      dx = Math.max(0, x); pg.style.transform = 'translateX(' + dx + 'px)';
-      var prev = pg.previousElementSibling; if (prev) prev.style.transform = 'translateX(' + (-24 + 24 * dx / pg.offsetWidth) + '%)';
+      if (mode === 0) {
+        if (x > 10 && x > Math.abs(y)) {
+          mode = 1; x0 += 10; pg.classList.add('dragging');
+          prev = pg.previousElementSibling; if (prev) prev.classList.add('dragging');
+          x = e.touches[0].clientX - x0;
+        } else if (Math.abs(y) > 10) { mode = -1; return; } else return;
+      }
+      vt.add(e.timeStamp, e.touches[0].clientX);
+      dx = Math.max(0, x); var W = pg.offsetWidth || 1, p = Math.min(1, dx / W);
+      pg.style.transform = 'translate3d(' + dx + 'px,0,0)';
+      if (prev) { prev.style.transform = 'translate3d(' + (-24 + 24 * p) + '%,0,0)'; prev.style.setProperty('--dimo', (.4 * (1 - p)).toFixed(3)); }
       e.preventDefault();
     }, { passive: false });
-    function end() {
+    function end(e) {
       if (mode !== 1) { mode = 0; return; }
-      mode = 0; pg.classList.remove('dragging');
-      var prev = pg.previousElementSibling; if (prev) prev.style.transform = '';
-      var v = dx / Math.max(1, Date.now() - t0);
-      pg.style.transform = '';
-      if (dx > pg.offsetWidth * .33 || (v > .5 && dx > 40)) closePage(pg);
+      mode = 0;
+      var W = pg.offsetWidth || 1, v = vt.v(e && e.timeStamp || performance.now()); /* px/ms */
+      var go = (v > .35 && dx > 24) || (dx > W * .33 && v > -.2);
+      /* Varighet ut fra gjenværende avstand og slippfarten, med en kurve som starter i samme fart som fingeren. */
+      var rest = go ? W - dx : dx, sp = Math.abs(v), ms = Math.round(Math.max(140, Math.min(go ? 300 : 340, sp > .05 ? rest / sp * 1.6 : 340)));
+      var tr = 'transform ' + ms + 'ms cubic-bezier(.25, .8, .35, 1)';
+      pg.style.transition = tr; if (prev) prev.style.transition = tr;
+      pg.classList.remove('dragging'); if (prev) prev.classList.remove('dragging');
+      pg.style.transform = ''; if (prev) { prev.style.transform = ''; prev.style.removeProperty('--dimo'); }
+      var p0 = prev;
+      setTimeout(function () { pg.style.transition = ''; if (p0) p0.style.transition = ''; }, ms + 30);
+      prev = null;
+      if (go) closePage(pg, ms);
     }
     pg.addEventListener('touchend', end); pg.addEventListener('touchcancel', end);
   }
   function openSheet(title, bodyFn, opts) {
     opts = opts || {};
     var host = $('#sheetHost');
-    host.innerHTML = '<div class="sheet-bg" id="sheetBg"><div class="sheet' + (opts.cls ? ' ' + esc(opts.cls) : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="sh"><h2>' + esc(title) + '</h2><button class="iconbtn" id="sheetClose" aria-label="Lukk">' + ICON.close + '</button></div><div id="sheetBody"></div></div></div>';
+    /* Et ark som er på vei ut får gli ferdig mens det nye kommer inn, i stedet for å forsvinne brått. */
+    var leaving = [].slice.call(host.querySelectorAll('.sheet-bg.closing'));
+    var opener = document.activeElement;
+    host.innerHTML = '<div class="sheet-bg" id="sheetBg"><div class="sheet-dim" aria-hidden="true"></div><div class="sheet' + (opts.cls ? ' ' + esc(opts.cls) : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="sh"><h2>' + esc(title) + '</h2><button class="iconbtn" id="sheetClose" aria-label="Lukk">' + ICON.close + '</button></div><div id="sheetBody"></div></div></div>';
     var body = $('#sheetBody');
     function draw() { if (!editingInside(body)) bodyFn(body); }
     S.sheet = { refresh: opts.live ? draw : null, force: function () { bodyFn(body); } };
     bodyFn(body);
     $('#sheetClose').onclick = function () { closeSheet(); };
     $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg') closeSheet(); });
-    sheetDrag($('#sheetBg'));
+    leaving.forEach(function (l) { host.insertBefore(l, host.firstChild); });
+    var bg = $('#sheetBg'); bg._opener = opener;
+    /* Åpnes med fjær fra under skjermkanten (ingen keyframe), så det kan lukkes eller fanges midt i åpningen. */
+    var ctl = bg._ctl = sheetCtl(bg); ctl.set(ctl.H); ctl.to(0, 0, 300, 1);
+    sheetDrag(bg);
     document.addEventListener('keydown', escClose);
   }
   function escClose(e) { if (e.key === 'Escape') closeSheet(); }
-  function closeSheet(dragged, ms) {
+  /* Lukker fra der arket er nå. v = slippfart i px/s etter et drag (0 ved knapp/Escape: da ingen sprett, bare rett ned).
+   * Bakteppet slipper klikk med en gang, så siden bak kan brukes mens arket glir ut. */
+  function closeSheet(dragged, v) {
     var bg = $('#sheetBg'); S.sheet = null; document.removeEventListener('keydown', escClose);
     if (!bg) return;
-    if (!MOTION) { bg.remove(); return; }
+    var opener = bg._opener;
     bg.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); }); bg.removeAttribute('id');
-    var sh = bg.querySelector('.sheet');
-    if (sh && sh.style.transform) {
-      var d = ms || 240;
-      sh.style.transition = 'transform ' + d + 'ms cubic-bezier(.25, .6, .4, 1)'; sh.style.transform = 'translate3d(0,110%,0)';
-      bg.style.transition = 'opacity ' + d + 'ms ease'; bg.classList.add('fading');
-      setTimeout(function () { bg.remove(); }, d + 20); return;
-    }
-    if (sh) sh.style.animation = '';
-    bg.classList.add('closing');
-    setTimeout(function () { bg.remove(); }, 260);
+    bg.classList.add('closing'); bg.style.pointerEvents = 'none';
+    if (opener && opener.isConnected && opener.focus && document.activeElement && bg.contains(document.activeElement)) { try { opener.focus({ preventScroll: true }); } catch (e) {} }
+    var c = bg._ctl;
+    if (!MOTION || !c) { bg.remove(); return; }
+    c.H = Math.max(1, bg.querySelector('.sheet').offsetHeight);
+    /* Knapp/Escape: ingen kast, men et ark som fortsatt er i fart beholder farten og snur mykt i stedet for å bråstoppe. */
+    c.to(c.H + 40, dragged ? Math.max(0, v || 0) : (c.raf ? c.v : 0), dragged ? 300 : 520, 1, function () { bg.remove(); }, true);
   }
+
 
   /* ---------- Strekkode ----------
    * Tar bilde med kameraet (filvelger med capture), leser strekkoden lokalt (BarcodeDetector der den finnes,
@@ -8940,16 +9322,17 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   }
   function kgTxt(v) { return v >= 10000 ? fmt(v / 1000, 1) + ' tonn' : fmt(v) + ' kg'; }
   var CHEV_D = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>';
-  /* Telleren for total vekt: starter rolig, går fort i midten og bremser inn mot det nye tallet. */
+  /* Telleren for total vekt: starter fort og bremser inn mot det nye tallet. */
   function animateKg(el, to) {
     var from = el._cur !== undefined ? el._cur : (+el.dataset.v || 0);
     if (Math.abs(to - from) < 0.01) return;
     cancelAnimationFrame(el._raf);
-    var dur = Math.min(1600, 700 + Math.sqrt(Math.abs(to - from)) * 14), t0 = performance.now();
+    /* Skjer ved hvert sett: kort, og ease-out så tallet svarer med en gang (var opptil 1,6 s med treg start) */
+    var dur = Math.min(750, 320 + Math.sqrt(Math.abs(to - from)) * 6), t0 = performance.now();
     var box = el.closest('.lgvolbox'); if (box && to > from) { box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump'); }
     /* Grønt mens tallet øker, så du ser at totalen gikk opp. Toner tilbake når det er ferdig. */
     clearTimeout(el._upT); el.classList.toggle('up', to > from); if (to > from && box) box.classList.add('up');
-    function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function ease(t) { return 1 - Math.pow(1 - t, 4); }
     function step(now) {
       var t = Math.min(1, (now - t0) / dur), v = from + (to - from) * ease(t);
       el._cur = v; el.textContent = kgTxt(Math.round(v)); if (el.id === 'lg_total') S.lgTotShown = v;
@@ -8994,7 +9377,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       /* Sammenlign beste sett (estimert 1RM), eller flest reps på kroppsvekt, så antall sett ikke gir falsk fremgang. */
       function best(list) { var v = (list || []).filter(hasVal), m = v.reduce(function (t, x) { return Math.max(t, e1(x)); }, 0); return m || v.reduce(function (t, x) { return Math.max(t, x.reps || 0); }, 0); }
       var a = best(last.sets), b = best(prev.sets);
-      if (a && b && Math.abs(a - b) / b >= 0.01) trend = '<span class="eltr ' + (a > b ? 'up' : 'down') + '">' + (a > b ? '↑' : '↓') + ' ' + Math.round(Math.abs(a - b) / b * 100) + ' %</span>';
+      if (a && b && Math.abs(a - b) / b >= 0.01) trend = '<span class="eltr ' + (a > b ? 'up' : 'down') + '">' + (a > b ? '↑' : '↓') + ' ' + pctCap(Math.round(Math.abs(a - b) / b * 100)) + ' %</span>';
     }
     return '<button type="button" class="exlast2" data-lg="hist"><span class="elh"><span class="elt">Sist' + (vol ? ' volum' : '') + ' · ' + esc(shortDate(last.date)) + otherType + '</span>' + trend + '<span class="ell">Historikk<svg viewBox="0 0 24 24"><path d="M9.5 5.5l6.5 6.5-6.5 6.5"/></svg></span></span>' +
       '<span class="els">' + body + '</span></button>';
@@ -9070,7 +9453,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
 
       (draftHasValues(d) ? '<div class="lgtot"><div class="lgvolbox"><span>Totalt løftet</span><b id="lg_total" data-v="' + (S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d)) + '">' + kgTxt(Math.round(S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d))) + '</b></div><div><span>Sett</span><b id="lg_sets">' + draftSetCount(d) + '</b></div>' + (d.startedAt && (!d.editId || d.resume) ? '<div class="lgtime" data-lg="edittime" role="button" tabindex="0" aria-label="Endre starttid"><span>Tid</span><b id="lg_time">' + elapsedTxt(d) + '</b></div>' : '') + '</div>' +
         '' : '') +
-      '<div id="lg_msg"></div><div class="row"><button type="button" class="btn primary grow" data-lg="save">' + (d.editId ? 'Lagre endringer' : 'Lagre økt') + '</button>' + (d.exercises.length ? '<button type="button" class="btn ghost" data-lg="clear">Tøm</button>' : '') + '</div></div>';
+      '<div class="row"><button type="button" class="btn primary grow" data-lg="save">' + (d.editId ? 'Lagre endringer' : 'Lagre økt') + '</button>' + (d.exercises.length ? '<button type="button" class="btn ghost" data-lg="clear">Tøm</button>' : '') + '</div><div id="lg_msg"></div></div>';
     return html;
   }
 
@@ -9412,7 +9795,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       body.innerHTML = '<div class="stack">' + pics +
         '<div class="tiles exhtiles"><div class="tile"><div class="k">Sist</div><div class="v">' + esc(lt ? setTxt(lt) : '–') + '</div><div class="t">' + esc(shortDate(last.date)) + '</div></div>' +
         '<div class="tile"><div class="k">Beste</div><div class="v">' + esc(best ? setTxt(best.top) : '–') + '</div><div class="t">' + (best ? esc(shortDate(best.date)) : '') + '</div></div>' +
-        '<div class="tile"><div class="k">Est. 1RM</div><div class="v">' + (bestE ? fmt(bestE, 0) + '<small>kg</small>' : '–') + '</div><div class="t">' + hist.length + ' økter</div></div></div>' +
+        '<div class="tile"><div class="k">Est. 1RM</div><div class="v">' + (bestE ? fmt(bestE, 0) + '<small>kg</small>' : '–') + '</div><div class="t">' + hist.length + (hist.length === 1 ? ' økt' : ' økter') + '</div></div></div>' +
         (pts.length > 1 ? '<div class="exbars" aria-label="Utvikling, beste sett per økt">' + pts.map(function (h) { return '<div class="exbar"><i style="height:' + Math.max(6, Math.round(h.e / mx * 100)) + '%"></i><span>' + esc(shortDate(h.date).split(' ')[0]) + '</span></div>'; }).join('') + '</div><p class="small faint" style="margin:-4px 2px 0">Estimert 1RM av beste sett per økt</p>' : '') +
         '<div class="list">' + hist.map(function (h) { return '<button type="button" class="li" data-wid="' + esc(h.id) + '"><div class="grow"><div class="t1">' + esc(cap(dateLabel(h.date))) + ' <span class="faint">· ' + esc(h.title || '') + '</span></div><div class="t2">' + esc(h.sets.map(setTxt).join(', ')) + '</div></div></button>'; }).join('') + '</div>' +
         (Object.keys(names).length > 1 ? '<p class="small faint">Samlet fra: ' + esc(Object.keys(names).join(', ')) + '</p>' : '') +
@@ -9487,7 +9870,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   function deltaTxt(cur, prev) {
     if (!prev) return cur ? '' : '';
     var d = Math.round((cur - prev) / prev * 100);
-    return d === 0 ? '<em class="dz">som forrige</em>' : '<em class="' + (d > 0 ? 'du' : 'dd') + '">' + (d > 0 ? '↑ ' : '↓ ') + Math.abs(d) + ' %</em>';
+    return d === 0 ? '<em class="dz">som forrige</em>' : '<em class="' + (d > 0 ? 'du' : 'dd') + '">' + (d > 0 ? '↑ ' : '↓ ') + pctCap(Math.abs(d)) + ' %</em>';
   }
   /* Rangering av sett (beste sett, rekorder, fremgang): Epley uten tak, så 31,8 × 13 slår 31,8 × 12.
    * «Est. 1RM» som vises som tall bruker fortsatt E.e1rm (med tak på 12 reps, der formelen er pålitelig). */
@@ -9637,7 +10020,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     var title = per === 'dag' ? cap(dateLabel(r.from)) : per === 'uke' ? 'Uke ' + C.isoWeek(r.from).split('-U')[1] + ' · ' + shortDate(r.from) + '–' + shortDate(r.to) : per === 'maned' ? cap(new Date(r.from + 'T12:00:00').toLocaleDateString('nb-NO', { month: 'long', year: 'numeric' })) : per === 'ar' ? r.from.slice(0, 4) : 'All trening';
     html += '<div class="tshead"><b>' + esc(title) + '</b>' + (rp ? '<span>Sammenlignet med ' + prevLbl + '</span>' : '') + '</div>';
     html += '<div class="tsbig"><span>Totalt løftet</span><b>' + kgTxt(a.vol) + '</b>' + (rp ? deltaTxt(a.vol, b.vol) : '') + '</div>';
-    function tile(k, v, d) { return '<div class="tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="t">' + (d || '') + '</div></div>'; }
+    function tile(k, v, d) { return '<div class="tile"><div class="k">' + k + '</div><div class="v' + fitc(v, 6, 8) + '">' + v + '</div><div class="t">' + (d || '') + '</div></div>'; }
     html += '<div class="tiles tstiles">' + tile('Økter', fmt(a.n), rp ? deltaTxt(a.n, b.n) : '') + tile('Sett', fmt(a.sets), rp ? deltaTxt(a.sets, b.sets) : '') + tile('Reps', fmt(a.reps), rp ? deltaTxt(a.reps, b.reps) : '') +
       tile('Tid', a.min ? (a.min >= 120 ? fmt(a.min / 60, 1) + '<small>t</small>' : fmt(a.min) + '<small>min</small>') : '–', a.n && a.min ? 'snitt ' + fmt(a.min / a.n) + ' min' : '') + '</div>';
     if (!a.n) {
@@ -9646,7 +10029,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       html += '<div class="small muted" style="margin:2px 2px 0">Snitt ' + kgTxt(a.vol / a.n) + ' per økt · ' + a.exN + ' ulike øvelser' + (per === 'maned' || per === 'ar' || per === 'alt' ? (function () {
         var all = strengthSessions(null), first = all.length ? all[all.length - 1].date : r.from, start = per === 'alt' || first > r.from ? first : r.from, end = today() < r.to ? today() : r.to;
         var weeks = Math.max(1, (Date.parse(end) - Date.parse(start)) / 6048e5 + 1 / 7);
-        return ' · ' + fmt(a.n / weeks, 1) + ' økter per uke';
+        return ' · ' + fmt(a.n / weeks, 1) + (a.n / weeks === 1 ? ' økt' : ' økter') + ' per uke';
       })() : '') + '</div>';
       /* Søyler: volum per dag (uke/måned) eller per måned (år/alt) */
       var buckets = [];
@@ -9829,6 +10212,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       return;
     }
     html += '<div class="seg trtype" role="group" aria-label="Type økt"><button type="button" data-tt="styrke" aria-pressed="' + (t === 'styrke') + '">' + CI.lift + ' Styrke</button><button type="button" data-tt="kondisjon" aria-pressed="' + (t === 'kondisjon') + '">' + CI.run + ' Kondisjon og løping</button></div>';
+    v._flip = t === 'styrke' ? 'logg:' + ((S.draft && (S.draft.editId || S.draft.wid || S.draft.split)) || '') : undefined;
     if (t === 'styrke') html += strengthLoggerHtml();
     else html += cardioLoggerHtml();
     if (plan) {
@@ -9954,7 +10338,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     }
     return '<div class="section"><h3>Denne uka</h3><div class="gcard pgweek">' +
       bar('Kalorier per dag', ak, tg.kcal, 'kcal') + bar('Protein per dag', ap, tg.protein, 'g') +
-      '<div class="pgmini"><div><b>' + kc.length + '<small>/7</small></b><span>dager logget</span></div><div><b>' + ss.n + '</b><span>styrkeøkter</span></div><div><b>' + (ss.vol ? kgTxt(ss.vol) : '–') + '</b><span>løftet</span></div></div></div></div>';
+      '<div class="pgmini"><div><b>' + kc.length + '<small>/7</small></b><span>dager logget</span></div><div><b>' + ss.n + '</b><span>styrkeøkter</span></div><div><b class="' + fitc(ss.vol ? kgTxt(ss.vol) : '–', 9, 11).trim() + '">' + (ss.vol ? kgTxt(ss.vol) : '–') + '</b><span>løftet</span></div></div></div></div>';
   }
   function weeksList() {
     var rows = weekRows(), gt = (S.profile || {}).goalType, goalDir = gt === 'fettreduksjon' ? -1 : gt === 'muskelvekst' ? 1 : 0;
@@ -10139,13 +10523,17 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       var aw0 = $('#pg_addw'); if (aw0) aw0.onclick = openWeightSheet;
       return;
     }
+    /* Før øktene er hentet: hold av plassen muskeldelen hadde sist (per periode), i stedet for å vise «0 økter» og så skyve alt ned */
+    var wl = !S.loaded.workouts, topH = 0;
+    if (wl) { try { topH = +localStorage.getItem('coach.pgtopH.' + per) || 0; } catch (e) {} }
     var html = '<div class="section"><h2 class="vh">Fremgang</h2></div>' +
-      '<div class="section pgtop"><h3>Musklene dine</h3>' + periodSeg(per) + muscleSectionHtml(curS, { title: false }) + '</div>' +
+      '<div class="section pgtop' + (wl ? ' pgload' : '') + '"' + (wl ? ' style="min-height:' + (topH || 620) + 'px"' : '') + '><h3>Musklene dine</h3>' + periodSeg(per) + (wl ? '<div class="pgskel" aria-busy="true" aria-label="Henter økter"></div>' : muscleSectionHtml(curS, { title: false })) + '</div>' +
       levelsCardHtml() +
       weightCard() + (mode === 'trening' ? '' : weekSummary()) +
       '<div class="section pgstats"><h3>Trening: historikk og tall</h3><div class="small faint" style="margin:-6px 2px 10px">For perioden du har valgt øverst.</div>' + trainingStatsHtml({ noMuscles: true, noPeriod: true }) + '</div>' +
       (mode === 'trening' ? waistCard() : goalsCard() + waistCard() + weeksList());
     var changedP = patchHTML(v, html);
+    if (!wl) { var pt = v.querySelector('.pgtop'); if (pt && pt.offsetHeight) { try { localStorage.setItem('coach.pgtopH.' + per, String(pt.offsetHeight)); } catch (e) {} } }
     if (!S.plan && !S.planLoading) refreshPlan();
     if (!changedP) return;
     v.querySelectorAll('[data-calc]').forEach(function (b) { b.onclick = openCalculator; });
@@ -10665,6 +11053,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'
   };
   function initialOf() {
+    if (!S.loaded.profile) return ''; /* ikke e-postens forbokstav først og så navnets: én bytte, fra ikon til bokstav */
     var p = S.profile || {}, n = String(p.name || '').trim() || String(window.coachEmail || '').trim();
     return n ? n.charAt(0).toUpperCase() : '';
   }
@@ -10677,7 +11066,16 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   function openPage(title, bodyFn, o) {
     o = o || {};
     var host = $('#pageHost'); if (!host) return null;
-    var depth = host.children.length;
+    /* Samme side på vei ut? Snu den der den er (overgangen går tilbake fra nåværende posisjon) i stedet for å vente eller hoppe. */
+    var last = host.lastElementChild;
+    if (last && last.classList.contains('out') && last.getAttribute('aria-label') === title) {
+      clearTimeout(last._rm); last.style.pointerEvents = ''; last.style.transition = '';
+      last.classList.remove('out'); last.classList.add('in');
+      var lp = last.previousElementSibling; if (lp) lp.classList.add('under');
+      if (last._draw) last._draw();
+      return last;
+    }
+    var depth = [].filter.call(host.children, function (x) { return !x.classList.contains('out'); }).length;
     var pg = document.createElement('section');
     pg.className = 'page'; pg.setAttribute('role', 'dialog'); pg.setAttribute('aria-label', title);
     pg.innerHTML = '<div class="pghd"><button type="button" class="pgback" aria-label="' + (depth ? 'Tilbake' : 'Lukk') + '">' + PI.back + '<span>' + esc(depth ? o.backLabel || 'Innstillinger' : 'Tilbake') + '</span></button><h2 class="vh">' + esc(title) + '</h2></div><div class="pgbody"></div>';
@@ -10692,13 +11090,13 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     requestAnimationFrame(function () { requestAnimationFrame(function () { pg.classList.add('in'); }); });
     return pg;
   }
-  function closePage(pg) {
+  function closePage(pg, ms) {
     var host = $('#pageHost'); if (!host) return;
     pg = pg || host.lastElementChild; if (!pg) return;
     var prev = pg.previousElementSibling;
     if (prev) { prev.classList.remove('under'); if (prev._draw) prev._draw(); }
-    pg.classList.remove('in'); pg.classList.add('out');
-    setTimeout(function () { pg.remove(); }, MOTION ? 320 : 0);
+    pg.classList.remove('in'); pg.classList.add('out'); pg.style.pointerEvents = 'none';
+    clearTimeout(pg._rm); pg._rm = setTimeout(function () { pg.remove(); }, MOTION ? (ms || 320) + 20 : 0);
   }
   function closeAllPages() { var host = $('#pageHost'); if (host) host.innerHTML = ''; }
   function pgRow(id, icon, color, label, value, o) {
@@ -10776,7 +11174,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   function refreshThemeRow() { var r = document.querySelector('#pg_theme .pgv'); if (r) r.textContent = themeOf(document.documentElement.getAttribute('data-theme')).name; }
 
   function openSettings() {
-    if ($('#pageHost') && $('#pageHost').children.length) return;
+    if ($('#pageHost') && [].some.call($('#pageHost').children, function (x) { return !x.classList.contains('out') || x.getAttribute('aria-label') !== 'Innstillinger'; })) return;
     openPage('Innstillinger', function (body) {
       var p = S.profile || {}, i = initialOf();
       var facts = [p.age ? fmt(p.age) + ' år' : '', p.heightCm ? fmt(p.heightCm) + ' cm' : '', p.weightKg ? fmt(p.weightKg, 1) + ' kg' : ''].filter(Boolean);
@@ -10937,6 +11335,22 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     '<path d="M11 32 Q20 36 29 32 M14 20 Q20 23 26 20" class="xgarland"/>' +
     '<circle cx="15" cy="26" r="2" class="xorn xo0"/><circle cx="25" cy="28" r="2" class="xorn xo1"/><circle cx="12" cy="39" r="2.2" class="xorn xo2"/><circle cx="21" cy="40" r="2.2" class="xorn xo3"/><circle cx="29" cy="38" r="2" class="xorn xo0"/><circle cx="20" cy="15" r="1.7" class="xorn xo2"/>' +
     '<path d="M20 0 L21.6 3.6 L25.5 3.9 L22.5 6.4 L23.5 10.2 L20 8.1 L16.5 10.2 L17.5 6.4 L14.5 3.9 L18.4 3.6 Z" class="xstar"/></svg>';
+  /* Snøscenen (juletre og snømann) ligger sist i hver side, så den aldri dekker tekst. Sidene tegnes om ofte,
+     så en observer legger den tilbake nederst når innholdet byttes. */
+  var XMAS_SCENE = '<div class="xscene" aria-hidden="true">' + XMAS_TREE + XMAS_SNOWMAN + '</div>';
+  function xmasScenes() {
+    if (xmasScenes._on) return; xmasScenes._on = 1;
+    var fix = function (v) {
+      var last = v.lastElementChild;
+      if (last && last.classList.contains('xscene')) return;
+      var old = v.querySelector(':scope > .xscene'); if (old) old.remove();
+      v.insertAdjacentHTML('beforeend', XMAS_SCENE);
+    };
+    document.querySelectorAll('.view:not(.chatview)').forEach(function (v) {
+      fix(v);
+      if (window.MutationObserver) new MutationObserver(function () { fix(v); }).observe(v, { childList: true });
+    });
+  }
   function applyXmas() {
     var p = xmasPrefs(), root = document.documentElement;
     root.toggleAttribute('data-xmas', p.on);
@@ -10955,6 +11369,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       }
       bar.insertAdjacentHTML('beforeend', '<div class="xlights" aria-hidden="true"><svg viewBox="0 0 100 14" preserveAspectRatio="none"><path d="M0 5 Q8.3 11 16.7 5 T33.3 5 T50 5 T66.7 5 T83.3 5 T100 5" /></svg>' + bulbs + '</div>');
     }
+    xmasScenes();
     var tabs = document.getElementById('tabs');
     if (tabs && !tabs.querySelector('.xcap')) tabs.insertAdjacentHTML('afterbegin', '<span class="xcap" aria-hidden="true"></span>' + XMAS_TREE + XMAS_SNOWMAN);
     /* Gammel lue fra en tidligere versjon byttes ut */
@@ -10962,7 +11377,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     var host = document.getElementById('xsnow');
     if (p.on && p.snow && !host) {
       var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var flakes = '', N = calm ? 0 : 26;
+      var flakes = '', N = calm ? 0 : 16;
       for (var k = 0; k < N; k++) {
         var size = 3 + Math.random() * 5, dur = 9 + Math.random() * 10;
         flakes += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) + 'px;opacity:' + (0.45 + Math.random() * 0.5).toFixed(2) + ';animation-duration:' + dur.toFixed(1) + 's,' + (3 + Math.random() * 3).toFixed(1) + 's;animation-delay:' + (-Math.random() * dur).toFixed(1) + 's,' + (-Math.random() * 3).toFixed(1) + 's"></i>';
@@ -10994,8 +11409,21 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     if (!last) return 0;
     return Math.max(0, Math.round((Date.parse(today() + 'T12:00:00') - Date.parse(last + 'T12:00:00')) / 864e5));
   }
-  function pileLevel() { var p = xmasPrefs(); if (!p.on || !p.pile || S.status !== 'ready') return 0; var d = idleDays(); return Math.max(0, Math.min(1, (d - 1) / 9)); }
+  /* Timer siden forrige økt (eller måltid i «bare mat»). Bruker lagringstidspunktet når det er samme dag, ellers kvelden den dagen. */
+  function idleHours() {
+    var last = null, ts = 0;
+    if (appMode() === 'mat') { S.days.forEach(function (d, date) { if ((d.meals || []).some(function (m) { return (m.items || []).length; }) && (!last || date > last)) last = date; }); if (last) ts = Date.parse(last + 'T20:00:00'); }
+    else {
+      var ws = strengthSessions(null), w = ws[0]; if (!w) return 0;
+      var t = Date.parse(w.updatedAt || w.createdAt || '');
+      ts = t && C.localDate(new Date(t)) === w.date ? t : Date.parse(w.date + 'T18:00:00');
+    }
+    return ts ? Math.max(0, (Date.now() - ts) / 36e5) : 0;
+  }
+  /* Snøen begynner å legge seg etter 8 timer og synes godt etter et døgn; full fonn etter ni dager. */
+  function pileLevel() { var p = xmasPrefs(); if (!p.on || !p.pile || S.status !== 'ready') return 0; var h = idleHours(); return h <= 8 ? 0 : Math.min(1, Math.pow((h - 8) / 208, 0.7)); }
   var XPILE_SVG = '<svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L0 26 C30 10 55 14 80 22 C110 31 130 8 165 12 C195 15 210 30 240 26 C270 22 290 6 325 10 C352 13 372 24 400 18 L400 60 Z"/></svg>';
+  setInterval(function () { if (!document.hidden) applySnowPile(); }, 20 * 60e3);
   function applySnowPile(force) {
     var L = pileLevel(), root = document.documentElement, el = document.getElementById('xpile');
     if (!force && el && +el.dataset.l === Math.round(L * 100)) return;
@@ -11010,7 +11438,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     root.style.setProperty('--xpile', L.toFixed(3));
     var d = idleDays();
     el.querySelector('.xpsign').textContent = d >= 3 ? (appMode() === 'mat' ? d + ' dager uten matlogg' : d + ' dager siden forrige økt') : '';
-    if (L >= 0.2) {
+    if (L >= 0.2 && d >= 2) {
       var key = 'coach.xpileMsg.' + today();
       try { if (!localStorage.getItem(key)) { localStorage.setItem(key, '1'); setTimeout(function () { toast(appMode() === 'mat' ? 'Det har snødd i ' + d + ' dager. Logg et måltid, så smelter snøen.' : 'Det har snødd i ' + d + ' dager siden forrige økt. Ta en økt, så smelter snøen.'); }, 3500); } } catch (e) {}
     }
@@ -11031,8 +11459,8 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
           '<div class="pggt">Hva som vises</div><div class="gcard pgcard stack pulist">' +
           sw('xm_hat', 'Nisselue på logoen', 'Luen sitter på C-en øverst.', p.hat, !p.on) +
           sw('xm_lights', 'Julelys', 'En lysslynge langs toppen som blinker rolig.', p.lights, !p.on) +
-          sw('xm_snow', 'Snø', 'Snøfnugg som daler over skjermen, og snø på fanelinjen.', p.snow, !p.on) +
-          sw('xm_deco', 'Snømann og juletre', 'Står på fanelinjen nederst.', p.deco, !p.on) +
+          sw('xm_snow', 'Snø', 'Snøfnugg som daler i toppen, og snø på fanelinjen.', p.snow, !p.on) +
+          sw('xm_deco', 'Snømann og juletre', 'Står i snøen nederst på hver side.', p.deco, !p.on) +
           sw('xm_pile', 'Snøfonn', 'Jo lenger siden forrige økt, jo mer snø hoper seg opp. En økt smelter den.', p.pile, !p.on) + '</div>';
         body.querySelectorAll('input').forEach(function (inp) { inp.onchange = function () {
           var q = xmasPrefs(); q.on = $('#xm_on').checked; q.hat = $('#xm_hat').checked; q.lights = $('#xm_lights').checked; q.snow = $('#xm_snow').checked; q.deco = $('#xm_deco').checked; q.pile = $('#xm_pile').checked;
@@ -11234,10 +11662,13 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     host.innerHTML = '<div class="toast" role="status"><span>' + esc(text) + '</span>' + (actionLabel ? '<button id="toastAct">' + esc(actionLabel) + '</button>' : '') + '</div>';
     if (actionLabel) $('#toastAct').onclick = async function () { hideToast(true); try { await action(); } catch (e) { toast(e.message); } };
     var tEl = host.firstChild, ty0 = 0;
-    tEl.addEventListener('touchstart', function (e) { ty0 = e.touches[0].clientY; }, { passive: true });
+    /* Mens fingeren holder meldingen, venter tidsuret (den forsvinner ikke under fingeren); et raskt sveip ned lukker også. */
+    var tVt = velTracker();
+    tEl.addEventListener('touchstart', function (e) { ty0 = e.touches[0].clientY; tVt.reset(); tVt.add(e.timeStamp, ty0); clearTimeout(toastTimer); }, { passive: true });
+    tEl.addEventListener('touchmove', function (e) { tVt.add(e.timeStamp, e.touches[0].clientY); }, { passive: true });
     var tRaf = 0, tD = 0;
     tEl.addEventListener('touchmove', function (e) { tD = Math.max(0, e.touches[0].clientY - ty0); tEl.style.transition = 'none'; tEl.style.animation = 'none'; if (!tRaf) tRaf = requestAnimationFrame(function () { tRaf = 0; tEl.style.transform = 'translate3d(-50%,' + tD + 'px,0)'; tEl.style.opacity = String(Math.max(0, 1 - tD / 90)); }); }, { passive: true });
-    tEl.addEventListener('touchend', function (e) { var d = e.changedTouches[0].clientY - ty0; tEl.style.transition = ''; if (d > 40) { tEl.style.transform = 'translate3d(-50%,120px,0)'; tEl.style.opacity = '0'; clearTimeout(toastTimer); toastUntil = 0; setTimeout(function () { if (tEl.parentNode) tEl.remove(); }, 250); } else { tEl.style.transform = ''; tEl.style.opacity = ''; } });
+    tEl.addEventListener('touchend', function (e) { var d = e.changedTouches[0].clientY - ty0, tv = tVt.v(e.timeStamp); tEl.style.transition = ''; if (d > 40 || (tv > .4 && d > 8)) { tEl.style.transform = 'translate3d(-50%,120px,0)'; tEl.style.opacity = '0'; clearTimeout(toastTimer); toastUntil = 0; setTimeout(function () { if (tEl.parentNode) tEl.remove(); }, 250); } else { tEl.style.transform = ''; tEl.style.opacity = ''; if (toastUntil) { clearTimeout(toastTimer); toastUntil = Date.now() + 1800; toastTimer = setTimeout(hideToast, 1800); } } });
     var ms = actionLabel ? 5000 : 3000;
     toastBorn = Date.now(); toastUntil = toastBorn + ms;
     clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms);
