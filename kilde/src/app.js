@@ -206,8 +206,9 @@
     el.className = 'splash';
     el.innerHTML = '<div class="splogo">' + LOGO_SVG + '</div><div class="spname">Coach.</div><div class="sptag">Mat. Trening. Fremgang.</div>';
     document.body.appendChild(el);
-    setTimeout(function () { el.classList.add('out'); }, 1900);
-    setTimeout(function () { el.remove(); }, 2450);
+    /* Intro ved hver oppstart: kort, så appen er klar raskt (var 2,45 s) */
+    setTimeout(function () { el.classList.add('out'); }, 1150);
+    setTimeout(function () { el.remove(); }, 1500);
   }
 
   async function boot() {
@@ -3848,16 +3849,17 @@
   }
   function kgTxt(v) { return v >= 10000 ? fmt(v / 1000, 1) + ' tonn' : fmt(v) + ' kg'; }
   var CHEV_D = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>';
-  /* Telleren for total vekt: starter rolig, går fort i midten og bremser inn mot det nye tallet. */
+  /* Telleren for total vekt: starter fort og bremser inn mot det nye tallet. */
   function animateKg(el, to) {
     var from = el._cur !== undefined ? el._cur : (+el.dataset.v || 0);
     if (Math.abs(to - from) < 0.01) return;
     cancelAnimationFrame(el._raf);
-    var dur = Math.min(1600, 700 + Math.sqrt(Math.abs(to - from)) * 14), t0 = performance.now();
+    /* Skjer ved hvert sett: kort, og ease-out så tallet svarer med en gang (var opptil 1,6 s med treg start) */
+    var dur = Math.min(750, 320 + Math.sqrt(Math.abs(to - from)) * 6), t0 = performance.now();
     var box = el.closest('.lgvolbox'); if (box && to > from) { box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump'); }
     /* Grønt mens tallet øker, så du ser at totalen gikk opp. Toner tilbake når det er ferdig. */
     clearTimeout(el._upT); el.classList.toggle('up', to > from); if (to > from && box) box.classList.add('up');
-    function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function ease(t) { return 1 - Math.pow(1 - t, 4); }
     function step(now) {
       var t = Math.min(1, (now - t0) / dur), v = from + (to - from) * ease(t);
       el._cur = v; el.textContent = kgTxt(Math.round(v)); if (el.id === 'lg_total') S.lgTotShown = v;

@@ -1,0 +1,98 @@
+/* Bevegelse etter Emil Kowalskis regler (emil-design-eng, review-animations, animation-performance, remove-animations).
+ * Lastes sist. Hovedgrep: sterk ease-out på alt som kommer inn eller går ut, ingen ease-in, kortere tider på det
+ * som skjer titalls ganger om dagen (fanebytte, toasts, sett som logges), ingen sprett i vanlig UI,
+ * ingen filter-animasjon på helskjermflater, ingen scale(0), og reduced-motion også der det manglet. */
+
+:root {
+  --e-out: cubic-bezier(.23, 1, .32, 1);       /* sterk ease-out for UI */
+  --e-in-out: cubic-bezier(.77, 0, .175, 1);   /* bevegelse på skjermen */
+  --e-drawer: cubic-bezier(.32, .72, 0, 1);    /* iOS-lik skuff/ark */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---- Fanebytte (titalls ganger om dagen): kort og rask, ingen ease-in på det som forsvinner ---- */
+  ::view-transition-old(root) { animation: vtOut .14s var(--e-out) both; }
+  ::view-transition-new(root) { animation: vtInR .24s var(--e-out) both; }
+  html[data-vdir="l"]::view-transition-new(root) { animation-name: vtInL; }
+  @keyframes vtInR { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+  @keyframes vtInL { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+  .view.enter.fromR, .view.enter.fromL, .view.enter:not(.fromR):not(.fromL) { animation: viewFade .2s var(--e-out); }
+
+  /* Markøren i fanelinja: flytter seg på skjermen -> ease-in-out, uten sprett og uten å henge etter */
+  nav.tabs .tabind { transition: transform .28s var(--e-in-out), width .28s var(--e-in-out), opacity .2s ease; }
+  nav.tabs button svg { transition: transform .2s var(--e-out), color .2s ease; }
+
+  /* ---- Ark: iOS-kurve inn, rask og ease-out ut ---- */
+  .sheet-bg { animation: fadeIn .24s var(--e-out); }
+  .sheet-bg .sheet { animation: sheetUp2 .42s var(--e-drawer); }
+  .sheet-bg.closing { animation: fadeOut .2s var(--e-out) forwards; }
+  .sheet-bg.closing .sheet { animation: sheetDown .22s var(--e-drawer) forwards; }
+  .sheet { transition: transform .32s var(--e-drawer); }
+
+  /* ---- Sider (Innstillinger): ingen brightness-filter på hele siden under (maling hvert bilde);
+     et mørkt lag som fader med opacity gir samme uttrykk. Ut: ease-out, ikke ease-in. ---- */
+  .page { transition: transform .38s var(--e-drawer); }
+  .page.out { transition: transform .26s var(--e-drawer); }
+  .page::after { transition: opacity .38s var(--e-drawer); }
+
+  /* ---- Toast (kommer ved hver lagring): ease-out uten sprett, ut uten ease-in ---- */
+  .toast { animation: toastIn2 .36s var(--e-out); }
+  .toast.closing { animation: toastOut .2s var(--e-out) forwards; }
+  @keyframes toastIn2 { from { opacity: 0; transform: translate(-50%, 16px) scale(.97); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+  /* ---- Andre lukkinger som brukte ease-in ---- */
+  .scanner.closing, .cpick-bg.closing, .dp-bg.out { animation: fadeOut .16s var(--e-out) forwards; }
+  .onb.closing { animation: fadeOut .22s var(--e-out) forwards; }
+  .dp { animation: dpIn .2s var(--e-out); }
+
+  /* ---- Totalt løftet: skjer hver gang et sett logges -> kort puls, ikke over et sekund ---- */
+  .lgvolbox.bump { animation: volBump .42s var(--e-out); }
+  @keyframes volBump { 0% { transform: scale(1); } 30% { transform: scale(1.025); } 100% { transform: scale(1); } }
+
+  /* ---- Måler og ringer: samme kurve, kortere ---- */
+  .bar > i { transition: width .45s var(--e-out); }
+  .ring .arc, .dial .arc { transition: stroke-dashoffset .6s var(--e-out); }
+
+  /* ---- Tittelen «Coach»: glansen gikk i evig løkke (maling hvert bilde på noe som alltid synes).
+     Nå glinser den én gang når appen åpnes. ---- */
+  .brand .bt { animation: btShine 1.6s var(--e-out) .3s 1 both; }
+
+  /* ---- Intro: vises ved hver oppstart, så den er komprimert fra ~2,5 s til ~1,5 s ---- */
+  .splogo { animation-duration: .6s; }
+  .splash .lA { animation-duration: .55s; animation-delay: .1s; }
+  .splash .lB { animation-duration: .5s; animation-delay: .2s; }
+  .splash .lC { transform: scale(.5); opacity: 0; animation: spSpark .3s .55s var(--e-out) forwards; }
+  @keyframes spSpark { to { transform: scale(1); opacity: 1; } }
+  .spname { animation-duration: .6s, 1s; animation-delay: .25s, .3s; }
+  .sptag { animation-duration: .6s; animation-delay: .35s; }
+  .splash.out { animation: spOut .32s var(--e-out) forwards; }
+}
+
+/* Mørkt lag over siden som ligger under en åpen side (erstatter filter: brightness(.6)) */
+.page { filter: none !important; }
+.page::after { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 60; }
+.page.under::after { opacity: .4; }
+
+/* Haken i skanneren: aldri fra ingenting */
+.scanframe b { transform: scale(.5); opacity: 0; transition: transform .26s var(--e-out), opacity .16s var(--e-out); }
+.scanner.hit .scanframe b { transform: scale(1); opacity: 1; }
+
+/* will-change bare mens arket faktisk dras (er satt i .sheet.dragging); ikke et fast lag for hvert åpent ark */
+.sheet-bg .sheet, .sheet-bg.closing .sheet { will-change: auto; }
+.sheet.dragging { will-change: transform; }
+
+/* ---- Redusert bevegelse: fjern forflytning og skalering, behold rolige fades ---- */
+@media (prefers-reduced-motion: reduce) {
+  nav.tabs .tabind { transition: opacity .2s ease; }
+  nav.tabs button svg, nav.tabs button[aria-current="page"] svg { transition: color .2s ease; transform: none; }
+  .sheet { transition: none; }
+  .toast { transition: opacity .2s ease; }
+  .dp, .scanner { animation: fadeIn .15s ease; }
+  .tsdet { animation: none; }
+  .tddot { animation: none; }
+  .scanframe b { transform: none; transition: opacity .16s ease; }
+  #xpile .xpdrift, #xpile .xpsign { transition: none; }
+  #xpile { transition: opacity .6s ease; }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { to { opacity: 0; } }

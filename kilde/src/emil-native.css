@@ -1,0 +1,20 @@
+/* Emil mobile-native: små plattformgrep som får Coach til å oppføre seg som en installert app på iPhone.
+   (Hover-reglene i styles.css er i tillegg pakket inn i @media (hover: hover) and (pointer: fine), så de ikke henger igjen etter et trykk.) */
+
+/* Langt trykk på en knapp skal ikke markere teksten eller vise «Kopier»-boblen. Gjelder bare kontroller, aldri innhold. */
+button, [role="button"], .chip, .seg, .ckseg, nav.tabs, .pusw, .numpad, .kpkeys {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+/* Bilder inni knapper (øvelsestegninger, ikoner) skal ikke kunne «holdes inne og lagres» eller dras ut. */
+button img, [role="button"] img, .exthumbwrap img { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; }
+
+/* Trykkrespons på kontroller som manglet den: responsen kommer når fingeren lander, ikke når den slipper. */
+@media (prefers-reduced-motion: no-preference) {
+  .lvtile, .corner, .ffbuild, .pgback { transition: transform .12s cubic-bezier(.23, 1, .32, 1); }
+  .lvtile:active, .ffbuild:active { transform: scale(.97); }
+  .corner:active { transform: scale(.9); }
+  .pgback:active { transform: translateX(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lvtile:active, .ffbuild:active, .corner:active, .pgback:active { opacity: .7; }
+}
