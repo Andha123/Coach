@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="nb"><head><meta charset="utf-8">
+<!-- Forhåndsbildet til Coach når lenken deles (1200 × 630). Rendres til preview.png med Playwright.
+     Skjermbildet (preview-app.png) er tatt med testdata, ikke ekte brukerdata. -->
+<style>
+  html, body { margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; font-family: "Inter Display", "Inter", -apple-system, sans-serif; color: #fbf1e6;
+    background:
+      radial-gradient(60% 75% at 82% 38%, rgba(244, 162, 97, .30) 0%, rgba(244, 162, 97, .16) 30%, rgba(244, 162, 97, .05) 60%, rgba(244, 162, 97, 0) 100%),
+      radial-gradient(45% 60% at 6% 100%, rgba(95, 178, 245, .16) 0%, rgba(95, 178, 245, .07) 40%, rgba(95, 178, 245, 0) 100%),
+      linear-gradient(160deg, #1e1610 0%, #150f0b 55%, #0f0b08 100%); position: relative; }
+  .left { position: absolute; left: 84px; top: 0; bottom: 0; width: 660px; display: flex; flex-direction: column; justify-content: center; }
+  .brand { display: flex; align-items: center; gap: 24px; margin-bottom: 34px; }
+  .logo { width: 112px; height: 112px; border-radius: 30px; display: grid; place-items: center;
+    background: linear-gradient(150deg, #3a2a1f, #15100c); box-shadow: inset 0 1px 0 rgba(255, 230, 205, .18), 0 0 0 1px rgba(255, 230, 205, .10), 0 18px 40px rgba(224, 120, 47, .22); }
+  .logo svg { width: 80px; height: 80px; }
+  .name { font-size: 96px; font-weight: 800; letter-spacing: -.045em; line-height: 1; background: linear-gradient(180deg, #fff4e8, #e8cdb4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 { font-size: 50px; line-height: 1.1; font-weight: 750; letter-spacing: -.03em; margin: 0 0 30px; color: #fbf1e6; }
+  h1 em { font-style: normal; color: #f4a261; }
+  .pills { display: flex; gap: 12px; flex-wrap: nowrap; }
+  .pill { font-size: 23px; font-weight: 650; padding: 11px 18px; white-space: nowrap; border-radius: 999px; background: rgba(255, 236, 214, .07); border: 1px solid rgba(255, 230, 205, .14); color: #f2dfcc; }
+  .pill i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 10px; vertical-align: 2px; }
+  .phone { position: absolute; right: 96px; top: 54px; width: 300px; height: 650px; border-radius: 52px; padding: 11px; box-sizing: border-box;
+    background: linear-gradient(160deg, #3b3029, #17120e); box-shadow: 0 0 0 1.5px rgba(255, 230, 205, .16), 0 40px 80px rgba(8, 5, 3, .55), 0 18px 50px rgba(224, 120, 47, .18); transform: rotate(4deg); }
+  .screen { width: 100%; height: 100%; border-radius: 42px; overflow: hidden; background: #120e0b; position: relative; }
+  .screen img { width: 100%; display: block; margin-top: 40px; }
+  .island { position: absolute; top: 10px; left: 50%; width: 92px; height: 26px; margin-left: -46px; border-radius: 20px; background: #000; z-index: 2; }
+</style></head>
+<body>
+  <div class="left">
+    <div class="brand"><div class="logo" id="logo"></div><div class="name">Coach</div></div>
+    <h1>Mat, trening og <em>fremgang</em><br>på ett sted</h1>
+    <div class="pills">
+      <span class="pill"><i style="background:#f4a261"></i>Matlogg</span>
+      <span class="pill"><i style="background:#5fb2f5"></i>Styrketrening</span>
+      <span class="pill"><i style="background:#7fd39a"></i>Fremgang</span>
+    </div>
+  </div>
+  <div class="phone"><div class="screen"><div class="island"></div><img src="preview-app.png" alt=""></div></div>
+  <script src="../src/logo.js"></script>
+  <script>document.getElementById('logo').innerHTML = window.COACH_LOGO_SVG;</script>
+</body></html>

@@ -605,7 +605,7 @@
     return '<div class="afdh"><span>' + (date === today() ? 'I dag' : cap(dateLabel(date))) + ' med dette</span>' + (left !== null ? '<em' + (left < 0 ? ' class="over"' : '') + '>' + (left >= 0 ? fmt(left) + ' kcal igjen' : fmt(-left) + ' kcal over') + '</em>' : '') + '</div><div class="afdg">' +
       rows.map(function (r) {
         var now = cur[r[0]] || 0, a = add[r[0]] || 0, tot = now + a, tg = r[2], pn = tg ? Math.min(100, now / tg * 100) : 0, pa = tg ? Math.max(0, Math.min(100 - pn, a / tg * 100)) : 0;
-        return '<div class="afdc ' + r[0] + (tg && tot > tg * 1.03 ? ' over' : '') + '"><span class="afdl">' + r[1] + '</span><span class="afdv"><b>' + fmt(tot) + '</b>' + (tg ? '/' + fmt(tg) : '') + '</span><span class="afdb"><i style="width:' + pn.toFixed(1) + '%"></i><b style="width:' + pa.toFixed(1) + '%"></b></span></div>';
+        return '<div class="afdc ' + r[0] + (tg && tot > tg * 1.03 ? ' over' : '') + '"><span class="afdl">' + r[1] + (tg && tot > tg * 1.03 ? ' <em class="overw">over</em>' : '') + '</span><span class="afdv"><b>' + fmt(tot) + '</b>' + (tg ? '/' + fmt(tg) : '') + '</span><span class="afdb"><i style="width:' + pn.toFixed(1) + '%"></i><b style="width:' + pa.toFixed(1) + '%"></b></span></div>';
       }).join('') + '</div>';
   }
   var GRADE_TXT = { 6: 'Supert', 5: 'Veldig bra', 4: 'Bra', 3: 'Greit', 2: 'Svakt', 1: 'Dårlig' };
@@ -631,7 +631,7 @@
   function meterHtml(label, val, target, unit, cls) {
     var pct = target ? Math.min(100, val / target * 100) : 0;
     var over = target && val > target * 1.03;
-    return '<div class="meter"><div class="lbl"><span>' + label + '</span><span><b>' + fmt(val, unit === 'g' ? 0 : 0) + '</b> / ' + (target ? fmt(target) : '–') + ' ' + unit + '</span></div>' +
+    return '<div class="meter"><div class="lbl"><span>' + label + (over && cls !== 'protein' ? ' <em class="overw">over mål</em>' : '') + '</span><span><b>' + fmt(val, unit === 'g' ? 0 : 0) + '</b> / ' + (target ? fmt(target) : '–') + ' ' + unit + '</span></div>' +
       '<div class="bar ' + (cls || '') + (over && cls !== 'protein' ? ' over' : '') + '"><i style="width:' + pct.toFixed(1) + '%"></i></div></div>';
   }
 
@@ -1798,7 +1798,7 @@
     function tile(cls, k, value, unit, target, extra) {
       var pct = target ? Math.min(100, value / target * 100) : null;
       return '<div class="tile ' + cls + '"><div class="k">' + k + '</div><div class="v">' + fmt(value) + '<small>' + unit + '</small></div>' +
-        (pct !== null ? '<div class="bar ' + cls + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : '') + '<div class="t">' + (extra || '') + '</div></div>';
+        (pct !== null ? '<div class="bar ' + cls + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : '') + '<div class="t">' + (target && (cls === 'carbs' || cls === 'fat') && value > target * 1.03 ? '<em class="overw">over mål</em>' : (extra || '')) + '</div></div>';
     }
     var needSetup = !tg.kcal;
     var html = (needSetup ? '<div class="gcard setupcard"><div><div class="sct">Kom i gang</div><div class="small muted">Legg inn vekt, alder og høyde, og velg om du vil ned eller opp i vekt. Da regner Coach ut kalorier, protein, karbo, fett og fiber for deg.</div></div><button type="button" class="btn primary" id="btnSetup">Regn ut mine mål</button></div>' : '') +
@@ -1964,7 +1964,7 @@
   }
   function prodRow(p, extra) {
     var est = p.status === 'estimat' || p.needsVerification;
-    return '<button type="button" class="li prow" ' + (extra || 'data-pid="' + esc(p.id) + '"') + '><div class="grow"><div class="t1">' + esc(p.name) + (est ? ' <span class="estdot" title="Anslag">≈</span>' : '') + '</div>' +
+    return '<button type="button" class="li prow" ' + (extra || 'data-pid="' + esc(p.id) + '"') + '><div class="grow"><div class="t1">' + esc(p.name) + (est ? ' <span class="estdot" title="Næringsverdiene er et anslag">≈ anslag</span>' : '') + '</div>' +
       '<div class="t2">' + esc([p.brand, p._sub].filter(Boolean).join(' · ')) + '</div></div>' +
       '<div class="pkc"><b>' + fmt(p.per100.kcal) + '</b><small>kcal</small></div><div class="pkc pp"><b>' + fmt(p.per100.protein, 1) + '</b><small>g prot.</small></div></button>';
   }
@@ -2609,7 +2609,7 @@
   }
   function offCard(p) {
     var x = p.per100;
-    return '<div class="card stack" style="gap:6px"><div class="eyebrow">' + esc((p.source && p.source.name) || 'Open Food Facts') + (p.barcode ? ' · ' + esc(p.barcode) : '') + '</div>' +
+    return '<div class="card stack" style="gap:6px"><div class="eyebrow">' + esc((p.source && p.source.name) || 'Open Food Facts') + (p.barcode ? ' · <span class="mono">' + esc(p.barcode) + '</span>' : '') + '</div>' +
       '<div style="font-size:20px;font-weight:700;letter-spacing:-.02em">' + esc(p.name || 'Uten navn') + '</div><div class="small muted">' + esc([p.brand, p.packageSize ? fmt(p.packageSize) + ' ' + p.basis : ''].filter(Boolean).join(' · ')) + '</div>' +
       '<div class="small">Per 100 ' + p.basis + ': <b>' + fmt(x.kcal) + ' kcal</b> · ' + fmt(x.protein, 1) + ' g protein · ' + fmt(x.carbs, 1) + ' g karbo · ' + fmt(x.fat, 1) + ' g fett' + (x.fiber !== null ? ' · ' + fmt(x.fiber, 1) + ' g fiber' : '') + '</div>' +
       (['protein', 'carbs', 'fat'].some(function (k) { return x[k] === null; }) ? '<div class="notice small">Noen tall mangler. Sjekk mot etiketten før du lagrer.</div>' : '') + '</div>';
@@ -4529,8 +4529,8 @@
     } else scoped = cur.filter(function (w) { return w.id === scope; });
     function chip(val, t1, t2, dim) { return '<button type="button" class="expchip' + (scope === val ? ' on' : '') + (dim ? ' dim' : '') + '" data-mscope="' + esc(val) + '"><b>' + esc(t1) + '</b><span>' + esc(t2) + '</span></button>'; }
     return '<div class="mmsection">' + (opts.title === false ? '' : '<h3>Muskler</h3>') +
-      '<div class="mmscope">' + chip('all', 'Alt', cur.length + ' økter') +
-      types.map(function (k) { var n = cur.filter(function (w) { return typeMatch(w, k); }).length; return chip('type:' + k, k, n ? n + ' økt' + (n === 1 ? '' : 'er') : 'ingen i perioden', !n); }).join('') + '</div>' +
+      '<div class="mmscope">' + chip('all', 'Alt', cur.length + (cur.length === 1 ? ' økt' : ' økter')) +
+      types.map(function (k) { var n = cur.filter(function (w) { return typeMatch(w, k); }).length; return chip('type:' + k, k, n ? n + ' økt' + (n === 1 ? '' : 'er') : 'ingen', !n); }).join('') + '</div>' +
       (cur.length ? '<div class="mmscope mmsess">' + cur.slice(0, 30).map(function (w) { return chip(w.id, w.title || 'Økt', shortDate(w.date)); }).join('') + '</div>' : '') +
       (note ? '<div class="small faint" style="margin:0 2px 8px">' + esc(note) + '</div>' : '') +
       muscleMapCard(muscleLoad(scoped), { sel: S.musSel, picker: true }) + '</div>';
@@ -5700,7 +5700,7 @@
           pgRow('pg_act', PI.run, 'linear-gradient(150deg,#8fb3ff,#3f6fd8)', 'Aktivitet og trening', p.strengthSessions ? fmt(p.strengthSessions) + ' økter/uke' : ''),
           pgRow('pg_garmin', PI.watch, 'linear-gradient(150deg,#9aa4b1,#56606d)', 'Garmin', S.garminAvail ? 'Tilkoblet' : '')
         ]) +
-        pgGroup('Bruk', [pgRow('pg_mode', PI.mode, 'linear-gradient(150deg,#b9a6ff,#6a4fd6)', 'Hva bruker du Coach til', ({ begge: 'Mat og trening', trening: 'Bare trening', mat: 'Bare mat' })[appMode()])], 'Velg bare trening i ferien, så skjules mat og kalorier. Ingenting slettes.') +
+        pgGroup('Bruk', [pgRow('pg_mode', PI.mode, 'linear-gradient(150deg,#b9a6ff,#6a4fd6)', 'Bruksmåte', ({ begge: 'Mat og trening', trening: 'Bare trening', mat: 'Bare mat' })[appMode()])], 'Velg bare trening i ferien, så skjules mat og kalorier. Ingenting slettes.') +
         pgGroup('Utseende', [pgRow('pg_theme', PI.palette, 'linear-gradient(150deg,#ffcf8a,#e0823d 45%,#c8102e)', 'Design', themeOf(document.documentElement.getAttribute('data-theme')).name),
           pgRow('pg_xmas', PI.snow, 'linear-gradient(150deg,#ff8f8f,#c8102e 55%,#1f7a4a)', 'Juledekor', !xmasSeason() ? 'I desember' : xmasPrefs().on ? 'På' : 'Av')]) +
         (window.COACH_STANDALONE ? pgGroup('Appen', [
@@ -5951,7 +5951,7 @@
     });
   }
   function openModePage() {
-    openPage('Hva bruker du Coach til', function (body) {
+    openPage('Bruksmåte', function (body) {
       function draw() {
         var m = appMode();
         var O = [['begge', 'Mat og trening', 'Alt: matlogg, kalorier og protein, styrketrening og fremgang.'],

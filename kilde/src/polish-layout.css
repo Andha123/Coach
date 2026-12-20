@@ -1,1 +1,60 @@
-/* Design-polish: layout */
+/* ---------- Design-polish: layout og tekst ----------
+ * Tips 12: ingenting scroller sidelengs (rader brytes i stedet).
+ * Tips 5: knappetekst holder seg på én linje.
+ * Tips 13: ingen tynn, liten tekst (minst 12 px, og minst vekt 500 opp til 13 px). */
+
+/* 12 · Rader som brytes i stedet for å scrolle sidelengs */
+.splits, .xpgroups, .chips, .afchips, .afunits, .afmt, .mmscope.mmmus {
+  flex-wrap: wrap; overflow-x: visible; overflow: visible; }
+.splits { gap: 8px; }
+.splits > * { flex: 0 0 auto; }
+.xpgroups { gap: 6px; margin: 0; padding: 0; }
+.chips { padding-block: 2px 4px; }
+.afchips { margin: 0; padding: 0; gap: 7px; }
+.afunits, .afmt { gap: 4px; }
+.afunits > *, .afmt > * { flex: 1 1 auto; }
+/* Fremgang: Alt/Push/Pull og økter som jevne ruter */
+.mmscope:not(.mmmus) { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; overflow: visible; padding: 2px 0 10px; }
+.mmscope:not(.mmmus) > .expchip { width: auto; min-width: 0; }
+/* Mange økter: høyst tre rader, resten rulles opp og ned i boksen */
+.mmscope.mmsess { max-height: 174px; overflow-y: auto; overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 22px), transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 22px), transparent 100%); }
+.mmscope.mmmus { gap: 6px; padding: 2px 0 10px; }
+
+/* 5 · Knappetekst på én linje */
+.btn, .seg button, .splitbtn, .mmpill, .expchip b, .expchip span, .afchips button, .afunits button, .afmt button, .chip, .pgchip, nav.tabs button span {
+  white-space: nowrap; }
+.btn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.expchip b, .expchip span { overflow: hidden; text-overflow: ellipsis; display: block; max-width: 100%; }
+.pgrow .pgl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.pgrow .pgl small, .pgrow .pgl b { white-space: normal; }
+.pgrow .pgl:has(+ .pgv) { flex: 1 0 auto; max-width: 64%; }
+.pgrow .pgv { flex: 1 1 0; min-width: 0; max-width: none; text-align: right; }
+.trtype button { padding: 10px 4px; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 389px) { .trtype button { font-size: 13.5px; } .trtype .ci { width: 17px; height: 17px; } }
+
+/* 13 · Ingen tekst under 12 px */
+nav.tabs button { font-size: 12px; font-weight: 600; letter-spacing: -.01em; }
+nav.tabs button span { font-size: 12px; }
+.msg .meta, .tile .t, .items td.n .sub, .items td.k span, .li .kc .faint, .glab, .gtip, .gline span, .donut .dc span,
+.expchip span, .exbar span, .setrow .unitin span, .fck em, .tsbar span, .tsdate span, .pgmini span, .pggoal span,
+.pggoal b small, .pgwk-g span, .pgwk-g b small, .pgwk-g em, .mmlbl, .mmscale, .mmrow b small, .mmchips small, .mmstats span,
+.dpwk span, .elt, .eltr, .bwhint b, .ocrwarn label em, .mbrole, .thnew, .afdc .afdl, .exrecb, .elitetag, .lvladder small,
+.lvnext small, .perhd, .pkc small, .tsdetn span, .tsdetn .delta, .tsdetn small, .exthumbwrap .exok, .kc .faint, .stkw em {
+  font-size: 12px; }
+.chart text, .wchart .wlbl { font-size: 12px; }
+.tsbars.dense .tsbar span { font-size: 11.5px; font-weight: 600; }
+.tsdate span { letter-spacing: .02em; }
+/* Liten tekst får nok vekt til å leses */
+.tile .t, .li .t2, .t2, .glab, .gs, .of, .perhd, .pgbn, .pgfoot, .pfinfo em, .stkw em, .afeq, .afsub, .afm span, .afdc .afdv,
+.expchip span, .gline span, .mmlbl, .mmscale, .pgmini span, .pgwk-h span, .pgwk-g em, .tsbar span, .tsdate span, .pkc small,
+.afdc .afdl, .li .kc .faint, .kc .faint, .msg .meta, .items td.n .sub, .donut .dc span, .tsdetn span, .lvladder small,
+.mmstats span, .exbar span, .setrow .unitin span { font-weight: 500; }
+:where(small, .small):not(b small, strong small, b .small) { font-weight: 500; }
+
+/* Etter sammenslåing: muskelpiller uten data i perioden skjules (rekken ble lang når den brytes), valgt pille vises alltid */
+.mmmus .mmpill.cold:not(.on) { display: none; }
+/* Innstillingsrader: etiketten tar bare plassen den trenger, verdien får resten før den kuttes */
+.pgrow .pgl { flex: 0 1 auto; }
+.pgrow .pgv { flex: 1 1 auto; min-width: 0; max-width: none; text-align: right; }
+.pgrow .pgch { margin-left: auto; }

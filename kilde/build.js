@@ -62,7 +62,22 @@ const web = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Coach</title>
-<meta name="description" content="Coach – mat, trening og fremgang.">
+<meta name="description" content="Coach er en personlig app for matlogg, styrketrening og fremgang. Logg mat og økter, få anbefalt vekt og repetisjoner, og se musklene og kroppsvekten utvikle seg.">
+<link rel="canonical" href="https://andha123.github.io/Coach/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Coach">
+<meta property="og:title" content="Coach – mat, trening og fremgang på ett sted">
+<meta property="og:description" content="Logg mat og styrkeøkter, få anbefalt vekt og repetisjoner, og se fremgangen din uke for uke.">
+<meta property="og:url" content="https://andha123.github.io/Coach/">
+<meta property="og:image" content="https://andha123.github.io/Coach/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Coach-appen på en telefon med dagens kalorier og protein, ved siden av logoen og teksten «Mat, trening og fremgang på ett sted».">
+<meta property="og:locale" content="nb_NO">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Coach – mat, trening og fremgang på ett sted">
+<meta name="twitter:description" content="Logg mat og styrkeøkter, få anbefalt vekt og repetisjoner, og se fremgangen din uke for uke.">
+<meta name="twitter:image" content="https://andha123.github.io/Coach/preview.png">
 <meta name="theme-color" content="#120e0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -177,5 +192,7 @@ self.addEventListener('notificationclick', e => {
 // Personvernerklæringen som egen side (App Store krever en adresse til den).
 { const w = { window: {} }; new Function('window', fs.readFileSync(path.join(__dirname, 'src', 'policy.js'), 'utf8'))(w.window);
   fs.writeFileSync(out('web', 'personvern.html'), '<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Personvernerklæring – Coach</title><style>body{font:16px/1.55 -apple-system,system-ui,sans-serif;max-width:680px;margin:0 auto;padding:28px 20px 60px;color:#211a14;background:#fbf7f2}h3{font-size:26px;margin:0 0 4px}h4{margin:26px 0 6px}a{color:#c45a12}</style></head><body>' + w.window.COACH_POLICY + '</body></html>'); }
+// Forhåndsbildet når lenken deles (Open Graph / Twitter)
+{ const pv = path.join(__dirname, 'assets', 'preview.png'); if (fs.existsSync(pv)) fs.copyFileSync(pv, out('web', 'preview.png')); }
 fs.writeFileSync(out('web', '.nojekyll'), '');
 console.log('dist/web/index.html', (web.length / 1024).toFixed(1) + ' KB');
