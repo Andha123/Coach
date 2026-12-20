@@ -166,8 +166,41 @@
       var email = document.getElementById('authEmail').value.trim(), box = document.getElementById('authMsg');
       if (!email) { box.innerHTML = '<div class="notice bad">Skriv inn e-posten din først.</div>'; return; }
       var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-      box.innerHTML = r.error ? '<div class="notice bad">' + r.error.message + '</div>' : '<div class="notice info">Sjekk e-posten for lenke til nytt passord.</div>';
+      box.innerHTML = r.error ? '<div class="notice bad">Kunne ikke sende lenken nå. Sjekk e-posten og prøv igjen om litt.</div>' : '<div class="notice info">Sjekk e-posten for lenke til nytt passord.</div>';
     };
+  }
+  /* Nytt passord etter lenke fra e-post: eget skjema med skjult passordfelt (ikke prompt(), som viser passordet i klartekst). */
+  function showRecovery() {
+    var host = document.getElementById('authHost');
+    if (!host) { host = document.createElement('div'); host.id = 'authHost'; document.body.appendChild(host); }
+    host.innerHTML = '<div class="authwrap"><div class="authcard"><div class="authlogo">' + (window.COACH_LOGO_SVG || '') + '</div>' +
+      '<h1>Nytt passord</h1><p class="authsub">Velg et nytt passord på minst 8 tegn.</p>' +
+      '<form id="authForm" novalidate><input class="input" id="authPw" type="password" autocomplete="new-password" placeholder="Nytt passord" required>' +
+      '<div id="authMsg"></div><button class="btn primary" type="submit">Lagre passord</button></form></div></div>';
+    document.getElementById('authForm').onsubmit = async function (e) {
+      e.preventDefault();
+      var pw = document.getElementById('authPw').value, box = document.getElementById('authMsg'), btn = this.querySelector('button[type=submit]');
+      if (pw.length < 8) { box.innerHTML = '<div class="notice bad">Passordet må ha minst 8 tegn.</div>'; return; }
+      btn.disabled = true;
+      var r = await sb.auth.updateUser({ password: pw });
+      if (r.error) { box.innerHTML = '<div class="notice bad">Kunne ikke endre passordet. Åpne lenken i e-posten på nytt.</div>'; btn.disabled = false; return; }
+      box.innerHTML = '<div class="notice info">Passordet er endret.</div>';
+      setTimeout(function () { hideLogin(); sb.auth.getSession().then(function (x) { onSession(x.data && x.data.session); }); }, 900);
+    };
+  }
+  /* Lokale data som hører til én bruker (kladder, minne for visninger, varsler). Tema, enheter og andre
+     innstillinger for enheten beholdes. Tømmes ved utlogging og når en annen bruker logger inn på samme enhet
+     (coach.owner beholdes ved utlogging, så en kladd som lagres idet siden lastes på nytt, slettes hvis neste bruker er en annen). */
+  var USER_KEYS = ['coach.draft', 'coach.cardioDraft', 'coach.closedSlots', 'pt.garminSync', 'coach.push', 'coach.prodN'];
+  function wipeUserLocal() {
+    try {
+      USER_KEYS.forEach(function (k) { localStorage.removeItem(k); });
+      Object.keys(localStorage).forEach(function (k) { if (k.indexOf('coach.pgtopH.') === 0) localStorage.removeItem(k); });
+    } catch (e) {}
+  }
+  window.coachWipeLocal = wipeUserLocal;
+  function bindOwner(uid) {
+    try { var prev = localStorage.getItem('coach.owner'); if (prev && prev !== uid) wipeUserLocal(); localStorage.setItem('coach.owner', uid); } catch (e) {}
   }
   function hideLogin() { var h = document.getElementById('authHost'); if (h) h.remove(); }
 
@@ -177,14 +210,12 @@
     hideLogin();
     if (started) { if (session.user.id !== userId) location.reload(); return; }
     started = true; userId = session.user.id; window.coachEmail = session.user.email || '';
+    bindOwner(userId);
     startRealtime();
     resolveDb(db);
   }
   sb.auth.onAuthStateChange(function (ev, session) {
-    if (ev === 'PASSWORD_RECOVERY') {
-      var pw = prompt('Nytt passord (minst 8 tegn):');
-      if (pw && pw.length >= 8) sb.auth.updateUser({ password: pw }).then(function (r) { alert(r.error ? r.error.message : 'Passordet er endret.'); });
-    }
+    if (ev === 'PASSWORD_RECOVERY') { showRecovery(); return; }
     if (ev === 'SIGNED_OUT') { location.reload(); return; }
     onSession(session);
   });
@@ -204,7 +235,17 @@
     id: async function () { return userId; }, me: async function () { return { id: userId }; }, profiles: async function () { return {}; }
   };
   window.COACH_STANDALONE = true;
-  window.coachSignOut = function () { return sb.auth.signOut(); };
+  /* Utlogging: fjern pushvarsler for denne enheten mens vi fortsatt er logget inn (ellers får enheten varsler for
+     forrige bruker), tøm lokale brukerdata, og logg ut. */
+  window.coachSignOut = async function () {
+    try {
+      var rg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+      var ps = rg && rg.pushManager && await rg.pushManager.getSubscription();
+      if (ps) { try { await sb.from('push_subs').delete().eq('endpoint', ps.endpoint); } catch (e1) {} try { await ps.unsubscribe(); } catch (e2) {} }
+    } catch (e) {}
+    wipeUserLocal();
+    return sb.auth.signOut();
+  };
   window.claude = {
     use: function (name) {
       if (name === 'db') return dbReady;

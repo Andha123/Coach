@@ -1,0 +1,40 @@
+/* ECC accessibility (WCAG 2.2 AA): kontrast og synlig tilstand.
+   Målt i alle 15 design: svak tekst (--ink-3) lå på 3,8–3,9:1 i mørke design og 2,4:1 i lyse. Krav: 4,5:1 for vanlig tekst.
+   Samme fargetone, bare litt mer dekkende. */
+:root { --ink-3: color-mix(in srgb, var(--ink) 51%, transparent); --accent-text: var(--accent); }
+html[data-theme="army"] { --ink-3: color-mix(in srgb, var(--ink) 55%, transparent); }
+html[data-theme="gym"] { --ink-3: color-mix(in srgb, var(--ink) 53%, transparent); }
+/* Lyse design: svak tekst må opp til ca. 2/3 dekning; sekundærtekst løftes litt så rekkefølgen ink > ink-2 > ink-3 består */
+html[data-light] { --ink-3: color-mix(in srgb, var(--ink) 69%, transparent); --ink-2: color-mix(in srgb, var(--ink) 82%, transparent); }
+
+/* Tekst på aksentfarge: hvit på lys oransje/gull/rosa ga 2,6–3,0:1. Mørk tekst i samme tone gir 4,7–6:1. */
+html[data-theme="light"] { --accent-ink: #1d1006; }
+html[data-theme="marble"] { --accent-ink: #221a06; --accent-3: #a8822a; }
+html[data-theme="neon"] { --accent-ink: #1d0516; --accent-3: #f2489d; }
+/* Første flis (protein) i Lys dag og Marmor er fylt med aksentgradient: teksten følger aksentblekket */
+html[data-theme="light"] .tiles .tile:first-child .k, html[data-theme="light"] .tiles .tile:first-child .t, html[data-theme="light"] .tiles .tile:first-child .v,
+html[data-theme="light"] .tiles .tile:first-child small, html[data-theme="light"] .lgtot > div:first-child span, html[data-theme="light"] .lgtot > div:first-child b,
+html[data-theme="marble"] .tiles .tile:first-child .k, html[data-theme="marble"] .tiles .tile:first-child .t, html[data-theme="marble"] .tiles .tile:first-child .v,
+html[data-theme="marble"] .tiles .tile:first-child small, html[data-theme="marble"] .lgtot > div:first-child span, html[data-theme="marble"] .lgtot > div:first-child b { color: var(--accent-ink) !important; }
+html[data-theme="light"] .tiles .tile:first-child .bar, html[data-theme="marble"] .tiles .tile:first-child .bar { background: color-mix(in srgb, var(--accent-ink) 18%, transparent); }
+html[data-theme="light"] .tiles .tile:first-child .bar > i, html[data-theme="marble"] .tiles .tile:first-child .bar > i { background: var(--accent-ink); }
+/* Mørke design: enheten («g») på den fargede proteinflisen */
+.tiles .tile:first-child .v small { color: rgba(255, 245, 235, .82); }
+html[data-light] .tiles .tile:first-child .v small { color: inherit; }
+
+/* Aksentfarget tekst på lys bakgrunn (Lys dag 2,6:1, Marmor 2,8:1): samme tone, mørkere, til 4,8:1 */
+html[data-theme="light"], html[data-theme="marble"] { --accent-text: color-mix(in srgb, var(--accent) 70%, #000); }
+.pfav, .pfbig, .addbtn, .btn.ghost, .btn.addexbtn, .pgback, .expchip.on b, .pggoal.kcal b, .t em.dd { color: var(--accent-text); }
+html .profbtn .pfav, html .pfbig { color: var(--accent-text) !important; }
+html .trfoot .btn.ghost, html .row .btn.ghost { color: var(--accent-text); }
+/* Karbogult i Lys dag på hvitt (store tall): 2,6 -> 3,4:1 */
+html[data-theme="light"] { --carbs: #ad840c; }
+/* Proteinblått i Lys dag på hvitt: 4,1 -> 4,7:1 */
+html[data-theme="light"] { --protein: #2872be; }
+/* Neon og Lava: valgt «Alt»-chip, rosa/oransje på mørk lilla/brun 4,3:1 */
+html[data-theme="neon"] .expchip.on b, html[data-theme="lava"] .expchip.on b { color: color-mix(in srgb, var(--accent) 80%, #fff); }
+/* Mørke design: sekundærtekst (66 %) på fargede fliser lå på 3,8–4,2:1 */
+.tile .v small { color: color-mix(in srgb, var(--ink) 74%, transparent); }
+
+/* Fokus på ark og sider (programmatisk fokus ved åpning skal ikke tegne ring på hele flaten) */
+.sheet:focus, .page:focus { outline: none; }

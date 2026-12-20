@@ -11,7 +11,7 @@ const artifact = `<title>Coach</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 ${src('styles.css')}
-${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
+${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
 </style>
 <div id="root"></div>
 <script>
@@ -99,12 +99,12 @@ html.standalone, html.standalone body { background: #120e0b; }
 @media (display-mode: standalone) { html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); } }
 [hidden] { display: none !important; }
 ${src('styles.css')}
-${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
+${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" integrity="sha384-BWcjm9OdFth9TbhCxZPdm+gAOUMAzQy9nmTs12ioXdCcbVnJaPMn+fMUoQCLt60R" crossorigin="anonymous"></script>
 <script>window.COACH_CONFIG = ${JSON.stringify({ url: cfg.supabaseUrl, key: cfg.supabaseAnonKey })}; window.COACH_BUILD = '${BUILD}';</script>
 <script>
 ${src('logo.js')}
@@ -146,7 +146,31 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
 </html>
 `;
 fs.mkdirSync(out('web'), { recursive: true });
-fs.writeFileSync(out('web', 'index.html'), web);
+// Content-Security-Policy: bare appens egne skript (med hash), skript fra jsDelivr (Supabase, strekkode- og tekstleser),
+// og nettkall til Supabase, Open Food Facts og jsDelivr. Stiler tillater inline (style="" brukes mye i markupen).
+// frame-ancestors kan ikke settes i en meta-tag; GitHub Pages lar oss ikke sette egne headere.
+function withCsp(html) {
+  const crypto = require('crypto');
+  const hashes = [];
+  html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => { hashes.push("'sha256-" + crypto.createHash('sha256').update(code, 'utf8').digest('base64') + "'"); return m; });
+  const supa = new URL(cfg.supabaseUrl);
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self' " + hashes.join(' ') + " https://cdn.jsdelivr.net 'wasm-unsafe-eval'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    "connect-src 'self' data: blob: " + supa.origin + ' wss://' + supa.host + ' https://world.openfoodfacts.org https://cdn.jsdelivr.net',
+    "worker-src 'self' blob:",
+    "media-src 'self' blob:",
+    "manifest-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'"
+  ].join('; ');
+  return html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n<meta name="referrer" content="strict-origin-when-cross-origin">');
+}
+fs.writeFileSync(out('web', 'index.html'), withCsp(web));
 fs.writeFileSync(out('web', 'manifest.webmanifest'), JSON.stringify({
   id: './', name: 'Coach', short_name: 'Coach', description: 'Matlogg, styrketrening og fremgang på ett sted.', start_url: './', scope: './', display: 'standalone', orientation: 'portrait',
   categories: ['health', 'fitness', 'food'],
@@ -173,7 +197,7 @@ self.addEventListener('fetch', e => {
   if (u.pathname.endsWith('version.json')) return;
   // Selve appen hentes alltid fersk fra nettet (ikke fra nettleserens mellomlager); lagret kopi brukes bare uten nett.
   const html = e.request.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('.html');
-  e.respondWith(fetch(html ? new Request(u.href, { cache: 'no-store', credentials: 'same-origin' }) : e.request).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
+  e.respondWith(fetch(html ? new Request(u.href, { cache: 'no-store', credentials: 'same-origin' }) : e.request).then(r => { if (r.ok && r.type === 'basic') { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); } return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
 });
 // Pushvarsler (påminnelser fra Coach). Safari på iPhone krever at hvert push viser et varsel.
 self.addEventListener('push', e => {
@@ -182,7 +206,9 @@ self.addEventListener('push', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  // Bare adresser inne i appen: et varsel kan aldri sende brukeren til en annen side.
+  let url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  if (!url.startsWith(self.registration.scope)) url = self.registration.scope;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
     for (const c of cs) { if ('focus' in c) { c.postMessage({ coachNav: url }); return c.focus(); } }
     return self.clients.openWindow(url);

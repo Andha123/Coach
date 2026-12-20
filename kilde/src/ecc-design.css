@@ -1,0 +1,14 @@
+/* ECC design-system-revisjon (Mode 2): rettede inkonsistenser. Se docs/DESIGN.md. */
+
+/* Volumgrafen bruker samme etikettstil som kaloriuka i I dag: «Man, Tir …» og «Jan, Feb …» */
+.tsbar span { text-transform: capitalize; }
+
+/* Dagbok: overstrekingen følger teksten også når overskriften står i en rad med knapp (Vekt, Måltider, Dine mål),
+   i stedet for å strekke seg over hele raden */
+html[data-theme="paper"] .row > h3.grow { flex: 0 1 auto; }
+html[data-theme="paper"] .row > h3.grow + * { margin-left: auto; }
+
+/* Dagbok: ukekort og nivåfliser i Fremgang var tonet med blekk og så grå ut ved siden av de hvite papirkortene.
+   Nå samme papirflate, kant og skygge som resten av kortene. */
+html[data-theme="paper"] .pgwk,
+html[data-theme="paper"] .lvtile:not(.isel) { background: var(--surface-solid); background-image: none; border: 1px solid rgba(31, 42, 68, .14); box-shadow: 2px 3px 0 rgba(31, 42, 68, .08); }

@@ -321,7 +321,7 @@
       '<section class="view" id="v-idag" hidden></section>' +
       '<section class="view" id="v-matvarer" hidden>' +
       '  <div class="section"><div class="row"><h2 class="vh grow">Matvarer</h2><button class="btn sm primary" id="btnNewProduct">+ Matvare</button></div>' +
-      '  <input class="input" id="prodSearch" type="search" placeholder="Søk i all mat, butikkvarer og restauranter" autocomplete="off" enterkeyhint="search"></div>' +
+      '  <input class="input" id="prodSearch" type="search" aria-label="Søk i matvarer" placeholder="Søk i all mat, butikkvarer og restauranter" autocomplete="off" enterkeyhint="search"></div>' +
       '  <div id="prodList"></div><div id="prodMvt"></div>' +
       '  <button class="fab" id="fabProduct" aria-label="Ny matvare">+</button>' +
       '</section>' +
@@ -330,7 +330,7 @@
       '<section class="view" id="v-fremgang" hidden></section>' +
       '</main>' +
       '<nav class="tabs" id="tabs"><i class="tabind" aria-hidden="true"></i>' + tabs.map(function (t) { return '<button data-view="' + t[0] + '">' + t[2] + '<span>' + t[1] + '</span></button>'; }).join('') + '</nav>' +
-      '</div><div id="pageHost"></div><div id="sheetHost"></div><div id="toastHost"></div>';
+      '</div><div id="pageHost"></div><div id="sheetHost"></div><div id="toastHost" role="status" aria-live="polite" aria-atomic="true"></div>';
 
     document.addEventListener('error', function (e) {
       var t = e.target; if (!t || t.tagName !== 'IMG') return;
@@ -862,7 +862,7 @@
 
   function msgHtml(m) {
     if (m.role === 'user') {
-      var thumbs = (m.images || []).length ? '<div class="thumbs">' + m.images.map(function (id) { return '<img alt="Vedlagt bilde" src="/_blob/' + esc(id) + '" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'pill\',textContent:\'Bilde\'}))">'; }).join('') + '</div>' : (m.imageCount ? '<div class="thumbs"><span class="pill">' + m.imageCount + ' bilde(r)</span></div>' : '');
+      var thumbs = (m.images || []).length ? '<div class="thumbs">' + m.images.map(function (id) { return '<img alt="Vedlagt bilde" src="/_blob/' + esc(id) + '" data-fb="pill">'; }).join('') + '</div>' : (m.imageCount ? '<div class="thumbs"><span class="pill">' + m.imageCount + ' bilde(r)</span></div>' : '');
       return '<div class="msg user">' + thumbs + (m.text ? '<div class="bubble">' + esc(m.text) + '</div>' : '') + '<div class="meta">' + timeOf(m.ts) + '</div></div>';
     }
     return '<div class="msg assistant" data-id="' + esc(m.id) + '"><div class="who"><i></i>Coach</div>' + actionsHtml(m.actions) + (m.text ? '<div class="bubble">' + md(m.text) + '</div>' : '') +
@@ -1815,7 +1815,7 @@
       '<div class="gbars">' + (line !== null ? '<div class="gline" style="top:' + line.toFixed(1) + '%"><span>' + fmt(tg.kcal) + '</span></div>' : '') +
       days.map(function (x) {
         var h = Math.max(3, x.kcal / max * 100), on = x.date === date;
-        return '<button type="button" class="gcol' + (on ? ' on' : '') + '" data-day="' + x.date + '" aria-label="' + esc(cap(dateLabel(x.date)) + ': ' + fmt(x.kcal) + ' kcal') + '">' + (on && x.kcal ? '<div class="gtip">' + fmt(x.kcal) + '</div>' : '') + '<div class="gbar" style="height:' + h.toFixed(1) + '%"></div><div class="glab">' + esc(new Date(x.date + 'T12:00:00').toLocaleDateString('nb-NO', { weekday: 'short' }).replace('.', '')) + '</div></button>';
+        return '<button type="button" class="gcol' + (on ? ' on' : '') + '" aria-pressed="' + !!on + '" data-day="' + x.date + '" aria-label="' + esc(cap(dateLabel(x.date)) + ': ' + fmt(x.kcal) + ' kcal') + '">' + (on && x.kcal ? '<div class="gtip">' + fmt(x.kcal) + '</div>' : '') + '<div class="gbar" style="height:' + h.toFixed(1) + '%"></div><div class="glab">' + esc(new Date(x.date + 'T12:00:00').toLocaleDateString('nb-NO', { weekday: 'short' }).replace('.', '')) + '</div></button>';
       }).join('') + '</div></div>';
   }
   /* Donut: andel av energien fra protein, karbo og fett. */
@@ -2265,8 +2265,9 @@
     var ctl = bg._ctl = sheetCtl(bg); ctl.set(ctl.H); ctl.to(0, 0, 300, 1);
     sheetDrag(bg);
     document.addEventListener('keydown', escClose);
+    setTimeout(function () { var sh = bg.querySelector('.sheet'); if (sh && bg.isConnected && !sh.contains(document.activeElement)) { sh.tabIndex = -1; modalFocus(sh); } }, 30);
   }
-  function escClose(e) { if (e.key === 'Escape') closeSheet(); }
+  function escClose(e) { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); closeSheet(); } }
   /* Lukker fra der arket er nå. v = slippfart i px/s etter et drag (0 ved knapp/Escape: da ingen sprett, bare rett ned).
    * Bakteppet slipper klikk med en gang, så siden bak kan brukes mens arket glir ut. */
   function closeSheet(dragged, v) {
@@ -2295,6 +2296,7 @@
     zxingP = new Promise(function (res, rej) {
       var sc = document.createElement('script');
       sc.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+      sc.integrity = 'sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB'; sc.crossOrigin = 'anonymous';
       sc.async = true;
       sc.onload = function () { window.ZXing ? res(window.ZXing) : rej(new Error('ZXing mangler')); };
       sc.onerror = function () { zxingP = null; rej(new Error('Kunne ikke laste strekkodeleseren.')); };
@@ -2927,7 +2929,7 @@
   }
   function foodAv(p) {
     var letter = esc((p.name || '?').charAt(0).toUpperCase());
-    if (p.image && /^https:\/\//.test(p.image)) return '<span class="av pic ' + esc(avClass(p)) + '" aria-hidden="true">' + letter + '<img src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></span>';
+    if (p.image && /^https:\/\//.test(p.image)) return '<span class="av pic ' + esc(avClass(p)) + '" aria-hidden="true">' + letter + '<img src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb="rm"></span>';
     return '<span class="av ' + esc(avClass(p)) + '" aria-hidden="true">' + letter + '</span>';
   }
   function foodMeta(p) {
@@ -3280,7 +3282,7 @@
     if (window.Tesseract) return Promise.resolve(window.Tesseract);
     if (tessP) return tessP;
     tessP = new Promise(function (res, rej) {
-      var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js'; sc.async = true;
+      var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js'; sc.async = true; sc.integrity = 'sha384-r1ru3tcf6FhnCFR4B7pIFG+BhFF9LlFtz/P1y4pblWn3AGs9y3lBx5SKLNf4+rED'; sc.crossOrigin = 'anonymous';
       sc.onload = function () { window.Tesseract ? res(window.Tesseract) : rej(new Error('Tekstleseren mangler')); };
       sc.onerror = function () { tessP = null; rej(new Error('Kunne ikke laste tekstleseren. Sjekk nettet.')); };
       document.head.appendChild(sc);
@@ -3871,6 +3873,8 @@
     return order.map(function (k) { var c = m[k], l = lastFor(c.name, excludeId, volume); c.last = l; if (l) c.name = l.name; return c; });
   }
   function shortDate(ds) { return new Date(ds + 'T12:00:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' }).replace(/\./g, ''); }
+  /* Intervall: «7–13 des» i samme måned, «30 nov–6 des» over månedsskiftet */
+  function rangeTxt(a, b) { return a.slice(0, 7) === b.slice(0, 7) ? new Date(a + 'T12:00:00').getDate() + '–' + shortDate(b) : shortDate(a) + '–' + shortDate(b); }
   /* Uten kg men med reps = kroppsvekt («KV × 12»). */
   function setTxt(x) { var hw = x.weightKg !== null && x.weightKg !== undefined, hr = x.reps !== null && x.reps !== undefined; return (hw ? fmt(x.weightKg, 2) : hr ? 'KV' : '–') + ' × ' + (x.reps !== null && x.reps !== undefined ? fmt(x.reps, 1) : '–'); }
   function knownExercises() {
@@ -4056,7 +4060,7 @@
       (d.startedAt && (!d.editId || d.resume) ? '<button type="button" class="lgclock" data-lg="edittime" aria-label="Tid brukt, trykk for å endre starttid"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 3h4"/></svg><span data-clock>' + elapsedTxt(d) + '</span></button>' : '') +
       '<button type="button" class="voltoggle' + (d.volume ? ' on' : '') + '" id="lg_vol" aria-pressed="' + (!!d.volume) + '"><i></i>Volum</button></div>' +
       (!d.editId && !d.startedAt && !draftHasValues(d) && d.date === today() ? '<button type="button" class="btn primary lgstartbtn" data-lg="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Start økt</button>' : '') +
-      '<div class="splits">' + SPLITS.map(function (x) { return '<button type="button" class="splitbtn' + (d.split === x ? ' on' : '') + '" data-split="' + x + '">' + x + '</button>'; }).join('') + '</div>';
+      '<div class="splits">' + SPLITS.map(function (x) { return '<button type="button" class="splitbtn' + (d.split === x ? ' on' : '') + '" aria-pressed="' + (d.split === x) + '" data-split="' + x + '">' + x + '</button>'; }).join('') + '</div>';
     var guess = guessSplit(d.exercises);
     if (!d.split && d.exercises.length && draftHasValues(d)) html += '<div class="notice splitwarn"><span>Ingen økttype er valgt. ' + (guess ? 'Økta lagres som <b>' + esc(guess + (d.volume ? ' (volum)' : '')) + '</b> ut fra øvelsene.' : 'Velg Push, Pull, Bein eller en annen type over, så blir «Sist» riktig neste gang.') + '</span>' + (guess ? '<button type="button" class="btn sm primary" data-fixsplit="' + esc(guess) + '">Velg ' + esc(guess) + '</button>' : '') + '</div>';
     if (guess && d.split && d.split !== guess && /^(Push|Pull|Bein|Push \+ Pull)$/.test(d.split)) html += '<div class="notice splitwarn"><span>Øvelsene ser ut som en <b>' + esc(guess.toLowerCase()) + '</b>-økt, men økta er merket ' + esc(d.split) + '.</span><button type="button" class="btn sm primary" data-fixsplit="' + esc(guess) + '">Bytt til ' + esc(guess) + '</button></div>';
@@ -4119,7 +4123,7 @@
 
       (draftHasValues(d) ? '<div class="lgtot"><div class="lgvolbox"><span>Totalt løftet</span><b id="lg_total" data-v="' + (S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d)) + '">' + kgTxt(Math.round(S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d))) + '</b></div><div><span>Sett</span><b id="lg_sets">' + draftSetCount(d) + '</b></div>' + (d.startedAt && (!d.editId || d.resume) ? '<div class="lgtime" data-lg="edittime" role="button" tabindex="0" aria-label="Endre starttid"><span>Tid</span><b id="lg_time">' + elapsedTxt(d) + '</b></div>' : '') + '</div>' +
         '' : '') +
-      '<div class="row"><button type="button" class="btn primary grow" data-lg="save">' + (d.editId ? 'Lagre endringer' : 'Lagre økt') + '</button>' + (d.exercises.length ? '<button type="button" class="btn ghost" data-lg="clear">Tøm</button>' : '') + '</div><div id="lg_msg"></div></div>';
+      '<div class="row"><button type="button" class="btn' + (d.editId || d.startedAt || d.exercises.length || draftHasValues(d) ? ' primary' : '') + ' grow" data-lg="save">' + (d.editId ? 'Lagre endringer' : 'Lagre økt') + '</button>' + (d.exercises.length ? '<button type="button" class="btn ghost" data-lg="clear">Tøm</button>' : '') + '</div><div id="lg_msg"></div></div>';
     return html;
   }
 
@@ -4621,7 +4625,7 @@
     var ranked = keys.sort(function (a, b) { return M[b].score - M[a].score; });
     var ORDER = ['CHEST', 'FRONT_DELTOIDS', 'BACK_DELTOIDS', 'TRICEPS', 'BICEPS', 'FOREARM', 'UPPER_BACK', 'TRAPEZIUS', 'LOWER_BACK', 'ABS', 'OBLIQUES', 'GLUTEAL', 'QUADRICEPS', 'HAMSTRING', 'ABDUCTORS', 'ABDUCTOR', 'CALVES'];
     var html = '<div class="gcard musmap' + (o.compact ? ' compact' : '') + '">' +
-      (o.picker ? '<div class="mmscope mmmus">' + ORDER.map(function (k) { var d = M[k]; return '<button type="button" class="mmpill' + (sel === k ? ' on' : '') + (d ? '' : ' cold') + '" data-msel="' + (sel === k ? '' : k) + '"><i style="background:' + (d ? heatColor(Math.min(1, .12 + .88 * d.score / mx)) : '#fff') + '"></i>' + esc(N[k] || k) + '</button>'; }).join('') + '</div>' : '') +
+      (o.picker ? '<div class="mmscope mmmus">' + ORDER.map(function (k) { var d = M[k]; return '<button type="button" class="mmpill' + (sel === k ? ' on' : '') + (d ? '' : ' cold') + '" aria-pressed="' + (sel === k) + '" data-msel="' + (sel === k ? '' : k) + '"><i style="background:' + (d ? heatColor(Math.min(1, .12 + .88 * d.score / mx)) : '#fff') + '"></i>' + esc(N[k] || k) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="mmfig' + (sel ? ' focus' : '') + '"><svg viewBox="0 -2 200 206" aria-label="Muskelkart">' + figures() + '</svg>' +
       '<div class="mmlbl"><span>Forfra</span><span>Bakfra</span></div></div>' +
       (sel ? '' : '<div class="mmscale"><span>Lite</span><i></i><span>Mye</span></div>');
@@ -4668,7 +4672,7 @@
       scoped = cur.filter(function (w) { return typeMatch(w, t); });
       if (!scoped.length) { scoped = strengthSessions(null).filter(function (w) { return typeMatch(w, t); }); note = scoped.length ? 'Ingen ' + t.toLowerCase() + '-økter i perioden, så figuren viser alle ' + t.toLowerCase() + '-øktene dine.' : 'Du har ingen ' + t.toLowerCase() + '-økter ennå.'; }
     } else scoped = cur.filter(function (w) { return w.id === scope; });
-    function chip(val, t1, t2, dim) { return '<button type="button" class="expchip' + (scope === val ? ' on' : '') + (dim ? ' dim' : '') + '" data-mscope="' + esc(val) + '"><b>' + esc(t1) + '</b><span>' + esc(t2) + '</span></button>'; }
+    function chip(val, t1, t2, dim) { return '<button type="button" class="expchip' + (scope === val ? ' on' : '') + (dim ? ' dim' : '') + '" data-mscope="' + esc(val) + '" aria-pressed="' + (scope === val) + '"><b>' + esc(t1) + '</b><span>' + esc(t2) + '</span></button>'; }
     return '<div class="mmsection">' + (opts.title === false ? '' : '<h3>Muskler</h3>') +
       '<div class="mmscope">' + chip('all', 'Alt', cur.length + (cur.length === 1 ? ' økt' : ' økter')) +
       types.map(function (k) { var n = cur.filter(function (w) { return typeMatch(w, k); }).length; return chip('type:' + k, k, n ? n + ' økt' + (n === 1 ? '' : 'er') : 'ingen', !n); }).join('') + '</div>' +
@@ -4683,7 +4687,7 @@
     var a = sessionStats(cur), b = sessionStats(prev);
     var prevLbl = { dag: 'i går', uke: 'forrige uke', maned: 'forrige måned', ar: 'i fjor' }[per];
     var html = opts.noPeriod ? '' : periodSeg(per);
-    var title = per === 'dag' ? cap(dateLabel(r.from)) : per === 'uke' ? 'Uke ' + C.isoWeek(r.from).split('-U')[1] + ' · ' + shortDate(r.from) + '–' + shortDate(r.to) : per === 'maned' ? cap(new Date(r.from + 'T12:00:00').toLocaleDateString('nb-NO', { month: 'long', year: 'numeric' })) : per === 'ar' ? r.from.slice(0, 4) : 'All trening';
+    var title = per === 'dag' ? cap(dateLabel(r.from)) : per === 'uke' ? 'Uke ' + C.isoWeek(r.from).split('-U')[1] + ' · ' + rangeTxt(r.from, r.to) : per === 'maned' ? cap(new Date(r.from + 'T12:00:00').toLocaleDateString('nb-NO', { month: 'long', year: 'numeric' })) : per === 'ar' ? r.from.slice(0, 4) : 'All trening';
     html += '<div class="tshead"><b>' + esc(title) + '</b>' + (rp ? '<span>Sammenlignet med ' + prevLbl + '</span>' : '') + '</div>';
     html += '<div class="tsbig"><span>Totalt løftet</span><b>' + kgTxt(a.vol) + '</b>' + (rp ? deltaTxt(a.vol, b.vol) : '') + '</div>';
     function tile(k, v, d) { return '<div class="tile"><div class="k">' + k + '</div><div class="v' + fitc(v, 6, 8) + '">' + v + '</div><div class="t">' + (d || '') + '</div></div>'; }
@@ -4701,7 +4705,7 @@
       var buckets = [];
       if (per === 'uke' || per === 'maned') {
         var d0 = new Date(r.from + 'T12:00:00'), d1 = new Date(r.to + 'T12:00:00');
-        for (var d = new Date(d0); d <= d1; d.setDate(d.getDate() + 1)) { var ds = C.localDate(d); buckets.push({ k: ds, l: per === 'uke' ? ['ma', 'ti', 'on', 'to', 'fr', 'lø', 'sø'][(d.getDay() + 6) % 7] : String(d.getDate()), v: 0, today: ds === today() }); }
+        for (var d = new Date(d0); d <= d1; d.setDate(d.getDate() + 1)) { var ds = C.localDate(d); buckets.push({ k: ds, l: per === 'uke' ? d.toLocaleDateString('nb-NO', { weekday: 'short' }).replace('.', '') : String(d.getDate()), v: 0, today: ds === today() }); }
         cur.forEach(function (w) { var bk = buckets.find(function (x) { return x.k === w.date; }); if (bk) bk.v += workoutVolume(w); });
       } else if (per === 'ar' || per === 'alt') {
         var y0 = per === 'ar' ? +r.from.slice(0, 4) : +cur[cur.length - 1].date.slice(0, 4), m0 = per === 'ar' ? 0 : +cur[cur.length - 1].date.slice(5, 7) - 1;
@@ -4805,7 +4809,7 @@
     var wkMin = wk.reduce(function (a, w) { return a + ((w.cardio && w.cardio.durationMin) || 0); }, 0), wkKm = wk.reduce(function (a, w) { return a + ((w.cardio && w.cardio.distanceKm) || 0); }, 0);
     return '<div class="gcard logger cardio">' +
       '<div class="lghead"><div class="lgdate"><span>' + esc(c.date === today() ? 'I dag' : cap(dateLabel(c.date))) + '</span><input id="cd_date" type="text" readonly tabindex="-1" inputmode="none" data-datepick="cardio" value="' + esc(c.date) + '" aria-label="Dato"></div><span class="small faint">Kondisjonsøkt</span></div>' +
-      '<div class="splits cdtypes">' + CARDIO_TYPES.map(function (x) { return '<button type="button" class="splitbtn' + (c.mod === x[0] ? ' on' : '') + '" data-cmod="' + x[0] + '">' + (CARDIO_ICON[x[0]] || '') + ' ' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="splits cdtypes">' + CARDIO_TYPES.map(function (x) { return '<button type="button" class="splitbtn' + (c.mod === x[0] ? ' on' : '') + '" aria-pressed="' + (c.mod === x[0]) + '" data-cmod="' + x[0] + '">' + (CARDIO_ICON[x[0]] || '') + ' ' + x[1] + '</button>'; }).join('') + '</div>' +
       '<div class="grid2">' + num('cd_min', 'Tid', c.min, 'min', '30') + num('cd_km', 'Distanse', c.km, 'km', 'valgfritt') + num('cd_hr', 'Snittpuls', c.hr, 'bpm', 'valgfritt') + num('cd_kcal', 'Kalorier', c.kcal, 'kcal', (function () { var e0 = cardioEst(c); return e0 ? '≈ ' + fmt(e0.kcal) : 'valgfritt'; })()) +
       (c.mod === 'tredemølle' || c.mod === 'gåtur' ? num('cd_inc', 'Stigning', c.inc, '%', 'valgfritt') : '') + '</div>' +
       '<div id="cd_speed" class="small faint" style="margin:-4px 2px 0">' + cardioSpeedTxt(c) + '</div>' +
@@ -5010,7 +5014,7 @@
     var rows = weekRows(), gt = (S.profile || {}).goalType, goalDir = gt === 'fettreduksjon' ? -1 : gt === 'muskelvekst' ? 1 : 0;
     return '<div class="section"><h3>Uke for uke</h3><div class="pgweeks">' + rows.map(function (r, i) {
       var prev = rows[i + 1], dw = r.weight && prev && prev.weight ? r.weight - prev.weight : null;
-      return '<div class="pgwk"><div class="pgwk-h"><b>' + (i === 0 ? 'Denne uka' : i === 1 ? 'Forrige uke' : 'Uke ' + C.isoWeek(r.to).split('-U')[1]) + '</b><span>' + esc(shortDate(r.from) + '–' + shortDate(r.to)) + '</span></div>' +
+      return '<div class="pgwk"><div class="pgwk-h"><b>' + (i === 0 ? 'Denne uka' : i === 1 ? 'Forrige uke' : 'Uke ' + C.isoWeek(r.to).split('-U')[1]) + '</b><span>' + esc(rangeTxt(r.from, r.to)) + '</span></div>' +
         '<div class="pgwk-g"><div><span>Vekt</span><b>' + (r.weight ? fmt(r.weight, 1) : '–') + '</b>' + (dw !== null ? '<em class="' + (Math.abs(dw) < 0.05 || !goalDir ? '' : dw * goalDir > 0 ? 'down' : 'up') + '">' + (dw > 0 ? '+' : dw < 0 ? '−' : '±') + fmt(Math.abs(dw), 1) + '</em>' : '') + '</div>' +
         '<div><span>Kcal</span><b>' + (r.kcal ? fmt(r.kcal) : '–') + '</b><em>' + r.days + '/7 dager</em></div>' +
         '<div><span>Protein</span><b>' + (r.protein ? fmt(r.protein) + '<small>g</small>' : '–') + '</b></div>' +
@@ -5408,7 +5412,7 @@
       if (st === 'goal') return '<h1>Hva er målet ditt?</h1><p class="onsub">Du kan endre det senere.</p><div class="onchoices col">' + GOALS.map(function (g) { return '<button type="button" class="onchoice' + (a.goalKey === g.k ? ' on' : '') + '" data-set="goalKey" data-v="' + g.k + '"><b>' + esc(g.t) + '</b><span>' + esc(g.d) + '</span></button>'; }).join('') + '</div>';
       if (st === 'weight') return numPage('w', 'Hva veier du nå?', 'Gjerne om morgenen, før frokost.', 'kg', 35, 250, 0.5, true);
       if (st === 'activity') return '<h1>Hvor aktiv er du?</h1><p class="onsub">I hverdagen, utenom trening.</p><div class="onchoices col">' + [['sittende', 'Mest sittende', 'Kontor, skole, mye bil'], ['stående', 'Mye på beina', 'Butikk, undervisning, lager'], ['fysisk', 'Fysisk jobb', 'Bygg, løfting, bæring']].map(function (x) { return '<button type="button" class="onchoice' + (a.job === x[0] ? ' on' : '') + '" data-set="job" data-v="' + x[0] + '"><b>' + x[1] + '</b><span>' + x[2] + '</span></button>'; }).join('') + '</div>' +
-        (appMode() === 'mat' ? '' : '<h2 class="onh2">Styrkeøkter per uke</h2><div class="onpills">' + [0, 1, 2, 3, 4, 5, 6].map(function (n) { return '<button type="button" class="onpill' + (a.ss === n ? ' on' : '') + '" data-set="ss" data-v="' + n + '">' + (n === 6 ? '6+' : n) + '</button>'; }).join('') + '</div>');
+        (appMode() === 'mat' ? '' : '<h2 class="onh2">Styrkeøkter per uke</h2><div class="onpills">' + [0, 1, 2, 3, 4, 5, 6].map(function (n) { return '<button type="button" class="onpill' + (a.ss === n ? ' on' : '') + '" aria-pressed="' + (a.ss === n) + '" data-set="ss" data-v="' + n + '">' + (n === 6 ? '6+' : n) + '</button>'; }).join('') + '</div>');
       if (st === 'pace') {
         var g = goalObj(), up = g.goal === 'muskelvekst';
         return '<h1>Hvor fort?</h1><p class="onsub">' + (up ? 'Saktere gir mindre fett. Jo mer trent du er, jo saktere bør det gå.' : 'Saktere gjør det lettere å beholde musklene og holde ut.') + '</p><div class="onchoices col">' +
@@ -5442,7 +5446,7 @@
       ov.querySelectorAll('[data-set]').forEach(function (b) { b.onclick = function () {
         var k = b.dataset.set, v = b.dataset.v; a[k] = k === 'ss' ? +v : v;
         if (k === 'goalKey') { var g = goalObj(); a.pace = g.pace; }
-        ov.querySelectorAll('[data-set="' + k + '"]').forEach(function (x) { x.classList.toggle('on', x === b); });
+        ov.querySelectorAll('[data-set="' + k + '"]').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
         check();
         if ((st === 'sex' || st === 'goal' || st === 'pace') && valid(st)) setTimeout(next, 220);
       }; });
@@ -5729,6 +5733,25 @@
   }
   function refreshProfileBtn() {
     syncThemeFromProfile(); var b = $('#btnSettings'); if (b) { var h = profileBtnHtml(); if (b._h !== h) { b._h = h; b.innerHTML = h; } } }
+  /* Tilgjengelighet (WCAG 2.1.2/2.4.3): et åpent ark eller en side får fokus, Tab blir inne i det øverste laget,
+     og Escape lukker øverste side når ingen ark er åpent. Fokus går tilbake dit det kom fra når laget lukkes. */
+  function modalFocus(el) { if (!el || !el.isConnected || el.contains(document.activeElement)) return; try { el.focus({ preventScroll: true }); } catch (e) {} }
+  function topModal() {
+    var bg = document.querySelector('#sheetHost .sheet-bg:not(.closing)'); if (bg) return bg.querySelector('.sheet');
+    var host = $('#pageHost'); if (!host) return null;
+    var pgs = [].filter.call(host.children, function (x) { return !x.classList.contains('out'); }); return pgs[pgs.length - 1] || null;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !e.defaultPrevented) { var m = topModal(); if (m && m.classList.contains('page')) { e.preventDefault(); closePage(m); } return; }
+    if (e.key !== 'Tab') return;
+    var m = topModal(); if (!m) return;
+    var f = [].filter.call(m.querySelectorAll('button, [href], input:not([type=hidden]), select, textarea, [tabindex]:not([tabindex="-1"])'), function (x) { return !x.disabled && x.offsetParent !== null; });
+    if (!f.length) { e.preventDefault(); modalFocus(m); return; }
+    var a = document.activeElement, first = f[0], last = f[f.length - 1];
+    if (!m.contains(a)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    else if (e.shiftKey && (a === first || a === m)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  });
   function openPage(title, bodyFn, o) {
     o = o || {};
     var host = $('#pageHost'); if (!host) return null;
@@ -5743,7 +5766,7 @@
     }
     var depth = [].filter.call(host.children, function (x) { return !x.classList.contains('out'); }).length;
     var pg = document.createElement('section');
-    pg.className = 'page'; pg.setAttribute('role', 'dialog'); pg.setAttribute('aria-label', title);
+    pg.className = 'page'; pg.setAttribute('role', 'dialog'); pg.setAttribute('aria-modal', 'true'); pg.setAttribute('aria-label', title); pg.tabIndex = -1; pg._opener = document.activeElement;
     pg.innerHTML = '<div class="pghd"><button type="button" class="pgback" aria-label="' + (depth ? 'Tilbake' : 'Lukk') + '">' + PI.back + '<span>' + esc(depth ? o.backLabel || 'Innstillinger' : 'Tilbake') + '</span></button><h2 class="vh">' + esc(title) + '</h2></div><div class="pgbody"></div>';
     host.appendChild(pg);
     var body = pg.querySelector('.pgbody');
@@ -5753,7 +5776,7 @@
     pageSwipe(pg);
     draw();
     var prev = pg.previousElementSibling; if (prev) prev.classList.add('under');
-    requestAnimationFrame(function () { requestAnimationFrame(function () { pg.classList.add('in'); }); });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { pg.classList.add('in'); modalFocus(pg); }); });
     return pg;
   }
   function closePage(pg, ms) {
@@ -5762,6 +5785,7 @@
     var prev = pg.previousElementSibling;
     if (prev) { prev.classList.remove('under'); if (prev._draw) prev._draw(); }
     pg.classList.remove('in'); pg.classList.add('out'); pg.style.pointerEvents = 'none';
+    var op = pg._opener, ae = document.activeElement; if ((!ae || ae === document.body || pg.contains(ae))) { var to = op && op.isConnected && !pg.contains(op) ? op : prev; if (to && to.focus) try { to.focus({ preventScroll: true }); } catch (e) {} }
     clearTimeout(pg._rm); pg._rm = setTimeout(function () { pg.remove(); }, MOTION ? (ms || 320) + 20 : 0);
   }
   function closeAllPages() { var host = $('#pageHost'); if (host) host.innerHTML = ''; }
@@ -6323,9 +6347,15 @@
     t.style.pointerEvents = 'none'; t.style.animation = ''; t.classList.add('closing');
     setTimeout(function () { if (t.parentNode) t.remove(); }, 220);
   }
+  /* Bilder som ikke kan lastes: håndteres her i stedet for med inline onerror="…" (som Content-Security-Policy stopper). */
+  document.addEventListener('error', function (e) {
+    var t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset || !t.dataset.fb) return;
+    if (t.dataset.fb === 'pill') { var sp = document.createElement('span'); sp.className = 'pill'; sp.textContent = 'Bilde'; t.replaceWith(sp); }
+    else t.remove();
+  }, true);
   function toast(text, actionLabel, action) {
     var host = $('#toastHost');
-    host.innerHTML = '<div class="toast" role="status"><span>' + esc(text) + '</span>' + (actionLabel ? '<button id="toastAct">' + esc(actionLabel) + '</button>' : '') + '</div>';
+    host.innerHTML = '<div class="toast"><span>' + esc(text) + '</span>' + (actionLabel ? '<button id="toastAct">' + esc(actionLabel) + '</button>' : '') + '</div>';
     if (actionLabel) $('#toastAct').onclick = async function () { hideToast(true); try { await action(); } catch (e) { toast(e.message); } };
     var tEl = host.firstChild, ty0 = 0;
     /* Mens fingeren holder meldingen, venter tidsuret (den forsvinner ikke under fingeren); et raskt sveip ned lukker også. */
