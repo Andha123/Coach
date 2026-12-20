@@ -2119,21 +2119,64 @@
       hapticEl.click();
     } catch (e) {}
   }
-  /* Dra et ark ned for å lukke det (som på iPhone). Arket følger fingeren via requestAnimationFrame (ett bilde om gangen),
-   * uten at bakgrunnen tegnes på nytt underveis. Starter bare når arket er rullet helt opp og du drar nedover. */
+  /* Fjær for ark: arket flyttes med transform direkte hvert bilde, og fjæra starter alltid fra der arket er og med
+   * farten det har. Da kan et ark som åpnes eller lukkes fanges med fingeren og snus midt i, uten hopp.
+   * Bakteppet følger arkets posisjon (én kilde), så det alltid er nøyaktig så mørkt som arket er åpent. */
+  function sheetCtl(bg) {
+    var sh = bg.querySelector('.sheet'), dim = bg.querySelector('.sheet-dim');
+    var c = { y: 0, v: 0, raf: 0, H: Math.max(1, sh.offsetHeight), done: null, exit: false };
+    c.set = function (y) {
+      c.y = y; sh.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0)';
+      if (dim) dim.style.opacity = String(Math.max(0, Math.min(1, 1 - y / c.H)));
+    };
+    c.stop = function () { if (c.raf) cancelAnimationFrame(c.raf); c.raf = 0; };
+    function finish(y) { c.stop(); c.set(y); c.v = 0; var d = c.done; c.done = null; if (d) d(); }
+    /* target i px, v i px/s, k = stivhet, z = demping (1 = ingen sprett, under 1 = litt sprett). exit: ferdig når arket er ute av skjermen. */
+    c.to = function (target, v, k, z, done, exit) {
+      c.stop(); c.v = v || 0; c.done = done || null; c.exit = !!exit;
+      if (!MOTION) { finish(exit ? c.H : target); return; }
+      var w = Math.sqrt(k), damp = 2 * z * w, last = 0;
+      function step(t) {
+        /* Følger klokka også når bildene kommer ujevnt (treg telefon): tiden deles opp i små steg på ~4 ms. */
+        var dt = last ? Math.min(.1, (t - last) / 1000) : 1 / 120; last = t;
+        for (var i = 0, n = Math.ceil(dt / .004), h = dt / n; i < n; i++) { c.v += (-k * (c.y - target) - damp * c.v) * h; c.y += c.v * h; }
+        if (c.exit && c.y >= c.H) { finish(c.H); return; }
+        if (Math.abs(c.y - target) < .4 && Math.abs(c.v) < 10) { finish(target); return; }
+        c.set(c.y); c.raf = requestAnimationFrame(step);
+      }
+      c.raf = requestAnimationFrame(step);
+    };
+    return c;
+  }
+  /* Motstand forbi grensen: arket kan dras litt oppover, men stadig tyngre (maks ~70 px), i stedet for å stoppe brått. */
+  function rubber(d, max) { return (1 - 1 / (d * .55 / max + 1)) * max; }
+  /* Fart ved slipp: målt over de siste ~90 ms, så et drag som stopper før slipp ikke regnes som et kast. */
+  function velTracker() {
+    var pts = [];
+    return {
+      add: function (t, y) { pts.push([t, y]); while (pts.length > 2 && t - pts[0][0] > 90) pts.shift(); },
+      v: function (now) { if (pts.length < 2) return 0; var a = pts[0], b = pts[pts.length - 1]; if (now - b[0] > 70) return 0; return (b[1] - a[1]) / Math.max(8, b[0] - a[0]); },
+      reset: function () { pts = []; }
+    };
+  }
+  /* Dra et ark ned for å lukke det (som på iPhone). Arket følger fingeren 1:1 (transform direkte, ingen overgang),
+   * lukkes ut fra avstand eller fart ved slipp, og fjæra fortsetter med fingerens fart. Et ark som er i bevegelse kan fanges. */
   function sheetDrag(bg) {
-    var sh = bg.querySelector('.sheet'); if (!sh) return;
-    /* Åpne-animasjonen skal bare gå én gang; ellers starter den på nytt når draget slippes og arket hopper. */
-    sh.addEventListener('animationend', function () { sh.style.animation = 'none'; }, { once: true });
-    setTimeout(function () { sh.style.animation = 'none'; }, 700);
-    var y0 = 0, x0 = 0, dy = 0, lastY = 0, lastT = 0, vel = 0, mode = 0, raf = 0, grab = false;
-    function paint() { raf = 0; sh.style.transform = 'translate3d(0,' + dy + 'px,0)'; }
+    var sh = bg.querySelector('.sheet'), c = bg._ctl; if (!sh || !c) return;
+    var y0 = 0, x0 = 0, base = 0, dy = 0, mode = 0, raf = 0, grab = false, vt = velTracker();
+    function paint() { raf = 0; c.set(dy); }
     sh.addEventListener('touchstart', function (e) {
+      if (bg.classList.contains('closing')) { mode = -1; return; }
       if (e.touches.length !== 1) { mode = -1; return; }
-      var t = e.target;
+      var t = e.target, moving = !!c.raf || Math.abs(c.y) > .5;
       grab = !!t.closest('.sh') || (e.touches[0].clientY - sh.getBoundingClientRect().top) < 34;
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; vt.reset(); vt.add(e.timeStamp, y0);
+      if (moving) {
+        /* Fang arket der det er: fjæra stoppes og fingeren tar over fra samme posisjon. */
+        c.stop(); c.H = Math.max(1, sh.offsetHeight); base = c.y; dy = c.y; mode = 1; sh.classList.add('dragging'); bg.classList.add('dragging'); return;
+      }
       if (!grab && t.closest('input, textarea, select, .afchips, .mmscope, .numpad')) { mode = -1; return; }
-      y0 = lastY = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; vel = 0; lastT = e.timeStamp; mode = grab || sh.scrollTop <= 0 ? 0 : -1;
+      base = 0; dy = 0; mode = grab || sh.scrollTop <= 0 ? 0 : -1;
     }, { passive: true });
     sh.addEventListener('touchmove', function (e) {
       if (mode < 0) return;
@@ -2142,84 +2185,104 @@
         /* Hindre at iPhone begynner å rulle/strekke innholdet før vi har bestemt oss: da følger bare arket fingeren. */
         if (y >= 0 && (grab || sh.scrollTop <= 0) && e.cancelable) e.preventDefault();
         if (Math.abs(y) < 5 && Math.abs(x) < 5) return;
-        if (y > 0 && y >= Math.abs(x) * .8 && (grab || sh.scrollTop <= 0)) { mode = 1; y0 = cy - 1; sh.classList.add('dragging'); bg.classList.add('dragging'); }
+        if (y > 0 && y >= Math.abs(x) * .8 && (grab || sh.scrollTop <= 0)) { mode = 1; y0 = cy; c.stop(); c.H = Math.max(1, sh.offsetHeight); sh.classList.add('dragging'); bg.classList.add('dragging'); }
         else { mode = -1; return; }
       }
       if (e.cancelable) e.preventDefault();
-      var dt = Math.max(1, e.timeStamp - lastT); vel = .8 * ((cy - lastY) / dt) + .2 * vel; lastY = cy; lastT = e.timeStamp;
-      dy = Math.max(0, cy - y0);
+      vt.add(e.timeStamp, cy);
+      var raw = base + (cy - y0);
+      dy = raw >= 0 ? raw : -rubber(-raw, 70);
       if (!raf) raf = requestAnimationFrame(paint);
     }, { passive: false });
-    function end() {
+    function end(e) {
       if (mode !== 1) { mode = 0; return; }
-      mode = 0; if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      mode = 0; if (raf) { cancelAnimationFrame(raf); raf = 0; } c.set(dy);
       sh.classList.remove('dragging'); bg.classList.remove('dragging');
-      if (dy > Math.min(150, sh.offsetHeight * .28) || (vel > .5 && dy > 30)) {
-        haptic();
-        var ms = Math.max(160, Math.min(300, (sh.offsetHeight - dy) / Math.max(1.2, vel)));
-        closeSheet(true, ms);
-      } else {
-        sh.style.transition = 'transform .42s cubic-bezier(.22, 1, .36, 1)'; sh.style.transform = '';
-        setTimeout(function () { sh.style.transition = ''; }, 440);
-      }
+      var v = vt.v(e && e.timeStamp || performance.now()); /* px/ms, positiv = nedover */
+      if ((v > .4 && dy > 12) || (dy > Math.min(150, c.H * .28) && v > -.2)) { haptic(); closeSheet(true, v * 1000); }
+      else c.to(0, v * 1000, 420, .82);
     }
     sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
   }
-  /* Sveip fra venstre kant for å gå tilbake på en side. */
+  /* Sveip fra venstre kant for å gå tilbake på en side. Siden følger fingeren 1:1, siden under lysner i takt,
+   * og ved slipp fortsetter siden med fingerens fart i stedet for å starte fra stillstand. */
   function pageSwipe(pg) {
-    var x0 = 0, y0 = 0, dx = 0, t0 = 0, mode = 0;
+    var x0 = 0, y0 = 0, dx = 0, mode = 0, vt = velTracker(), prev = null;
     pg.addEventListener('touchstart', function (e) {
       var t = e.touches[0]; if (t.clientX > 28) { mode = -1; return; }
-      x0 = t.clientX; y0 = t.clientY; dx = 0; t0 = Date.now(); mode = 0;
+      x0 = t.clientX; y0 = t.clientY; dx = 0; mode = 0; vt.reset(); vt.add(e.timeStamp, x0);
     }, { passive: true });
     pg.addEventListener('touchmove', function (e) {
       if (mode < 0) return;
       var x = e.touches[0].clientX - x0, y = e.touches[0].clientY - y0;
-      if (mode === 0) { if (x > 10 && x > Math.abs(y)) { mode = 1; pg.classList.add('dragging'); } else if (Math.abs(y) > 10) { mode = -1; return; } else return; }
-      dx = Math.max(0, x); pg.style.transform = 'translateX(' + dx + 'px)';
-      var prev = pg.previousElementSibling; if (prev) prev.style.transform = 'translateX(' + (-24 + 24 * dx / pg.offsetWidth) + '%)';
+      if (mode === 0) {
+        if (x > 10 && x > Math.abs(y)) {
+          mode = 1; x0 += 10; pg.classList.add('dragging');
+          prev = pg.previousElementSibling; if (prev) prev.classList.add('dragging');
+          x = e.touches[0].clientX - x0;
+        } else if (Math.abs(y) > 10) { mode = -1; return; } else return;
+      }
+      vt.add(e.timeStamp, e.touches[0].clientX);
+      dx = Math.max(0, x); var W = pg.offsetWidth || 1, p = Math.min(1, dx / W);
+      pg.style.transform = 'translate3d(' + dx + 'px,0,0)';
+      if (prev) { prev.style.transform = 'translate3d(' + (-24 + 24 * p) + '%,0,0)'; prev.style.setProperty('--dimo', (.4 * (1 - p)).toFixed(3)); }
       e.preventDefault();
     }, { passive: false });
-    function end() {
+    function end(e) {
       if (mode !== 1) { mode = 0; return; }
-      mode = 0; pg.classList.remove('dragging');
-      var prev = pg.previousElementSibling; if (prev) prev.style.transform = '';
-      var v = dx / Math.max(1, Date.now() - t0);
-      pg.style.transform = '';
-      if (dx > pg.offsetWidth * .33 || (v > .5 && dx > 40)) closePage(pg);
+      mode = 0;
+      var W = pg.offsetWidth || 1, v = vt.v(e && e.timeStamp || performance.now()); /* px/ms */
+      var go = (v > .35 && dx > 24) || (dx > W * .33 && v > -.2);
+      /* Varighet ut fra gjenværende avstand og slippfarten, med en kurve som starter i samme fart som fingeren. */
+      var rest = go ? W - dx : dx, sp = Math.abs(v), ms = Math.round(Math.max(140, Math.min(go ? 300 : 340, sp > .05 ? rest / sp * 1.6 : 340)));
+      var tr = 'transform ' + ms + 'ms cubic-bezier(.25, .8, .35, 1)';
+      pg.style.transition = tr; if (prev) prev.style.transition = tr;
+      pg.classList.remove('dragging'); if (prev) prev.classList.remove('dragging');
+      pg.style.transform = ''; if (prev) { prev.style.transform = ''; prev.style.removeProperty('--dimo'); }
+      var p0 = prev;
+      setTimeout(function () { pg.style.transition = ''; if (p0) p0.style.transition = ''; }, ms + 30);
+      prev = null;
+      if (go) closePage(pg, ms);
     }
     pg.addEventListener('touchend', end); pg.addEventListener('touchcancel', end);
   }
   function openSheet(title, bodyFn, opts) {
     opts = opts || {};
     var host = $('#sheetHost');
-    host.innerHTML = '<div class="sheet-bg" id="sheetBg"><div class="sheet' + (opts.cls ? ' ' + esc(opts.cls) : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="sh"><h2>' + esc(title) + '</h2><button class="iconbtn" id="sheetClose" aria-label="Lukk">' + ICON.close + '</button></div><div id="sheetBody"></div></div></div>';
+    /* Et ark som er på vei ut får gli ferdig mens det nye kommer inn, i stedet for å forsvinne brått. */
+    var leaving = [].slice.call(host.querySelectorAll('.sheet-bg.closing'));
+    var opener = document.activeElement;
+    host.innerHTML = '<div class="sheet-bg" id="sheetBg"><div class="sheet-dim" aria-hidden="true"></div><div class="sheet' + (opts.cls ? ' ' + esc(opts.cls) : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="sh"><h2>' + esc(title) + '</h2><button class="iconbtn" id="sheetClose" aria-label="Lukk">' + ICON.close + '</button></div><div id="sheetBody"></div></div></div>';
     var body = $('#sheetBody');
     function draw() { if (!editingInside(body)) bodyFn(body); }
     S.sheet = { refresh: opts.live ? draw : null, force: function () { bodyFn(body); } };
     bodyFn(body);
     $('#sheetClose').onclick = function () { closeSheet(); };
     $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg') closeSheet(); });
-    sheetDrag($('#sheetBg'));
+    leaving.forEach(function (l) { host.insertBefore(l, host.firstChild); });
+    var bg = $('#sheetBg'); bg._opener = opener;
+    /* Åpnes med fjær fra under skjermkanten (ingen keyframe), så det kan lukkes eller fanges midt i åpningen. */
+    var ctl = bg._ctl = sheetCtl(bg); ctl.set(ctl.H); ctl.to(0, 0, 300, 1);
+    sheetDrag(bg);
     document.addEventListener('keydown', escClose);
   }
   function escClose(e) { if (e.key === 'Escape') closeSheet(); }
-  function closeSheet(dragged, ms) {
+  /* Lukker fra der arket er nå. v = slippfart i px/s etter et drag (0 ved knapp/Escape: da ingen sprett, bare rett ned).
+   * Bakteppet slipper klikk med en gang, så siden bak kan brukes mens arket glir ut. */
+  function closeSheet(dragged, v) {
     var bg = $('#sheetBg'); S.sheet = null; document.removeEventListener('keydown', escClose);
     if (!bg) return;
-    if (!MOTION) { bg.remove(); return; }
+    var opener = bg._opener;
     bg.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); }); bg.removeAttribute('id');
-    var sh = bg.querySelector('.sheet');
-    if (sh && sh.style.transform) {
-      var d = ms || 240;
-      sh.style.transition = 'transform ' + d + 'ms cubic-bezier(.25, .6, .4, 1)'; sh.style.transform = 'translate3d(0,110%,0)';
-      bg.style.transition = 'opacity ' + d + 'ms ease'; bg.classList.add('fading');
-      setTimeout(function () { bg.remove(); }, d + 20); return;
-    }
-    if (sh) sh.style.animation = '';
-    bg.classList.add('closing');
-    setTimeout(function () { bg.remove(); }, 260);
+    bg.classList.add('closing'); bg.style.pointerEvents = 'none';
+    if (opener && opener.isConnected && opener.focus && document.activeElement && bg.contains(document.activeElement)) { try { opener.focus({ preventScroll: true }); } catch (e) {} }
+    var c = bg._ctl;
+    if (!MOTION || !c) { bg.remove(); return; }
+    c.H = Math.max(1, bg.querySelector('.sheet').offsetHeight);
+    /* Knapp/Escape: ingen kast, men et ark som fortsatt er i fart beholder farten og snur mykt i stedet for å bråstoppe. */
+    c.to(c.H + 40, dragged ? Math.max(0, v || 0) : (c.raf ? c.v : 0), dragged ? 300 : 520, 1, function () { bg.remove(); }, true);
   }
+
 
   /* ---------- Strekkode ----------
    * Tar bilde med kameraet (filvelger med capture), leser strekkoden lokalt (BarcodeDetector der den finnes,
@@ -5669,7 +5732,16 @@
   function openPage(title, bodyFn, o) {
     o = o || {};
     var host = $('#pageHost'); if (!host) return null;
-    var depth = host.children.length;
+    /* Samme side på vei ut? Snu den der den er (overgangen går tilbake fra nåværende posisjon) i stedet for å vente eller hoppe. */
+    var last = host.lastElementChild;
+    if (last && last.classList.contains('out') && last.getAttribute('aria-label') === title) {
+      clearTimeout(last._rm); last.style.pointerEvents = ''; last.style.transition = '';
+      last.classList.remove('out'); last.classList.add('in');
+      var lp = last.previousElementSibling; if (lp) lp.classList.add('under');
+      if (last._draw) last._draw();
+      return last;
+    }
+    var depth = [].filter.call(host.children, function (x) { return !x.classList.contains('out'); }).length;
     var pg = document.createElement('section');
     pg.className = 'page'; pg.setAttribute('role', 'dialog'); pg.setAttribute('aria-label', title);
     pg.innerHTML = '<div class="pghd"><button type="button" class="pgback" aria-label="' + (depth ? 'Tilbake' : 'Lukk') + '">' + PI.back + '<span>' + esc(depth ? o.backLabel || 'Innstillinger' : 'Tilbake') + '</span></button><h2 class="vh">' + esc(title) + '</h2></div><div class="pgbody"></div>';
@@ -5684,13 +5756,13 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { pg.classList.add('in'); }); });
     return pg;
   }
-  function closePage(pg) {
+  function closePage(pg, ms) {
     var host = $('#pageHost'); if (!host) return;
     pg = pg || host.lastElementChild; if (!pg) return;
     var prev = pg.previousElementSibling;
     if (prev) { prev.classList.remove('under'); if (prev._draw) prev._draw(); }
-    pg.classList.remove('in'); pg.classList.add('out');
-    setTimeout(function () { pg.remove(); }, MOTION ? 320 : 0);
+    pg.classList.remove('in'); pg.classList.add('out'); pg.style.pointerEvents = 'none';
+    clearTimeout(pg._rm); pg._rm = setTimeout(function () { pg.remove(); }, MOTION ? (ms || 320) + 20 : 0);
   }
   function closeAllPages() { var host = $('#pageHost'); if (host) host.innerHTML = ''; }
   function pgRow(id, icon, color, label, value, o) {
@@ -5768,7 +5840,7 @@
   function refreshThemeRow() { var r = document.querySelector('#pg_theme .pgv'); if (r) r.textContent = themeOf(document.documentElement.getAttribute('data-theme')).name; }
 
   function openSettings() {
-    if ($('#pageHost') && $('#pageHost').children.length) return;
+    if ($('#pageHost') && [].some.call($('#pageHost').children, function (x) { return !x.classList.contains('out') || x.getAttribute('aria-label') !== 'Innstillinger'; })) return;
     openPage('Innstillinger', function (body) {
       var p = S.profile || {}, i = initialOf();
       var facts = [p.age ? fmt(p.age) + ' år' : '', p.heightCm ? fmt(p.heightCm) + ' cm' : '', p.weightKg ? fmt(p.weightKg, 1) + ' kg' : ''].filter(Boolean);
@@ -6256,10 +6328,13 @@
     host.innerHTML = '<div class="toast" role="status"><span>' + esc(text) + '</span>' + (actionLabel ? '<button id="toastAct">' + esc(actionLabel) + '</button>' : '') + '</div>';
     if (actionLabel) $('#toastAct').onclick = async function () { hideToast(true); try { await action(); } catch (e) { toast(e.message); } };
     var tEl = host.firstChild, ty0 = 0;
-    tEl.addEventListener('touchstart', function (e) { ty0 = e.touches[0].clientY; }, { passive: true });
+    /* Mens fingeren holder meldingen, venter tidsuret (den forsvinner ikke under fingeren); et raskt sveip ned lukker også. */
+    var tVt = velTracker();
+    tEl.addEventListener('touchstart', function (e) { ty0 = e.touches[0].clientY; tVt.reset(); tVt.add(e.timeStamp, ty0); clearTimeout(toastTimer); }, { passive: true });
+    tEl.addEventListener('touchmove', function (e) { tVt.add(e.timeStamp, e.touches[0].clientY); }, { passive: true });
     var tRaf = 0, tD = 0;
     tEl.addEventListener('touchmove', function (e) { tD = Math.max(0, e.touches[0].clientY - ty0); tEl.style.transition = 'none'; tEl.style.animation = 'none'; if (!tRaf) tRaf = requestAnimationFrame(function () { tRaf = 0; tEl.style.transform = 'translate3d(-50%,' + tD + 'px,0)'; tEl.style.opacity = String(Math.max(0, 1 - tD / 90)); }); }, { passive: true });
-    tEl.addEventListener('touchend', function (e) { var d = e.changedTouches[0].clientY - ty0; tEl.style.transition = ''; if (d > 40) { tEl.style.transform = 'translate3d(-50%,120px,0)'; tEl.style.opacity = '0'; clearTimeout(toastTimer); toastUntil = 0; setTimeout(function () { if (tEl.parentNode) tEl.remove(); }, 250); } else { tEl.style.transform = ''; tEl.style.opacity = ''; } });
+    tEl.addEventListener('touchend', function (e) { var d = e.changedTouches[0].clientY - ty0, tv = tVt.v(e.timeStamp); tEl.style.transition = ''; if (d > 40 || (tv > .4 && d > 8)) { tEl.style.transform = 'translate3d(-50%,120px,0)'; tEl.style.opacity = '0'; clearTimeout(toastTimer); toastUntil = 0; setTimeout(function () { if (tEl.parentNode) tEl.remove(); }, 250); } else { tEl.style.transform = ''; tEl.style.opacity = ''; if (toastUntil) { clearTimeout(toastTimer); toastUntil = Date.now() + 1800; toastTimer = setTimeout(hideToast, 1800); } } });
     var ms = actionLabel ? 5000 : 3000;
     toastBorn = Date.now(); toastUntil = toastBorn + ms;
     clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms);

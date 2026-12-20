@@ -1,0 +1,16 @@
+/* Emil-skills: gestures + interrupt-ui
+ * Ark styres nå av en fjær i JS (transform direkte hvert bilde, starter fra der arket er og med farten det har).
+ * Keyframes kan ikke snus eller fanges midt i, og en CSS-overgang på .sheet ville fått arket til å henge etter fingeren,
+ * så begge slås av for ark. Bakteppet er et eget lag hvis opasitet følger arkets posisjon (én kilde). */
+.sheet-bg, .sheet-bg.closing, .sheet-bg .sheet, .sheet-bg.closing .sheet { animation: none !important; }
+.sheet-bg .sheet { transition: none !important; will-change: transform; }
+.sheet-bg { background: transparent !important; transition: none; }
+.sheet-dim { position: absolute; inset: 0; background: var(--scrim); pointer-events: none; will-change: opacity; }
+.sheet-bg > .sheet { position: relative; }
+/* Siden under følger draget uten egen overgang (ellers henger den etter fingeren) */
+.page.dragging { transition: none !important; }
+/* Dra-håndtaket: større treffområde uten å endre utseendet */
+.sheet .sh { touch-action: none; }
+/* Kantsveip: det mørke laget over siden under (fra emil-motion) følger fingeren via --dimo, uten egen overgang mens man drar */
+.page.under::after { opacity: var(--dimo, .4); }
+.page.dragging::after { transition: none !important; }
