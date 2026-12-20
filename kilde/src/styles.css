@@ -2306,7 +2306,7 @@ html[data-theme="mono"] .xscarf, html[data-theme="mono"] .xband { fill: #9a9a9a;
 html[data-xpile] .app { position: relative; }
 html[data-xpile] nav.tabs { z-index: 20; }
 /* Sidene får like mye ekstra luft nederst som fonna er høy, så alt innhold kan scrolles opp over snøen */
-html[data-xpile] .view:not(.chatview) { padding-bottom: calc(28px + var(--xpile, 0) * 34vh); padding-bottom: calc(28px + var(--xpile, 0) * 34svh); }
+html[data-xpile] .view:not(.chatview) { padding-bottom: calc(108px + max(0px, env(safe-area-inset-bottom, 0px) - 8px) + var(--xpile, 0) * 34vh); padding-bottom: calc(108px + max(0px, env(safe-area-inset-bottom, 0px) - 8px) + var(--xpile, 0) * 34svh); }
 
 /* ---------- Innstillinger i appens eget uttrykk (følger designet: skrift, kort, form og farger) ---------- */
 .profbtn { width: 44px; height: 44px; border-radius: 14px; }
