@@ -11,6 +11,7 @@ const artifact = `<title>Coach</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 ${src('styles.css')}
+${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
 </style>
 <div id="root"></div>
 <script>
@@ -83,6 +84,7 @@ html.standalone, html.standalone body { background: #120e0b; }
 @media (display-mode: standalone) { html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); } }
 [hidden] { display: none !important; }
 ${src('styles.css')}
+${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
 </style>
 </head>
 <body>
