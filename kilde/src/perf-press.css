@@ -1,0 +1,31 @@
+/* ---------- Trykk og små overganger: billigere og jevnere (ytelsesrunde) ----------
+ * Fanemarkøren: bredden ble animert (layout og maling hvert bilde) med sprett på 0,5 s. Fanene er like brede,
+ * så bredden settes med én gang og bare transform glir. Kortere, uten sprett, så den ikke henger etter trykket. */
+@media (prefers-reduced-motion: no-preference) {
+  nav.tabs .tabind { transition: transform .3s cubic-bezier(.32, .72, 0, 1), opacity .2s ease !important; }
+  nav.tabs .tabind.noanim { transition: none !important; }
+}
+/* Talltastaturet glir inn over innholdet: 28 px blur med metning og lysstyrke måtte regnes ut på nytt for hvert
+   bilde i bevegelsen. Nesten tett bakgrunn og lettere blur gir samme glass-uttrykk for en brøkdel av prisen. */
+.kp {
+  -webkit-backdrop-filter: blur(14px) saturate(140%) !important; backdrop-filter: blur(14px) saturate(140%) !important;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--dk2) 90%, transparent), color-mix(in srgb, var(--dk1) 94%, transparent)) !important;
+}
+html[data-theme="paper"] .kp, html[data-light] .kp { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* Knapper og kort: trykket skal bare flytte transform. Skygge, bakgrunn og opasitet skiftet med 0,2–0,25 s etter
+   trykket og ble malt på nytt hvert bilde; nå skifter de med en gang, og bare skaleringen animeres. */
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .chip, .li, .iconbtn, .sendbtn, .addbtn, .fab, .face, .slotempty, .seg button, .ckseg button, .xbtn {
+    transition: transform .16s cubic-bezier(.2, .8, .2, 1), color .15s ease !important;
+  }
+  .slot, .gcard, .li, .tile { transition: transform .2s var(--ease-out) !important; }
+  .lgvolbox { transition: border-color .3s ease !important; }
+  /* Trykket kjennes med en gang: inn på 60 ms, ut på 160 ms. */
+  .btn:active, .chip:active, .li:active, .iconbtn:active, .sendbtn:active, .addbtn:active, .fab:active, .face:active,
+  .slotempty:active, .seg button:active, .ckseg button:active, .xbtn:active,
+  .afchips button:active, .mmpill:active, .expchip:active, .splitbtn:active, .ffscan:active, .slotdone:active,
+  .lgdate:active, .voltoggle:active, .gcol:active, .fli:active, .pfcard:active { transition-duration: .06s !important; }
+}
+/* Arket: will-change bare så lenge det faktisk beveger seg (gesture-CSS satte det permanent, som holder et stort lag i minnet). */
+.sheet-bg .sheet { will-change: auto; }
+.sheet-bg .sheet.dragging { will-change: transform; }

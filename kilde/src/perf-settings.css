@@ -1,0 +1,12 @@
+/* ---------- Flyt i Innstillinger og sider ----------
+ * Målt med 6× tregere prosessor: å åpne og lukke Innstillinger ga bilder på opptil 280 ms, mest stilberegning for hele appen.
+ * - html:has(.page)/html:has(#sheetHost .sheet) er byttet med klassene pg-open/sh-open (settes fra JS).
+ * - Når en side står helt over appen (pg-covered), står snø og julelys under stille: de synes ikke, men kostet hvert bilde. */
+html.pg-covered #xsnow { visibility: hidden; }
+/* pg-still: fra en side begynner å gli inn til den er borte igjen. Animasjonene står på pause (ingen stilberegning hvert bilde). */
+html.pg-still #xsnow i, html.pg-still .xb, html.pg-still .xdeco, html.pg-still .xdeco *, html.pg-still .xhat, html.pg-still .xhat * { animation-play-state: paused !important; }
+
+/* Sidene animerer bare transform (filter er erstattet av det mørke laget i emil-motion.css). */
+.page { transition-property: transform; }
+/* Radene i Innstillinger: trykkfargen skifter med en gang, uten overgang på bakgrunnen. */
+.pgrow { transition: none; }

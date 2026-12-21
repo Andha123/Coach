@@ -1,0 +1,11 @@
+/* ---------- Flyt ved fanebytte ----------
+ * Skjulte faner var display:none, så hver gang en fane ble vist igjen måtte hele innholdet få stil og layout på nytt
+ * (Fremgang har nær 1000 elementer). Med content-visibility: hidden beholder nettleseren stil og layout for skjulte faner
+ * og hopper bare over tegningen, så det å vise en fane igjen er nesten gratis. Fanen ligger under den aktive (z-index),
+ * og innholdet er skjult for skjermlesere og trykk på samme måte som før. Eldre nettlesere bruker display:none som før. */
+@supports (content-visibility: hidden) {
+  .view[hidden] { display: block !important; content-visibility: hidden; z-index: 0; pointer-events: none; }
+  .view:not([hidden]) { z-index: 1; }
+}
+/* Inngangen er én opasitetsovergang på hele siden: eget lag bare mens den varer */
+.view.enter { will-change: opacity; }

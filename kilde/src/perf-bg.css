@@ -1,0 +1,40 @@
+/* ---------- Ytelse: det som koster hele tiden ----------
+ * Målt i Chrome med CPU-struping 6× (iPhone-nær), I dag i ro med juledekor på:
+ * hovedtråden brukte ~270 ms per sekund, nesten alt på snøen (16 fnugg × 2 animasjoner, med var() i keyframes).
+ * På iPhone kommer i tillegg at fnuggene daler bak glasskort med backdrop-filter, så kortene må blurre bakgrunnen
+ * på nytt hvert bilde. */
+
+/* 1) Snøen: to flislagte lag som glir nedover i toppfeltet (bare transform, ett lag hver). */
+#xsnow { top: 0; bottom: auto; height: var(--xsnowh, 130px); overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 55%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 55%, transparent 100%); }
+#xsnow i { display: none; }
+#xsnow b { position: absolute; left: 0; right: 0; top: -300px; height: calc(100% + 300px); pointer-events: none;
+  background-repeat: repeat; will-change: transform; animation: xsfall 15s linear infinite; }
+#xsnow .xs1 {
+  background-image:
+    radial-gradient(circle at 22px 40px, var(--xsnow) 0 2.6px, transparent 3.1px),
+    radial-gradient(circle at 118px 92px, var(--xsnow) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 64px 168px, var(--xsnow) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 156px 214px, var(--xsnow) 0 2.2px, transparent 2.7px),
+    radial-gradient(circle at 92px 266px, var(--xsnow) 0 1.8px, transparent 2.3px);
+  background-size: 190px 300px; opacity: .85; }
+#xsnow .xs2 {
+  background-image:
+    radial-gradient(circle at 40px 20px, var(--xsnow) 0 1.6px, transparent 2px),
+    radial-gradient(circle at 132px 120px, var(--xsnow) 0 1.4px, transparent 1.8px),
+    radial-gradient(circle at 84px 230px, var(--xsnow) 0 1.8px, transparent 2.2px);
+  background-size: 150px 300px; background-position: 70px 0; opacity: .55; animation-duration: 24s; }
+html[data-light] #xsnow .xs1, html[data-light] #xsnow .xs2 { filter: drop-shadow(0 0 1px rgba(80, 100, 130, .45)); }
+@keyframes xsfall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 300px, 0); } }
+
+/* 2) Julelysene: halvparten blinker (samme uttrykk, halvparten så mange animerte lag). */
+.xb0, .xb2 { animation: none; }
+
+/* 3) Pynten står stille mens fanen byttes, mens et ark/en side dekker appen, og når appen ikke vises. */
+html.xpause #xsnow b, html.xpause .xb, html.xpause .xsnowman,
+html[data-xcover] #xsnow b, html[data-xcover] .xb, html[data-xcover] .xsnowman { animation-play-state: paused; }
+
+/* 4) Glass bare der noe faktisk ligger bak: innholdskort ligger over en rolig bakgrunn (gradienter), der blur ikke synes,
+ * men backdrop-filter på mange kort samtidig koster mye ved scrolling og overganger på iPhone.
+ * Fanelinja, tastaturet og meldinger beholder glasset (innhold scroller under dem). */
+.face, .hero, .gcard, .tile, .tsbig, .pgwk, .exart, .composer .row { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

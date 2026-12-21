@@ -27,8 +27,8 @@ html[data-xpile] .view:not(.chatview) {
 
 /* Ingen fonn mens en økt pågår, eller mens et ark eller en side er åpen */
 html[data-xworkout] #xpile,
-html:has(#sheetHost .sheet) #xpile,
-html:has(.page) #xpile { opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
+html.sh-open #xpile,
+html.pg-open #xpile { opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
 html[data-xworkout] .view:not(.chatview) { padding-bottom: calc(108px + max(0px, env(safe-area-inset-bottom, 0px) - 8px)); }
 
 /* Meldinger legger seg over snøkanten og skiltet, ikke oppå dem */

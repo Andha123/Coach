@@ -292,7 +292,11 @@
 
   /* ---------- Rendering ---------- */
   var renderQueued = false;
+  /* Teller for endringer: alt som ber om ny tegning (lagring, data fra databasen, brukerhandlinger) teller opp.
+   * Brukes til å hoppe over omtegning ved fanebytte når ingenting er endret siden fanen sist ble tegnet. */
+  var DATA_REV = 0;
   function scheduleRender() {
+    DATA_REV++;
     if (renderQueued) return;
     renderQueued = true;
     requestAnimationFrame(function () { renderQueued = false; render(); });
@@ -443,7 +447,7 @@
     window.addEventListener('scroll', function () { if (!document.activeElement || !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) resetPageScroll(); }, { passive: true });
     if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { if (window.visualViewport.height > window.innerHeight * 0.85) resetPageScroll(); });
     window.addEventListener('orientationchange', function () { setTimeout(resetPageScroll, 300); });
-    $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-view]'); if (b) go(b.dataset.view); });
+    $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-view]'); if (b) { goNow._fast = true; go(b.dataset.view); goNow._fast = false; } });
     $('#btnSettings').addEventListener('click', openSettings);
     $('#btnSend').addEventListener('click', function () { if (S.streaming) { if (S.abort) S.abort.abort(); } else send(); });
     var inp = $('#msgInput');
@@ -605,11 +609,27 @@
     if (changed && S.view && from >= 0 && to >= 0) haptic();
     S.view = view;
     if (view === 'fremgang' && S.plan && Date.now() - (S.planAt || 0) > 120000) S.plan = null;
-    render();
+    /* Fanebytte fra fanelinja: har fanen vært tegnet før, vises den med en gang (forrige innhold) og animasjonen starter
+     * uten å vente på at hele siden bygges på nytt. Ny tegning skjer rett etter animasjonen; er ingenting endret, skjer ingenting. */
+    var tv = document.getElementById('v-' + view), fast = goNow._fast && changed && view !== 'chat' && tv && tv._html !== undefined;
+    clearTimeout(goNow._rt);
+    if (fast) goNow._rt = setTimeout(function () {
+      goNow._rt = 0; if (S.view !== view) return;
+      /* Uendret siden sist (og tegnet for under ett minutt siden): ingen ny tegning, så animasjonen slutter rolig. */
+      if (tv._rev === DATA_REV && Date.now() - (tv._revAt || 0) < 60000) return;
+      render._quiet = 1; try { render(); } finally { render._quiet = 0; }
+    }, MOTION ? 240 : 0);
+    else render();
     document.querySelectorAll('.view').forEach(function (v) {
       var on = v.id === 'v-' + view;
       v.hidden = !on;
-      if (on && changed && MOTION && !viaVT) {
+      if (on && changed && MOTION && !viaVT && v.animate) {
+        /* Inngang med Web Animations: kort opasitetsovergang på kompositoren, uten klassebytte som tvinger ny stil og layout
+         * for hele siden (det gamle «void offsetWidth» for å starte CSS-animasjonen på nytt kostet et helt bilde). */
+        if (v._enterA) v._enterA.cancel();
+        v._enterA = v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+        v._enterA.onfinish = function () { v._enterA = null; };
+      } else if (on && changed && MOTION && !viaVT) {
         v.classList.remove('enter', 'fromL', 'fromR'); void v.offsetWidth;
         v.classList.add('enter'); if (from >= 0 && to >= 0) v.classList.add(to > from ? 'fromR' : 'fromL');
         clearTimeout(v._enterT); v._enterT = setTimeout(function () { v.classList.remove('enter', 'fromL', 'fromR'); }, 700);
@@ -621,7 +641,7 @@
     /* I appen på hjemskjermen endres ikke adressen: på iPhone nullstiller en endret adresse kameratillatelsen (WebKit-feil 215884). */
     if (!silent && !window.COACH_STANDALONE && location.hash.slice(1) !== view) { try { history.replaceState(null, '', '#' + view); } catch (e) {} }
     if (view === 'chat') scrollChat(true);
-    if (typeof layoutXScene === 'function') requestAnimationFrame(layoutXScene);
+    if (typeof queueXScene === 'function') queueXScene();
   }
 
   function editingInside(el) { var a = document.activeElement; return a && el && el.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName); }
@@ -645,7 +665,7 @@
     try { localStorage.setItem('coach.mode', m); } catch (e) {}
     S.profile = S.profile || {}; S.profile.appMode = m;
     try { C.updateProfile(ctx, { appMode: m }).catch(function () {}); } catch (e) {}
-    applyMode(); render();
+    applyMode(); if (document.documentElement.classList.contains('pg-open')) idleRun(function () { render(); }); else render();
     /* Varsler følger bruksmåten: ingen matpåminnelse i trening, ingen øktpåminnelse i mat. */
     try {
       if (window.COACH_STANDALONE && pushSupported() && Notification.permission === 'granted' && localStorage.getItem('coach.push') === '1') {
@@ -659,6 +679,8 @@
   }
 
   function render() {
+    if (!render._quiet) DATA_REV++;
+    var rv = document.getElementById('v-' + S.view); if (rv) { rv._rev = DATA_REV; rv._revAt = Date.now(); }
     applyMode();
     if (!render._xm) { render._xm = 1; lastTouchAt = Date.now(); applyXmas(); setTimeout(xmasHello, 2500); }
     applySnowPile();
@@ -2176,12 +2198,35 @@
       c.y = y; sh.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0)';
       if (dim) dim.style.opacity = String(Math.max(0, Math.min(1, 1 - y / c.H)));
     };
-    c.stop = function () { if (c.raf) cancelAnimationFrame(c.raf); c.raf = 0; };
+    /* Åpning og lukking med knapp (ingen fart fra fingeren) kjøres som en vanlig animasjon som nettleseren kan ta på
+       kompositoren. Da går den jevnt selv om hovedtråden er opptatt med å bygge innholdet i arket (fjæra i JS hakket
+       og startet med et hopp når første bilde kom sent). Blir arket fanget midt i, leses posisjonen og fjæra tar over. */
+    c.stop = function () {
+      if (c.raf) cancelAnimationFrame(c.raf); c.raf = 0;
+      if (c.anim) {
+        var tr = getComputedStyle(sh).transform, y = c.y;
+        try { if (tr && tr !== 'none') y = new DOMMatrixReadOnly(tr).m42; } catch (e) {}
+        var a = c.anim, da = c.dimAnim; c.anim = c.dimAnim = null; a.onfinish = null;
+        c.set(y); try { a.cancel(); if (da) da.cancel(); } catch (e) {}
+      }
+    };
     function finish(y) { c.stop(); c.set(y); c.v = 0; var d = c.done; c.done = null; if (d) d(); }
     /* target i px, v i px/s, k = stivhet, z = demping (1 = ingen sprett, under 1 = litt sprett). exit: ferdig når arket er ute av skjermen. */
     c.to = function (target, v, k, z, done, exit) {
       c.stop(); c.v = v || 0; c.done = done || null; c.exit = !!exit;
       if (!MOTION) { finish(exit ? c.H : target); return; }
+      if (!c.v && sh.animate) {
+        var from = c.y, dist = Math.abs(target - from) / Math.max(1, c.H);
+        if (dist < .002) { finish(exit ? c.H : target); return; }
+        var ms = Math.round(exit ? Math.max(160, 260 * Math.min(1, dist)) : Math.max(200, 420 * Math.min(1, dist)));
+        var ease = 'cubic-bezier(.32, .72, 0, 1)';
+        var o0 = Math.max(0, Math.min(1, 1 - from / c.H)), o1 = Math.max(0, Math.min(1, 1 - target / c.H));
+        c.set(target);
+        c.anim = sh.animate([{ transform: 'translate3d(0,' + from.toFixed(2) + 'px,0)' }, { transform: 'translate3d(0,' + target.toFixed(2) + 'px,0)' }], { duration: ms, easing: ease });
+        if (dim) c.dimAnim = dim.animate([{ opacity: o0 }, { opacity: o1 }], { duration: ms, easing: ease });
+        c.anim.onfinish = function () { c.anim = c.dimAnim = null; finish(exit ? c.H : target); };
+        return;
+      }
       var w = Math.sqrt(k), damp = 2 * z * w, last = 0;
       function step(t) {
         /* Følger klokka også når bildene kommer ujevnt (treg telefon): tiden deles opp i små steg på ~4 ms. */
@@ -2215,7 +2260,7 @@
     sh.addEventListener('touchstart', function (e) {
       if (bg.classList.contains('closing')) { mode = -1; return; }
       if (e.touches.length !== 1) { mode = -1; return; }
-      var t = e.target, moving = !!c.raf || Math.abs(c.y) > .5;
+      var t = e.target, moving = !!c.raf || !!c.anim || Math.abs(c.y) > .5;
       grab = !!t.closest('.sh') || (e.touches[0].clientY - sh.getBoundingClientRect().top) < 34;
       y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; vt.reset(); vt.add(e.timeStamp, y0);
       if (moving) {
@@ -4841,12 +4886,14 @@
   }
   function periodSeg(per) { return '<div class="seg trper" role="group" aria-label="Periode">' + PERIODS.map(function (p) { return '<button type="button" data-per="' + p[0] + '" aria-pressed="' + (per === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>'; }
   function bindStats(v, rerender) {
-    v.querySelectorAll('[data-per]').forEach(function (b) { b.onclick = function () { S.trPeriod = b.dataset.per; S.tsSel = null; rerender(); }; });
+    /* Segmentvalg: valget vises med en gang trykket kommer, og siden bygges på nytt i neste bilde (ellers ventet trykket på hele omtegningen). */
+    var pressNow = function (b, attr, fn, cls) { var g = b.parentElement; if (g) g.querySelectorAll('[' + attr + ']').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); if (cls) o.classList.toggle(cls, o === b); }); requestAnimationFrame(function () { setTimeout(fn, 0); }); };
+    v.querySelectorAll('[data-per]').forEach(function (b) { b.onclick = function () { pressNow(b, 'data-per', function () { S.trPeriod = b.dataset.per; S.tsSel = null; rerender(); }); }; });
     v.querySelectorAll('[data-tsk]').forEach(function (b) { b.onclick = function () { S.tsSel = S.tsSel === b.dataset.tsk ? null : b.dataset.tsk; haptic(); rerender(); }; });
     v.querySelectorAll('[data-wid]').forEach(function (b) { b.onclick = function () { openWorkout(b.dataset.wid); }; });
     v.querySelectorAll('[data-exh]').forEach(function (b) { b.onclick = function () { openExHistory(b.dataset.exh); }; });
     var more = v.querySelector('#ts_more'); if (more) more.onclick = function () { S.trShowAll = true; rerender(); };
-    v.querySelectorAll('[data-mscope]').forEach(function (b) { b.onclick = function () { S.musScope = b.dataset.mscope; S.musSel = null; rerender(); }; });
+    v.querySelectorAll('[data-mscope]').forEach(function (b) { b.onclick = function () { pressNow(b, 'data-mscope', function () { S.musScope = b.dataset.mscope; S.musSel = null; rerender(); }, 'on'); }; });
     v.querySelectorAll('[data-msel]').forEach(function (b) { b.onclick = function () { S.musSel = b.dataset.msel || null; rerender(); }; });
     v.querySelectorAll('.musmap [data-m]').forEach(function (pg) { pg.onclick = function () { var k = pg.getAttribute('data-m'); S.musSel = S.musSel === k ? null : k; rerender(); }; });
   }
@@ -6093,6 +6140,22 @@
     else if (e.shiftKey && (a === first || a === m)) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
   });
+  /* Tungt arbeid som ikke synes med en gang (omtegning under en side) kjøres når appen er ledig. */
+  function idleRun(fn) { if (window.requestIdleCallback) requestIdleCallback(function () { fn(); }, { timeout: 900 }); else setTimeout(fn, 120); }
+  /* html.pg-open / html.sh-open settes fra JS i stedet for html:has(.page) i CSS: :has på roten fikk hele appen
+     stilberegnet på nytt hver gang en side eller et ark ble lagt til eller fjernet. */
+  (function () {
+    /* Vertene lages når appen tegnes første gang, og kan byttes ut ved full omtegning: sjekk jevnlig og koble på nytt. */
+    var hosts = {};
+    function watch(id, cls, sel) {
+      var h = document.getElementById(id); if (!h || !window.MutationObserver || hosts[id] === h) return;
+      hosts[id] = h;
+      var upd = function () { document.documentElement.classList.toggle(cls, !!h.querySelector(sel)); };
+      new MutationObserver(upd).observe(h, { childList: true }); upd();
+    }
+    function init() { watch('pageHost', 'pg-open', '.page'); watch('sheetHost', 'sh-open', '.sheet'); }
+    init(); setInterval(init, 1500);
+  })();
   function openPage(title, bodyFn, o) {
     o = o || {};
     var host = $('#pageHost'); if (!host) return null;
@@ -6110,6 +6173,9 @@
     pg.className = 'page'; pg.setAttribute('role', 'dialog'); pg.setAttribute('aria-modal', 'true'); pg.setAttribute('aria-label', title); pg.tabIndex = -1; pg._opener = document.activeElement;
     pg.innerHTML = '<div class="pghd"><button type="button" class="pgback" aria-label="' + (depth ? 'Tilbake til ' + esc(o.backLabel || 'Innstillinger') : 'Tilbake') + '">' + PI.back + '<span>' + esc(depth ? o.backLabel || 'Innstillinger' : 'Tilbake') + '</span></button><h2 class="vh">' + esc(title) + '</h2></div><div class="pgbody"></div>';
     host.appendChild(pg);
+    /* Snø, julelys og snømann står stille mens en side glir og mens den står over appen: animasjonene deres
+       må stilberegnes på hovedtråden hvert bilde og stjal tid fra glidningen. */
+    document.documentElement.classList.add('pg-still', 'pg-open');
     var body = pg.querySelector('.pgbody');
     function draw() { bodyFn(body, draw); }
     pg._draw = draw;
@@ -6117,19 +6183,35 @@
     pageSwipe(pg);
     draw();
     var prev = pg.previousElementSibling; if (prev) prev.classList.add('under');
-    requestAnimationFrame(function () { requestAnimationFrame(function () { pg.classList.add('in'); modalFocus(pg); }); });
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      pg.classList.add('in');
+      /* Fokus flyttes først når siden har glidd på plass: focus() midt i første bilde tvang stil og layout for hele appen.
+         Da står siden også i ro over appen, og snø og julelys under kan stå stille (html.pg-covered). */
+      var fdone = false, fgo = function () { if (fdone) return; fdone = true; pg.removeEventListener('transitionend', fte); if (pg.classList.contains('in')) { modalFocus(pg); document.documentElement.classList.add('pg-covered'); } };
+      var fte = function (e) { if (e.target === pg && e.propertyName === 'transform') fgo(); };
+      pg.addEventListener('transitionend', fte); setTimeout(fgo, MOTION ? 520 : 0);
+    }); });
     return pg;
   }
   function closePage(pg, ms) {
     var host = $('#pageHost'); if (!host) return;
     pg = pg || host.lastElementChild; if (!pg) return;
     var prev = pg.previousElementSibling;
-    if (prev) { prev.classList.remove('under'); if (prev._draw) prev._draw(); }
+    /* Siden under oppdaterer radene sine selv når noe endres; full omtegning venter til overgangen er ferdig,
+       så første bilde i lukkingen ikke må tolke og style hele siden på nytt. */
+    if (prev) { prev.classList.remove('under'); if (prev._draw) { var pd = prev; setTimeout(function () { if (pd.isConnected && !pd.classList.contains('under') && !pd.classList.contains('out')) idleRun(pd._draw); }, MOTION ? (ms || 320) + 60 : 0); } }
     pg.classList.remove('in'); pg.classList.add('out'); pg.style.pointerEvents = 'none';
-    var op = pg._opener, ae = document.activeElement; if ((!ae || ae === document.body || pg.contains(ae))) { var to = op && op.isConnected && !pg.contains(op) ? op : prev; if (to && to.focus) try { to.focus({ preventScroll: true }); } catch (e) {} }
-    clearTimeout(pg._rm); pg._rm = setTimeout(function () { pg.remove(); }, MOTION ? (ms || 320) + 20 : 0);
+    if (![].some.call(host.children, function (x) { return x !== pg && !x.classList.contains('out'); })) document.documentElement.classList.remove('pg-covered');
+    /* Fokus tilbake til knappen som åpnet siden flyttes når siden er borte: focus() i samme bilde som trykket
+       tvang stil og layout for hele appen under, akkurat når glidningen skulle starte. */
+    var op = pg._opener;
+    clearTimeout(pg._rm); pg._rm = setTimeout(function () {
+      var ae = document.activeElement, refocus = !ae || ae === document.body || pg.contains(ae);
+      pg.remove(); if (!host.querySelector('.page')) document.documentElement.classList.remove('pg-still');
+      if (refocus) { var to = op && op.isConnected ? op : prev; if (to && to.isConnected && to.focus) try { to.focus({ preventScroll: true }); } catch (e) {} }
+    }, MOTION ? (ms || 320) + 20 : 0);
   }
-  function closeAllPages() { var host = $('#pageHost'); if (host) host.innerHTML = ''; }
+  function closeAllPages() { var host = $('#pageHost'); if (host) host.innerHTML = ''; document.documentElement.classList.remove('pg-still', 'pg-covered'); }
   function pgRow(id, icon, color, label, value, o) {
     o = o || {};
     return '<button type="button" class="pgrow' + (o.danger ? ' danger' : '') + '" id="' + id + '"><span class="pgic" style="background:' + color + '">' + icon + '</span><span class="pgl">' + esc(label) + '</span>' +
@@ -6169,7 +6251,8 @@
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t.bg);
     html.style.background = t.bg;
     if (save) {
-      try { if (typeof render === 'function') render(); } catch (e) {}
+      /* Appen under en åpen side tegnes på nytt når appen er ledig, ikke i samme bilde som trykket. */
+      try { if (typeof render === 'function') { if (document.documentElement.classList.contains('pg-open')) idleRun(function () { render(); }); else render(); } } catch (e) {}
       try { localStorage.setItem('coach.theme', t.id); } catch (e) {}
       try { if (C.updateProfile) C.updateProfile(ctx, { theme: t.id }).catch(function () {}); } catch (e) {}
     }
@@ -6385,23 +6468,51 @@
       if (pile && root.hasAttribute('data-xpile') && !root.hasAttribute('data-xworkout') && getComputedStyle(pile).visibility !== 'hidden') {
         ground -= 14 + (parseFloat(getComputedStyle(root).getPropertyValue('--xpile')) || 0) * 44;
       }
-      var pad = Math.max(0, Math.round(vr.bottom - ground) + 2) + 'px';
+      var padN = Math.max(0, Math.round(vr.bottom - ground) + 2), pad = padN + 'px';
+      /* Bare lesing først, så én skriving: ingen tvungen layout midt i en ramme. */
+      var cur = parseFloat(sc.style.marginTop) || 22, curPad = parseFloat(v.style.paddingBottom) || padN;
+      var natural = sc.offsetTop + sc.offsetHeight + curPad - (cur - 22);
+      var mt = (22 + Math.max(0, Math.round(v.clientHeight - natural - (padN - curPad)))) + 'px';
       if (v.style.paddingBottom !== pad) v.style.paddingBottom = pad;
-      sc.style.marginTop = '22px';
-      var gap = v.clientHeight - v.scrollHeight;
-      if (gap > 0) sc.style.marginTop = (22 + gap) + 'px';
+      if (sc.style.marginTop !== mt) sc.style.marginTop = mt;
     });
   }
-  window.addEventListener('resize', function () { requestAnimationFrame(layoutXScene); });
-  setInterval(function () { if (!document.hidden && document.documentElement.hasAttribute('data-xdeco')) layoutXScene(); }, 1000);
+  /* Hendelsesstyrt i stedet for hvert sekund: når innholdet i en side endres (nye elementer, åpne/lukke, bytte visning)
+     eller skjermen endrer størrelse, regnes scenen ut på nytt én gang i neste ramme. */
+  var layoutXSceneQ = 0;
+  function queueXScene() { if (layoutXSceneQ || !document.documentElement.hasAttribute('data-xdeco')) return; layoutXSceneQ = requestAnimationFrame(function () { layoutXSceneQ = 0; layoutXScene(); }); }
+  window.addEventListener('resize', queueXScene);
+  if (window.MutationObserver) {
+    var xsMO = new MutationObserver(queueXScene);
+    var xsWatch = function () { document.querySelectorAll('.view').forEach(function (v) { if (v._xsmo) return; v._xsmo = 1; xsMO.observe(v, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] }); }); };
+    [0, 400, 1500, 4000].forEach(function (t) { setTimeout(xsWatch, t); });
+  }
+  function measureSnowH() {
+    var bar = document.querySelector('header.topbar'); if (!bar) return;
+    var h = Math.round(bar.getBoundingClientRect().bottom) + 6;
+    if (h > 40 && h < 260) document.documentElement.style.setProperty('--xsnowh', h + 'px');
+  }
+  window.addEventListener('resize', function () { requestAnimationFrame(measureSnowH); });
+  /* Pynten står stille mens et ark eller en side dekker appen (den synes ikke likevel), og et øyeblikk mens de glir inn/ut. */
+  function syncCover() {
+    var root = document.documentElement, ph = document.getElementById('pageHost'), sh = document.getElementById('sheetHost');
+    var cov = !!((ph && ph.children.length) || (sh && sh.children.length));
+    if (cov !== root.hasAttribute('data-xcover')) { root.toggleAttribute('data-xcover', cov); if (typeof pauseSnow === 'function') pauseSnow(500); }
+  }
+  (function watchCover(n) {
+    if (!window.MutationObserver) return;
+    var ph = document.getElementById('pageHost'), sh = document.getElementById('sheetHost');
+    if (!ph || !sh) { if (n < 40) setTimeout(function () { watchCover(n + 1); }, 250); return; }
+    var mo = new MutationObserver(syncCover); mo.observe(ph, { childList: true }); mo.observe(sh, { childList: true });
+  })(0);
   function xmasScenes() {
     if (xmasScenes._on) return; xmasScenes._on = 1;
     var fix = function (v) {
       var last = v.lastElementChild;
-      if (last && last.classList.contains('xscene')) { requestAnimationFrame(layoutXScene); return; }
+      if (last && last.classList.contains('xscene')) { queueXScene(); return; }
       var old = v.querySelector(':scope > .xscene'); if (old) old.remove();
       v.insertAdjacentHTML('beforeend', XMAS_SCENE);
-      requestAnimationFrame(layoutXScene);
+      queueXScene();
     };
     document.querySelectorAll('.view:not(.chatview)').forEach(function (v) {
       fix(v);
@@ -6434,12 +6545,11 @@
     var host = document.getElementById('xsnow');
     if (p.on && p.snow && !host) {
       var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var flakes = '', N = calm ? 0 : 16;
-      for (var k = 0; k < N; k++) {
-        var size = 3 + Math.random() * 5, dur = 9 + Math.random() * 10;
-        flakes += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) + 'px;--o:' + (0.45 + Math.random() * 0.5).toFixed(2) + ';animation-duration:' + dur.toFixed(1) + 's,' + (3 + Math.random() * 3).toFixed(1) + 's;animation-delay:' + (-Math.random() * dur).toFixed(1) + 's,' + (-Math.random() * 3).toFixed(1) + 's"></i>';
-      }
+      /* To flislagte lag som glir nedover (to animasjoner totalt, bare transform), i stedet for 16 fnugg med hver sine animasjoner.
+         Snøen daler i toppfeltet, så ingen glasskort må tegne bakgrunnen sin på nytt for hvert bilde. */
+      var flakes = calm ? '' : '<b class="xs1"></b><b class="xs2"></b>';
       document.body.insertAdjacentHTML('afterbegin', '<div id="xsnow" aria-hidden="true">' + flakes + '</div>');
+      measureSnowH();
     } else if ((!p.on || !p.snow) && host) host.remove();
   }
   /* Én gang per enhet i desember: fortell at juledekoren er her og hvordan den slås av. */
@@ -6521,11 +6631,17 @@
   function syncPileState() {
     var root = document.documentElement;
     root.toggleAttribute('data-xworkout', workoutActive());
-    var tb = document.querySelector('nav.tabs');
-    if (tb && root.hasAttribute('data-xpile')) { var h = Math.round(window.innerHeight - tb.getBoundingClientRect().top); if (h > 0 && h < 220) root.style.setProperty('--xtabh', h + 'px'); }
+    if (root.hasAttribute('data-xpile') && syncPileState._h == null) measureTabH();
   }
-  setInterval(syncPileState, 1000);
-  window.addEventListener('resize', syncPileState);
+  /* Høyden på fanelinja leses bare når den kan ha endret seg (størrelse, tekststørrelse), ikke hvert sekund. */
+  function measureTabH() {
+    var tb = document.querySelector('nav.tabs'); if (!tb) return;
+    var h = Math.round(window.innerHeight - tb.getBoundingClientRect().top);
+    if (h > 0 && h < 220 && h !== syncPileState._h) { syncPileState._h = h; document.documentElement.style.setProperty('--xtabh', h + 'px'); }
+  }
+  setInterval(function () { if (!document.hidden) syncPileState(); }, 1000);
+  window.addEventListener('resize', function () { requestAnimationFrame(measureTabH); });
+  if (window.ResizeObserver) setTimeout(function () { var tb = document.querySelector('nav.tabs'); if (tb) new ResizeObserver(function () { requestAnimationFrame(measureTabH); }).observe(tb); }, 0);
   function applySnowPile(force) {
     syncPileState();
     var L = pileLevel(), root = document.documentElement, el = document.getElementById('xpile');
@@ -6570,7 +6686,10 @@
           sw('xm_pile', 'Snøfonn', 'Jo lenger siden forrige økt, jo mer snø hoper seg opp. En økt smelter den.', p.pile, !p.on) + '</div>';
         body.querySelectorAll('input').forEach(function (inp) { inp.onchange = function () {
           var q = xmasPrefs(); q.on = $('#xm_on').checked; q.hat = $('#xm_hat').checked; q.lights = $('#xm_lights').checked; q.snow = $('#xm_snow').checked; q.deco = $('#xm_deco').checked; q.pile = $('#xm_pile').checked;
-          saveXmas(q); haptic(); draw(); var r = document.querySelector('#pg_xmas .pgv'); if (r) r.textContent = q.on ? 'På' : 'Av';
+          saveXmas(q); haptic();
+          /* Bryterne oppdateres der de står (ingen ny innerHTML), så bryteren glir i stedet for å hoppe. */
+          body.querySelectorAll('input').forEach(function (x) { if (x.id === 'xm_on') return; x.disabled = !q.on; var l = x.closest('.pusw'); if (l) l.classList.toggle('dis', !q.on); });
+          var r = document.querySelector('#pg_xmas .pgv'); if (r) r.textContent = q.on ? 'På' : 'Av';
         }; });
       }
       draw();
@@ -6593,7 +6712,9 @@
         }).join('') + '</div><p class="small faint" style="margin:12px 4px 0">Gjelder bare denne telefonen. Du kan også bruke et lyst design under «Design» for enda tydeligere tekst.</p>';
         body.querySelectorAll('[data-ts]').forEach(function (b) { b.onclick = function () {
           var v = b.dataset.ts; try { if (v) localStorage.setItem('coach.textSize', v); else localStorage.removeItem('coach.textSize'); } catch (e) {}
-          applyTextSize(v); haptic(); draw(); var r = document.querySelector('#pg_tsize .pgv'); if (r) r.textContent = TSIZES[v].name;
+          applyTextSize(v); haptic();
+          body.querySelectorAll('[data-ts]').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+          var r = document.querySelector('#pg_tsize .pgv'); if (r) r.textContent = TSIZES[v].name;
         }; });
       }
       draw();
@@ -6609,7 +6730,7 @@
         body.innerHTML = '<div class="modelist">' + O.map(function (o) {
           return '<button type="button" class="modeopt' + (m === o[0] ? ' on' : '') + '" data-mode="' + o[0] + '" aria-pressed="' + (m === o[0]) + '"><span class="modeck" aria-hidden="true"></span><span class="grow"><b>' + esc(o[1]) + '</b><em>' + esc(o[2]) + '</em></span></button>';
         }).join('') + '</div><p class="small faint" style="margin:12px 4px 0">Du kan bytte når du vil. Det du har logget blir liggende og kommer tilbake når du bytter.</p>';
-        body.querySelectorAll('[data-mode]').forEach(function (b) { b.onclick = function () { if (b.dataset.mode === appMode()) return; setMode(b.dataset.mode); haptic(); draw(); var r = document.querySelector('#pg_mode .pgv'); if (r) r.textContent = ({ begge: 'Mat og trening', trening: 'Bare trening', mat: 'Bare mat' })[appMode()]; }; });
+        body.querySelectorAll('[data-mode]').forEach(function (b) { b.onclick = function () { if (b.dataset.mode === appMode()) return; setMode(b.dataset.mode); haptic(); body.querySelectorAll('[data-mode]').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); var r = document.querySelector('#pg_mode .pgv'); if (r) r.textContent = ({ begge: 'Mat og trening', trening: 'Bare trening', mat: 'Bare mat' })[appMode()]; }; });
       }
       draw();
     });
