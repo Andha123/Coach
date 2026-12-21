@@ -20,7 +20,8 @@ Coach er en norsk PWA for mat- og treningslogg, laget for iPhone. Eieren skriver
 ## Bygg, test og publiser
 ```bash
 cd kilde
-node build.js                 # lager dist/web/ (og dist/pt-appen.html for Claude-artefakten)
+node tools/vendor.js          # første gang: laster Supabase, ZXing, Tesseract og temafonter til vendor/ (kontrolleres mot tools/vendor-lock.json)
+node build.js                 # lager dist/web/ med lib/ og fonts/ (og dist/pt-appen.html for Claude-artefakten)
 node --test tests/test.js     # 59 tester skal bestå (syntetiske data i tests/testdata.js)
 bash tools/test/sjekk.sh      # alt over + audit.py, overlap.py og e2e6.py i én kjøring
 ```
@@ -30,7 +31,8 @@ Publiser (bare etter ja fra eieren):
 ```bash
 cd kilde && node build.js && node --test tests/test.js && cd ..
 cp kilde/dist/web/{index.html,sw.js,version.json,manifest.webmanifest,personvern.html,preview.png} .
-git add index.html sw.js version.json manifest.webmanifest personvern.html preview.png kilde
+rm -rf lib fonts && cp -R kilde/dist/web/lib kilde/dist/web/fonts .
+git add index.html sw.js version.json manifest.webmanifest personvern.html preview.png lib fonts kilde
 git commit -m "…" && git push origin gh-pages
 ```
 
@@ -39,7 +41,7 @@ git commit -m "…" && git push origin gh-pages
 - `app.js` er UI-en (render, faner, ark, sider, julepynt), `core.js` datamodell og beregninger, `engine.js` treningsmotor, `standalone.js` Supabase-innlogging/synk, `exercises*.js` 663 øvelser med tegninger.
 - Temaer: `html[data-theme]` (14 temaer, `''` = standard mørk, `paper` = dagbok), `data-shape`, `data-light`, tekststørrelse `data-tsize`. Bruksmåte: `html[data-mode]` = `begge` / `trening` / `mat`.
 - Julepynt (bare i desember, av for alle fra 1. januar): `data-xmas`, `data-xhat`, `data-xlights`, `data-xsnow`, `data-xdeco`, `data-xpile`. Snøfonna regnes i timer siden siste økt og vises som en lav kant over fanelinja; den skjules under økt og når ark/sider er åpne.
-- Sikkerhet: CSP som meta-tag med sha256-hash per inline-skript (beregnes i `build.js`). Ingen inline `onclick`/`onerror`. Biblioteker fra jsDelivr har SRI – oppdater hashen hvis versjonen endres.
+- Sikkerhet: CSP som meta-tag med sha256-hash per inline-skript (beregnes i `build.js`). Ingen inline `onclick`/`onerror`. Ingen kode eller fonter fra andre nettsteder: Supabase, ZXing, Tesseract (med norsk tekstmodell) og temafontene ligger i `lib/` og `fonts/` (fra `tools/vendor.js`, låst i `tools/vendor-lock.json`). `window.COACH_LIB` settes av nettbygget; Claude-artefakten mangler den og faller tilbake til jsDelivr/Google.
 - Service worker: viser lagret `index.html` straks og oppdaterer i bakgrunnen; `version.json` styrer oppdateringsbaren.
 - Animasjoner: bare transform/opacity, korte ease-out-kurver, respekter `prefers-reduced-motion`. View Transitions er slått av ved fanebytte (toppfeltet blinket på iPhone). Unngå `backdrop-filter` på innholdskort (dyrt på iPhone).
 
@@ -47,7 +49,7 @@ git commit -m "…" && git push origin gh-pages
 `.claude/skills/` har prosjektskills (MIT, se README der): design-polish-17, app-store-approval, security-review, accessibility, design-system, e2e-testing, ai-regression-testing, Emil Kowalskis designskills, 60fps-animation, glassmorphism, persona-ux-test, ux-audit m.fl.
 
 ## iOS / App Store
-- `kilde/ios-app/`: Capacitor 9.2-skall (SPM, iPhone, iOS 16+), med `PrivacyInfo.xcprivacy`, norske formålstekster, 1024-ikon og oppstartsskjerm. Kopier bygget inn med `npx cap copy ios` (www = `kilde/dist/web`). Bygg på Mac med Xcode 26+ og iOS 26 SDK.
+- `kilde/ios-app/`: Capacitor 9.2-skall (SPM, iPhone, iOS 16+), med `PrivacyInfo.xcprivacy`, norske formålstekster, 1024-ikon og oppstartsskjerm. `bash ios-app/sync.sh` (fra `kilde/`) bygger og kopierer `dist/web` + `ex/` inn i prosjektet; deretter Run i Xcode eller `xcodebuild … -destination 'platform=iOS Simulator,name=iPhone 18 Pro'`. Xcode 27.3 er installert. I appen (`isNativeApp()`): ekte haptikk via Capacitor, ingen oppdateringssjekk og ingen service worker.
 - Status og krav: `kilde/APPSTORE.md` og `kilde/docs/APP_STORE_APPROVAL.md`. Største risiko: retningslinje 4.2 (innpakket nettapp) – trenger varsler via APNs, haptikk, helst Apple Helse.
 
 ## Andre dokumenter

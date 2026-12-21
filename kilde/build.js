@@ -104,8 +104,8 @@ ${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css
 </head>
 <body>
 <div id="root"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" integrity="sha384-BWcjm9OdFth9TbhCxZPdm+gAOUMAzQy9nmTs12ioXdCcbVnJaPMn+fMUoQCLt60R" crossorigin="anonymous"></script>
-<script>window.COACH_CONFIG = ${JSON.stringify({ url: cfg.supabaseUrl, key: cfg.supabaseAnonKey })}; window.COACH_BUILD = '${BUILD}';</script>
+<script src="lib/supabase.js" integrity="sha384-BWcjm9OdFth9TbhCxZPdm+gAOUMAzQy9nmTs12ioXdCcbVnJaPMn+fMUoQCLt60R"></script>
+<script>window.COACH_CONFIG = ${JSON.stringify({ url: cfg.supabaseUrl, key: cfg.supabaseAnonKey })}; window.COACH_BUILD = '${BUILD}'; window.COACH_LIB = true;</script>
 <script>
 ${src('logo.js')}
 </script>
@@ -140,12 +140,16 @@ ${src('core.js')}
 ${src('app.js')}
 </script>
 <script>
-if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) { try { r.update(); } catch (e) {} }).catch(function () {}); });
+if ('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) { try { r.update(); } catch (e) {} }).catch(function () {}); });
 </script>
 </body>
 </html>
 `;
 fs.mkdirSync(out('web'), { recursive: true });
+// Tredjepartsfiler (Supabase, ZXing, Tesseract, temafonter) ligger i appen, ikke på jsDelivr/Google: se tools/vendor.js.
+{ const v = path.join(__dirname, 'vendor');
+  if (!fs.existsSync(path.join(v, 'lib', 'supabase.js'))) throw new Error('Mangler vendor/ – kjør først: node tools/vendor.js');
+  for (const d of ['lib', 'fonts']) { fs.rmSync(out('web', d), { recursive: true, force: true }); fs.cpSync(path.join(v, d), out('web', d), { recursive: true }); } }
 // Content-Security-Policy: bare appens egne skript (med hash), skript fra jsDelivr (Supabase, strekkode- og tekstleser),
 // og nettkall til Supabase, Open Food Facts og jsDelivr. Stiler tillater inline (style="" brukes mye i markupen).
 // frame-ancestors kan ikke settes i en meta-tag; GitHub Pages lar oss ikke sette egne headere.
@@ -156,11 +160,11 @@ function withCsp(html) {
   const supa = new URL(cfg.supabaseUrl);
   const csp = [
     "default-src 'self'",
-    "script-src 'self' " + hashes.join(' ') + " https://cdn.jsdelivr.net 'wasm-unsafe-eval'",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' data: https://fonts.gstatic.com",
+    "script-src 'self' " + hashes.join(' ') + " 'wasm-unsafe-eval'",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
     "img-src 'self' data: blob: https:",
-    "connect-src 'self' data: blob: " + supa.origin + ' wss://' + supa.host + ' https://world.openfoodfacts.org https://cdn.jsdelivr.net',
+    "connect-src 'self' data: blob: " + supa.origin + ' wss://' + supa.host + ' https://world.openfoodfacts.org',
     "worker-src 'self' blob:",
     "media-src 'self' blob:",
     "manifest-src 'self'",

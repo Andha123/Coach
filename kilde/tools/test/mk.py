@@ -33,8 +33,8 @@ open(os.path.join(HERE, 'fix.js'), 'w', encoding='utf-8').write('window.__FIX=' 
 tag = '<div id="root"></div>'
 i = src.index(tag) + len(tag)
 src = src[:i] + '\n<script src="fix.js"></script>\n<script src="stub.js"></script>' + src[i:]
-# Den ekte Supabase fra jsDelivr ville overskrevet stub.js når maskinen har nett
-src, n = re.subn(r'<script src="https://cdn\.jsdelivr\.net/npm/@supabase/[^"]*"[^>]*></script>', '', src)
+# Den ekte Supabase (lib/supabase.js) ville overskrevet stub.js
+src, n = re.subn(r'<script src="lib/supabase\.js"[^>]*></script>', '', src)
 assert n == 1, 'fant ikke Supabase-skriptet i bygget'
 open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8').write(src)
 # Filene appen henter ved siden av index.html (ikoner, version.json osv.)
@@ -42,6 +42,10 @@ for f in os.listdir(DIST):
     # sw.js kopieres ikke: service workeren ville cachet testsiden mellom kjøringer
     if f not in ('index.html', 'sw.js') and os.path.isfile(os.path.join(DIST, f)):
         shutil.copy(os.path.join(DIST, f), os.path.join(HERE, f))
+# Tredjepartsfiler og temafonter (lib/, fonts/) fra tools/vendor.js
+for d in ('lib', 'fonts'):
+    shutil.rmtree(os.path.join(HERE, d), ignore_errors=True)
+    shutil.copytree(os.path.join(DIST, d), os.path.join(HERE, d))
 # Øvelsestegningene ligger i ex/ i roten av repoet
 ex = os.path.join(HERE, 'ex')
 if not os.path.exists(ex) and os.path.isdir(os.path.join(KILDE, '..', 'ex')):

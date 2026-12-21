@@ -385,7 +385,8 @@
     /* Oppdateringer: appen sjekker om det finnes en nyere versjon når den åpnes eller kommer tilbake i forgrunnen,
      * og laster den inn med en gang hvis du ikke er midt i noe (utkast til økta er lagret uansett). */
     (function () {
-      if (!window.COACH_STANDALONE || !window.COACH_BUILD || !window.fetch) return;
+      /* I iOS-appen kommer oppdateringer fra App Store, ikke fra nettet. */
+      if (!window.COACH_STANDALONE || !window.COACH_BUILD || !window.fetch || isNativeApp()) return;
       var pending = false;
       function busy() { return typing() || $('#sheetBg') || document.querySelector('.onb, .scanner, .cpick-bg'); }
       function typing() { var a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); }
@@ -2175,11 +2176,21 @@
     el.querySelectorAll('[data-pm]').forEach(function (b) { b.onclick = function () { S.prodMode = b.dataset.pm; renderProducts(); }; });
   }
 
+  /* Kjører i iOS-appen (Capacitor), ikke i nettleseren. */
+  function isNativeApp() {
+    try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; }
+  }
   /* Lett vibrasjon ved trykk. iPhone har ikke navigator.vibrate, men Safari (iOS 18+) gir et lite «tikk» når en
    * bryter-avkrysning endres, så vi bruker en usynlig bryter der. */
   var hapticEl = null;
-  function haptic() {
+  /* I iOS-appen (Capacitor) brukes ekte Taptic Engine: lett dunk ved trykk, «fullført» når noe er lagret. */
+  function haptic(kind) {
     try {
+      if (isNativeApp()) {
+        var done = kind === 'success';
+        window.Capacitor.nativePromise('Haptics', done ? 'notification' : 'impact', done ? { type: 'SUCCESS' } : { style: 'LIGHT' }).catch(function () {});
+        return;
+      }
       if (navigator.vibrate) { navigator.vibrate(10); return; }
       if (!/iP(hone|ad|od)/.test(navigator.userAgent)) return;
       if (!hapticEl) {
@@ -2397,13 +2408,18 @@
    * Tar bilde med kameraet (filvelger med capture), leser strekkoden lokalt (BarcodeDetector der den finnes,
    * ellers ZXing fra CDN), og slår opp i matdatabasen på strekkode. Ukjent vare: ta bilde av næringsdeklarasjonen
    * én gang, så lagres varen med strekkoden og kjennes igjen neste gang. */
+  /* Tredjepartsfiler: i nettsiden og iOS-appen ligger de i lib/ ved siden av appen (build.js setter COACH_LIB);
+   * Claude-artefakten har ikke lib/ og bruker jsDelivr. Full adresse, fordi Tesseract bruker den inne i en worker. */
+  function libUrl(file, cdn) {
+    return window.COACH_LIB || !cdn ? new URL('lib/' + file, location.href).href : cdn;
+  }
   var zxingP = null;
   function loadZXing() {
     if (window.ZXing) return Promise.resolve(window.ZXing);
     if (zxingP) return zxingP;
     zxingP = new Promise(function (res, rej) {
       var sc = document.createElement('script');
-      sc.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+      sc.src = libUrl('zxing.min.js', 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js');
       sc.integrity = 'sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB'; sc.crossOrigin = 'anonymous';
       sc.async = true;
       sc.onload = function () { window.ZXing ? res(window.ZXing) : rej(new Error('ZXing mangler')); };
@@ -3381,7 +3397,7 @@
             if (!items.length) throw new Error('Legg inn en mengde på minst én vare.');
             await C.logMeal(ctx, { date: st.date, meal_type: st.mt, items: items });
             st.items.forEach(function (it) { rememberUnit(it.pid, 'g', it.g); });
-            S.mb = null; closeSheet(); haptic(); toast('Loggført måltid · ' + fmt(v.kcal) + ' kcal');
+            S.mb = null; closeSheet(); haptic('success'); toast('Loggført måltid · ' + fmt(v.kcal) + ' kcal');
           } catch (er) { $('#mb_msg').innerHTML = '<div class="notice bad">' + esc(er.message) + '</div>'; go.disabled = false; }
         };
       }
@@ -3397,7 +3413,7 @@
     if (window.Tesseract) return Promise.resolve(window.Tesseract);
     if (tessP) return tessP;
     tessP = new Promise(function (res, rej) {
-      var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js'; sc.async = true; sc.integrity = 'sha384-r1ru3tcf6FhnCFR4B7pIFG+BhFF9LlFtz/P1y4pblWn3AGs9y3lBx5SKLNf4+rED'; sc.crossOrigin = 'anonymous';
+      var sc = document.createElement('script'); sc.src = libUrl('tesseract/tesseract.min.js', 'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js'); sc.async = true; sc.integrity = 'sha384-r1ru3tcf6FhnCFR4B7pIFG+BhFF9LlFtz/P1y4pblWn3AGs9y3lBx5SKLNf4+rED'; sc.crossOrigin = 'anonymous';
       sc.onload = function () { window.Tesseract ? res(window.Tesseract) : rej(new Error('Tekstleseren mangler')); };
       sc.onerror = function () { tessP = null; rej(new Error('Kunne ikke laste tekstleseren. Sjekk nettet.')); };
       document.head.appendChild(sc);
@@ -3443,7 +3459,10 @@
         prog('Laster tekstleseren …', .05);
         return loadTesseract().then(function (T) {
           return T.createWorker('nor', 1, {
-            langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/nor@1.0.0/4.0.0_best_int',
+            langPath: libUrl('tesseract/lang', 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/nor@1.0.0/4.0.0_best_int'),
+            /* Uten COACH_LIB (Claude-artefakten) bruker Tesseract sine standardadresser på jsDelivr. */
+            workerPath: window.COACH_LIB ? libUrl('tesseract/worker.min.js') : undefined,
+            corePath: window.COACH_LIB ? libUrl('tesseract/core') : undefined,
             logger: function (m) { if (!alive) return; if (m.status === 'recognizing text') prog('Leser tallene …', .35 + m.progress * .65); else if (/load|initializ/.test(m.status)) prog(/language/.test(m.status) ? 'Henter norsk tekstmodell (bare første gang) …' : 'Starter tekstleseren …', .05 + (m.progress || 0) * .3); }
           });
         }).then(function (w) { return w.recognize(r.canvas).then(function (res) { w.terminate(); return res; }); });
@@ -4383,7 +4402,7 @@
         if (!String(hs.r || '').trim() && gr) hs.r = gr;
         if (!String(hs.w || '').trim() && gw && bwFactor(hx.name) === null) hs.w = gw;
         if (!String(hs.r || '').trim()) { if (ri2) { if (kpTouch()) kpOpen(ri2); else try { ri2.focus(); } catch (e3) {} } toast('Skriv reps først, så kan settet hukes av.'); return; }
-        hs.done = true; d.restUntil = Date.now() + restDefault() * 1000; haptic(); rerender();
+        hs.done = true; d.restUntil = Date.now() + restDefault() * 1000; haptic('success'); rerender();
       }
       if (act === 'rest-' || act === 'rest+') {
         var dl = act === 'rest+' ? 15 : -15, base = Math.max(Date.now(), d.restUntil || Date.now());
@@ -6252,7 +6271,7 @@
     if (t.id) html.setAttribute('data-theme', t.id); else html.removeAttribute('data-theme');
     [['data-shape', t.shape], ['data-surface', t.surface], ['data-light', t.light ? '1' : '']].forEach(function (x) { if (x[1]) html.setAttribute(x[0], x[1]); else html.removeAttribute(x[0]); });
     if (t.font && !document.getElementById('thfont-' + t.id)) {
-      var l = document.createElement('link'); l.id = 'thfont-' + t.id; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?' + t.font + '&display=swap'; document.head.appendChild(l);
+      var l = document.createElement('link'); l.id = 'thfont-' + t.id; l.rel = 'stylesheet'; l.href = window.COACH_LIB ? 'fonts/' + t.id + '.css' : 'https://fonts.googleapis.com/css2?' + t.font + '&display=swap'; document.head.appendChild(l);
     }
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t.bg);
     html.style.background = t.bg;

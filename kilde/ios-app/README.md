@@ -15,11 +15,11 @@ Dette er iOS-skallet for Coach. Nettappen ligger i `www/` (bygget fra `kilde/` m
 
 ## Bygge på Mac
 1. **Installer:** Xcode 26 eller nyere med iOS 26 SDK, som Apple krever fra 28. april 2026, og Node 24 eller nyere.
-2. **Kopier inn nettappen og åpne prosjektet:** `npm install`, så `npx cap sync ios` og `npx cap open ios`.
+2. **Kopier inn nettappen og åpne prosjektet:** `bash ios-app/sync.sh` fra `kilde/`, så `npx cap open ios`.
 3. **Signering:** under Signing & Capabilities velger du teamet ditt fra Apple Developer Program. Legg til Push Notifications hvis den ikke allerede står der.
 4. **Last opp:** Product → Archive, så Distribute App → App Store Connect. Test i TestFlight før du sender inn.
 
-Etter hver endring i Coach: bygg `kilde` med `node build.js`, kopier `dist/web/*` til `www/` og kjør `npx cap sync ios`.
+Etter hver endring i Coach: kjør `bash ios-app/sync.sh` fra `kilde/`. Det bygger, kopierer `dist/web` (med `lib/` og `fonts/`) og øvelsestegningene i `ex/` til `www/`, og kjører `npx cap sync ios`.
 
 ## Gjenstår
 - **Varsler via Apple:** I iOS-appen fungerer ikke nettvarslene, så varslene må sendes via Apple. Det krever tre ting:

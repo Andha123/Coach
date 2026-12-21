@@ -11,3 +11,5 @@ preview.png
 icon-*.png
 __pycache__/
 .nojekyll
+lib
+fonts
