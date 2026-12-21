@@ -51,9 +51,11 @@ for i, (navn, merke, kat, kcal, p, c, f, fib, suk, mf, salt) in enumerate(VARER)
     products[pid] = {'id': pid, 'name': navn, 'brand': merke, 'category': kat, 'basis': 'g', 'state': 'ferdig', 'status': 'ok',
                      'per100': {'kcal': kcal, 'protein': p, 'carbs': c, 'fat': f, 'fiber': fib, 'sugars': suk, 'satFat': mf, 'salt': salt},
                      'source': {'type': 'manuell', 'name': 'Testdata'}}
+products['p-test-01']['basis'] = 'ml'     # melk måles i ml
 # Én egen vare per stk
 products['p-test-egen'] = {'id': 'p-test-egen', 'name': 'Hjemmelaget smoothie', 'brand': '', 'category': '', 'basis': 'g', 'state': 'ferdig', 'status': 'ok',
                            'per100': {'kcal': 70, 'protein': 3, 'carbs': 13, 'fat': 1, 'fiber': 1.5, 'sugars': 10, 'satFat': 0.3, 'salt': 0.0},
+                           'unitWeights': {'stk': 330}, 'perStk': True,
                            'source': {'type': 'manuell', 'name': 'Egen'}}
 
 def item(pid, gram, idx):

@@ -33,6 +33,9 @@ open(os.path.join(HERE, 'fix.js'), 'w', encoding='utf-8').write('window.__FIX=' 
 tag = '<div id="root"></div>'
 i = src.index(tag) + len(tag)
 src = src[:i] + '\n<script src="fix.js"></script>\n<script src="stub.js"></script>' + src[i:]
+# Den ekte Supabase fra jsDelivr ville overskrevet stub.js når maskinen har nett
+src, n = re.subn(r'<script src="https://cdn\.jsdelivr\.net/npm/@supabase/[^"]*"[^>]*></script>', '', src)
+assert n == 1, 'fant ikke Supabase-skriptet i bygget'
 open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8').write(src)
 # Filene appen henter ved siden av index.html (ikoner, version.json osv.)
 for f in os.listdir(DIST):

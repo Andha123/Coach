@@ -2101,10 +2101,12 @@
     return { cnt: cnt, last: last };
   }
   function prodRow(p, extra) {
-    var est = p.status === 'estimat' || p.needsVerification;
+    var est = p.status === 'estimat' || p.needsVerification, u = listUnit(p);
+    /* Overskriften over listen sier «per 100 g»; varer som gjelder noe annet, sier det selv. */
+    var other = u.label !== 'per 100 g' ? u.label : '';
     return '<button type="button" class="li prow" ' + (extra || 'data-pid="' + esc(p.id) + '"') + '><div class="grow"><div class="t1">' + esc(p.name) + (est ? ' <span class="estdot" title="Næringsverdiene er et anslag">≈ anslag</span>' : '') + '</div>' +
-      '<div class="t2">' + esc([p.brand, p._sub].filter(Boolean).join(' · ')) + '</div></div>' +
-      '<div class="pkc"><b>' + fmt(p.per100.kcal) + '</b><small>kcal</small></div><div class="pkc pp"><b>' + fmt(p.per100.protein, 1) + '</b><small>g prot.</small></div></button>';
+      '<div class="t2">' + esc([p.brand, p._sub, other].filter(Boolean).join(' · ')) + '</div></div>' +
+      '<div class="pkc"><b>' + fmt(p.per100.kcal * u.factor) + '</b><small>kcal</small></div><div class="pkc pp"><b>' + fmt(p.per100.protein * u.factor, 1) + '</b><small>g prot.</small></div></button>';
   }
   var mvtTimer = null, foodSeq = 0;
   function renderMvtHits() {
@@ -3048,10 +3050,14 @@
     return '<button type="button" class="li fli" ' + attr + '>' + foodAv(p) + '<div class="grow"><div class="t1">' + esc(parts[0]) + '</div><div class="t2">' + esc(sub !== undefined ? sub : foodMeta(p)) + '</div></div>' +
       kcCell(p) + '</button>';
   }
-  /* Kalorier i listene: per stk for restaurantmat med tall per stk, ellers per 100 g/ml. */
+  /* Hvilken mengde tallene i listene gjelder: per stk for restaurantmat med tall per stk, første porsjon for anslåtte porsjonsvarer, ellers per 100 g/ml. */
+  function listUnit(p) {
+    var ps = !!(p.perStk && p.unitWeights), po = !ps && (p.portions || []).length && (p.stkNominal || p.status === 'estimat') ? p.portions[0] : null;
+    return { factor: ps ? p.unitWeights.stk / 100 : po ? po.g / 100 : 1, label: ps ? 'per stk' : po ? 'per ' + po.short : 'per 100 ' + (p.basis === 'ml' ? 'ml' : 'g') };
+  }
   function kcCell(p) {
-    var ps = !!(p.perStk && p.unitWeights), po = !ps && (p.portions || []).length && (p.stkNominal || p.status === 'estimat') ? p.portions[0] : null, st = ps ? p.unitWeights.stk / 100 : po ? po.g / 100 : 1;
-    return '<div class="kc">' + fmt(p.per100.kcal * st) + '<small> kcal</small><em>' + fmt(p.per100.protein * st, 1) + ' g protein</em><span class="faint small">' + (ps ? 'per stk' : po ? 'per ' + po.short : 'per 100 ' + (p.basis === 'ml' ? 'ml' : 'g')) + '</span></div>';
+    var u = listUnit(p);
+    return '<div class="kc">' + fmt(p.per100.kcal * u.factor) + '<small> kcal</small><em>' + fmt(p.per100.protein * u.factor, 1) + ' g protein</em><span class="faint small">' + u.label + '</span></div>';
   }
   function recipeCalc(r) {
     var ver = r.versions.find(function (x) { return x.version === r.currentVersion; });

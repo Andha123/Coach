@@ -4270,7 +4270,7 @@
    "name": "Lettmelk",
    "brand": "Testmeieri",
    "category": "meieri",
-   "basis": "g",
+   "basis": "ml",
    "state": "ferdig",
    "status": "ok",
    "per100": {
@@ -4582,6 +4582,10 @@
     "satFat": 0.3,
     "salt": 0.0
    },
+   "unitWeights": {
+    "stk": 330
+   },
+   "perStk": true,
    "source": {
     "type": "manuell",
     "name": "Egen"
