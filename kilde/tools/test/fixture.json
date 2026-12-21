@@ -1,0 +1,4611 @@
+{
+ "meta": {
+  "profile": {
+   "name": "Testbruker",
+   "sex": "mann",
+   "theme": "",
+   "onboarded": 1,
+   "kcalTarget": 2400,
+   "proteinTarget": 150,
+   "weightKg": 82
+  }
+ },
+ "workouts": {
+  "w-test-00": {
+   "id": "w-test-00",
+   "date": "2026-11-02",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Push",
+   "exercises": [
+    {
+     "name": "Benkpress",
+     "sets": [
+      {
+       "weightKg": 60.0,
+       "reps": 8
+      },
+      {
+       "weightKg": 60.0,
+       "reps": 7
+      },
+      {
+       "weightKg": 57.5,
+       "reps": 8
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Skulderpress med manualer",
+     "sets": [
+      {
+       "weightKg": 17.5,
+       "reps": 10
+      },
+      {
+       "weightKg": 17.5,
+       "reps": 9
+      },
+      {
+       "weightKg": 15.0,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Skråbenk med manualer",
+     "sets": [
+      {
+       "weightKg": 22.5,
+       "reps": 10
+      },
+      {
+       "weightKg": 22.5,
+       "reps": 9
+      },
+      {
+       "weightKg": 20.0,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Triceps pushdown",
+     "sets": [
+      {
+       "weightKg": 25.0,
+       "reps": 12
+      },
+      {
+       "weightKg": 25.0,
+       "reps": 11
+      },
+      {
+       "weightKg": 22.5,
+       "reps": 12
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-01": {
+   "id": "w-test-01",
+   "date": "2026-11-04",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Pull",
+   "exercises": [
+    {
+     "name": "Markløft",
+     "sets": [
+      {
+       "weightKg": 90.0,
+       "reps": 5
+      },
+      {
+       "weightKg": 90.0,
+       "reps": 4
+      },
+      {
+       "weightKg": 87.5,
+       "reps": 5
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Nedtrekk",
+     "sets": [
+      {
+       "weightKg": 50.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 50.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 47.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Sittende roing",
+     "sets": [
+      {
+       "weightKg": 45.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 45.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 42.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Bicepscurl med manualer",
+     "sets": [
+      {
+       "weightKg": 12.5,
+       "reps": 12
+      },
+      {
+       "weightKg": 12.5,
+       "reps": 11
+      },
+      {
+       "weightKg": 10.0,
+       "reps": 12
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-02": {
+   "id": "w-test-02",
+   "date": "2026-11-06",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Bein",
+   "exercises": [
+    {
+     "name": "Knebøy",
+     "sets": [
+      {
+       "weightKg": 70.0,
+       "reps": 8
+      },
+      {
+       "weightKg": 70.0,
+       "reps": 7
+      },
+      {
+       "weightKg": 67.5,
+       "reps": 8
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Beinpress",
+     "sets": [
+      {
+       "weightKg": 120.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 120.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 117.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Rumensk markløft",
+     "sets": [
+      {
+       "weightKg": 60.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 60.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 57.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Leggpress",
+     "sets": [
+      {
+       "weightKg": 80.0,
+       "reps": 15
+      },
+      {
+       "weightKg": 80.0,
+       "reps": 14
+      },
+      {
+       "weightKg": 77.5,
+       "reps": 15
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-03": {
+   "id": "w-test-03",
+   "date": "2026-11-09",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Push",
+   "exercises": [
+    {
+     "name": "Benkpress",
+     "sets": [
+      {
+       "weightKg": 62.5,
+       "reps": 8
+      },
+      {
+       "weightKg": 62.5,
+       "reps": 7
+      },
+      {
+       "weightKg": 60.0,
+       "reps": 8
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Skulderpress med manualer",
+     "sets": [
+      {
+       "weightKg": 17.5,
+       "reps": 10
+      },
+      {
+       "weightKg": 17.5,
+       "reps": 9
+      },
+      {
+       "weightKg": 15.0,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Skråbenk med manualer",
+     "sets": [
+      {
+       "weightKg": 22.5,
+       "reps": 10
+      },
+      {
+       "weightKg": 22.5,
+       "reps": 9
+      },
+      {
+       "weightKg": 20.0,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Triceps pushdown",
+     "sets": [
+      {
+       "weightKg": 25.0,
+       "reps": 12
+      },
+      {
+       "weightKg": 25.0,
+       "reps": 11
+      },
+      {
+       "weightKg": 22.5,
+       "reps": 12
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-04": {
+   "id": "w-test-04",
+   "date": "2026-11-11",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Pull",
+   "exercises": [
+    {
+     "name": "Markløft",
+     "sets": [
+      {
+       "weightKg": 92.5,
+       "reps": 5
+      },
+      {
+       "weightKg": 92.5,
+       "reps": 4
+      },
+      {
+       "weightKg": 90.0,
+       "reps": 5
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Nedtrekk",
+     "sets": [
+      {
+       "weightKg": 50.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 50.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 47.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Sittende roing",
+     "sets": [
+      {
+       "weightKg": 45.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 45.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 42.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Bicepscurl med manualer",
+     "sets": [
+      {
+       "weightKg": 12.5,
+       "reps": 12
+      },
+      {
+       "weightKg": 12.5,
+       "reps": 11
+      },
+      {
+       "weightKg": 10.0,
+       "reps": 12
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-05": {
+   "id": "w-test-05",
+   "date": "2026-11-13",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Bein",
+   "exercises": [
+    {
+     "name": "Knebøy",
+     "sets": [
+      {
+       "weightKg": 72.5,
+       "reps": 8
+      },
+      {
+       "weightKg": 72.5,
+       "reps": 7
+      },
+      {
+       "weightKg": 70.0,
+       "reps": 8
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Beinpress",
+     "sets": [
+      {
+       "weightKg": 122.5,
+       "reps": 10
+      },
+      {
+       "weightKg": 122.5,
+       "reps": 9
+      },
+      {
+       "weightKg": 120.0,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Rumensk markløft",
+     "sets": [
+      {
+       "weightKg": 62.5,
+       "reps": 10
+      },
+      {
+       "weightKg": 62.5,
+       "reps": 9
+      },
+      {
+       "weightKg": 60.0,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Leggpress",
+     "sets": [
+      {
+       "weightKg": 82.5,
+       "reps": 15
+      },
+      {
+       "weightKg": 82.5,
+       "reps": 14
+      },
+      {
+       "weightKg": 80.0,
+       "reps": 15
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-06": {
+   "id": "w-test-06",
+   "date": "2026-11-16",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Push",
+   "exercises": [
+    {
+     "name": "Benkpress",
+     "sets": [
+      {
+       "weightKg": 62.5,
+       "reps": 8
+      },
+      {
+       "weightKg": 62.5,
+       "reps": 7
+      },
+      {
+       "weightKg": 60.0,
+       "reps": 8
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Skulderpress med manualer",
+     "sets": [
+      {
+       "weightKg": 20.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 20.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 17.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Skråbenk med manualer",
+     "sets": [
+      {
+       "weightKg": 22.5,
+       "reps": 10
+      },
+      {
+       "weightKg": 22.5,
+       "reps": 9
+      },
+      {
+       "weightKg": 20.0,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Triceps pushdown",
+     "sets": [
+      {
+       "weightKg": 25.0,
+       "reps": 12
+      },
+      {
+       "weightKg": 25.0,
+       "reps": 11
+      },
+      {
+       "weightKg": 22.5,
+       "reps": 12
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-07": {
+   "id": "w-test-07",
+   "date": "2026-11-18",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Pull",
+   "exercises": [
+    {
+     "name": "Markløft",
+     "sets": [
+      {
+       "weightKg": 95.0,
+       "reps": 5
+      },
+      {
+       "weightKg": 95.0,
+       "reps": 4
+      },
+      {
+       "weightKg": 92.5,
+       "reps": 5
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Nedtrekk",
+     "sets": [
+      {
+       "weightKg": 52.5,
+       "reps": 10
+      },
+      {
+       "weightKg": 52.5,
+       "reps": 9
+      },
+      {
+       "weightKg": 50.0,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Sittende roing",
+     "sets": [
+      {
+       "weightKg": 47.5,
+       "reps": 10
+      },
+      {
+       "weightKg": 47.5,
+       "reps": 9
+      },
+      {
+       "weightKg": 45.0,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Bicepscurl med manualer",
+     "sets": [
+      {
+       "weightKg": 12.5,
+       "reps": 12
+      },
+      {
+       "weightKg": 12.5,
+       "reps": 11
+      },
+      {
+       "weightKg": 10.0,
+       "reps": 12
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-08": {
+   "id": "w-test-08",
+   "date": "2026-11-20",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Bein",
+   "exercises": [
+    {
+     "name": "Knebøy",
+     "sets": [
+      {
+       "weightKg": 72.5,
+       "reps": 8
+      },
+      {
+       "weightKg": 72.5,
+       "reps": 7
+      },
+      {
+       "weightKg": 70.0,
+       "reps": 8
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Beinpress",
+     "sets": [
+      {
+       "weightKg": 125.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 125.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 122.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Rumensk markløft",
+     "sets": [
+      {
+       "weightKg": 62.5,
+       "reps": 10
+      },
+      {
+       "weightKg": 62.5,
+       "reps": 9
+      },
+      {
+       "weightKg": 60.0,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Leggpress",
+     "sets": [
+      {
+       "weightKg": 85.0,
+       "reps": 15
+      },
+      {
+       "weightKg": 85.0,
+       "reps": 14
+      },
+      {
+       "weightKg": 82.5,
+       "reps": 15
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-09": {
+   "id": "w-test-09",
+   "date": "2026-11-23",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Push",
+   "exercises": [
+    {
+     "name": "Benkpress",
+     "sets": [
+      {
+       "weightKg": 65.0,
+       "reps": 8
+      },
+      {
+       "weightKg": 65.0,
+       "reps": 7
+      },
+      {
+       "weightKg": 62.5,
+       "reps": 8
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Skulderpress med manualer",
+     "sets": [
+      {
+       "weightKg": 20.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 20.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 17.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Skråbenk med manualer",
+     "sets": [
+      {
+       "weightKg": 22.5,
+       "reps": 10
+      },
+      {
+       "weightKg": 22.5,
+       "reps": 9
+      },
+      {
+       "weightKg": 20.0,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Triceps pushdown",
+     "sets": [
+      {
+       "weightKg": 27.5,
+       "reps": 12
+      },
+      {
+       "weightKg": 27.5,
+       "reps": 11
+      },
+      {
+       "weightKg": 25.0,
+       "reps": 12
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-10": {
+   "id": "w-test-10",
+   "date": "2026-11-25",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Pull",
+   "exercises": [
+    {
+     "name": "Markløft",
+     "sets": [
+      {
+       "weightKg": 97.5,
+       "reps": 5
+      },
+      {
+       "weightKg": 97.5,
+       "reps": 4
+      },
+      {
+       "weightKg": 95.0,
+       "reps": 5
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Nedtrekk",
+     "sets": [
+      {
+       "weightKg": 55.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 55.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 52.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Sittende roing",
+     "sets": [
+      {
+       "weightKg": 47.5,
+       "reps": 10
+      },
+      {
+       "weightKg": 47.5,
+       "reps": 9
+      },
+      {
+       "weightKg": 45.0,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Bicepscurl med manualer",
+     "sets": [
+      {
+       "weightKg": 12.5,
+       "reps": 12
+      },
+      {
+       "weightKg": 12.5,
+       "reps": 11
+      },
+      {
+       "weightKg": 10.0,
+       "reps": 12
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-11": {
+   "id": "w-test-11",
+   "date": "2026-11-27",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Bein",
+   "exercises": [
+    {
+     "name": "Knebøy",
+     "sets": [
+      {
+       "weightKg": 75.0,
+       "reps": 8
+      },
+      {
+       "weightKg": 75.0,
+       "reps": 7
+      },
+      {
+       "weightKg": 72.5,
+       "reps": 8
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Beinpress",
+     "sets": [
+      {
+       "weightKg": 130.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 130.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 127.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Rumensk markløft",
+     "sets": [
+      {
+       "weightKg": 65.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 65.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 62.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Leggpress",
+     "sets": [
+      {
+       "weightKg": 85.0,
+       "reps": 15
+      },
+      {
+       "weightKg": 85.0,
+       "reps": 14
+      },
+      {
+       "weightKg": 82.5,
+       "reps": 15
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-12": {
+   "id": "w-test-12",
+   "date": "2026-11-30",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Push",
+   "exercises": [
+    {
+     "name": "Benkpress",
+     "sets": [
+      {
+       "weightKg": 65.0,
+       "reps": 8
+      },
+      {
+       "weightKg": 65.0,
+       "reps": 7
+      },
+      {
+       "weightKg": 62.5,
+       "reps": 8
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Skulderpress med manualer",
+     "sets": [
+      {
+       "weightKg": 20.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 20.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 17.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Skråbenk med manualer",
+     "sets": [
+      {
+       "weightKg": 25.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 25.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 22.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Triceps pushdown",
+     "sets": [
+      {
+       "weightKg": 27.5,
+       "reps": 12
+      },
+      {
+       "weightKg": 27.5,
+       "reps": 11
+      },
+      {
+       "weightKg": 25.0,
+       "reps": 12
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-13": {
+   "id": "w-test-13",
+   "date": "2026-12-02",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Pull",
+   "exercises": [
+    {
+     "name": "Markløft",
+     "sets": [
+      {
+       "weightKg": 100.0,
+       "reps": 5
+      },
+      {
+       "weightKg": 100.0,
+       "reps": 4
+      },
+      {
+       "weightKg": 97.5,
+       "reps": 5
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Nedtrekk",
+     "sets": [
+      {
+       "weightKg": 55.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 55.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 52.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Sittende roing",
+     "sets": [
+      {
+       "weightKg": 50.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 50.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 47.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Bicepscurl med manualer",
+     "sets": [
+      {
+       "weightKg": 12.5,
+       "reps": 12
+      },
+      {
+       "weightKg": 12.5,
+       "reps": 11
+      },
+      {
+       "weightKg": 10.0,
+       "reps": 12
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-14": {
+   "id": "w-test-14",
+   "date": "2026-12-04",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Bein",
+   "exercises": [
+    {
+     "name": "Knebøy",
+     "sets": [
+      {
+       "weightKg": 77.5,
+       "reps": 8
+      },
+      {
+       "weightKg": 77.5,
+       "reps": 7
+      },
+      {
+       "weightKg": 75.0,
+       "reps": 8
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Beinpress",
+     "sets": [
+      {
+       "weightKg": 132.5,
+       "reps": 10
+      },
+      {
+       "weightKg": 132.5,
+       "reps": 9
+      },
+      {
+       "weightKg": 130.0,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Rumensk markløft",
+     "sets": [
+      {
+       "weightKg": 65.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 65.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 62.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Leggpress",
+     "sets": [
+      {
+       "weightKg": 87.5,
+       "reps": 15
+      },
+      {
+       "weightKg": 87.5,
+       "reps": 14
+      },
+      {
+       "weightKg": 85.0,
+       "reps": 15
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-15": {
+   "id": "w-test-15",
+   "date": "2026-12-07",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Push",
+   "exercises": [
+    {
+     "name": "Benkpress",
+     "sets": [
+      {
+       "weightKg": 67.5,
+       "reps": 8
+      },
+      {
+       "weightKg": 67.5,
+       "reps": 7
+      },
+      {
+       "weightKg": 65.0,
+       "reps": 8
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Skulderpress med manualer",
+     "sets": [
+      {
+       "weightKg": 20.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 20.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 17.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Skråbenk med manualer",
+     "sets": [
+      {
+       "weightKg": 25.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 25.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 22.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Triceps pushdown",
+     "sets": [
+      {
+       "weightKg": 27.5,
+       "reps": 12
+      },
+      {
+       "weightKg": 27.5,
+       "reps": 11
+      },
+      {
+       "weightKg": 25.0,
+       "reps": 12
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-16": {
+   "id": "w-test-16",
+   "date": "2026-12-09",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Pull",
+   "exercises": [
+    {
+     "name": "Markløft",
+     "sets": [
+      {
+       "weightKg": 100.0,
+       "reps": 5
+      },
+      {
+       "weightKg": 100.0,
+       "reps": 4
+      },
+      {
+       "weightKg": 97.5,
+       "reps": 5
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Nedtrekk",
+     "sets": [
+      {
+       "weightKg": 55.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 55.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 52.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Sittende roing",
+     "sets": [
+      {
+       "weightKg": 50.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 50.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 47.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Bicepscurl med manualer",
+     "sets": [
+      {
+       "weightKg": 12.5,
+       "reps": 12
+      },
+      {
+       "weightKg": 12.5,
+       "reps": 11
+      },
+      {
+       "weightKg": 10.0,
+       "reps": 12
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-17": {
+   "id": "w-test-17",
+   "date": "2026-12-11",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Bein",
+   "exercises": [
+    {
+     "name": "Knebøy",
+     "sets": [
+      {
+       "weightKg": 80.0,
+       "reps": 8
+      },
+      {
+       "weightKg": 80.0,
+       "reps": 7
+      },
+      {
+       "weightKg": 77.5,
+       "reps": 8
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Beinpress",
+     "sets": [
+      {
+       "weightKg": 135.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 135.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 132.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Rumensk markløft",
+     "sets": [
+      {
+       "weightKg": 67.5,
+       "reps": 10
+      },
+      {
+       "weightKg": 67.5,
+       "reps": 9
+      },
+      {
+       "weightKg": 65.0,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Leggpress",
+     "sets": [
+      {
+       "weightKg": 90.0,
+       "reps": 15
+      },
+      {
+       "weightKg": 90.0,
+       "reps": 14
+      },
+      {
+       "weightKg": 87.5,
+       "reps": 15
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  },
+  "w-test-18": {
+   "id": "w-test-18",
+   "date": "2026-12-14",
+   "type": "styrke",
+   "source": "manuell",
+   "title": "Push",
+   "exercises": [
+    {
+     "name": "Benkpress",
+     "sets": [
+      {
+       "weightKg": 70.0,
+       "reps": 8
+      },
+      {
+       "weightKg": 70.0,
+       "reps": 7
+      },
+      {
+       "weightKg": 67.5,
+       "reps": 8
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Skulderpress med manualer",
+     "sets": [
+      {
+       "weightKg": 20.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 20.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 17.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Skråbenk med manualer",
+     "sets": [
+      {
+       "weightKg": 25.0,
+       "reps": 10
+      },
+      {
+       "weightKg": 25.0,
+       "reps": 9
+      },
+      {
+       "weightKg": 22.5,
+       "reps": 10
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "name": "Triceps pushdown",
+     "sets": [
+      {
+       "weightKg": 27.5,
+       "reps": 12
+      },
+      {
+       "weightKg": 27.5,
+       "reps": 11
+      },
+      {
+       "weightKg": 25.0,
+       "reps": 12
+      }
+     ],
+     "notes": ""
+    }
+   ]
+  }
+ },
+ "days": {
+  "2026-12-14": {
+   "date": "2026-12-14",
+   "meals": [
+    {
+     "id": "m-2026-12-14-frokost",
+     "name": "Frokost",
+     "type": "frokost",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-00-0",
+       "productId": "p-test-00",
+       "name": "Havregryn",
+       "qty": 73,
+       "unit": "g",
+       "amount": 73,
+       "values": {
+        "kcal": 270.1,
+        "protein": 9.5,
+        "carbs": 43.1,
+        "fat": 5.1,
+        "fiber": 7.3,
+        "sugars": 0.7,
+        "satFat": 0.9,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-01-1",
+       "productId": "p-test-01",
+       "name": "Lettmelk",
+       "qty": 214,
+       "unit": "g",
+       "amount": 214,
+       "values": {
+        "kcal": 81.3,
+        "protein": 7.5,
+        "carbs": 9.6,
+        "fat": 1.1,
+        "fiber": 0.0,
+        "sugars": 9.6,
+        "satFat": 0.6,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-10-2",
+       "productId": "p-test-10",
+       "name": "Blåbær",
+       "qty": 47,
+       "unit": "g",
+       "amount": 47,
+       "values": {
+        "kcal": 21.1,
+        "protein": 0.3,
+        "carbs": 4.2,
+        "fat": 0.2,
+        "fiber": 1.4,
+        "sugars": 4.2,
+        "satFat": 0.0,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-14-lunsj",
+     "name": "Lunsj",
+     "type": "lunsj",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-02-0",
+       "productId": "p-test-02",
+       "name": "Grovbrød",
+       "qty": 73,
+       "unit": "g",
+       "amount": 73,
+       "values": {
+        "kcal": 175.2,
+        "protein": 6.6,
+        "carbs": 29.2,
+        "fat": 2.6,
+        "fiber": 5.1,
+        "sugars": 2.2,
+        "satFat": 0.4,
+        "salt": 0.7
+       }
+      },
+      {
+       "id": "i-p-test-03-1",
+       "productId": "p-test-03",
+       "name": "Gulost",
+       "qty": 21,
+       "unit": "g",
+       "amount": 21,
+       "values": {
+        "kcal": 73.5,
+        "protein": 5.7,
+        "carbs": 0.0,
+        "fat": 5.7,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 3.6,
+        "salt": 0.3
+       }
+      },
+      {
+       "id": "i-p-test-08-2",
+       "productId": "p-test-08",
+       "name": "Egg",
+       "qty": 63,
+       "unit": "g",
+       "amount": 63,
+       "values": {
+        "kcal": 88.2,
+        "protein": 7.9,
+        "carbs": 0.3,
+        "fat": 6.3,
+        "fiber": 0.0,
+        "sugars": 0.3,
+        "satFat": 1.8,
+        "salt": 0.2
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-14-middag",
+     "name": "Middag",
+     "type": "middag",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-04-0",
+       "productId": "p-test-04",
+       "name": "Kyllingfilet",
+       "qty": 201,
+       "unit": "g",
+       "amount": 201,
+       "values": {
+        "kcal": 213.1,
+        "protein": 46.2,
+        "carbs": 0.0,
+        "fat": 3.0,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 0.8,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-06-1",
+       "productId": "p-test-06",
+       "name": "Ris, kokt",
+       "qty": 175,
+       "unit": "g",
+       "amount": 175,
+       "values": {
+        "kcal": 227.5,
+        "protein": 4.7,
+        "carbs": 49.0,
+        "fat": 0.5,
+        "fiber": 0.7,
+        "sugars": 0.0,
+        "satFat": 0.2,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-11-2",
+       "productId": "p-test-11",
+       "name": "Brokkoli",
+       "qty": 117,
+       "unit": "g",
+       "amount": 117,
+       "values": {
+        "kcal": 41.0,
+        "protein": 3.5,
+        "carbs": 4.7,
+        "fat": 0.5,
+        "fiber": 3.5,
+        "sugars": 1.8,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-14-kvelds",
+     "name": "Kvelds",
+     "type": "kvelds",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-12-0",
+       "productId": "p-test-12",
+       "name": "Skyr naturell",
+       "qty": 146,
+       "unit": "g",
+       "amount": 146,
+       "values": {
+        "kcal": 87.6,
+        "protein": 16.1,
+        "carbs": 5.8,
+        "fat": 0.3,
+        "fiber": 0.0,
+        "sugars": 5.8,
+        "satFat": 0.1,
+        "salt": 0.1
+       }
+      },
+      {
+       "id": "i-p-test-09-1",
+       "productId": "p-test-09",
+       "name": "Banan",
+       "qty": 110,
+       "unit": "g",
+       "amount": 110,
+       "values": {
+        "kcal": 99.0,
+        "protein": 1.2,
+        "carbs": 22.0,
+        "fat": 0.3,
+        "fiber": 2.1,
+        "sugars": 16.5,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "2026-12-13": {
+   "date": "2026-12-13",
+   "meals": [
+    {
+     "id": "m-2026-12-13-frokost",
+     "name": "Frokost",
+     "type": "frokost",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-00-0",
+       "productId": "p-test-00",
+       "name": "Havregryn",
+       "qty": 70,
+       "unit": "g",
+       "amount": 70,
+       "values": {
+        "kcal": 259.0,
+        "protein": 9.1,
+        "carbs": 41.3,
+        "fat": 4.9,
+        "fiber": 7.0,
+        "sugars": 0.7,
+        "satFat": 0.8,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-01-1",
+       "productId": "p-test-01",
+       "name": "Lettmelk",
+       "qty": 214,
+       "unit": "g",
+       "amount": 214,
+       "values": {
+        "kcal": 81.3,
+        "protein": 7.5,
+        "carbs": 9.6,
+        "fat": 1.1,
+        "fiber": 0.0,
+        "sugars": 9.6,
+        "satFat": 0.6,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-10-2",
+       "productId": "p-test-10",
+       "name": "Blåbær",
+       "qty": 45,
+       "unit": "g",
+       "amount": 45,
+       "values": {
+        "kcal": 20.2,
+        "protein": 0.3,
+        "carbs": 4.0,
+        "fat": 0.2,
+        "fiber": 1.4,
+        "sugars": 4.0,
+        "satFat": 0.0,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-13-lunsj",
+     "name": "Lunsj",
+     "type": "lunsj",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-02-0",
+       "productId": "p-test-02",
+       "name": "Grovbrød",
+       "qty": 84,
+       "unit": "g",
+       "amount": 84,
+       "values": {
+        "kcal": 201.6,
+        "protein": 7.6,
+        "carbs": 33.6,
+        "fat": 2.9,
+        "fiber": 5.9,
+        "sugars": 2.5,
+        "satFat": 0.5,
+        "salt": 0.8
+       }
+      },
+      {
+       "id": "i-p-test-03-1",
+       "productId": "p-test-03",
+       "name": "Gulost",
+       "qty": 20,
+       "unit": "g",
+       "amount": 20,
+       "values": {
+        "kcal": 70.0,
+        "protein": 5.4,
+        "carbs": 0.0,
+        "fat": 5.4,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 3.4,
+        "salt": 0.3
+       }
+      },
+      {
+       "id": "i-p-test-08-2",
+       "productId": "p-test-08",
+       "name": "Egg",
+       "qty": 55,
+       "unit": "g",
+       "amount": 55,
+       "values": {
+        "kcal": 77.0,
+        "protein": 6.9,
+        "carbs": 0.3,
+        "fat": 5.5,
+        "fiber": 0.0,
+        "sugars": 0.3,
+        "satFat": 1.5,
+        "salt": 0.2
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-13-middag",
+     "name": "Middag",
+     "type": "middag",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-04-0",
+       "productId": "p-test-04",
+       "name": "Kyllingfilet",
+       "qty": 185,
+       "unit": "g",
+       "amount": 185,
+       "values": {
+        "kcal": 196.1,
+        "protein": 42.5,
+        "carbs": 0.0,
+        "fat": 2.8,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 0.7,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-06-1",
+       "productId": "p-test-06",
+       "name": "Ris, kokt",
+       "qty": 219,
+       "unit": "g",
+       "amount": 219,
+       "values": {
+        "kcal": 284.7,
+        "protein": 5.9,
+        "carbs": 61.3,
+        "fat": 0.7,
+        "fiber": 0.9,
+        "sugars": 0.0,
+        "satFat": 0.2,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-11-2",
+       "productId": "p-test-11",
+       "name": "Brokkoli",
+       "qty": 102,
+       "unit": "g",
+       "amount": 102,
+       "values": {
+        "kcal": 35.7,
+        "protein": 3.1,
+        "carbs": 4.1,
+        "fat": 0.4,
+        "fiber": 3.1,
+        "sugars": 1.5,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-13-kvelds",
+     "name": "Kvelds",
+     "type": "kvelds",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-12-0",
+       "productId": "p-test-12",
+       "name": "Skyr naturell",
+       "qty": 186,
+       "unit": "g",
+       "amount": 186,
+       "values": {
+        "kcal": 111.6,
+        "protein": 20.5,
+        "carbs": 7.4,
+        "fat": 0.4,
+        "fiber": 0.0,
+        "sugars": 7.4,
+        "satFat": 0.2,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-09-1",
+       "productId": "p-test-09",
+       "name": "Banan",
+       "qty": 127,
+       "unit": "g",
+       "amount": 127,
+       "values": {
+        "kcal": 114.3,
+        "protein": 1.4,
+        "carbs": 25.4,
+        "fat": 0.4,
+        "fiber": 2.4,
+        "sugars": 19.1,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "2026-12-12": {
+   "date": "2026-12-12",
+   "meals": [
+    {
+     "id": "m-2026-12-12-frokost",
+     "name": "Frokost",
+     "type": "frokost",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-00-0",
+       "productId": "p-test-00",
+       "name": "Havregryn",
+       "qty": 67,
+       "unit": "g",
+       "amount": 67,
+       "values": {
+        "kcal": 247.9,
+        "protein": 8.7,
+        "carbs": 39.5,
+        "fat": 4.7,
+        "fiber": 6.7,
+        "sugars": 0.7,
+        "satFat": 0.8,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-01-1",
+       "productId": "p-test-01",
+       "name": "Lettmelk",
+       "qty": 224,
+       "unit": "g",
+       "amount": 224,
+       "values": {
+        "kcal": 85.1,
+        "protein": 7.8,
+        "carbs": 10.1,
+        "fat": 1.1,
+        "fiber": 0.0,
+        "sugars": 10.1,
+        "satFat": 0.7,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-10-2",
+       "productId": "p-test-10",
+       "name": "Blåbær",
+       "qty": 57,
+       "unit": "g",
+       "amount": 57,
+       "values": {
+        "kcal": 25.6,
+        "protein": 0.4,
+        "carbs": 5.1,
+        "fat": 0.3,
+        "fiber": 1.7,
+        "sugars": 5.1,
+        "satFat": 0.0,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-12-lunsj",
+     "name": "Lunsj",
+     "type": "lunsj",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-02-0",
+       "productId": "p-test-02",
+       "name": "Grovbrød",
+       "qty": 76,
+       "unit": "g",
+       "amount": 76,
+       "values": {
+        "kcal": 182.4,
+        "protein": 6.8,
+        "carbs": 30.4,
+        "fat": 2.7,
+        "fiber": 5.3,
+        "sugars": 2.3,
+        "satFat": 0.5,
+        "salt": 0.8
+       }
+      },
+      {
+       "id": "i-p-test-03-1",
+       "productId": "p-test-03",
+       "name": "Gulost",
+       "qty": 18,
+       "unit": "g",
+       "amount": 18,
+       "values": {
+        "kcal": 63.0,
+        "protein": 4.9,
+        "carbs": 0.0,
+        "fat": 4.9,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 3.1,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-08-2",
+       "productId": "p-test-08",
+       "name": "Egg",
+       "qty": 53,
+       "unit": "g",
+       "amount": 53,
+       "values": {
+        "kcal": 74.2,
+        "protein": 6.6,
+        "carbs": 0.3,
+        "fat": 5.3,
+        "fiber": 0.0,
+        "sugars": 0.3,
+        "satFat": 1.5,
+        "salt": 0.2
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-12-middag",
+     "name": "Middag",
+     "type": "middag",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-04-0",
+       "productId": "p-test-04",
+       "name": "Kyllingfilet",
+       "qty": 199,
+       "unit": "g",
+       "amount": 199,
+       "values": {
+        "kcal": 210.9,
+        "protein": 45.8,
+        "carbs": 0.0,
+        "fat": 3.0,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 0.8,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-06-1",
+       "productId": "p-test-06",
+       "name": "Ris, kokt",
+       "qty": 206,
+       "unit": "g",
+       "amount": 206,
+       "values": {
+        "kcal": 267.8,
+        "protein": 5.6,
+        "carbs": 57.7,
+        "fat": 0.6,
+        "fiber": 0.8,
+        "sugars": 0.0,
+        "satFat": 0.2,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-11-2",
+       "productId": "p-test-11",
+       "name": "Brokkoli",
+       "qty": 131,
+       "unit": "g",
+       "amount": 131,
+       "values": {
+        "kcal": 45.9,
+        "protein": 3.9,
+        "carbs": 5.2,
+        "fat": 0.5,
+        "fiber": 3.9,
+        "sugars": 2.0,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-12-kvelds",
+     "name": "Kvelds",
+     "type": "kvelds",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-12-0",
+       "productId": "p-test-12",
+       "name": "Skyr naturell",
+       "qty": 182,
+       "unit": "g",
+       "amount": 182,
+       "values": {
+        "kcal": 109.2,
+        "protein": 20.0,
+        "carbs": 7.3,
+        "fat": 0.4,
+        "fiber": 0.0,
+        "sugars": 7.3,
+        "satFat": 0.2,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-09-1",
+       "productId": "p-test-09",
+       "name": "Banan",
+       "qty": 121,
+       "unit": "g",
+       "amount": 121,
+       "values": {
+        "kcal": 108.9,
+        "protein": 1.3,
+        "carbs": 24.2,
+        "fat": 0.4,
+        "fiber": 2.3,
+        "sugars": 18.1,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "2026-12-11": {
+   "date": "2026-12-11",
+   "meals": [
+    {
+     "id": "m-2026-12-11-frokost",
+     "name": "Frokost",
+     "type": "frokost",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-00-0",
+       "productId": "p-test-00",
+       "name": "Havregryn",
+       "qty": 80,
+       "unit": "g",
+       "amount": 80,
+       "values": {
+        "kcal": 296.0,
+        "protein": 10.4,
+        "carbs": 47.2,
+        "fat": 5.6,
+        "fiber": 8.0,
+        "sugars": 0.8,
+        "satFat": 1.0,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-01-1",
+       "productId": "p-test-01",
+       "name": "Lettmelk",
+       "qty": 241,
+       "unit": "g",
+       "amount": 241,
+       "values": {
+        "kcal": 91.6,
+        "protein": 8.4,
+        "carbs": 10.8,
+        "fat": 1.2,
+        "fiber": 0.0,
+        "sugars": 10.8,
+        "satFat": 0.7,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-10-2",
+       "productId": "p-test-10",
+       "name": "Blåbær",
+       "qty": 51,
+       "unit": "g",
+       "amount": 51,
+       "values": {
+        "kcal": 22.9,
+        "protein": 0.4,
+        "carbs": 4.6,
+        "fat": 0.3,
+        "fiber": 1.5,
+        "sugars": 4.6,
+        "satFat": 0.0,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-11-lunsj",
+     "name": "Lunsj",
+     "type": "lunsj",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-02-0",
+       "productId": "p-test-02",
+       "name": "Grovbrød",
+       "qty": 88,
+       "unit": "g",
+       "amount": 88,
+       "values": {
+        "kcal": 211.2,
+        "protein": 7.9,
+        "carbs": 35.2,
+        "fat": 3.1,
+        "fiber": 6.2,
+        "sugars": 2.6,
+        "satFat": 0.5,
+        "salt": 0.9
+       }
+      },
+      {
+       "id": "i-p-test-03-1",
+       "productId": "p-test-03",
+       "name": "Gulost",
+       "qty": 21,
+       "unit": "g",
+       "amount": 21,
+       "values": {
+        "kcal": 73.5,
+        "protein": 5.7,
+        "carbs": 0.0,
+        "fat": 5.7,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 3.6,
+        "salt": 0.3
+       }
+      },
+      {
+       "id": "i-p-test-08-2",
+       "productId": "p-test-08",
+       "name": "Egg",
+       "qty": 67,
+       "unit": "g",
+       "amount": 67,
+       "values": {
+        "kcal": 93.8,
+        "protein": 8.4,
+        "carbs": 0.3,
+        "fat": 6.7,
+        "fiber": 0.0,
+        "sugars": 0.3,
+        "satFat": 1.9,
+        "salt": 0.2
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-11-middag",
+     "name": "Middag",
+     "type": "middag",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-04-0",
+       "productId": "p-test-04",
+       "name": "Kyllingfilet",
+       "qty": 184,
+       "unit": "g",
+       "amount": 184,
+       "values": {
+        "kcal": 195.0,
+        "protein": 42.3,
+        "carbs": 0.0,
+        "fat": 2.8,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 0.7,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-06-1",
+       "productId": "p-test-06",
+       "name": "Ris, kokt",
+       "qty": 212,
+       "unit": "g",
+       "amount": 212,
+       "values": {
+        "kcal": 275.6,
+        "protein": 5.7,
+        "carbs": 59.4,
+        "fat": 0.6,
+        "fiber": 0.8,
+        "sugars": 0.0,
+        "satFat": 0.2,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-11-2",
+       "productId": "p-test-11",
+       "name": "Brokkoli",
+       "qty": 104,
+       "unit": "g",
+       "amount": 104,
+       "values": {
+        "kcal": 36.4,
+        "protein": 3.1,
+        "carbs": 4.2,
+        "fat": 0.4,
+        "fiber": 3.1,
+        "sugars": 1.6,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "2026-12-10": {
+   "date": "2026-12-10",
+   "meals": [
+    {
+     "id": "m-2026-12-10-frokost",
+     "name": "Frokost",
+     "type": "frokost",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-00-0",
+       "productId": "p-test-00",
+       "name": "Havregryn",
+       "qty": 64,
+       "unit": "g",
+       "amount": 64,
+       "values": {
+        "kcal": 236.8,
+        "protein": 8.3,
+        "carbs": 37.8,
+        "fat": 4.5,
+        "fiber": 6.4,
+        "sugars": 0.6,
+        "satFat": 0.8,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-01-1",
+       "productId": "p-test-01",
+       "name": "Lettmelk",
+       "qty": 234,
+       "unit": "g",
+       "amount": 234,
+       "values": {
+        "kcal": 88.9,
+        "protein": 8.2,
+        "carbs": 10.5,
+        "fat": 1.2,
+        "fiber": 0.0,
+        "sugars": 10.5,
+        "satFat": 0.7,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-10-2",
+       "productId": "p-test-10",
+       "name": "Blåbær",
+       "qty": 44,
+       "unit": "g",
+       "amount": 44,
+       "values": {
+        "kcal": 19.8,
+        "protein": 0.3,
+        "carbs": 4.0,
+        "fat": 0.2,
+        "fiber": 1.3,
+        "sugars": 4.0,
+        "satFat": 0.0,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-10-lunsj",
+     "name": "Lunsj",
+     "type": "lunsj",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-02-0",
+       "productId": "p-test-02",
+       "name": "Grovbrød",
+       "qty": 74,
+       "unit": "g",
+       "amount": 74,
+       "values": {
+        "kcal": 177.6,
+        "protein": 6.7,
+        "carbs": 29.6,
+        "fat": 2.6,
+        "fiber": 5.2,
+        "sugars": 2.2,
+        "satFat": 0.4,
+        "salt": 0.7
+       }
+      },
+      {
+       "id": "i-p-test-03-1",
+       "productId": "p-test-03",
+       "name": "Gulost",
+       "qty": 18,
+       "unit": "g",
+       "amount": 18,
+       "values": {
+        "kcal": 63.0,
+        "protein": 4.9,
+        "carbs": 0.0,
+        "fat": 4.9,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 3.1,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-08-2",
+       "productId": "p-test-08",
+       "name": "Egg",
+       "qty": 56,
+       "unit": "g",
+       "amount": 56,
+       "values": {
+        "kcal": 78.4,
+        "protein": 7.0,
+        "carbs": 0.3,
+        "fat": 5.6,
+        "fiber": 0.0,
+        "sugars": 0.3,
+        "satFat": 1.6,
+        "salt": 0.2
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-10-middag",
+     "name": "Middag",
+     "type": "middag",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-04-0",
+       "productId": "p-test-04",
+       "name": "Kyllingfilet",
+       "qty": 187,
+       "unit": "g",
+       "amount": 187,
+       "values": {
+        "kcal": 198.2,
+        "protein": 43.0,
+        "carbs": 0.0,
+        "fat": 2.8,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 0.7,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-06-1",
+       "productId": "p-test-06",
+       "name": "Ris, kokt",
+       "qty": 192,
+       "unit": "g",
+       "amount": 192,
+       "values": {
+        "kcal": 249.6,
+        "protein": 5.2,
+        "carbs": 53.8,
+        "fat": 0.6,
+        "fiber": 0.8,
+        "sugars": 0.0,
+        "satFat": 0.2,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-11-2",
+       "productId": "p-test-11",
+       "name": "Brokkoli",
+       "qty": 115,
+       "unit": "g",
+       "amount": 115,
+       "values": {
+        "kcal": 40.2,
+        "protein": 3.5,
+        "carbs": 4.6,
+        "fat": 0.5,
+        "fiber": 3.5,
+        "sugars": 1.7,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-10-kvelds",
+     "name": "Kvelds",
+     "type": "kvelds",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-12-0",
+       "productId": "p-test-12",
+       "name": "Skyr naturell",
+       "qty": 155,
+       "unit": "g",
+       "amount": 155,
+       "values": {
+        "kcal": 93.0,
+        "protein": 17.1,
+        "carbs": 6.2,
+        "fat": 0.3,
+        "fiber": 0.0,
+        "sugars": 6.2,
+        "satFat": 0.2,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-09-1",
+       "productId": "p-test-09",
+       "name": "Banan",
+       "qty": 112,
+       "unit": "g",
+       "amount": 112,
+       "values": {
+        "kcal": 100.8,
+        "protein": 1.2,
+        "carbs": 22.4,
+        "fat": 0.3,
+        "fiber": 2.1,
+        "sugars": 16.8,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "2026-12-09": {
+   "date": "2026-12-09",
+   "meals": [
+    {
+     "id": "m-2026-12-09-frokost",
+     "name": "Frokost",
+     "type": "frokost",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-00-0",
+       "productId": "p-test-00",
+       "name": "Havregryn",
+       "qty": 79,
+       "unit": "g",
+       "amount": 79,
+       "values": {
+        "kcal": 292.3,
+        "protein": 10.3,
+        "carbs": 46.6,
+        "fat": 5.5,
+        "fiber": 7.9,
+        "sugars": 0.8,
+        "satFat": 0.9,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-01-1",
+       "productId": "p-test-01",
+       "name": "Lettmelk",
+       "qty": 261,
+       "unit": "g",
+       "amount": 261,
+       "values": {
+        "kcal": 99.2,
+        "protein": 9.1,
+        "carbs": 11.7,
+        "fat": 1.3,
+        "fiber": 0.0,
+        "sugars": 11.7,
+        "satFat": 0.8,
+        "salt": 0.3
+       }
+      },
+      {
+       "id": "i-p-test-10-2",
+       "productId": "p-test-10",
+       "name": "Blåbær",
+       "qty": 52,
+       "unit": "g",
+       "amount": 52,
+       "values": {
+        "kcal": 23.4,
+        "protein": 0.4,
+        "carbs": 4.7,
+        "fat": 0.3,
+        "fiber": 1.6,
+        "sugars": 4.7,
+        "satFat": 0.0,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-09-lunsj",
+     "name": "Lunsj",
+     "type": "lunsj",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-02-0",
+       "productId": "p-test-02",
+       "name": "Grovbrød",
+       "qty": 72,
+       "unit": "g",
+       "amount": 72,
+       "values": {
+        "kcal": 172.8,
+        "protein": 6.5,
+        "carbs": 28.8,
+        "fat": 2.5,
+        "fiber": 5.0,
+        "sugars": 2.2,
+        "satFat": 0.4,
+        "salt": 0.7
+       }
+      },
+      {
+       "id": "i-p-test-03-1",
+       "productId": "p-test-03",
+       "name": "Gulost",
+       "qty": 21,
+       "unit": "g",
+       "amount": 21,
+       "values": {
+        "kcal": 73.5,
+        "protein": 5.7,
+        "carbs": 0.0,
+        "fat": 5.7,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 3.6,
+        "salt": 0.3
+       }
+      },
+      {
+       "id": "i-p-test-08-2",
+       "productId": "p-test-08",
+       "name": "Egg",
+       "qty": 54,
+       "unit": "g",
+       "amount": 54,
+       "values": {
+        "kcal": 75.6,
+        "protein": 6.8,
+        "carbs": 0.3,
+        "fat": 5.4,
+        "fiber": 0.0,
+        "sugars": 0.3,
+        "satFat": 1.5,
+        "salt": 0.2
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-09-middag",
+     "name": "Middag",
+     "type": "middag",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-04-0",
+       "productId": "p-test-04",
+       "name": "Kyllingfilet",
+       "qty": 173,
+       "unit": "g",
+       "amount": 173,
+       "values": {
+        "kcal": 183.4,
+        "protein": 39.8,
+        "carbs": 0.0,
+        "fat": 2.6,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 0.7,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-06-1",
+       "productId": "p-test-06",
+       "name": "Ris, kokt",
+       "qty": 229,
+       "unit": "g",
+       "amount": 229,
+       "values": {
+        "kcal": 297.7,
+        "protein": 6.2,
+        "carbs": 64.1,
+        "fat": 0.7,
+        "fiber": 0.9,
+        "sugars": 0.0,
+        "satFat": 0.2,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-11-2",
+       "productId": "p-test-11",
+       "name": "Brokkoli",
+       "qty": 125,
+       "unit": "g",
+       "amount": 125,
+       "values": {
+        "kcal": 43.8,
+        "protein": 3.8,
+        "carbs": 5.0,
+        "fat": 0.5,
+        "fiber": 3.8,
+        "sugars": 1.9,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-09-kvelds",
+     "name": "Kvelds",
+     "type": "kvelds",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-12-0",
+       "productId": "p-test-12",
+       "name": "Skyr naturell",
+       "qty": 173,
+       "unit": "g",
+       "amount": 173,
+       "values": {
+        "kcal": 103.8,
+        "protein": 19.0,
+        "carbs": 6.9,
+        "fat": 0.3,
+        "fiber": 0.0,
+        "sugars": 6.9,
+        "satFat": 0.2,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-09-1",
+       "productId": "p-test-09",
+       "name": "Banan",
+       "qty": 127,
+       "unit": "g",
+       "amount": 127,
+       "values": {
+        "kcal": 114.3,
+        "protein": 1.4,
+        "carbs": 25.4,
+        "fat": 0.4,
+        "fiber": 2.4,
+        "sugars": 19.1,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "2026-12-07": {
+   "date": "2026-12-07",
+   "meals": [
+    {
+     "id": "m-2026-12-07-frokost",
+     "name": "Frokost",
+     "type": "frokost",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-00-0",
+       "productId": "p-test-00",
+       "name": "Havregryn",
+       "qty": 77,
+       "unit": "g",
+       "amount": 77,
+       "values": {
+        "kcal": 284.9,
+        "protein": 10.0,
+        "carbs": 45.4,
+        "fat": 5.4,
+        "fiber": 7.7,
+        "sugars": 0.8,
+        "satFat": 0.9,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-01-1",
+       "productId": "p-test-01",
+       "name": "Lettmelk",
+       "qty": 271,
+       "unit": "g",
+       "amount": 271,
+       "values": {
+        "kcal": 103.0,
+        "protein": 9.5,
+        "carbs": 12.2,
+        "fat": 1.4,
+        "fiber": 0.0,
+        "sugars": 12.2,
+        "satFat": 0.8,
+        "salt": 0.3
+       }
+      },
+      {
+       "id": "i-p-test-10-2",
+       "productId": "p-test-10",
+       "name": "Blåbær",
+       "qty": 46,
+       "unit": "g",
+       "amount": 46,
+       "values": {
+        "kcal": 20.7,
+        "protein": 0.3,
+        "carbs": 4.1,
+        "fat": 0.2,
+        "fiber": 1.4,
+        "sugars": 4.1,
+        "satFat": 0.0,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-07-lunsj",
+     "name": "Lunsj",
+     "type": "lunsj",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-02-0",
+       "productId": "p-test-02",
+       "name": "Grovbrød",
+       "qty": 69,
+       "unit": "g",
+       "amount": 69,
+       "values": {
+        "kcal": 165.6,
+        "protein": 6.2,
+        "carbs": 27.6,
+        "fat": 2.4,
+        "fiber": 4.8,
+        "sugars": 2.1,
+        "satFat": 0.4,
+        "salt": 0.7
+       }
+      },
+      {
+       "id": "i-p-test-03-1",
+       "productId": "p-test-03",
+       "name": "Gulost",
+       "qty": 19,
+       "unit": "g",
+       "amount": 19,
+       "values": {
+        "kcal": 66.5,
+        "protein": 5.1,
+        "carbs": 0.0,
+        "fat": 5.1,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 3.2,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-08-2",
+       "productId": "p-test-08",
+       "name": "Egg",
+       "qty": 56,
+       "unit": "g",
+       "amount": 56,
+       "values": {
+        "kcal": 78.4,
+        "protein": 7.0,
+        "carbs": 0.3,
+        "fat": 5.6,
+        "fiber": 0.0,
+        "sugars": 0.3,
+        "satFat": 1.6,
+        "salt": 0.2
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-07-middag",
+     "name": "Middag",
+     "type": "middag",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-04-0",
+       "productId": "p-test-04",
+       "name": "Kyllingfilet",
+       "qty": 164,
+       "unit": "g",
+       "amount": 164,
+       "values": {
+        "kcal": 173.8,
+        "protein": 37.7,
+        "carbs": 0.0,
+        "fat": 2.5,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 0.7,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-06-1",
+       "productId": "p-test-06",
+       "name": "Ris, kokt",
+       "qty": 227,
+       "unit": "g",
+       "amount": 227,
+       "values": {
+        "kcal": 295.1,
+        "protein": 6.1,
+        "carbs": 63.6,
+        "fat": 0.7,
+        "fiber": 0.9,
+        "sugars": 0.0,
+        "satFat": 0.2,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-11-2",
+       "productId": "p-test-11",
+       "name": "Brokkoli",
+       "qty": 134,
+       "unit": "g",
+       "amount": 134,
+       "values": {
+        "kcal": 46.9,
+        "protein": 4.0,
+        "carbs": 5.4,
+        "fat": 0.5,
+        "fiber": 4.0,
+        "sugars": 2.0,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-07-kvelds",
+     "name": "Kvelds",
+     "type": "kvelds",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-12-0",
+       "productId": "p-test-12",
+       "name": "Skyr naturell",
+       "qty": 161,
+       "unit": "g",
+       "amount": 161,
+       "values": {
+        "kcal": 96.6,
+        "protein": 17.7,
+        "carbs": 6.4,
+        "fat": 0.3,
+        "fiber": 0.0,
+        "sugars": 6.4,
+        "satFat": 0.2,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-09-1",
+       "productId": "p-test-09",
+       "name": "Banan",
+       "qty": 126,
+       "unit": "g",
+       "amount": 126,
+       "values": {
+        "kcal": 113.4,
+        "protein": 1.4,
+        "carbs": 25.2,
+        "fat": 0.4,
+        "fiber": 2.4,
+        "sugars": 18.9,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "2026-12-06": {
+   "date": "2026-12-06",
+   "meals": [
+    {
+     "id": "m-2026-12-06-frokost",
+     "name": "Frokost",
+     "type": "frokost",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-00-0",
+       "productId": "p-test-00",
+       "name": "Havregryn",
+       "qty": 68,
+       "unit": "g",
+       "amount": 68,
+       "values": {
+        "kcal": 251.6,
+        "protein": 8.8,
+        "carbs": 40.1,
+        "fat": 4.8,
+        "fiber": 6.8,
+        "sugars": 0.7,
+        "satFat": 0.8,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-01-1",
+       "productId": "p-test-01",
+       "name": "Lettmelk",
+       "qty": 281,
+       "unit": "g",
+       "amount": 281,
+       "values": {
+        "kcal": 106.8,
+        "protein": 9.8,
+        "carbs": 12.6,
+        "fat": 1.4,
+        "fiber": 0.0,
+        "sugars": 12.6,
+        "satFat": 0.8,
+        "salt": 0.3
+       }
+      },
+      {
+       "id": "i-p-test-10-2",
+       "productId": "p-test-10",
+       "name": "Blåbær",
+       "qty": 49,
+       "unit": "g",
+       "amount": 49,
+       "values": {
+        "kcal": 22.1,
+        "protein": 0.3,
+        "carbs": 4.4,
+        "fat": 0.2,
+        "fiber": 1.5,
+        "sugars": 4.4,
+        "satFat": 0.0,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-06-lunsj",
+     "name": "Lunsj",
+     "type": "lunsj",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-02-0",
+       "productId": "p-test-02",
+       "name": "Grovbrød",
+       "qty": 74,
+       "unit": "g",
+       "amount": 74,
+       "values": {
+        "kcal": 177.6,
+        "protein": 6.7,
+        "carbs": 29.6,
+        "fat": 2.6,
+        "fiber": 5.2,
+        "sugars": 2.2,
+        "satFat": 0.4,
+        "salt": 0.7
+       }
+      },
+      {
+       "id": "i-p-test-03-1",
+       "productId": "p-test-03",
+       "name": "Gulost",
+       "qty": 18,
+       "unit": "g",
+       "amount": 18,
+       "values": {
+        "kcal": 63.0,
+        "protein": 4.9,
+        "carbs": 0.0,
+        "fat": 4.9,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 3.1,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-08-2",
+       "productId": "p-test-08",
+       "name": "Egg",
+       "qty": 61,
+       "unit": "g",
+       "amount": 61,
+       "values": {
+        "kcal": 85.4,
+        "protein": 7.6,
+        "carbs": 0.3,
+        "fat": 6.1,
+        "fiber": 0.0,
+        "sugars": 0.3,
+        "satFat": 1.7,
+        "salt": 0.2
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-06-middag",
+     "name": "Middag",
+     "type": "middag",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-04-0",
+       "productId": "p-test-04",
+       "name": "Kyllingfilet",
+       "qty": 167,
+       "unit": "g",
+       "amount": 167,
+       "values": {
+        "kcal": 177.0,
+        "protein": 38.4,
+        "carbs": 0.0,
+        "fat": 2.5,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 0.7,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-06-1",
+       "productId": "p-test-06",
+       "name": "Ris, kokt",
+       "qty": 205,
+       "unit": "g",
+       "amount": 205,
+       "values": {
+        "kcal": 266.5,
+        "protein": 5.5,
+        "carbs": 57.4,
+        "fat": 0.6,
+        "fiber": 0.8,
+        "sugars": 0.0,
+        "satFat": 0.2,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-11-2",
+       "productId": "p-test-11",
+       "name": "Brokkoli",
+       "qty": 134,
+       "unit": "g",
+       "amount": 134,
+       "values": {
+        "kcal": 46.9,
+        "protein": 4.0,
+        "carbs": 5.4,
+        "fat": 0.5,
+        "fiber": 4.0,
+        "sugars": 2.0,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "2026-12-05": {
+   "date": "2026-12-05",
+   "meals": [
+    {
+     "id": "m-2026-12-05-frokost",
+     "name": "Frokost",
+     "type": "frokost",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-00-0",
+       "productId": "p-test-00",
+       "name": "Havregryn",
+       "qty": 68,
+       "unit": "g",
+       "amount": 68,
+       "values": {
+        "kcal": 251.6,
+        "protein": 8.8,
+        "carbs": 40.1,
+        "fat": 4.8,
+        "fiber": 6.8,
+        "sugars": 0.7,
+        "satFat": 0.8,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-01-1",
+       "productId": "p-test-01",
+       "name": "Lettmelk",
+       "qty": 229,
+       "unit": "g",
+       "amount": 229,
+       "values": {
+        "kcal": 87.0,
+        "protein": 8.0,
+        "carbs": 10.3,
+        "fat": 1.1,
+        "fiber": 0.0,
+        "sugars": 10.3,
+        "satFat": 0.7,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-10-2",
+       "productId": "p-test-10",
+       "name": "Blåbær",
+       "qty": 57,
+       "unit": "g",
+       "amount": 57,
+       "values": {
+        "kcal": 25.6,
+        "protein": 0.4,
+        "carbs": 5.1,
+        "fat": 0.3,
+        "fiber": 1.7,
+        "sugars": 5.1,
+        "satFat": 0.0,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-05-lunsj",
+     "name": "Lunsj",
+     "type": "lunsj",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-02-0",
+       "productId": "p-test-02",
+       "name": "Grovbrød",
+       "qty": 80,
+       "unit": "g",
+       "amount": 80,
+       "values": {
+        "kcal": 192.0,
+        "protein": 7.2,
+        "carbs": 32.0,
+        "fat": 2.8,
+        "fiber": 5.6,
+        "sugars": 2.4,
+        "satFat": 0.5,
+        "salt": 0.8
+       }
+      },
+      {
+       "id": "i-p-test-03-1",
+       "productId": "p-test-03",
+       "name": "Gulost",
+       "qty": 18,
+       "unit": "g",
+       "amount": 18,
+       "values": {
+        "kcal": 63.0,
+        "protein": 4.9,
+        "carbs": 0.0,
+        "fat": 4.9,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 3.1,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-08-2",
+       "productId": "p-test-08",
+       "name": "Egg",
+       "qty": 52,
+       "unit": "g",
+       "amount": 52,
+       "values": {
+        "kcal": 72.8,
+        "protein": 6.5,
+        "carbs": 0.3,
+        "fat": 5.2,
+        "fiber": 0.0,
+        "sugars": 0.3,
+        "satFat": 1.5,
+        "salt": 0.2
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-05-middag",
+     "name": "Middag",
+     "type": "middag",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-04-0",
+       "productId": "p-test-04",
+       "name": "Kyllingfilet",
+       "qty": 159,
+       "unit": "g",
+       "amount": 159,
+       "values": {
+        "kcal": 168.5,
+        "protein": 36.6,
+        "carbs": 0.0,
+        "fat": 2.4,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 0.6,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-06-1",
+       "productId": "p-test-06",
+       "name": "Ris, kokt",
+       "qty": 208,
+       "unit": "g",
+       "amount": 208,
+       "values": {
+        "kcal": 270.4,
+        "protein": 5.6,
+        "carbs": 58.2,
+        "fat": 0.6,
+        "fiber": 0.8,
+        "sugars": 0.0,
+        "satFat": 0.2,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-11-2",
+       "productId": "p-test-11",
+       "name": "Brokkoli",
+       "qty": 131,
+       "unit": "g",
+       "amount": 131,
+       "values": {
+        "kcal": 45.9,
+        "protein": 3.9,
+        "carbs": 5.2,
+        "fat": 0.5,
+        "fiber": 3.9,
+        "sugars": 2.0,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-05-kvelds",
+     "name": "Kvelds",
+     "type": "kvelds",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-12-0",
+       "productId": "p-test-12",
+       "name": "Skyr naturell",
+       "qty": 166,
+       "unit": "g",
+       "amount": 166,
+       "values": {
+        "kcal": 99.6,
+        "protein": 18.3,
+        "carbs": 6.6,
+        "fat": 0.3,
+        "fiber": 0.0,
+        "sugars": 6.6,
+        "satFat": 0.2,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-09-1",
+       "productId": "p-test-09",
+       "name": "Banan",
+       "qty": 104,
+       "unit": "g",
+       "amount": 104,
+       "values": {
+        "kcal": 93.6,
+        "protein": 1.1,
+        "carbs": 20.8,
+        "fat": 0.3,
+        "fiber": 2.0,
+        "sugars": 15.6,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "2026-12-04": {
+   "date": "2026-12-04",
+   "meals": [
+    {
+     "id": "m-2026-12-04-frokost",
+     "name": "Frokost",
+     "type": "frokost",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-00-0",
+       "productId": "p-test-00",
+       "name": "Havregryn",
+       "qty": 68,
+       "unit": "g",
+       "amount": 68,
+       "values": {
+        "kcal": 251.6,
+        "protein": 8.8,
+        "carbs": 40.1,
+        "fat": 4.8,
+        "fiber": 6.8,
+        "sugars": 0.7,
+        "satFat": 0.8,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-01-1",
+       "productId": "p-test-01",
+       "name": "Lettmelk",
+       "qty": 287,
+       "unit": "g",
+       "amount": 287,
+       "values": {
+        "kcal": 109.1,
+        "protein": 10.0,
+        "carbs": 12.9,
+        "fat": 1.4,
+        "fiber": 0.0,
+        "sugars": 12.9,
+        "satFat": 0.9,
+        "salt": 0.3
+       }
+      },
+      {
+       "id": "i-p-test-10-2",
+       "productId": "p-test-10",
+       "name": "Blåbær",
+       "qty": 50,
+       "unit": "g",
+       "amount": 50,
+       "values": {
+        "kcal": 22.5,
+        "protein": 0.3,
+        "carbs": 4.5,
+        "fat": 0.2,
+        "fiber": 1.5,
+        "sugars": 4.5,
+        "satFat": 0.0,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-04-lunsj",
+     "name": "Lunsj",
+     "type": "lunsj",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-02-0",
+       "productId": "p-test-02",
+       "name": "Grovbrød",
+       "qty": 91,
+       "unit": "g",
+       "amount": 91,
+       "values": {
+        "kcal": 218.4,
+        "protein": 8.2,
+        "carbs": 36.4,
+        "fat": 3.2,
+        "fiber": 6.4,
+        "sugars": 2.7,
+        "satFat": 0.5,
+        "salt": 0.9
+       }
+      },
+      {
+       "id": "i-p-test-03-1",
+       "productId": "p-test-03",
+       "name": "Gulost",
+       "qty": 22,
+       "unit": "g",
+       "amount": 22,
+       "values": {
+        "kcal": 77.0,
+        "protein": 5.9,
+        "carbs": 0.0,
+        "fat": 5.9,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 3.7,
+        "salt": 0.3
+       }
+      },
+      {
+       "id": "i-p-test-08-2",
+       "productId": "p-test-08",
+       "name": "Egg",
+       "qty": 51,
+       "unit": "g",
+       "amount": 51,
+       "values": {
+        "kcal": 71.4,
+        "protein": 6.4,
+        "carbs": 0.3,
+        "fat": 5.1,
+        "fiber": 0.0,
+        "sugars": 0.3,
+        "satFat": 1.4,
+        "salt": 0.2
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-04-middag",
+     "name": "Middag",
+     "type": "middag",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-04-0",
+       "productId": "p-test-04",
+       "name": "Kyllingfilet",
+       "qty": 192,
+       "unit": "g",
+       "amount": 192,
+       "values": {
+        "kcal": 203.5,
+        "protein": 44.2,
+        "carbs": 0.0,
+        "fat": 2.9,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 0.8,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-06-1",
+       "productId": "p-test-06",
+       "name": "Ris, kokt",
+       "qty": 211,
+       "unit": "g",
+       "amount": 211,
+       "values": {
+        "kcal": 274.3,
+        "protein": 5.7,
+        "carbs": 59.1,
+        "fat": 0.6,
+        "fiber": 0.8,
+        "sugars": 0.0,
+        "satFat": 0.2,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-11-2",
+       "productId": "p-test-11",
+       "name": "Brokkoli",
+       "qty": 121,
+       "unit": "g",
+       "amount": 121,
+       "values": {
+        "kcal": 42.4,
+        "protein": 3.6,
+        "carbs": 4.8,
+        "fat": 0.5,
+        "fiber": 3.6,
+        "sugars": 1.8,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-04-kvelds",
+     "name": "Kvelds",
+     "type": "kvelds",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-12-0",
+       "productId": "p-test-12",
+       "name": "Skyr naturell",
+       "qty": 158,
+       "unit": "g",
+       "amount": 158,
+       "values": {
+        "kcal": 94.8,
+        "protein": 17.4,
+        "carbs": 6.3,
+        "fat": 0.3,
+        "fiber": 0.0,
+        "sugars": 6.3,
+        "satFat": 0.2,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-09-1",
+       "productId": "p-test-09",
+       "name": "Banan",
+       "qty": 125,
+       "unit": "g",
+       "amount": 125,
+       "values": {
+        "kcal": 112.5,
+        "protein": 1.4,
+        "carbs": 25.0,
+        "fat": 0.4,
+        "fiber": 2.4,
+        "sugars": 18.8,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "2026-12-03": {
+   "date": "2026-12-03",
+   "meals": [
+    {
+     "id": "m-2026-12-03-frokost",
+     "name": "Frokost",
+     "type": "frokost",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-00-0",
+       "productId": "p-test-00",
+       "name": "Havregryn",
+       "qty": 62,
+       "unit": "g",
+       "amount": 62,
+       "values": {
+        "kcal": 229.4,
+        "protein": 8.1,
+        "carbs": 36.6,
+        "fat": 4.3,
+        "fiber": 6.2,
+        "sugars": 0.6,
+        "satFat": 0.7,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-01-1",
+       "productId": "p-test-01",
+       "name": "Lettmelk",
+       "qty": 245,
+       "unit": "g",
+       "amount": 245,
+       "values": {
+        "kcal": 93.1,
+        "protein": 8.6,
+        "carbs": 11.0,
+        "fat": 1.2,
+        "fiber": 0.0,
+        "sugars": 11.0,
+        "satFat": 0.7,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-10-2",
+       "productId": "p-test-10",
+       "name": "Blåbær",
+       "qty": 49,
+       "unit": "g",
+       "amount": 49,
+       "values": {
+        "kcal": 22.1,
+        "protein": 0.3,
+        "carbs": 4.4,
+        "fat": 0.2,
+        "fiber": 1.5,
+        "sugars": 4.4,
+        "satFat": 0.0,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-03-lunsj",
+     "name": "Lunsj",
+     "type": "lunsj",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-02-0",
+       "productId": "p-test-02",
+       "name": "Grovbrød",
+       "qty": 91,
+       "unit": "g",
+       "amount": 91,
+       "values": {
+        "kcal": 218.4,
+        "protein": 8.2,
+        "carbs": 36.4,
+        "fat": 3.2,
+        "fiber": 6.4,
+        "sugars": 2.7,
+        "satFat": 0.5,
+        "salt": 0.9
+       }
+      },
+      {
+       "id": "i-p-test-03-1",
+       "productId": "p-test-03",
+       "name": "Gulost",
+       "qty": 22,
+       "unit": "g",
+       "amount": 22,
+       "values": {
+        "kcal": 77.0,
+        "protein": 5.9,
+        "carbs": 0.0,
+        "fat": 5.9,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 3.7,
+        "salt": 0.3
+       }
+      },
+      {
+       "id": "i-p-test-08-2",
+       "productId": "p-test-08",
+       "name": "Egg",
+       "qty": 56,
+       "unit": "g",
+       "amount": 56,
+       "values": {
+        "kcal": 78.4,
+        "protein": 7.0,
+        "carbs": 0.3,
+        "fat": 5.6,
+        "fiber": 0.0,
+        "sugars": 0.3,
+        "satFat": 1.6,
+        "salt": 0.2
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-03-middag",
+     "name": "Middag",
+     "type": "middag",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-04-0",
+       "productId": "p-test-04",
+       "name": "Kyllingfilet",
+       "qty": 180,
+       "unit": "g",
+       "amount": 180,
+       "values": {
+        "kcal": 190.8,
+        "protein": 41.4,
+        "carbs": 0.0,
+        "fat": 2.7,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 0.7,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-06-1",
+       "productId": "p-test-06",
+       "name": "Ris, kokt",
+       "qty": 181,
+       "unit": "g",
+       "amount": 181,
+       "values": {
+        "kcal": 235.3,
+        "protein": 4.9,
+        "carbs": 50.7,
+        "fat": 0.5,
+        "fiber": 0.7,
+        "sugars": 0.0,
+        "satFat": 0.2,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-11-2",
+       "productId": "p-test-11",
+       "name": "Brokkoli",
+       "qty": 135,
+       "unit": "g",
+       "amount": 135,
+       "values": {
+        "kcal": 47.2,
+        "protein": 4.0,
+        "carbs": 5.4,
+        "fat": 0.5,
+        "fiber": 4.0,
+        "sugars": 2.0,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-03-kvelds",
+     "name": "Kvelds",
+     "type": "kvelds",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-12-0",
+       "productId": "p-test-12",
+       "name": "Skyr naturell",
+       "qty": 189,
+       "unit": "g",
+       "amount": 189,
+       "values": {
+        "kcal": 113.4,
+        "protein": 20.8,
+        "carbs": 7.6,
+        "fat": 0.4,
+        "fiber": 0.0,
+        "sugars": 7.6,
+        "satFat": 0.2,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-09-1",
+       "productId": "p-test-09",
+       "name": "Banan",
+       "qty": 113,
+       "unit": "g",
+       "amount": 113,
+       "values": {
+        "kcal": 101.7,
+        "protein": 1.2,
+        "carbs": 22.6,
+        "fat": 0.3,
+        "fiber": 2.1,
+        "sugars": 16.9,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "2026-12-02": {
+   "date": "2026-12-02",
+   "meals": [
+    {
+     "id": "m-2026-12-02-frokost",
+     "name": "Frokost",
+     "type": "frokost",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-00-0",
+       "productId": "p-test-00",
+       "name": "Havregryn",
+       "qty": 73,
+       "unit": "g",
+       "amount": 73,
+       "values": {
+        "kcal": 270.1,
+        "protein": 9.5,
+        "carbs": 43.1,
+        "fat": 5.1,
+        "fiber": 7.3,
+        "sugars": 0.7,
+        "satFat": 0.9,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-01-1",
+       "productId": "p-test-01",
+       "name": "Lettmelk",
+       "qty": 258,
+       "unit": "g",
+       "amount": 258,
+       "values": {
+        "kcal": 98.0,
+        "protein": 9.0,
+        "carbs": 11.6,
+        "fat": 1.3,
+        "fiber": 0.0,
+        "sugars": 11.6,
+        "satFat": 0.8,
+        "salt": 0.3
+       }
+      },
+      {
+       "id": "i-p-test-10-2",
+       "productId": "p-test-10",
+       "name": "Blåbær",
+       "qty": 45,
+       "unit": "g",
+       "amount": 45,
+       "values": {
+        "kcal": 20.2,
+        "protein": 0.3,
+        "carbs": 4.0,
+        "fat": 0.2,
+        "fiber": 1.4,
+        "sugars": 4.0,
+        "satFat": 0.0,
+        "salt": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-02-lunsj",
+     "name": "Lunsj",
+     "type": "lunsj",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-02-0",
+       "productId": "p-test-02",
+       "name": "Grovbrød",
+       "qty": 86,
+       "unit": "g",
+       "amount": 86,
+       "values": {
+        "kcal": 206.4,
+        "protein": 7.7,
+        "carbs": 34.4,
+        "fat": 3.0,
+        "fiber": 6.0,
+        "sugars": 2.6,
+        "satFat": 0.5,
+        "salt": 0.9
+       }
+      },
+      {
+       "id": "i-p-test-03-1",
+       "productId": "p-test-03",
+       "name": "Gulost",
+       "qty": 20,
+       "unit": "g",
+       "amount": 20,
+       "values": {
+        "kcal": 70.0,
+        "protein": 5.4,
+        "carbs": 0.0,
+        "fat": 5.4,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 3.4,
+        "salt": 0.3
+       }
+      },
+      {
+       "id": "i-p-test-08-2",
+       "productId": "p-test-08",
+       "name": "Egg",
+       "qty": 65,
+       "unit": "g",
+       "amount": 65,
+       "values": {
+        "kcal": 91.0,
+        "protein": 8.1,
+        "carbs": 0.3,
+        "fat": 6.5,
+        "fiber": 0.0,
+        "sugars": 0.3,
+        "satFat": 1.8,
+        "salt": 0.2
+       }
+      }
+     ]
+    },
+    {
+     "id": "m-2026-12-02-middag",
+     "name": "Middag",
+     "type": "middag",
+     "status": "ferdig",
+     "items": [
+      {
+       "id": "i-p-test-04-0",
+       "productId": "p-test-04",
+       "name": "Kyllingfilet",
+       "qty": 182,
+       "unit": "g",
+       "amount": 182,
+       "values": {
+        "kcal": 192.9,
+        "protein": 41.9,
+        "carbs": 0.0,
+        "fat": 2.7,
+        "fiber": 0.0,
+        "sugars": 0.0,
+        "satFat": 0.7,
+        "salt": 0.2
+       }
+      },
+      {
+       "id": "i-p-test-06-1",
+       "productId": "p-test-06",
+       "name": "Ris, kokt",
+       "qty": 170,
+       "unit": "g",
+       "amount": 170,
+       "values": {
+        "kcal": 221.0,
+        "protein": 4.6,
+        "carbs": 47.6,
+        "fat": 0.5,
+        "fiber": 0.7,
+        "sugars": 0.0,
+        "satFat": 0.2,
+        "salt": 0.0
+       }
+      },
+      {
+       "id": "i-p-test-11-2",
+       "productId": "p-test-11",
+       "name": "Brokkoli",
+       "qty": 114,
+       "unit": "g",
+       "amount": 114,
+       "values": {
+        "kcal": 39.9,
+        "protein": 3.4,
+        "carbs": 4.6,
+        "fat": 0.5,
+        "fiber": 3.4,
+        "sugars": 1.7,
+        "satFat": 0.1,
+        "salt": 0.0
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "products": {
+  "p-test-00": {
+   "id": "p-test-00",
+   "name": "Havregryn",
+   "brand": "Testmølle",
+   "category": "korn",
+   "basis": "g",
+   "state": "ferdig",
+   "status": "ok",
+   "per100": {
+    "kcal": 370,
+    "protein": 13,
+    "carbs": 59,
+    "fat": 7,
+    "fiber": 10,
+    "sugars": 1,
+    "satFat": 1.2,
+    "salt": 0.0
+   },
+   "source": {
+    "type": "manuell",
+    "name": "Testdata"
+   }
+  },
+  "p-test-01": {
+   "id": "p-test-01",
+   "name": "Lettmelk",
+   "brand": "Testmeieri",
+   "category": "meieri",
+   "basis": "g",
+   "state": "ferdig",
+   "status": "ok",
+   "per100": {
+    "kcal": 38,
+    "protein": 3.5,
+    "carbs": 4.5,
+    "fat": 0.5,
+    "fiber": 0,
+    "sugars": 4.5,
+    "satFat": 0.3,
+    "salt": 0.1
+   },
+   "source": {
+    "type": "manuell",
+    "name": "Testdata"
+   }
+  },
+  "p-test-02": {
+   "id": "p-test-02",
+   "name": "Grovbrød",
+   "brand": "Testbakeri",
+   "category": "brød",
+   "basis": "g",
+   "state": "ferdig",
+   "status": "ok",
+   "per100": {
+    "kcal": 240,
+    "protein": 9,
+    "carbs": 40,
+    "fat": 3.5,
+    "fiber": 7,
+    "sugars": 3,
+    "satFat": 0.6,
+    "salt": 1.0
+   },
+   "source": {
+    "type": "manuell",
+    "name": "Testdata"
+   }
+  },
+  "p-test-03": {
+   "id": "p-test-03",
+   "name": "Gulost",
+   "brand": "Testmeieri",
+   "category": "ost",
+   "basis": "g",
+   "state": "ferdig",
+   "status": "ok",
+   "per100": {
+    "kcal": 350,
+    "protein": 27,
+    "carbs": 0,
+    "fat": 27,
+    "fiber": 0,
+    "sugars": 0,
+    "satFat": 17,
+    "salt": 1.3
+   },
+   "source": {
+    "type": "manuell",
+    "name": "Testdata"
+   }
+  },
+  "p-test-04": {
+   "id": "p-test-04",
+   "name": "Kyllingfilet",
+   "brand": "Testgården",
+   "category": "kjøtt",
+   "basis": "g",
+   "state": "ferdig",
+   "status": "ok",
+   "per100": {
+    "kcal": 106,
+    "protein": 23,
+    "carbs": 0,
+    "fat": 1.5,
+    "fiber": 0,
+    "sugars": 0,
+    "satFat": 0.4,
+    "salt": 0.1
+   },
+   "source": {
+    "type": "manuell",
+    "name": "Testdata"
+   }
+  },
+  "p-test-05": {
+   "id": "p-test-05",
+   "name": "Laks",
+   "brand": "Testfisk",
+   "category": "fisk",
+   "basis": "g",
+   "state": "ferdig",
+   "status": "ok",
+   "per100": {
+    "kcal": 200,
+    "protein": 20,
+    "carbs": 0,
+    "fat": 13,
+    "fiber": 0,
+    "sugars": 0,
+    "satFat": 2.5,
+    "salt": 0.1
+   },
+   "source": {
+    "type": "manuell",
+    "name": "Testdata"
+   }
+  },
+  "p-test-06": {
+   "id": "p-test-06",
+   "name": "Ris, kokt",
+   "brand": "Testris",
+   "category": "ris",
+   "basis": "g",
+   "state": "ferdig",
+   "status": "ok",
+   "per100": {
+    "kcal": 130,
+    "protein": 2.7,
+    "carbs": 28,
+    "fat": 0.3,
+    "fiber": 0.4,
+    "sugars": 0,
+    "satFat": 0.1,
+    "salt": 0.0
+   },
+   "source": {
+    "type": "manuell",
+    "name": "Testdata"
+   }
+  },
+  "p-test-07": {
+   "id": "p-test-07",
+   "name": "Pasta, kokt",
+   "brand": "Testpasta",
+   "category": "pasta",
+   "basis": "g",
+   "state": "ferdig",
+   "status": "ok",
+   "per100": {
+    "kcal": 150,
+    "protein": 5.5,
+    "carbs": 30,
+    "fat": 1,
+    "fiber": 1.8,
+    "sugars": 0.5,
+    "satFat": 0.2,
+    "salt": 0.0
+   },
+   "source": {
+    "type": "manuell",
+    "name": "Testdata"
+   }
+  },
+  "p-test-08": {
+   "id": "p-test-08",
+   "name": "Egg",
+   "brand": "Testgården",
+   "category": "egg",
+   "basis": "g",
+   "state": "ferdig",
+   "status": "ok",
+   "per100": {
+    "kcal": 140,
+    "protein": 12.5,
+    "carbs": 0.5,
+    "fat": 10,
+    "fiber": 0,
+    "sugars": 0.5,
+    "satFat": 2.8,
+    "salt": 0.3
+   },
+   "source": {
+    "type": "manuell",
+    "name": "Testdata"
+   }
+  },
+  "p-test-09": {
+   "id": "p-test-09",
+   "name": "Banan",
+   "brand": "",
+   "category": "frukt",
+   "basis": "g",
+   "state": "ferdig",
+   "status": "ok",
+   "per100": {
+    "kcal": 90,
+    "protein": 1.1,
+    "carbs": 20,
+    "fat": 0.3,
+    "fiber": 1.9,
+    "sugars": 15,
+    "satFat": 0.1,
+    "salt": 0.0
+   },
+   "source": {
+    "type": "manuell",
+    "name": "Testdata"
+   }
+  },
+  "p-test-10": {
+   "id": "p-test-10",
+   "name": "Blåbær",
+   "brand": "",
+   "category": "bær",
+   "basis": "g",
+   "state": "ferdig",
+   "status": "ok",
+   "per100": {
+    "kcal": 45,
+    "protein": 0.7,
+    "carbs": 9,
+    "fat": 0.5,
+    "fiber": 3,
+    "sugars": 9,
+    "satFat": 0,
+    "salt": 0.0
+   },
+   "source": {
+    "type": "manuell",
+    "name": "Testdata"
+   }
+  },
+  "p-test-11": {
+   "id": "p-test-11",
+   "name": "Brokkoli",
+   "brand": "",
+   "category": "grønn",
+   "basis": "g",
+   "state": "ferdig",
+   "status": "ok",
+   "per100": {
+    "kcal": 35,
+    "protein": 3,
+    "carbs": 4,
+    "fat": 0.4,
+    "fiber": 3,
+    "sugars": 1.5,
+    "satFat": 0.1,
+    "salt": 0.0
+   },
+   "source": {
+    "type": "manuell",
+    "name": "Testdata"
+   }
+  },
+  "p-test-12": {
+   "id": "p-test-12",
+   "name": "Skyr naturell",
+   "brand": "Testmeieri",
+   "category": "meieri",
+   "basis": "g",
+   "state": "ferdig",
+   "status": "ok",
+   "per100": {
+    "kcal": 60,
+    "protein": 11,
+    "carbs": 4,
+    "fat": 0.2,
+    "fiber": 0,
+    "sugars": 4,
+    "satFat": 0.1,
+    "salt": 0.1
+   },
+   "source": {
+    "type": "manuell",
+    "name": "Testdata"
+   }
+  },
+  "p-test-13": {
+   "id": "p-test-13",
+   "name": "Proteinbar",
+   "brand": "Testmerke",
+   "category": "protein",
+   "basis": "g",
+   "state": "ferdig",
+   "status": "ok",
+   "per100": {
+    "kcal": 360,
+    "protein": 33,
+    "carbs": 30,
+    "fat": 12,
+    "fiber": 8,
+    "sugars": 3,
+    "satFat": 5,
+    "salt": 0.5
+   },
+   "source": {
+    "type": "manuell",
+    "name": "Testdata"
+   }
+  },
+  "p-test-egen": {
+   "id": "p-test-egen",
+   "name": "Hjemmelaget smoothie",
+   "brand": "",
+   "category": "",
+   "basis": "g",
+   "state": "ferdig",
+   "status": "ok",
+   "per100": {
+    "kcal": 70,
+    "protein": 3,
+    "carbs": 13,
+    "fat": 1,
+    "fiber": 1.5,
+    "sugars": 10,
+    "satFat": 0.3,
+    "salt": 0.0
+   },
+   "source": {
+    "type": "manuell",
+    "name": "Egen"
+   }
+  }
+ },
+ "weights": {
+  "2026-11-09": {
+   "date": "2026-11-09",
+   "kg": 82.4,
+   "note": "",
+   "source": "manuell"
+  },
+  "2026-11-23": {
+   "date": "2026-11-23",
+   "kg": 81.6,
+   "note": "",
+   "source": "manuell"
+  },
+  "2026-12-07": {
+   "date": "2026-12-07",
+   "kg": 81.1,
+   "note": "",
+   "source": "manuell"
+  }
+ }
+}
