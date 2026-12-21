@@ -16,6 +16,9 @@ python3 tools/test/mk.py --siste 0     # siste økt i dag
 python3 tools/test/mk.py --ny          # helt ny bruker (oppstart)
 cd tools/test && python3 -m http.server 8765 &
 ```
+Eller alt på én gang (bygg, enhetstester, testserver, audit, overlap og e2e6): `bash tools/test/sjekk.sh`.
+Skriptet bruker `$PYTHON`, ellers `~/.venvs/coach-test/bin/python` hvis den finnes, ellers `python3`.
+
 Åpne http://localhost:8765/index.html, eller kjør skriptene (fra hvor som helst):
 
 | Skript | Hva det gjør |
@@ -29,4 +32,10 @@ cd tools/test && python3 -m http.server 8765 &
 Skjermbilder havner i `tools/test/ut/`. Port og adresse: `PORT=8790` eller `URL=...`.
 
 ## Testdata
-`fixture.json` er laget av `lag_fixture.py` og er helt oppdiktet («Testbruker», test@example.com): ~6 uker med push/pull/bein, tre veiinger, 12 dager med mat og en egen vare. `mk.py` flytter datoene så de alltid er ferske. **Legg aldri ekte brukerdata her** – repoet er offentlig.
+`fixture.json` er laget av `lag_fixture.py` og er helt oppdiktet («Testbruker», test@example.com): ~6 uker med push/pull/bein, tre veiinger, 12 dager med mat og en egen vare. Lettmelk måles i ml og smoothien per stk, så listene viser flere enheter.
+
+`mk.py` fjerner Supabase-skriptet fra jsDelivr i testsiden; ellers overskriver det `stub.js` når maskinen har nett.
+
+`overlap.py` hopper over to falske treff: samme tekst forkortet med «…» (to bokser for samme tekst), og bokser som bare går noen px inn i linjen under fordi skriften har høye over-/underlengder (Patrick Hand i dagbok). Tekst teller som oppå annen tekst når den dekker minst en tredjedel av høyden.
+
+Enhetstestene (`tests/test.js`) bruker egne syntetiske varer og oppskrifter i `tests/testdata.js`. `mk.py` flytter datoene så de alltid er ferske. **Legg aldri ekte brukerdata her** – repoet er offentlig.

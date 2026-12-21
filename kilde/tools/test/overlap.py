@@ -11,7 +11,7 @@ JS = r"""
   const view = document.querySelector('.view:not([hidden])');
   const w = document.createTreeWalker(document.querySelector('.app'), NodeFilter.SHOW_TEXT);
   while (w.nextNode()) { const n = w.currentNode; if (!n.textContent.trim()) continue; const p = n.parentElement; if (!p || !vis(p) || p.closest('[aria-hidden="true"]')) continue;
-    const rg = document.createRange(); rg.selectNodeContents(n); for (const r of rg.getClientRects()) if (r.width > 2 && r.height > 4 && r.bottom > 0 && r.top < innerHeight) texts.push({p, t: n.textContent.trim().slice(0, 24), r: [r.left, r.top, r.right, r.bottom], inTop: !!p.closest('.topbar'), inTabs: !!p.closest('nav.tabs'), inView: !!(view && view.contains(p))}); }
+    const rg = document.createRange(); rg.selectNodeContents(n); for (const r of rg.getClientRects()) if (r.width > 2 && r.height > 4 && r.bottom > 0 && r.top < innerHeight) texts.push({p, n, t: n.textContent.trim().slice(0, 24), r: [r.left, r.top, r.right, r.bottom], inTop: !!p.closest('.topbar'), inTabs: !!p.closest('nav.tabs'), inView: !!(view && view.contains(p))}); }
   const deco = [...document.querySelectorAll('.xb, .xlights svg, .xdeco, .xhat, .xcap')].filter(vis).map(e => { const r = e.getBoundingClientRect(); return {d: e.getAttribute('class'), r: [r.left, r.top, r.right, r.bottom], inScene: !!e.closest('.xscene')}; });
   // innhold i siden som er synlig: klipp mot main
   const m0 = document.querySelector('main').getBoundingClientRect(); const tb = document.querySelector('nav.tabs').getBoundingClientRect(); const m = {top: m0.top + 16, bottom: Math.min(m0.bottom, tb.top - 12)};
@@ -23,7 +23,12 @@ JS = r"""
     out.push('DEKOR ' + d.d + ' over «' + t.t + '»'); }
   for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) { const a = texts[i], b = texts[j];
     if (a.inView !== b.inView) { const v = a.inView ? a : b; if (v.r[1] < m.top || v.r[3] > m.bottom) continue; }
-    if (!hit(a.r, b.r)) continue;
+    // Samme tekstnode (f.eks. forkortet med «…» gir to bokser) er ikke overlapp
+    if (a.n === b.n || !hit(a.r, b.r)) continue;
+    // Skrifter med høye over-/underlengder (f.eks. Patrick Hand i dagbok) gir bokser som går noen px inn i linjen under
+    // uten at bokstavene møtes: krev at de dekker minst en tredjedel av den laveste tekstens høyde
+    const ov = Math.min(a.r[3], b.r[3]) - Math.max(a.r[1], b.r[1]);
+    if (ov < Math.min(a.r[3] - a.r[1], b.r[3] - b.r[1]) / 3) continue;
     const cx = (Math.max(a.r[0], b.r[0]) + Math.min(a.r[2], b.r[2])) / 2, cy = (Math.max(a.r[1], b.r[1]) + Math.min(a.r[3], b.r[3])) / 2;
     const st = document.elementsFromPoint(cx, cy); const has = q => st.some(e => e === q || q.contains(e) || e.contains(q) && e !== document.body && e !== document.documentElement && !e.matches('.app,main,.view,.section,.card'));
     if (!(st.some(e => e === a.p || a.p.contains(e)) && st.some(e => e === b.p || b.p.contains(e)))) continue;

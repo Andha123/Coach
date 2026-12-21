@@ -5,7 +5,7 @@ const path = require('path');
 const E = require('../src/engine.js');
 globalThis.Engine = E;
 const C = require('../src/core.js');
-const seed = require('../seed/seed.json');
+const seed = require('./testdata.js'); // syntetiske data, se testdata.js
 
 const close = (a, b, eps = 0.01) => assert.ok(Math.abs(a - b) < eps, `${a} ≈ ${b}`);
 
@@ -90,7 +90,7 @@ test('validering avviser umulige etikettverdier', () => {
   assert.equal(E.validateProduct({ name: 'Feil', per100: { kcal: 300, protein: 60, carbs: 50, fat: 10 } }).ok, false);
   assert.equal(E.validateProduct({ name: 'Feil', per100: { kcal: 300, protein: 10, carbs: 5, sugars: 9, fat: 10 } }).ok, false);
   assert.equal(E.validateProduct({ name: 'Mangler', per100: { kcal: 300 } }).ok, false);
-  const ok = E.validateProduct(seed.products.find(p => p.id === 'bodylab-karamellsaus'));
+  const ok = E.validateProduct(seed.products.find(p => p.id === 'testmerke-karamellsaus'));
   assert.equal(ok.ok, true);
   assert.equal(ok.warnings.length, 0, 'polyoler skal regnes med 2,4 kcal/g: ' + ok.warnings.join());
 });
@@ -268,10 +268,10 @@ test('Test 4: data overlever ny økt (nytt ctx fra samme lager)', async () => {
 
 test('produktsøk finner riktig proteinpulver via alias', () => {
   const ctx = makeCtx();
-  assert.equal(C.findProducts(ctx, 'bodylab')[0].id, 'bodylab-whey100-vanilje-fudge-cookie');
-  assert.equal(C.findProducts(ctx, 'sport outlet')[0].id, 'sport-outlet-whey-concentrate');
+  assert.equal(C.findProducts(ctx, 'alfamerke whey')[0].id, 'alfamerke-whey');
+  assert.equal(C.findProducts(ctx, 'betamerke')[0].id, 'betamerke-whey');
   const both = C.findProducts(ctx, 'proteinpulver').map(p => p.id);
-  assert.ok(both.includes('bodylab-whey100-vanilje-fudge-cookie') && both.includes('sport-outlet-whey-concentrate'));
+  assert.ok(both.includes('alfamerke-whey') && both.includes('betamerke-whey'));
 });
 
 /* ---------- Test 6: trening ---------- */

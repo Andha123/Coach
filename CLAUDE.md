@@ -21,7 +21,8 @@ Coach er en norsk PWA for mat- og treningslogg, laget for iPhone. Eieren skriver
 ```bash
 cd kilde
 node build.js                 # lager dist/web/ (og dist/pt-appen.html for Claude-artefakten)
-node --test tests/test.js     # 59 tester skal bestå
+node --test tests/test.js     # 59 tester skal bestå (syntetiske data i tests/testdata.js)
+bash tools/test/sjekk.sh      # alt over + audit.py, overlap.py og e2e6.py i én kjøring
 ```
 Visuell test med syntetiske data: se `kilde/tools/test/README.md` (mk.py, shots.py, audit.py, overlap.py, perfcmp.py, e2e6.py; Playwright, 393×852, temaene `''` og `paper`). Krav før publisering: ingen JS-feil, `audit.py` ren (ingen sidelengs scrolling, ingen knapper som brytes, ingen tekst under 12 px), `overlap.py` uten tekst oppå tekst (bortsett fra «+»-knappen i Matvarer).
 
@@ -56,7 +57,6 @@ git commit -m "…" && git push origin gh-pages
 
 ## Åpne punkter
 - Kontakt-e-post på personvernsiden (står «e-post kommer snart») og en støtteside – eieren må gi adresse.
-- Matvarer-listen viser «per 100 g» også for ml- og stk-varer.
 - Sjekke ferdigmat (Grandiosa o.l.) i det ekte søket.
 - Første bilde når Innstillinger åpnes er litt tungt; temabytte tegner hele appen på nytt.
 - Supabase: slå på «Leaked password protection» (dashbord).
