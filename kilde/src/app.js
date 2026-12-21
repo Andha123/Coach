@@ -583,7 +583,9 @@
     var from0 = TAB_ORDER.indexOf(S.view), to0 = TAB_ORDER.indexOf(view);
     /* Myk fanebytte med View Transitions (Safari 18+): gammel og ny side tas som bilder og tones over i hverandre,
      * så glasskort og figurer ikke må tegnes på nytt for hvert bilde i animasjonen. */
-    if (MOTION && document.startViewTransition && S.view !== view && from0 >= 0 && to0 >= 0 && !go._vt) {
+    /* Slått av: på iPhone tegnes toppfeltet (glass, julelys, logo, profilknapp) annerledes i øyeblikksbildet, så det blinket ved hvert fanebytte.
+     * Fanebytte bruker i stedet den vanlige CSS-animasjonen på siden (.view.enter), som ikke rører toppfeltet. */
+    if (false && MOTION && document.startViewTransition && S.view !== view && from0 >= 0 && to0 >= 0 && !go._vt) {
       document.documentElement.dataset.vdir = to0 > from0 ? 'r' : 'l';
       go._vt = true;
       try {
@@ -619,6 +621,7 @@
     /* I appen på hjemskjermen endres ikke adressen: på iPhone nullstiller en endret adresse kameratillatelsen (WebKit-feil 215884). */
     if (!silent && !window.COACH_STANDALONE && location.hash.slice(1) !== view) { try { history.replaceState(null, '', '#' + view); } catch (e) {} }
     if (view === 'chat') scrollChat(true);
+    if (typeof layoutXScene === 'function') requestAnimationFrame(layoutXScene);
   }
 
   function editingInside(el) { var a = document.activeElement; return a && el && el.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName); }
@@ -4724,7 +4727,8 @@
   /* Endring mot forrige periode. Ved store hopp (forrige verdi liten) blir prosent meningsløst («↑ 999+ %»),
      så da vises endringen i tall i stedet: «↑ 53» eller «↑ 17,8 tonn». */
   function deltaTxt(cur, prev, absFmt) {
-    if (!prev) return '';
+    /* Ingen endring vises når denne eller forrige periode er tom («↓ 100 %» ved null økter virket som straff). */
+    if (!prev || !cur) return '';
     var d = Math.round((cur - prev) / prev * 100);
     if (d === 0) return '<em class="dz">som forrige</em>';
     var txt = Math.abs(d) > 200 ? (absFmt || fmt)(Math.abs(cur - prev)) : Math.abs(d) + ' %';
@@ -6368,13 +6372,36 @@
   /* Snøscenen (juletre og snømann) ligger sist i hver side, så den aldri dekker tekst. Sidene tegnes om ofte,
      så en observer legger den tilbake nederst når innholdet byttes. */
   var XMAS_SCENE = '<div class="xscene" aria-hidden="true">' + XMAS_TREE + XMAS_SNOWMAN + '</div>';
+  /* Juletreet og snømannen skal stå på bakken, ikke sveve: siden får akkurat så mye luft nederst at scenen lander på
+     snøkanten (eller fanelinja), og på korte sider skyves scenen ned til bunnen. */
+  function layoutXScene() {
+    var root = document.documentElement, on = root.hasAttribute('data-xdeco');
+    document.querySelectorAll('.view:not(.chatview)').forEach(function (v) {
+      var sc = v.querySelector(':scope > .xscene');
+      if (!on || v.hidden || !sc) { if (v.style.paddingBottom) v.style.paddingBottom = ''; if (sc) sc.style.marginTop = ''; return; }
+      var vr = v.getBoundingClientRect(); if (!vr.height) return;
+      var tabs = document.querySelector('nav.tabs'), ground = tabs ? tabs.getBoundingClientRect().top : vr.bottom;
+      var pile = document.getElementById('xpile');
+      if (pile && root.hasAttribute('data-xpile') && !root.hasAttribute('data-xworkout') && getComputedStyle(pile).visibility !== 'hidden') {
+        ground -= 14 + (parseFloat(getComputedStyle(root).getPropertyValue('--xpile')) || 0) * 44;
+      }
+      var pad = Math.max(0, Math.round(vr.bottom - ground) + 2) + 'px';
+      if (v.style.paddingBottom !== pad) v.style.paddingBottom = pad;
+      sc.style.marginTop = '22px';
+      var gap = v.clientHeight - v.scrollHeight;
+      if (gap > 0) sc.style.marginTop = (22 + gap) + 'px';
+    });
+  }
+  window.addEventListener('resize', function () { requestAnimationFrame(layoutXScene); });
+  setInterval(function () { if (!document.hidden && document.documentElement.hasAttribute('data-xdeco')) layoutXScene(); }, 1000);
   function xmasScenes() {
     if (xmasScenes._on) return; xmasScenes._on = 1;
     var fix = function (v) {
       var last = v.lastElementChild;
-      if (last && last.classList.contains('xscene')) return;
+      if (last && last.classList.contains('xscene')) { requestAnimationFrame(layoutXScene); return; }
       var old = v.querySelector(':scope > .xscene'); if (old) old.remove();
       v.insertAdjacentHTML('beforeend', XMAS_SCENE);
+      requestAnimationFrame(layoutXScene);
     };
     document.querySelectorAll('.view:not(.chatview)').forEach(function (v) {
       fix(v);
