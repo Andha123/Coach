@@ -204,6 +204,8 @@
     var seen = false;
     try { seen = sessionStorage.getItem('coach.splash') === '1'; sessionStorage.setItem('coach.splash', '1'); } catch (e) {}
     if (seen || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    /* I iOS-appen er oppstartsskjermen til iOS introen; en ekstra her ga 1,5 s venting ved hver åpning. */
+    if (isNativeApp()) return;
     var el = document.createElement('div');
     el.className = 'splash';
     el.innerHTML = '<div class="splogo">' + LOGO_SVG + '</div><div class="spname">Coach.</div><div class="sptag">Mat. Trening. Fremgang.</div>';
@@ -251,7 +253,9 @@
 
   function subscribe() {
     var db = S.db;
-    function mark(k) { S.loaded[k] = true; if (S.status === 'connecting' && S.loaded.products && S.loaded.profile) S.status = 'ready'; scheduleRender(); }
+    /* Klar først når alt I dag viser er hentet; ellers tegnes en halv side som hopper når økter og veiinger kommer. */
+    var NEED = ['products', 'profile', 'days', 'workouts', 'weights'];
+    function mark(k) { S.loaded[k] = true; if (S.status === 'connecting' && NEED.every(function (n) { return S.loaded[n]; })) S.status = 'ready'; scheduleRender(); }
     function err(k) { return function (e) { S.subError = dbErrorText(e); mark(k); }; }
     db.collection('products').onSnapshot(function (snap) {
       var m = new Map(); snap.docs.forEach(function (d) { m.set(d.id, clone(d.data())); });
@@ -691,6 +695,11 @@
       return;
     }
     renderChatStrip();
+    /* Mens dataene hentes: tom side (bare toppfelt og faner) i stedet for en halv side som hopper når resten kommer. */
+    if (S.status === 'connecting' && /^(idag|trening|fremgang)$/.test(S.view)) {
+      setHTML($('#v-' + S.view), S.slow ? '<div class="empty"><p class="small">Får ikke kontakt med databasen ennå. Sjekk nettforbindelsen.</p></div>' : '');
+      return;
+    }
     if (S.view === 'chat') { renderChips(); if (!S.streaming) renderMessages(); }
     if (S.view === 'idag') { var v = $('#v-idag'); if (!editingInside(v)) renderToday(); else S.dirtyToday = true; }
     if (S.view === 'matvarer') renderProducts();
