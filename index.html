@@ -2,7 +2,7 @@
 <html lang="nb">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-flfMidtaWuBJaO/IAaFZW3LQ1NRGaK8+zgePUnAsBik=' 'sha256-rIEPdOx985tdmS4Z6MV2wfK/w4M3DL65pwua1OV2lcI=' 'sha256-Ta5S9NhNhZ90d5dZXEtaAVR1ALnRCN4RjUFa5WZJcDM=' 'sha256-7VSG2tPPA70n9HStoveEUIdblTXZUFp0bmTyvJ0JO1Y=' 'sha256-hm25Zv7OizthZ8zVBgIx19L1mC/6lUYnj39jc676umk=' 'sha256-Rr+/Co9O4gXL4VPOgHEcEujbU4uX8XgKNqLrOIk2ink=' 'sha256-DjhrN20Kzs8zC+WoOYPN63lFQ6IgEwbvlsF9N0sL/zc=' 'sha256-X37tZR501fNT0VQP2+Y4aifLNRx6wD2HqXTHcFEXfA0=' 'sha256-oYcaejy4+PGw1nWgEMu1K7g10c1k9RoX7p3vjnrnmrg=' 'sha256-8Iv97Bx8DnAWhb4EGq/tfQzt2owEEWwhPtYaa/38j4c=' 'sha256-n1nAFhU168yaJQfZY/m9RaZcygsR7Rwa1adNa2+qgWA=' 'sha256-BmdHsfGt98K/H5jXYe7NYbfjBvf/PMyjUrL4jDxvnNU=' 'sha256-4uwko4CVuKE4jkDvpu9Ob4u8+VXBhht2bFv4bkI3z9A=' 'sha256-RVpsECCfc1un3P3RwCmhOOZ0S23XE4cQkkA/6PzMlno=' 'sha256-THQeM8P0BG4hBKMGcQsWsvSpsRVjMLKKwMBunL/F7DM=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://qihytqjnnlxzpovqtcxq.supabase.co wss://qihytqjnnlxzpovqtcxq.supabase.co https://world.openfoodfacts.org https://cdn.jsdelivr.net; worker-src 'self' blob:; media-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-flfMidtaWuBJaO/IAaFZW3LQ1NRGaK8+zgePUnAsBik=' 'sha256-rIEPdOx985tdmS4Z6MV2wfK/w4M3DL65pwua1OV2lcI=' 'sha256-1xH8vBmtusbc+5VyqjhDy2/XM0ZGg/4tkd61hjcPxAg=' 'sha256-7VSG2tPPA70n9HStoveEUIdblTXZUFp0bmTyvJ0JO1Y=' 'sha256-hm25Zv7OizthZ8zVBgIx19L1mC/6lUYnj39jc676umk=' 'sha256-Rr+/Co9O4gXL4VPOgHEcEujbU4uX8XgKNqLrOIk2ink=' 'sha256-DjhrN20Kzs8zC+WoOYPN63lFQ6IgEwbvlsF9N0sL/zc=' 'sha256-X37tZR501fNT0VQP2+Y4aifLNRx6wD2HqXTHcFEXfA0=' 'sha256-oYcaejy4+PGw1nWgEMu1K7g10c1k9RoX7p3vjnrnmrg=' 'sha256-8Iv97Bx8DnAWhb4EGq/tfQzt2owEEWwhPtYaa/38j4c=' 'sha256-n1nAFhU168yaJQfZY/m9RaZcygsR7Rwa1adNa2+qgWA=' 'sha256-BmdHsfGt98K/H5jXYe7NYbfjBvf/PMyjUrL4jDxvnNU=' 'sha256-4uwko4CVuKE4jkDvpu9Ob4u8+VXBhht2bFv4bkI3z9A=' 'sha256-fULcGC67XSi0u8nqg6MKxSkl7JCXKBP1t23srpXIgbw=' 'sha256-THQeM8P0BG4hBKMGcQsWsvSpsRVjMLKKwMBunL/F7DM=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://qihytqjnnlxzpovqtcxq.supabase.co wss://qihytqjnnlxzpovqtcxq.supabase.co https://world.openfoodfacts.org https://cdn.jsdelivr.net; worker-src 'self' blob:; media-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Coach</title>
@@ -2986,12 +2986,185 @@ html[data-theme="neon"] .expchip.on b, html[data-theme="lava"] .expchip.on b { c
 /* Fokus på ark og sider (programmatisk fokus ved åpning skal ikke tegne ring på hele flaten) */
 .sheet:focus, .page:focus { outline: none; }
 
+/* ---------- Rettinger etter brukertesten: snøfonna, meldinger og snøfnugg ----------
+ * Fonna dekket opptil en tredjedel av skjermen og skjulte knapper og felt, også midt i en økt.
+ * Nå er den en lav snøkant rett over fanelinja: 14 px når det begynner å snø, høyst 58 px ved full fonn.
+ * --xtabh (fra JS) er høyden fra toppen av fanelinja til bunnen av skjermen. */
+#xpile { --xpband: calc(14px + var(--xpile, 0) * 44px); }
+.xpdrift,
+#xpile.melt .xpdrift { height: calc(var(--xtabh, 84px) + var(--xpband)); }
+.xpdrift svg { height: 16px; }
+.xpdrift { filter: none; opacity: calc(.85 + var(--xpile, 0) * .15); }
+/* Den hvite frostkanten rundt hele skjermen la seg over innholdet langs kantene: fjernet. */
+.xpfrost { display: none; }
+
+/* Skiltet: lite, står i snøkanten over fanelinja, aldri oppå tekst. Et trykk tar deg til Trening. */
+.xpsign {
+  pointer-events: auto; cursor: pointer; border: 0; font: inherit; font-size: 12px; font-weight: 700; line-height: 1.2;
+  padding: 4px 10px; border-radius: 8px; white-space: nowrap;
+  bottom: calc(var(--xtabh, 84px) + 6px); transform: translateX(-50%) rotate(-2deg);
+}
+.xpsign::after { display: none; }
+#xpile.melt .xpsign { opacity: 0; transform: translateX(-50%) translateY(40px) rotate(-2deg); }
+.xpsign:active { transform: translateX(-50%) rotate(-2deg) scale(.96); }
+
+/* Sidene får luft nederst så alt kan scrolles opp over snøkanten */
+html[data-xpile] .view:not(.chatview) {
+  padding-bottom: calc(108px + max(0px, env(safe-area-inset-bottom, 0px) - 8px) + 14px + var(--xpile, 0) * 44px);
+}
+
+/* Ingen fonn mens en økt pågår, eller mens et ark eller en side er åpen */
+html[data-xworkout] #xpile,
+html:has(#sheetHost .sheet) #xpile,
+html:has(.page) #xpile { opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
+html[data-xworkout] .view:not(.chatview) { padding-bottom: calc(108px + max(0px, env(safe-area-inset-bottom, 0px) - 8px)); }
+
+/* Meldinger legger seg over snøkanten og skiltet, ikke oppå dem */
+html[data-xpile]:not([data-xworkout]) .toast { bottom: calc(var(--xtabh, 84px) + 14px + var(--xpile, 0) * 44px + 34px); }
+
+/* Snøfnugg: daler bare i toppen og tones ut i selve animasjonen (ingen maske over hele skjermen å tegne hvert bilde),
+   ingen skygge per fnugg, og står stille under fanebytte og når appen ikke vises. */
+#xsnow { bottom: auto; height: 42vh; -webkit-mask-image: none; mask-image: none; }
+#xsnow i { opacity: var(--o, .7); animation-name: xfall2, xsway; }
+html[data-light] #xsnow i { box-shadow: none; }
+@keyframes xfall2 {
+  0% { transform: translateY(0); opacity: var(--o, .7); }
+  55% { opacity: var(--o, .7); }
+  100% { transform: translateY(calc(42vh + 14px)); opacity: 0; }
+}
+html.xpause #xsnow i { animation-play-state: paused; }
+
+/* Rettelser etter brukertest (vekt): nøytral endring, akse i grafen, tydelige periodeknapper, én veiing som prikk */
+.pgchip.pgchn { background: var(--surface-2); color: var(--ink); font-weight: 650; white-space: normal; text-align: right; line-height: 1.25; }
+.pgw-side { max-width: 58%; }
+.wchart .wgrid { stroke: var(--rule, color-mix(in srgb, var(--ink) 12%, transparent)); stroke-width: 1; }
+.wchart .wval { fill: var(--ink); font-size: 15px; font-weight: 700; font-family: var(--f-body); font-variant-numeric: tabular-nums; }
+.wchart .wlbl { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.wchart.wone { margin: 4px 0 0; }
+.pgwhint { margin: 2px 0 10px; text-align: center; }
+.pgrange button.off, .pgrange button[aria-disabled="true"] { opacity: .38; background: transparent; box-shadow: none; }
+.pgrange button[aria-pressed="true"]:not([aria-disabled="true"]) { font-weight: 700; }
+.pgrnote { margin: 6px 2px 0; }
+.wchart .wdot.wdot2 { fill: var(--accent); fill-opacity: .55; }
+
+/* Rettinger etter brukertest: matlogging */
+/* Søkearket har fast høyde mens søket er åpent, så det ikke krymper eller vokser under fingeren mens treffene endres. */
+.sheet.ffsheet { height: 88%; max-height: 88%; }
+@supports (height: 1dvh) { .sheet.ffsheet { height: min(88%, calc(100dvh - 72px - env(safe-area-inset-top, 0px))); } }
+/* Én ramme rundt søkefeltet: boksen viser fokus, ikke feltet inni. */
+.ffsearch input:focus, .ffsearch input:focus-visible { outline: none !important; box-shadow: none !important; }
+.ffsearch:has(input:focus-visible) { border-color: color-mix(in srgb, var(--accent) 70%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* Oppstart etter brukertest (Sara, Ingrid) */
+
+/* Tastaturet legger seg over «Neste» i stedet for å dekke den: knappen blir der den var. */
+html.kp-onb .kp { bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 56px + 12px); }
+html.kp-onb .onb .onpage { padding-bottom: 340px; }
+
+/* «Neste» som ikke kan brukes ennå: ser avslått ut, men et trykk forklarer hvorfor (en deaktivert knapp sier ingenting). */
+.onnext.isoff { opacity: .38; box-shadow: none; }
+.onmsg { min-height: 0; font-size: 15px; font-weight: 500; color: var(--ink-2); text-align: center; line-height: 1.35; }
+.onmsg:empty { display: none; }
+
+/* Tom verdi vises som en strek, med et tydelig hint under (før så forslaget «30» ut som et ferdig svar). */
+.onin input::placeholder { color: color-mix(in srgb, var(--ink) 28%, transparent); }
+.onhint { margin: 14px 0 0; text-align: center; font-size: 14px; color: var(--ink-3); }
+
+/* Plansiden: kort tekst i vanlig norsk, kildene bak «Hvorfor disse tallene» */
+.onplain { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.onplain b { color: var(--ink); font-weight: 650; }
+.onsrc { margin: 8px 0 0; font-size: 13px; color: var(--ink-3); }
+.onhint.bad { color: var(--warn, #f0b04a); font-weight: 600; }
+
+/* Rettinger etter brukertest (Jonas): raskere logging av sett, hake per sett, hviletimer, navn som kan bryte. */
+
+/* Øvelsesnavnet bryter på to linjer i stedet for å kuttes («Shoulder p…»). */
+textarea.exname { resize: none; overflow: hidden; display: block; line-height: 1.25; min-height: 1.6em; white-space: normal; overflow-wrap: anywhere; font-family: inherit; text-overflow: clip; field-sizing: content; }
+
+/* Settrad: nummeret er en hake. Litt mer plass mellom reps og ×, så man ikke treffer feil. */
+.setrow { grid-template-columns: 30px minmax(0, 1.25fr) 14px minmax(0, 1fr) 36px; }
+.setrow .xbtn { justify-self: end; margin-left: 4px; width: 32px; height: 32px; }
+.setno { position: relative; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1.5px solid var(--line-strong, rgba(127, 127, 127, .4)); background: transparent; color: var(--ink-3); font: inherit; font-size: 12px; font-weight: 650; display: grid; place-items: center; cursor: pointer; justify-self: center; }
+.setno::before { content: ""; position: absolute; inset: -8px; } /* større trykkflate enn sirkelen */
+.setno svg { position: absolute; width: 16px; height: 16px; fill: none; stroke: var(--accent-ink, #fff); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.setrow.done .setno { background: var(--ok); border-color: var(--ok); color: transparent; }
+.setrow.done .setno svg { opacity: 1; stroke: #fff; }
+.setrow.done .unitin .input { background: color-mix(in srgb, var(--ok) 10%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .setno { transition: background .18s cubic-bezier(.23, 1, .32, 1), border-color .18s cubic-bezier(.23, 1, .32, 1); }
+  .setno svg { transition: opacity .15s cubic-bezier(.23, 1, .32, 1), transform .2s cubic-bezier(.23, 1, .32, 1); transform: scale(.6); }
+  .setrow.done .setno svg { transform: scale(1); }
+  .setno:active { transform: scale(.92); }
+}
+
+/* Hviletimer: liten linje som blir stående nederst mens du blar i økta. */
+.restbar { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 6; margin: 12px auto 0; width: fit-content; max-width: 100%;
+  display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 14px; border-radius: 999px;
+  background: var(--surface-solid, var(--bg)); border: 1px solid var(--line, rgba(127, 127, 127, .25)); box-shadow: 0 6px 18px var(--shadow-c, rgba(0, 0, 0, .25)); color: var(--ink); }
+.restbar .restlab { font-size: 13px; font-weight: 600; color: var(--ink-2, var(--ink)); }
+.restbar b { min-width: 3.1em; font-size: 16px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.restbar.over { border-color: var(--ok); }
+.restbar.over .restlab { color: var(--ok); }
+.restbtn { min-width: 40px; height: 32px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line, rgba(127, 127, 127, .25)); background: transparent; color: var(--ink); font: inherit; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.restbtn.x { min-width: 32px; font-size: 18px; line-height: 1; color: var(--ink-3); }
+@media (prefers-reduced-motion: no-preference) { .restbar.over { animation: restPulse .5s cubic-bezier(.23, 1, .32, 1) 1; } }
+@keyframes restPulse { from { transform: scale(1.04); } to { transform: none; } }
+
+/* Talltastaturet kom glidende fra under skjermen i 0,42 s, så knappene flyttet seg under fingeren og første trykk bommet.
+   Nå flytter det seg bare litt og er på plass på 0,2 s (tastene virker allerede ved berøring, se kpPress). */
+.kp { transform: translate3d(0, 28px, 0); opacity: 0; transition: transform .2s cubic-bezier(.23, 1, .32, 1), opacity .14s cubic-bezier(.23, 1, .32, 1); }
+.kp.in { transform: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .kp { transform: none; transition: opacity .1s linear; } }
+
+/* ===== Rettinger etter brukertest: tydelighet (grafer, tall, sletting, tekststørrelse) ===== */
+
+/* Fremgang for én øvelse: tall over søylene, akse og hele datoer */
+.exchart { display: flex; flex-direction: column; gap: 6px; }
+.exchead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 2px; }
+.exchead b { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.exchead span { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.exchead span.up { color: var(--ok, #4fbf7a); }
+.exchead span.down { color: var(--bad, #e5675a); }
+.explot { display: flex; gap: 6px; height: 150px; }
+.exaxis { display: flex; flex-direction: column; justify-content: space-between; padding: 20px 0 22px; font-size: 11.5px; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; text-align: right; min-width: 26px;
+  border-right: 1px solid var(--line, rgba(127, 127, 127, .25)); padding-right: 5px; }
+.explot .exbars { flex: 1; height: 100%; padding: 0 2px; gap: 6px; min-width: 0; position: relative;
+  background: linear-gradient(var(--line, rgba(127, 127, 127, .2)), var(--line, rgba(127, 127, 127, .2))) 0 20px / 100% 1px no-repeat; }
+.explot .exbar { display: grid; grid-template-rows: 20px 1fr 22px; align-items: end; justify-items: center; height: 100%; gap: 0; }
+.explot .exbar b { font-size: 11.5px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; align-self: end; padding-bottom: 2px; white-space: nowrap; }
+.explot .exbar i { align-self: end; width: 100%; max-width: 26px; }
+.explot .exbar span { align-self: center; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+
+/* Muskelnivå: kort forklaring under overskriften */
+.lvnote { margin: -4px 2px 10px; }
+
+/* Slett konto */
+.delacct-list { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+.linkbtn { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--accent-text, var(--accent)); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.btn.danger:disabled { opacity: .45; }
+
+/* Tekststørrelse: innholdet skaleres (zoom gir smalere layoutbredde, så teksten brytes i stedet for å flyte over).
+   Rammene (toppfelt, fanelinje, arkets håndtak og tittel) står i ro. */
+html[data-tsize="stor"] { --tz: 1.12; }
+html[data-tsize="storst"] { --tz: 1.25; }
+html[data-tsize] .view:not(.chatview) > *,
+html[data-tsize] #sheetBody,
+html[data-tsize] .pgbody > * { zoom: var(--tz); }
+html[data-tsize] .sheet .sh h2, html[data-tsize] nav.tabs .tl, html[data-tsize] nav.tabs span { zoom: 1.08; }
+/* Med større tekst: rader med flere kontroller får bryte linja, og segmentvalg krymper med «…» i stedet for å flyte ut */
+html[data-tsize] .lghead { flex-wrap: wrap; row-gap: 8px; }
+html[data-tsize] .lgdate span, html[data-tsize] .voltoggle { white-space: nowrap; }
+html[data-tsize] .seg { min-width: 0; max-width: 100%; }
+html[data-tsize] .seg > button { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-inline: 8px; }
+html[data-tsize="storst"] .lvtile .lvt small { white-space: normal; }
+html[data-tsize] .tiles .tile .t { white-space: normal; text-overflow: clip; overflow: visible; }
+
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" integrity="sha384-BWcjm9OdFth9TbhCxZPdm+gAOUMAzQy9nmTs12ioXdCcbVnJaPMn+fMUoQCLt60R" crossorigin="anonymous"></script>
-<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797808013475';</script>
+<script>window.COACH_CONFIG = {"url":"https://qihytqjnnlxzpovqtcxq.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpaHl0cWpubmx4enBvdnF0Y3hxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTMxODEsImV4cCI6MjEwODA4OTE4MX0.vxn91gtATtGZl6c3jIh9mA8pUWMjKBZIMMOBNOPU54g"}; window.COACH_BUILD = '1797840361611';</script>
 <script>
 /* Coach-logoen: to aktivitetsringer som danner en «C», med en gnist der ringen slutter. Delt av app og innlogging. */
 window.COACH_LOGO_SVG = '<svg class="coachlogo" viewBox="0 0 64 64"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd8b0"/><stop offset=".55" stop-color="#f4a261"/><stop offset="1" stop-color="#e0782f"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#5fb2f5"/></linearGradient></defs>' +
@@ -5474,7 +5647,9 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   }
   function cap(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
   function timeOf(iso) { try { return new Date(iso).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
-  var STATUS_TEXT = C.STATUS_LABEL;
+  var STATUS_TEXT = Object.assign({}, C.STATUS_LABEL, { bruker: 'Egne tall' });
+  /* «ferdig» betyr at varen veies slik den spises; vis det med vanlige ord */
+  function stateLabel(st) { return ({ ferdig: 'klar til å spise', 'rå': 'rå vekt', 'tørr': 'tørrvekt', kokt: 'kokt vekt', stekt: 'stekt vekt', fryst: 'fryst', tilberedt: 'tilberedt' })[st] || st || ''; }
   function statusPill(p) {
     var s = '<span class="pill ' + esc(p.status) + '">' + esc(STATUS_TEXT[p.status] || p.status) + '</span>';
     if (p.needsVerification && p.status !== 'estimat') s += ' <span class="pill verify">Bør bekreftes</span>';
@@ -5819,7 +5994,20 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       function apply() {
         if (S.draft) { try { localStorage.setItem('coach.draft', JSON.stringify(S.draft)); } catch (e) {} }
         var go2 = function () { location.reload(); };
-        if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(function (r) { if (r) return r.update(); }).then(go2, go2); else go2();
+        /* Service workeren viser lagret kopi straks; legg den nye versjonen i lageret før vi laster på nytt, ellers vises den gamle igjen. */
+        var fresh = function () {
+          if (!window.caches || !caches.keys) return Promise.resolve();
+          return fetch('./index.html?t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
+            if (!r.ok) return;
+            return caches.keys().then(function (ks) {
+              return Promise.all(ks.filter(function (k) { return k.indexOf('coach-') === 0; }).map(function (k) {
+                return caches.open(k).then(function (c) { return Promise.all([c.put('./index.html', r.clone()), c.put('./', r.clone())]); });
+              }));
+            });
+          }).catch(function () {});
+        };
+        var sw = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { if (r) return r.update(); }).catch(function () {}) : Promise.resolve();
+        sw.then(fresh).then(go2, go2);
       }
       function banner() {
         if ($('#updBar')) return;
@@ -5830,7 +6018,10 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
           if (!v || !v.build || v.build === window.COACH_BUILD) return;
+          /* Vern mot evig omlasting hvis lageret ikke lar seg oppdatere: etter to forsøk på samme versjon vises bare knappen. */
+          var tries = 0; try { var ut = JSON.parse(sessionStorage.getItem('coach.updTry') || '{}'); tries = ut.b === v.build ? ut.n : 0; sessionStorage.setItem('coach.updTry', JSON.stringify({ b: v.build, n: tries + 1 })); } catch (e) {}
           pending = true;
+          if (tries >= 2) { banner(); return; }
           if (!busy()) apply(); else banner();
         }).catch(function () {});
       }
@@ -6009,7 +6200,11 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     }
     goNow(view, silent, false);
   }
+  /* Snøfnuggene står stille mens fanen byttes og når appen ikke vises, så de ikke stjeler tid fra det som skjer på skjermen. */
+  function pauseSnow(ms) { var r = document.documentElement; r.classList.add('xpause'); clearTimeout(pauseSnow._t); if (ms) pauseSnow._t = setTimeout(function () { if (!document.hidden) r.classList.remove('xpause'); }, ms); }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) pauseSnow(0); else document.documentElement.classList.remove('xpause'); });
   function goNow(view, silent, viaVT) {
+    if (S.view !== view) pauseSnow(450);
     var changed = S.view !== view, from = TAB_ORDER.indexOf(S.view), to = TAB_ORDER.indexOf(view);
     if (changed && S.view && from >= 0 && to >= 0) haptic();
     S.view = view;
@@ -6068,7 +6263,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
 
   function render() {
     applyMode();
-    if (!render._xm) { render._xm = 1; applyXmas(); setTimeout(xmasHello, 2500); }
+    if (!render._xm) { render._xm = 1; lastTouchAt = Date.now(); applyXmas(); setTimeout(xmasHello, 2500); }
     applySnowPile();
     refreshProfileBtn();
     if (S.status === 'nodb') {
@@ -6194,7 +6389,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       '<div class="ring">' + ringSvg(76, [{ value: v.kcal, max: tg.kcal, color: kcalColor(v.kcal, tg.kcal) }, { value: v.protein, max: tg.protein, color: 'url(#gProt)' }], 9) + '</div>' +
       '<div class="info"><div class="big">' + (rem === null ? fmt(v.kcal) : fmt(Math.abs(rem))) + '<small>' + (rem === null ? 'kcal' : rem >= 0 ? 'kcal igjen' : 'kcal over') + '</small></div>' +
       '<div class="sub">' + fmt(v.kcal) + ' / ' + (tg.kcal ? fmt(tg.kcal) : '–') + ' kcal · protein <b>' + fmt(v.protein) + '</b> / ' + (tg.protein ? fmt(tg.protein) : '–') + ' g</div>' +
-      '<div class="macrobar">' + mb('K', v.carbs) + mb('F', v.fat) + mb('Fiber', v.fiber) + '</div></div></div>')) return;
+      '<div class="macrobar">' + mb('Karbo', v.carbs) + mb('Fett', v.fat) + mb('Fiber', v.fiber) + '</div></div></div>')) return;
     $('#stripBtn').onclick = function () { S.date = today(); go('idag'); };
   }
 
@@ -6285,7 +6480,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     var err = pr.error ? '<div class="notice bad">' + esc(pr.error) + '</div>' : '';
     return '<div class="proposal ' + (st === 'saved' ? 'saved' : st === 'rejected' ? 'rejected' : '') + '" data-msg="' + esc(m.id) + '" data-idx="' + idx + '">' + head +
       '<div><b>' + esc(d.name) + '</b>' + (d.brand ? ' <span class="faint">· ' + esc(d.brand) + '</span>' : '') + (d.variant ? '<div class="small faint">' + esc(d.variant) + '</div>' : '') + '</div>' +
-      '<div class="small faint">Per 100 ' + (d.basis === 'ml' ? 'ml' : 'g') + ' · ' + esc(STATUS_TEXT[d.status] || d.status) + (d.state ? ' · ' + esc(d.state) : '') + '</div>' +
+      '<div class="small faint">Per 100 ' + (d.basis === 'ml' ? 'ml' : 'g') + ' · ' + esc(STATUS_TEXT[d.status] || d.status) + (d.state ? ' · ' + esc(stateLabel(d.state)) : '') + '</div>' +
       '<div class="tbl"><table>' + rows + '</table></div>' +
       (d.source && d.source.name ? '<div class="small faint">Kilde: ' + esc(d.source.name) + '</div>' : '') +
       (d.notes ? '<div class="small">' + esc(d.notes) + '</div>' : '') + warn + err +
@@ -6710,6 +6905,27 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     if (p.edibleFactor) o.push(['g_med_skall', 'g med skall']);
     return o;
   }
+  /* Vanlig porsjon for pålegg og drikke uten egen porsjonsinfo: én skive ost, ett glass melk osv., i stedet for 100 g. */
+  var TYPICAL_PORTIONS = [
+    [/(?:^| )(brunost|geitost|gudbrandsdalsost|mysost|prim)(?= |$)/, 8, 'skive'],
+    [/(?:^| )(gulost|norvegia|jarlsberg|cheddar|gouda|edamer|hvitost|nøkkelost|ost|skiveost)(?= |$)/, 10, 'skive'],
+    [/(?:^| )(skinke|kalkunpålegg|kyllingpålegg|salami|servelat|fårepølse|spekeskinke|rull|pålegg)(?= |$)/, 10, 'skive'],
+    [/(?:^| )(leverpostei|postei|kaviar|majones|makrell i tomat)(?= |$)/, 15, 'porsjon'],
+    [/(?:^| )(smør|margarin|bremykt|meierismør)(?= |$)/, 7, 'porsjon'],
+    [/(?:^| )(syltetøy|marmelade|honning|nugatti|sjokoladepålegg|peanøttsmør)(?= |$)/, 15, 'porsjon'],
+    [/(?:^| )(melk|lettmelk|helmelk|skummetmelk|havredrikk|soyadrikk|mandeldrikk|juice|appelsinjuice|eplejuice|kefir|kulturmelk)(?= |$)/, 200, 'glass']
+  ];
+  function typicalPortion(p) {
+    if (!p || p.perStk || (p.portions || []).length || (p.commonPortions || []).length || p.servingSize) return null;
+    /* Bare de to første ordene i navnet: «Gulost», «Kokt skinke», men ikke «Kjøttdeigsaus med ost». */
+    var n = C.norm(p.name).split(' ').slice(0, 2).join(' ');
+    if (/(pizza|gryte|grateng|kake|bolle|lasagne|suppe|saus|middag|rett|pop|snacks)/.test(n)) return null;
+    for (var i = 0; i < TYPICAL_PORTIONS.length; i++) {
+      var t = TYPICAL_PORTIONS[i];
+      if (t[0].test(n)) { if ((t[2] === 'glass') !== (p.basis === 'ml')) continue; return { g: t[1], label: t[2] }; }
+    }
+    return null;
+  }
   function defaultUnit(p) {
     if (!p) return { unit: 'g', amount: 100 };
     var m = unitMem()[p.id], opts = unitOptions(p);
@@ -6719,6 +6935,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     var sw = E.stkWeight(p);
     if (sw && (sw.src !== 'pakning' || sw.g <= (p.basis === 'ml' ? 600 : 250))) return { unit: 'stk', amount: 1 };
     if ((p.commonPortions || []).length) return { unit: p.basis === 'ml' ? 'ml' : 'g', amount: p.commonPortions[0] };
+    var tp = typicalPortion(p); if (tp) return { unit: p.basis === 'ml' ? 'ml' : 'g', amount: tp.g };
     return { unit: p.basis === 'ml' ? 'ml' : 'g', amount: 100 };
   }
   /* Bytt enhet uten å endre hvor mye det er: 240 g banan → 2 stk. */
@@ -6730,7 +6947,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     } catch (e) { return isCount(to) ? 1 : 100; }
   }
   function withStk(p, g) { return g ? Object.assign({}, p, { unitWeights: { stk: g } }) : p; }
-  function defaultMeal() { var h = new Date().getHours(); return h < 10 ? 'frokost' : h < 14 ? 'lunsj' : h < 19 ? 'middag' : 'kvelds'; }
+  function defaultMeal() { var h = new Date().getHours(); return h < 4 ? 'kvelds' : h < 10 ? 'frokost' : h < 14 ? 'lunsj' : h < 19 ? 'middag' : 'kvelds'; }
   function numStr(n) { return n === null || n === undefined ? '' : String(E.round(n, 2)).replace('.', ','); }
 
   function lineValues(l) {
@@ -6764,7 +6981,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
               '<select class="input" data-f="pick">' + opts(l) + '</select>' +
               (l.kind ? '<div class="setrow fcset"><label class="unitin"><input class="input" data-f="amount" inputmode="decimal" value="' + esc(l.amount === null ? '' : String(l.amount).replace('.', ',')) + '" placeholder="mengde"><span></span></label>' +
                 '<select class="input" data-f="unit">' + units.map(function (u) { return '<option value="' + u[0] + '"' + ((l.unit || 'g') === u[0] ? ' selected' : '') + '>' + esc(u[1]) + '</option>'; }).join('') + '</select>' +
-                '<div class="fck">' + (v && !v.error ? fmt(v.kcal) + ' kcal<em>' + fmt(v.protein, 1) + ' g P</em>' : '<span class="faint small">' + esc(v && v.error ? 'sjekk mengde' : 'mangler mengde') + '</span>') + '</div>' +
+                '<div class="fck">' + (v && !v.error ? fmt(v.kcal) + ' kcal<em>' + fmt(v.protein, 1) + ' g protein</em>' : '<span class="faint small">' + esc(v && v.error ? 'sjekk mengde' : 'mangler mengde') + '</span>') + '</div>' +
                 '<button type="button" class="xbtn" data-f="del" aria-label="Fjern">×</button></div>' : '<div class="row"><input class="input grow" data-f="search" placeholder="Søk i matvarer" value="' + esc(l.name) + '"><button type="button" class="btn sm" data-f="dosearch">Søk</button><button type="button" class="xbtn" data-f="del" aria-label="Fjern">×</button></div><div class="fchits"></div>') +
               '</div>';
           }).join('') +
@@ -7300,7 +7517,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       '<div class="datenav"><button class="iconbtn" id="dPrev" aria-label="Forrige dag">' + ICON.left + '</button><div class="d">' + esc(cap(dateLabel(date))) + '<small>' + esc(new Date(date + 'T12:00:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' })) + '</small></div><button class="iconbtn" id="dNext" aria-label="Neste dag">' + ICON.right + '</button></div>' +
       '<div class="hero" aria-label="Dagens energi og protein">' +
       '<div class="dial ring dial-' + (document.documentElement.getAttribute('data-theme') || 'std') + (themeOf(document.documentElement.getAttribute('data-theme')).dial === 'plate' ? ' dial-steel' : '') + '">' + dialSvg(val, tg) +
-      '<div class="center"><div class="eyebrow">' + (remK === null ? 'Spist' : remK >= 0 ? 'Igjen' : 'Over målet') + '</div><div class="n' + (remK !== null && remK < 0 ? ' over' : '') + fitc(fmt(remK === null ? val.kcal : Math.abs(remK)), 6, 7) + '">' + fmt(remK === null ? val.kcal : Math.abs(remK)) + '</div><div class="of">kcal</div></div></div>' +
+      '<div class="center"><div class="eyebrow">' + (remK === null ? 'Spist' : remK >= 0 ? (date < today() ? 'Under målet' : 'Igjen') : 'Over målet') + '</div><div class="n' + (remK !== null && remK < 0 ? ' over' : '') + fitc(fmt(remK === null ? val.kcal : Math.abs(remK)), 6, 7) + '">' + fmt(remK === null ? val.kcal : Math.abs(remK)) + '</div><div class="of">kcal</div></div></div>' +
       '<div class="legend"><span><i class="dot" style="background:var(--energy)"></i>Spist <b>' + fmt(val.kcal) + '</b> / ' + (tg.kcal ? fmt(tg.kcal) : '–') + '</span>' +
       '<span><i class="dot" style="background:var(--protein)"></i>Protein <b>' + fmt(val.protein) + '</b> / ' + (tg.protein ? fmt(tg.protein) : '–') + ' g</span></div></div>' +
       '<div class="tiles">' + tile('protein', 'Protein', val.protein, 'g', tg.protein, tg.protein ? (tg.protein - val.protein > 0 ? fmt(tg.protein - val.protein) + ' g igjen' : 'Mål nådd') : '') +
@@ -7344,9 +7561,9 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
           '<button class="xbtn" data-delmeal="' + esc(m.id) + '" aria-label="Slett ' + esc(m.name) + '">×</button></div>') +
           '<table class="items"><tbody>' + m.items.map(function (i) {
             return '<tr data-item="' + esc(i.id) + '"><td class="n"><span class="nm">' + esc(i.name) + (i.estimated ? '<span class="est" title="Estimat">*</span>' : '') + '</span>' +
-              '<span class="sub">' + esc([i.state, STATUS_TEXT[i.sourceStatus], i.amountSource === 'bilde-anslag' ? 'mengde anslått fra bilde' : ''].filter(Boolean).join(' · ')) + '</span></td>' +
+              '<span class="sub">' + esc([i.state && i.state !== 'ferdig' ? stateLabel(i.state) : '', STATUS_TEXT[i.sourceStatus], i.amountSource === 'bilde-anslag' ? 'mengde anslått fra bilde' : ''].filter(Boolean).join(' · ')) + '</span></td>' +
               '<td class="a"><div class="amt"><input inputmode="decimal" aria-label="Mengde ' + esc(i.name) + '" value="' + esc(String(E.round(i.amount, 1)).replace('.', ',')) + '" data-old="' + esc(String(E.round(i.amount, 1))) + '"><span>' + esc(unitShort(i.unit, S.products.get(i.productId))) + '</span></div></td>' +
-              '<td class="k">' + fmt(i.values.kcal) + '<span>kcal</span><em>' + fmt(i.values.protein, 1) + ' g P</em></td>' +
+              '<td class="k">' + fmt(i.values.kcal) + '<span>kcal</span><em>' + fmt(i.values.protein, 1) + ' g protein</em></td>' +
               '<td class="x"><button class="xbtn" ' + (single ? 'data-delmeal="' + esc(m.id) + '"' : 'data-delitem="' + esc(i.id) + '"') + ' aria-label="Fjern ' + esc(i.name) + '">×</button></td></tr>';
           }).join('') + '</tbody></table>' + (m.recipeRef ? '<div class="small faint">Fra oppskrift ' + esc(m.recipeRef.name) + ' v' + m.recipeRef.version + (m.recipeRef.variant ? ' · ' + esc(m.recipeRef.variant) : '') + '</div>' : '') + '</div>';
       });
@@ -7691,7 +7908,10 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     S.sheet = { refresh: opts.live ? draw : null, force: function () { bodyFn(body); } };
     bodyFn(body);
     $('#sheetClose').onclick = function () { closeSheet(); };
-    $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg') closeSheet(); });
+    /* Trykk på bakteppet lukker arket, men ikke rett etter at arket skiftet høyde (da havner trykk lett utenfor). */
+    var shEl = $('#sheetBg').querySelector('.sheet'), resizedAt = 0;
+    if (window.ResizeObserver && shEl) { var lastH = 0; new ResizeObserver(function () { var h = shEl.offsetHeight; if (lastH && Math.abs(h - lastH) > 2) resizedAt = performance.now(); lastH = h; }).observe(shEl); }
+    $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg' && performance.now() - resizedAt > 400) closeSheet(); });
     leaving.forEach(function (l) { host.insertBefore(l, host.firstChild); });
     var bg = $('#sheetBg'); bg._opener = opener;
     /* Åpnes med fjær fra under skjermkanten (ingen keyframe), så det kan lukkes eller fanges midt i åpningen. */
@@ -7700,6 +7920,16 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     document.addEventListener('keydown', escClose);
     setTimeout(function () { var sh = bg.querySelector('.sheet'); if (sh && bg.isConnected && !sh.contains(document.activeElement)) { sh.tabIndex = -1; modalFocus(sh); } }, 30);
   }
+  /* Et dobbelttrykk på en knapp som lukker et ark: det andre trykket skal ikke treffe det som ligger bak (fanelinja,
+     en knapp på siden). Trykk som skjedde mindre enn 350 ms etter lukkingen stoppes, også om de leveres sent fordi
+     siden tegnes på nytt. Trykk i et nytt ark slipper gjennom. */
+  document.addEventListener('click', function (e) {
+    var t0 = S.sheetClosedAt; if (!t0) return;
+    var at = e.timeStamp && e.timeStamp > 1e12 ? performance.now() : e.timeStamp || performance.now();
+    if (at - t0 > 350) return;
+    if (e.target && e.target.closest && e.target.closest('.sheet-bg:not(.closing)')) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+  }, true);
   function escClose(e) { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); closeSheet(); } }
   /* Lukker fra der arket er nå. v = slippfart i px/s etter et drag (0 ved knapp/Escape: da ingen sprett, bare rett ned).
    * Bakteppet slipper klikk med en gang, så siden bak kan brukes mens arket glir ut. */
@@ -7709,6 +7939,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     var opener = bg._opener;
     bg.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); }); bg.removeAttribute('id');
     bg.classList.add('closing'); bg.style.pointerEvents = 'none';
+    if (!dragged) S.sheetClosedAt = performance.now();
     if (opener && opener.isConnected && opener.focus && document.activeElement && bg.contains(document.activeElement)) { try { opener.focus({ preventScroll: true }); } catch (e) {} }
     var c = bg._ctl;
     if (!MOTION || !c) { bg.remove(); return; }
@@ -8208,7 +8439,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         try {
           var list = await offSearch(qq);
           if (!list.length) { res.innerHTML = '<p class="small muted">Ingen norske treff med næringsinnhold. Prøv færre ord, eller skann strekkoden.</p>'; return; }
-          res.innerHTML = '<div class="list">' + list.map(function (p, i) { return '<button class="li" data-o="' + i + '"><div class="grow"><div class="t1">' + esc(p.name) + '</div><div class="t2">' + esc(p.brand || '') + '</div></div><div class="kc">' + fmt(p.per100.kcal) + ' kcal<em>' + fmt(p.per100.protein, 1) + ' g P</em></div></button>'; }).join('') + '</div>';
+          res.innerHTML = '<div class="list">' + list.map(function (p, i) { return '<button class="li" data-o="' + i + '"><div class="grow"><div class="t1">' + esc(p.name) + '</div><div class="t2">' + esc(p.brand || '') + '</div></div><div class="kc">' + fmt(p.per100.kcal) + ' kcal<em>' + fmt(p.per100.protein, 1) + ' g protein</em></div></button>'; }).join('') + '</div>';
           res.querySelectorAll('[data-o]').forEach(function (b) { b.onclick = function () { closeSheet(); setTimeout(function () { openOffProduct(list[+b.dataset.o]); }, 230); }; });
         } catch (e) { res.innerHTML = '<div class="notice bad">' + esc(e.message) + '</div>'; }
       }
@@ -8271,7 +8502,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       if (!p) { body.innerHTML = '<p>Produktet finnes ikke lenger.</p>'; return; }
       var per = p.per100;
       body.innerHTML = '<div class="stack">' +
-        '<div><div style="font-size:19px;font-weight:700">' + esc(p.name) + '</div><div class="muted small">' + esc([p.brand, p.variant].filter(Boolean).join(' · ')) + '</div><div style="margin-top:6px">' + statusPill(p) + ' <span class="pill">v' + (p.version || 1) + '</span> <span class="pill">' + esc(p.state || '') + '</span></div></div>' +
+        '<div><div style="font-size:19px;font-weight:700">' + esc(p.name) + '</div><div class="muted small">' + esc([p.brand, p.variant].filter(Boolean).join(' · ')) + '</div><div style="margin-top:6px">' + statusPill(p) + ' <span class="pill">v' + (p.version || 1) + '</span> <span class="pill">' + esc(stateLabel(p.state)) + '</span></div></div>' +
         '<div class="label"><div class="lh"><h3>Per 100 ' + (p.basis === 'ml' ? 'ml' : 'g') + '</h3></div>' +
         E.NUTRIENTS.map(function (k) { return '<div class="lrow' + (k === 'sugars' || k === 'satFat' ? ' sub' : '') + (k === 'protein' ? ' protein' : '') + '"><span>' + E.LABELS[k] + '</span><span class="t"></span><span class="v">' + (per[k] === null || per[k] === undefined ? '<span class="faint">–</span>' : fmt(per[k], 2) + (k === 'kcal' ? ' kcal' : ' g')) + '</span></div>'; }).join('') + '</div>' +
         '<dl class="kv">' +
@@ -8378,7 +8609,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   /* Kalorier i listene: per stk for restaurantmat med tall per stk, ellers per 100 g/ml. */
   function kcCell(p) {
     var ps = !!(p.perStk && p.unitWeights), po = !ps && (p.portions || []).length && (p.stkNominal || p.status === 'estimat') ? p.portions[0] : null, st = ps ? p.unitWeights.stk / 100 : po ? po.g / 100 : 1;
-    return '<div class="kc">' + fmt(p.per100.kcal * st) + '<small> kcal</small><em>' + fmt(p.per100.protein * st, 1) + ' g P</em><span class="faint small">' + (ps ? 'per stk' : po ? 'per ' + po.short : 'per 100 ' + (p.basis === 'ml' ? 'ml' : 'g')) + '</span></div>';
+    return '<div class="kc">' + fmt(p.per100.kcal * st) + '<small> kcal</small><em>' + fmt(p.per100.protein * st, 1) + ' g protein</em><span class="faint small">' + (ps ? 'per stk' : po ? 'per ' + po.short : 'per 100 ' + (p.basis === 'ml' ? 'ml' : 'g')) + '</span></div>';
   }
   function recipeCalc(r) {
     var ver = r.versions.find(function (x) { return x.version === r.currentVersion; });
@@ -8393,7 +8624,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   function recipeLi(r) {
     var c = recipeCalc(r), ver = r.versions.find(function (x) { return x.version === r.currentVersion; }) || {};
     return '<button type="button" class="li" data-rid="' + esc(r.id) + '"><span class="av a2" aria-hidden="true">' + esc((r.name || 'R').charAt(0).toUpperCase()) + '</span><div class="grow"><div class="t1">' + esc(r.name) + '</div><div class="t2">Oppskrift · ' + fmt(ver.portions || 1, 1) + ' porsjon' + ((ver.portions || 1) === 1 ? '' : 'er') + '</div></div>' +
-      (c ? '<div class="kc">' + fmt(c.perPortion.kcal) + ' kcal<em>' + fmt(c.perPortion.protein, 1) + ' g P</em><span class="faint small">per porsjon</span></div>' : '') + '</button>';
+      (c ? '<div class="kc">' + fmt(c.perPortion.kcal) + ' kcal<em>' + fmt(c.perPortion.protein, 1) + ' g protein</em><span class="faint small">per porsjon</span></div>' : '') + '</button>';
   }
   /* ---------- Eget tall-tastatur ----------
    * Mengder skrives på et tastatur i arket, så iPhone-tastaturet aldri dekker tallene eller knappen.
@@ -8435,11 +8666,12 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     var m = unitMem()[p.id], extra = [];
     if (m && m.unit === unit && m.amount) extra.push(m.amount);
     if (unit === 'g' || unit === 'g_med_skall') { (p.commonPortions || []).forEach(function (x) { extra.push(x); }); if (p.servingSize) extra.push(p.servingSize); }
+    var tp = typicalPortion(p); if (tp && (unit === 'g' || unit === 'ml')) { extra.push(tp.g); if (tp.g <= 20) extra.push(tp.g * 2, tp.g * 3); }
     var all = extra.concat(base).filter(function (x, i, a) { return x > 0 && a.indexOf(x) === i; }).slice(0, 6);
     return all.sort(function (a, b) { return a - b; });
   }
   function macroLine(x) {
-    return '<span><i class="dot" style="background:var(--protein)"></i>' + fmt(x.protein, 1) + ' P</span><span><i class="dot" style="background:var(--carbs)"></i>' + fmt(x.carbs, 1) + ' K</span><span><i class="dot" style="background:var(--fat)"></i>' + fmt(x.fat, 1) + ' F</span>';
+    return '<span><i class="dot" style="background:var(--protein)"></i>' + fmt(x.protein, 1) + ' g protein</span><span><i class="dot" style="background:var(--carbs)"></i>' + fmt(x.carbs, 1) + ' g karbo</span><span><i class="dot" style="background:var(--fat)"></i>' + fmt(x.fat, 1) + ' g fett</span>';
   }
   function mealSeg(mt) { return '<div class="seg afmt" role="group" aria-label="Måltid">' + MEALS.map(function (m) { return '<button type="button" data-mt="' + m[0] + '" aria-pressed="' + (m[0] === mt) + '">' + m[1] + '</button>'; }).join('') + '</div>'; }
   function afterLogToast(text, o) {
@@ -8629,7 +8861,9 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       if (place) { $('#ff_q').placeholder = 'Hva spiste du? F.eks. carbonara, burger'; $('#ff_scan').hidden = true; if ($('#ff_photo')) $('#ff_photo').hidden = true; }
       $('#ff_own').onclick = function () { var q = $('#ff_q').value.trim(); closeSheet(); setTimeout(function () { openQuickProduct({ name: q }, { mode: mode, date: date, mealType: mt }); }, 230); };
       safeRun();
-    });
+      /* Søkefeltet får fokus når arket åpnes (ikke når en tidligere søketekst ligger der og brukeren skal velge). */
+      if (!o.q) setTimeout(function () { var qi = $('#ff_q'); if (qi && qi.isConnected && document.activeElement !== qi) try { qi.focus({ preventScroll: true }); } catch (e) {} }, 340);
+    }, { cls: 'ffsheet' });
   }
 
   /* ---------- Lag et måltid av det du har ----------
@@ -8803,11 +9037,14 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
           '<div class="field" style="grid-column:1/-1"><label for="qp_aliases">Andre navn <span class="faint">(komma)</span></label><input class="input" id="qp_aliases" value="' + esc((pre.aliases || []).join(', ')) + '"></div>' +
           '<div class="field" style="grid-column:1/-1"><label for="qp_notes">Notat</label><textarea class="input" id="qp_notes" rows="2">' + esc(pre.notes || '') + '</textarea></div>' +
         '</div></details>' +
-        '<div id="qp_msg"></div><div class="row"><button class="btn primary grow" type="submit">' + (o.mode === 'add' ? 'Lagre' : 'Lagre og loggfør') + '</button><button class="btn ghost" type="button" id="qp_cancel">Avbryt</button></div></form>';
+        '<div id="qp_msg"></div><div class="row"><button class="btn primary grow" type="submit" id="qp_go">' + (o.mode === 'add' ? 'Lagre' : 'Lagre og loggfør') + '</button><button class="btn ghost" type="button" id="qp_cancel">Avbryt</button></div></form>';
       function setBasis(b) {
         basis = b;
         body.querySelectorAll('#qp_basis [data-b]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.b === b)); });
         $('#qp_stkw').hidden = b !== 'stk';
+        /* Per stk logges 1 stk med en gang; per 100 g/ml må mengden velges først, og knappen sier det. */
+        var go = $('#qp_go'); if (go && o.mode !== 'add' && !o.after) go.textContent = b === 'stk' ? 'Lagre og loggfør 1 stk' : 'Lagre og velg mengde';
+        body.querySelectorAll('.qpmain label').forEach(function (l) { if (l.children.length) return; l.textContent = l.textContent.replace(/ per (stk|100 g|100 ml)$/, '') + (b === 'stk' ? ' per stk' : b === 'ml' ? ' per 100 ml' : ' per 100 g'); });
       }
       $('#qp_basis').onclick = function (e) { var b = e.target.closest('[data-b]'); if (b) setBasis(b.dataset.b); };
       var ph = $('#qp_photo'); if (ph) ph.onclick = function () {
@@ -8818,6 +9055,10 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       $('#qp_stk').addEventListener('input', function (e) { $('#qp_stk2').value = e.target.value; });
       $('#qp_stk2').addEventListener('input', function (e) { $('#qp_stk').value = e.target.value; });
       setBasis(basis);
+      $('#qp').addEventListener('input', function (e) {
+        if (e.target.classList) e.target.classList.remove('bad');
+        if (!body.querySelector('.qpmain .input.bad')) $('#qp_msg').innerHTML = '';
+      });
       $('#qp_cancel').onclick = function () { closeSheet(); if (o.onCancel) setTimeout(o.onCancel, 230); };
       $('#qp').onsubmit = async function (e) {
         e.preventDefault();
@@ -8829,13 +9070,23 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         if (miss.length) { msg.innerHTML = '<div class="notice bad">Fyll inn ' + miss.map(function (x) { return x[1]; }).join(', ').replace(/, ([^,]*)$/, ' og $1') + '. Står det ikke på pakken, skriv 0.</div>'; return; }
         var vals = {}; E.NUTRIENTS.forEach(function (k) { vals[k] = E.num(v('qp_' + k)); });
         var stkW = E.num(v('qp_stk')) || E.num(v('qp_stk2')), notes = v('qp_notes'), perStk = basis === 'stk';
-        var per100 = {};
+        var per100 = {}, nominalStk = false;
         if (perStk) {
-          /* Tall per stk: regnes om til per 100 g. Uten vekt brukes 100 g som «én stk», så mengden logges i stk. */
-          var w = stkW || 100;
-          E.NUTRIENTS.forEach(function (k) { per100[k] = vals[k] === null ? null : E.round(vals[k] * 100 / w, 3); });
+          /* Tall per stk. Uten vekt lagres varen med en tenkt stk-vekt (som restaurantmat), så tallene per stk blir
+             nøyaktig de du skrev, og varen logges i stk. Med vekt regnes det om til per 100 g. */
+          var sm = ['protein', 'carbs', 'fat'].reduce(function (a, k) { return a + (vals[k] || 0); }, 0) + (vals.fiber || 0) + (vals.salt || 0);
+          if ((vals.kcal || 0) > 5000) { msg.innerHTML = '<div class="notice bad">Over 5000 kcal per stk virker for mye. Sjekk tallet.</div>'; $('#qp_kcal').classList.add('bad'); return; }
+          if (sm > 2000) { msg.innerHTML = '<div class="notice bad">Over 2 kg protein, karbo og fett per stk virker for mye. Sjekk tallene.</div>'; return; }
+          var w = stkW;
+          if (w) {
+            var kc100 = (vals.kcal || 0) * 100 / w, m100 = sm * 100 / w;
+            if (kc100 > 900 || m100 > 102) {
+              msg.innerHTML = '<div class="notice bad">Med ' + fmt(w) + ' g per stk blir det ' + fmt(kc100) + ' kcal per 100 g, og det går ikke. Sjekk vekten, eller la den stå tom.</div>';
+              $('#qp_stk').classList.add('bad'); return;
+            }
+          } else { w = Math.ceil(Math.max(100, (vals.kcal || 0) / 8.5, sm / 0.95)); nominalStk = true; }
+          E.NUTRIENTS.forEach(function (k) { per100[k] = vals[k] === null ? null : E.round(vals[k] * 100 / w, 4); });
           stkW = w;
-          if (!E.num(v('qp_stk')) && !E.num(v('qp_stk2'))) notes = (notes ? notes + ' ' : '') + 'Tallene er lagt inn per stk (vekten er ukjent). Logg denne i stk.';
         } else per100 = vals;
         var data = {
           name: v('qp_name'), brand: v('qp_brand'), state: pre.state || 'ferdig', basis: basis === 'ml' ? 'ml' : 'g', status: 'bruker',
@@ -8844,6 +9095,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
           servingSize: E.num(v('qp_serving')), packageSize: E.num(v('qp_pkg')), barcode: v('qp_barcode').replace(/\D/g, '') || undefined
         };
         if (stkW) data.unitWeights = { stk: stkW };
+        if (perStk) { data.perStk = true; if (nominalStk) data.stkNominal = true; }
         try {
           if (o.ocr) { data.status = 'etikett'; data.source = { type: 'etikett', name: 'Bilde av næringstabellen', checkedAt: today() }; }
           var r = await C.saveProduct(ctx, data, { reason: o.ocr ? 'Lest fra bilde' : 'Lagt inn selv', override: true });
@@ -8851,6 +9103,13 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
           closeSheet();
           if (o.after) { setTimeout(function () { o.after(r.product); }, 230); return; }
           if (o.mode === 'add') { toast('Lagret ' + r.product.name); return; }
+          if (perStk) {
+            /* Per stk: logg 1 stk med en gang (mengden kan rettes i listen). */
+            var lmt = o.mealType || defaultMeal(), ldate = o.date || S.date;
+            await C.logMeal(ctx, { date: ldate, meal_type: lmt, items: [{ product_id: r.product.id, amount: 1, unit: 'stk' }] });
+            afterLogToast('Lagret og loggført 1 stk ' + foodParts(r.product)[0], { date: ldate, mealType: lmt });
+            return;
+          }
           setTimeout(function () { openAddItem(o.date || S.date, r.product.id, o.mealType); }, 230);
         } catch (er) { msg.innerHTML = '<div class="notice bad">' + esc(er.message) + '</div>'; }
       };
@@ -8887,6 +9146,16 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         body.querySelectorAll('[data-q]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.q === a)); });
         var dd = $('#af_day'); if (dd) dd.innerHTML = dayImpactHtml(date, r.c ? r.c.values : {});
         var go = $('#af_go'); go.disabled = !r.c; go.textContent = r.c ? 'Loggfør · ' + fmt(r.c.values.kcal) + ' kcal' : 'Loggfør';
+        if (bigOk) { bigOk = false; var m0 = $('#af_msg'); if (m0) m0.innerHTML = ''; }
+      }
+      /* Urimelig mye i én oppføring (over 5 kg/5 liter eller 5000 kcal): spør én gang før lagring. */
+      var bigOk = false;
+      function bigText(c) {
+        var q = c.qty || 0, kc = c.values.kcal || 0, bits = [];
+        /* Stk og porsjoner: vekten kan være en tenkt vekt, så da sjekkes bare kaloriene. */
+        if (!isCount(unit) && q > 5000) bits.push(c.basis === 'ml' ? fmt(q / 1000, 1) + ' liter' : fmt(q / 1000, 1) + ' kg');
+        if (kc > 5000) bits.push(fmt(kc) + ' kcal');
+        return bits.join(' og ');
       }
       function draw() {
         var opts2 = unitOptions(prod(), !(picked.portions || []).length);
@@ -8928,7 +9197,16 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         fresh = false; upd();
       });
       async function save() {
-        var btn = $('#af_go'); if (!btn || btn.disabled) return; btn.disabled = true;
+        var btn = $('#af_go'); if (!btn || btn.disabled) return;
+        var rc = calc(), big = rc.c ? bigText(rc.c) : '';
+        if (big && !bigOk) {
+          $('#af_msg').innerHTML = '<div class="notice bad">Det blir ' + esc(big) + ' i én oppføring. Stemmer det?</div>';
+          btn.textContent = 'Ja, loggfør ' + fmt(rc.c.values.kcal) + ' kcal'; bigOk = true;
+          /* Et dobbelttrykk skal ikke bekrefte med en gang. */
+          btn.disabled = true; setTimeout(function () { btn.disabled = false; }, 600);
+          return;
+        }
+        btn.disabled = true;
         var amt = amount(), sg = stkG();
         try {
           var p = picked;
@@ -8962,7 +9240,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       var ver = r.versions.find(function (x) { return x.version === r.currentVersion; });
       var c = null; try { c = E.calcRecipe(ver, function (id) { return S.products.get(id); }); } catch (e) {}
       return '<div class="li rrow"><button type="button" class="rmain" data-rid="' + esc(r.id) + '"><div class="grow"><div class="t1">' + esc(r.name) + '</div><div class="t2">' + esc(fmt(ver.portions, 1) + ' porsjon' + (ver.portions === 1 ? '' : 'er') + ' · ' + ver.items.length + ' ingredienser') + '</div></div>' +
-        '<div class="kc">' + (c ? fmt(c.perPortion.kcal) + ' kcal<em>' + fmt(c.perPortion.protein, 1) + ' g P</em><span class="faint small">per porsjon</span>' : '–') + '</div></button>' +
+        '<div class="kc">' + (c ? fmt(c.perPortion.kcal) + ' kcal<em>' + fmt(c.perPortion.protein, 1) + ' g protein</em><span class="faint small">per porsjon</span>' : '–') + '</div></button>' +
         '<button type="button" class="btn sm primary reat" data-eat="' + esc(r.id) + '" aria-label="Loggfør ' + esc(r.name) + ' som spist">+ Spist</button></div>';
     }).join('') + '</div>';
     if (!setHTML(v, html)) return;
@@ -9033,13 +9311,13 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       function totHtml() {
         var x = totals();
         return '<div class="rbtot"><div><span>Hele oppskriften</span><b>' + fmt(x.t.kcal) + ' kcal</b><em>' + fmt(x.t.protein, 1) + ' g protein</em></div>' +
-          '<div class="per"><span>Per porsjon (1/' + fmt(x.n, 1) + ')</span><b>' + fmt(x.per.kcal) + ' kcal</b><em>' + fmt(x.per.protein, 1) + ' g P · ' + fmt(x.per.carbs, 1) + ' g K · ' + fmt(x.per.fat, 1) + ' g F</em></div></div>' +
+          '<div class="per"><span>Per porsjon (1/' + fmt(x.n, 1) + ')</span><b>' + fmt(x.per.kcal) + ' kcal</b><em>' + fmt(x.per.protein, 1) + ' g protein · ' + fmt(x.per.carbs, 1) + ' g karbo · ' + fmt(x.per.fat, 1) + ' g F</em></div></div>' +
           (x.bad ? '<div class="small" style="color:var(--fat)">Sjekk mengden på ' + x.bad + ' ingrediens' + (x.bad > 1 ? 'er' : '') + '.</div>' : '');
       }
       function itemHtml(it, i) {
         var p = prodOf(it); if (!p) return '';
         var v = null; try { v = E.calcItem(p, it.amount, it.unit).values; } catch (e) { v = null; }
-        return '<div class="rbitem" data-ri="' + i + '"><div class="rbn"><b>' + esc(p.name) + '</b><span>' + (v ? fmt(v.kcal) + ' kcal · ' + fmt(v.protein, 1) + ' g P' : 'sjekk mengde') + '</span></div>' +
+        return '<div class="rbitem" data-ri="' + i + '"><div class="rbn"><b>' + esc(p.name) + '</b><span>' + (v ? fmt(v.kcal) + ' kcal · ' + fmt(v.protein, 1) + ' g protein' : 'sjekk mengde') + '</span></div>' +
           '<input class="input" data-rf="amount" inputmode="decimal" value="' + esc(numStr(it.amount)) + '" aria-label="Mengde">' +
           '<select class="input" data-rf="unit" aria-label="Enhet">' + unitOptions(p).map(function (u) { return '<option value="' + u[0] + '"' + (u[0] === it.unit ? ' selected' : '') + '>' + esc(u[0] === 'stk' ? 'stk' : u[0] === 'g_med_skall' ? 'g m/skall' : u[0]) + '</option>'; }).join('') + '</select>' +
           '<button type="button" class="xbtn" data-rf="del" aria-label="Fjern">×</button></div>';
@@ -9061,7 +9339,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       function refreshItem(i) {
         var row = body.querySelector('[data-ri="' + i + '"]'), it = st.items[i], p = prodOf(it); if (!row || !p) return;
         var v = null; try { v = E.calcItem(p, it.amount, it.unit).values; } catch (e) { v = null; }
-        row.querySelector('.rbn span').textContent = v ? fmt(v.kcal) + ' kcal · ' + fmt(v.protein, 1) + ' g P' : 'sjekk mengde';
+        row.querySelector('.rbn span').textContent = v ? fmt(v.kcal) + ' kcal · ' + fmt(v.protein, 1) + ' g protein' : 'sjekk mengde';
       }
       function addProduct(p) {
         var du = defaultUnit(p);
@@ -9303,7 +9581,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       if (!m[k]) { m[k] = { key: k, name: e.name, n: 0 }; order.push(k); }
       m[k].n++;
     }); });
-    return order.map(function (k) { var c = m[k], l = lastFor(c.name, excludeId, volume); c.last = l; if (l) c.name = l.name; return c; });
+    return order.map(function (k) { var c = m[k], l = lastFor(c.name, excludeId, volume); c.last = l; if (l) c.name = l.name; c.name = fixExName(c.name); return c; });
   }
   function shortDate(ds) { return new Date(ds + 'T12:00:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' }).replace(/\./g, ''); }
   /* Intervall: «7–13 des» i samme måned, «30 nov–6 des» over månedsskiftet */
@@ -9321,7 +9599,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       var seenT = {}; return templateFor('Push', excludeId, volume).concat(templateFor('Pull', excludeId, volume)).filter(function (t) { var k = exKey(t.name); if (seenT[k]) return false; seenT[k] = 1; return true; });
     }
     var w = cands.find(function (x) { return /volum/i.test(x.title || '') === !!volume; }) || cands[0];
-    return w ? w.exercises.map(function (e) { return { name: e.name, sets: (e.sets && e.sets.length ? e.sets : [{}]).map(function () { return { w: '', r: '' }; }) }; }) : [];
+    return w ? w.exercises.map(function (e) { return { name: fixExName(e.name), sets: (e.sets && e.sets.length ? e.sets : [{}]).map(function () { return { w: '', r: '' }; }) }; }) : [];
   }
   /* Kroppsvekt: andelen av kroppsvekten øvelsen løfter (null = vanlig øvelse med vekt). */
   function bwFactor(name) { var lx = name ? libFor(name) : null; return lx && typeof lx.bw === 'number' ? lx.bw : null; }
@@ -9380,6 +9658,9 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   /* Anbefaling for i dag: bygger på alle tidligere økter med øvelsen (samme type, vanlig/volum, teller mest). */
   var ISO_RE = /curl|fly|flye|raise|extension|kickback|pushdown|crunch|delt|pullover|shrug|calf|legger|abduction|adduction|lateral|pec deck|face pull|kabelflyes|side|bicep|tricep|leg curl|leg extension/i;
   var COMP_RE = /press|row|roing|pulldown|nedtrekk|pull-up|pull up|chin|squat|knebøy|deadlift|markløft|lunge|utfall|dip|hip thrust|rdl|good morning|thruster|clean|snatch/i;
+  /* Kjente skrivefeil i øvelsesnavn (fra eldre økter) rettes når øvelsen legges inn i en ny økt. Nøkkelen (exKey) er lik, så historikken følger med. */
+  var EX_TYPO = { cabel: 'cable', bech: 'bench', dumbell: 'dumbbell', dumbel: 'dumbbell', barbel: 'barbell' };
+  function fixExName(n) { return String(n || '').replace(/[A-Za-z]+/g, function (w) { var f = EX_TYPO[w.toLowerCase()]; if (!f) return w; return w[0] === w[0].toUpperCase() ? f[0].toUpperCase() + f.slice(1) : f; }); }
   function isCompound(name) { var lx = libFor(name), t = (lx ? lx.name + ' ' : '') + name; return COMP_RE.test(t) || !ISO_RE.test(t); }
   function recFor(name, d) {
     if (!name || !name.trim()) return null;
@@ -9485,6 +9766,25 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     return '<button type="button" class="exlast2" data-lg="hist"><span class="elh"><span class="elt">Sist' + (vol ? ' volum' : '') + ' · ' + esc(shortDate(last.date)) + otherType + '</span>' + trend + '<span class="ell">Historikk<svg viewBox="0 0 24 24"><path d="M9.5 5.5l6.5 6.5-6.5 6.5"/></svg></span></span>' +
       '<span class="els">' + body + '</span></button>';
   }
+  /* Hviletimer: starter når et sett hukes av. Standard 90 s (huskes på telefonen), ±15 s. Vises bare i appen, ingen varsler. */
+  function restDefault() { var v = 90; try { v = +localStorage.getItem('coach.restSec') || 90; } catch (e) {} return Math.max(15, Math.min(600, v)); }
+  function restLeft(d) { return d && d.restUntil ? Math.ceil((d.restUntil - Date.now()) / 1000) : null; }
+  function restTxt(sec) { sec = Math.max(0, sec); return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2); }
+  function restBarHtml(d) {
+    var left = restLeft(d); if (left === null || left < -8) return '';
+    return '<div class="restbar' + (left <= 0 ? ' over' : '') + '" id="lg_rest" role="timer" aria-live="off"><span class="restlab">' + (left <= 0 ? 'Hvile ferdig' : 'Hvile') + '</span><b id="lg_restt">' + (left <= 0 ? '' : restTxt(left)) + '</b>' +
+      '<button type="button" class="restbtn" data-lg="rest-" aria-label="15 sekunder kortere">−15</button><button type="button" class="restbtn" data-lg="rest+" aria-label="15 sekunder lengre">+15</button>' +
+      '<button type="button" class="restbtn x" data-lg="restx" aria-label="Avslutt hvilen">×</button></div>';
+  }
+  setInterval(function () {
+    var d = S.draft; if (!d || !d.restUntil) return;
+    var left = restLeft(d), bar = document.getElementById('lg_rest');
+    if (left < -8) { delete d.restUntil; try { saveDraft(); } catch (e) {} if (bar) bar.remove(); return; }
+    if (!bar) return;
+    var t = document.getElementById('lg_restt'), lab = bar.querySelector('.restlab');
+    if (left <= 0) { if (!bar.classList.contains('over')) { bar.classList.add('over'); if (lab) lab.textContent = 'Hvile ferdig'; if (t) t.textContent = ''; } }
+    else if (t) t.textContent = restTxt(left);
+  }, 500);
   function strengthLoggerHtml() {
     var d = loadDraft();
     var html = '<div class="gcard logger">' +
@@ -9537,16 +9837,16 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
           '<span class="exthumbwrap">' + exThumb(e.name, 'sm') + '<span class="exok" aria-hidden="true">✓</span></span><span class="exft"><b>' + esc(e.name || 'Øvelse') + '</b><span>' + (done.length ? done.length + ' sett · ' + esc(done.map(function (x) { return (String(x.w).trim().replace('.', ',') || '–') + ' × ' + (String(x.r).trim().replace('.', ',') || '–'); }).join(', ')) : 'Ingen sett') + '</span></span>' +
           '<span class="exfv">' + (setsVolume(draftSets(e), e.name) ? kgTxt(setsVolume(draftSets(e), e.name)) : '') + '</span>' + CHEV_D + '</button></div>';
       }
-      return '<div class="exrow" data-ex="' + i + '" data-key="' + esc(exKey(e.name)) + '"><div class="exhead"><button type="button" class="thumbbtn" data-lg="hist" aria-label="Se ' + esc(e.name) + '">' + exThumb(e.name, 'sm') + '</button><input class="exname" data-f="name" value="' + esc(e.name) + '" aria-label="Øvelse" list="lg_known"><button type="button" class="btn sm exdone" data-lg="fold" aria-expanded="true">Ferdig</button><button type="button" class="xbtn" data-lg="delex" aria-label="Fjern øvelse">×</button></div>' +
+      return '<div class="exrow" data-ex="' + i + '" data-key="' + esc(exKey(e.name)) + '"><div class="exhead"><button type="button" class="thumbbtn" data-lg="hist" aria-label="Se ' + esc(e.name) + '">' + exThumb(e.name, 'sm') + '</button><textarea class="exname" data-f="name" rows="1" enterkeyhint="done" aria-label="Øvelse">' + esc(e.name) + '</textarea><button type="button" class="btn sm exdone" data-lg="fold" aria-expanded="true">Ferdig</button><button type="button" class="xbtn" data-lg="delex" aria-label="Fjern øvelse">×</button></div>' +
         (last ? lastBlock(e.name, last, prev, d.volume && isVol(last.title), otherType) : (e.name.trim() ? '<div class="exnew">Ny øvelse</div>' : '')) +
         recBlock(e, rec) +
         (function () { var f = bwFactor(e.name); if (f === null) return ''; return '<div class="bwhint"><b>Kroppsvekt</b>' + (isTimed(e.name) ? 'skriv sekunder' : 'la kg stå tomt, eller skriv ekstra vekt') + '</div>'; })() +
         e.sets.map(function (x, j) {
           var rp = rec && rec.plan[Math.min(j, rec.plan.length - 1)], ph = rp ? { weightKg: rp.w, reps: rp.r } : (last && last.sets[Math.min(j, last.sets.length - 1)] || {}), bw = bwFactor(e.name) !== null, tm = isTimed(e.name);
-          return '<div class="setrow' + (bw ? ' bw' : '') + '" data-set="' + j + '"><span class="setno">' + (j + 1) + '</span>' +
-            '<label class="unitin"><input class="input" data-f="w" inputmode="decimal" value="' + esc(x.w) + '" placeholder="' + (ph.weightKg !== null && ph.weightKg !== undefined ? fmt(ph.weightKg, 2) : bw ? 'KV' : 'kg') + '"><span>' + (bw ? '+kg' : 'kg') + '</span></label>' +
+          return '<div class="setrow' + (bw ? ' bw' : '') + (x.done ? ' done' : '') + '" data-set="' + j + '"><button type="button" class="setno" data-lg="setdone" aria-pressed="' + !!x.done + '" aria-label="Sett ' + (j + 1) + (x.done ? ', gjort. Trykk for å angre' : ': marker som gjort') + '"><span>' + (j + 1) + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>' +
+            '<label class="unitin"><input class="input" data-f="w" inputmode="decimal" value="' + esc(x.w) + '" placeholder="' + (ph.weightKg !== null && ph.weightKg !== undefined ? fmt(ph.weightKg, 2) : bw ? 'KV' : '–') + '"><span>' + (bw ? '+kg' : 'kg') + '</span></label>' +
             '<span class="times">×</span>' +
-            '<label class="unitin"><input class="input" data-f="r" inputmode="decimal" value="' + esc(x.r) + '" placeholder="' + (ph.reps !== null && ph.reps !== undefined ? fmt(ph.reps, 1) : tm ? 'sek' : 'reps') + '"><span>' + (tm ? 'sek' : 'reps') + '</span></label>' +
+            '<label class="unitin"><input class="input" data-f="r" inputmode="decimal" value="' + esc(x.r) + '" placeholder="' + (ph.reps !== null && ph.reps !== undefined ? fmt(ph.reps, 1) : '–') + '"><span>' + (tm ? 'sek' : 'reps') + '</span></label>' +
             (e.sets.length > 1 ? '<button type="button" class="xbtn" data-lg="delset" aria-label="Fjern sett">×</button>' : '<span style="width:30px"></span>') + '</div>';
         }).join('') +
         '<button type="button" class="btn ghost sm addset" data-lg="addset">+ Sett</button></div>';
@@ -9556,7 +9856,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
 
       (draftHasValues(d) ? '<div class="lgtot"><div class="lgvolbox"><span>Totalt løftet</span><b id="lg_total" data-v="' + (S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d)) + '">' + kgTxt(Math.round(S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d))) + '</b></div><div><span>Sett</span><b id="lg_sets">' + draftSetCount(d) + '</b></div>' + (d.startedAt && (!d.editId || d.resume) ? '<div class="lgtime" data-lg="edittime" role="button" tabindex="0" aria-label="Endre starttid"><span>Tid</span><b id="lg_time">' + elapsedTxt(d) + '</b></div>' : '') + '</div>' +
         '' : '') +
-      '<div class="row"><button type="button" class="btn' + (d.editId || d.startedAt || d.exercises.length || draftHasValues(d) ? ' primary' : '') + ' grow" data-lg="save">' + (d.editId ? 'Lagre endringer' : 'Lagre økt') + '</button>' + (d.exercises.length ? '<button type="button" class="btn ghost" data-lg="clear">Tøm</button>' : '') + '</div><div id="lg_msg"></div></div>';
+      '<div class="row"><button type="button" class="btn' + (d.editId || d.startedAt || d.exercises.length || draftHasValues(d) ? ' primary' : '') + ' grow" data-lg="save">' + (d.editId ? 'Lagre endringer' : 'Lagre økt') + '</button>' + (d.exercises.length ? '<button type="button" class="btn ghost" data-lg="clear">Tøm</button>' : '') + '</div><div id="lg_msg"></div>' + restBarHtml(d) + '</div>';
     return html;
   }
 
@@ -9584,7 +9884,12 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       var row = $('.logger .exrow[data-key="' + k.replace(/"/g, '') + '"]');
       if (row) { row.classList.add('flash'); scrollInView(row); }
     }; });
+    /* Øvelsesnavnet kan bryte over to linjer (lange engelske navn ble kuttet); høyden følger teksten, Enter avslutter. */
+    function fitName(t) { if (!t.offsetParent) return; t.style.height = 'auto'; if (t.scrollHeight) t.style.height = t.scrollHeight + 'px'; else t.style.height = ''; }
+    box.querySelectorAll('textarea.exname').forEach(fitName);
+    box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('textarea.exname')) { e.preventDefault(); e.target.blur(); } });
     box.addEventListener('input', function (e) {
+      if (e.target.matches('textarea.exname')) { if (/[\r\n]/.test(e.target.value)) e.target.value = e.target.value.replace(/[\r\n]+/g, ' '); fitName(e.target); }
       var row = e.target.closest('[data-ex]'); if (!row) return;
       var ex = d.exercises[+row.dataset.ex], f = e.target.dataset.f;
       if (f === 'name') ex.name = e.target.value;
@@ -9610,8 +9915,35 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     box.addEventListener('click', async function (e) {
       var b = e.target.closest('[data-lg]'); if (!b) return;
       var act = b.dataset.lg, row = b.closest('[data-ex]'), i = row ? +row.dataset.ex : -1;
-      if (act === 'addset') { var ex = d.exercises[i], lastSet = ex.sets[ex.sets.length - 1] || {}; ex.sets.push({ w: lastSet.w || '', r: '' }); rerender(); }
-      if (act === 'delset') { var sr = b.closest('[data-set]'); d.exercises[i].sets.splice(+sr.dataset.set, 1); rerender(); }
+      if (act === 'addset') {
+        /* Nytt sett med samme vekt som forrige; markøren går rett til reps (det grå tallet er forrige reps / forslaget). */
+        var ex = d.exercises[i], lastSet = ex.sets[ex.sets.length - 1] || {}, nj = ex.sets.length;
+        ex.sets.push({ w: lastSet.w || '', r: '' }); rerender();
+        var ri = document.querySelector('.logger .exrow[data-ex="' + i + '"] [data-set="' + nj + '"] input[data-f="r"]');
+        if (ri) { if (kpTouch()) kpOpen(ri); else try { ri.focus(); } catch (e2) {} }
+      }
+      if (act === 'delset') {
+        var sr = b.closest('[data-set]'), dj = +sr.dataset.set, dex = d.exercises[i], gone = dex.sets.splice(dj, 1)[0]; rerender();
+        toast('Sett fjernet', 'Angre', function () { var cur = loadDraft(), ce = cur.exercises.indexOf(dex) >= 0 ? dex : cur.exercises[i]; if (!ce) return; ce.sets.splice(Math.min(dj, ce.sets.length), 0, gone); saveDraft(); renderTraining(); });
+      }
+      if (act === 'setdone') {
+        /* Huk av et sett: tomme felt får forslaget (det grå tallet), og hviletimeren starter. Trykk igjen for å angre haken. */
+        var hr = b.closest('[data-set]'), hj = +hr.dataset.set, hx = d.exercises[i], hs = hx.sets[hj];
+        if (hs.done) { hs.done = false; rerender(); return; }
+        var wi2 = hr.querySelector('input[data-f="w"]'), ri2 = hr.querySelector('input[data-f="r"]');
+        var gw = wi2 && /\d/.test(wi2.placeholder) ? wi2.placeholder : '', gr = ri2 && /\d/.test(ri2.placeholder) ? ri2.placeholder : '';
+        if (!String(hs.r || '').trim() && gr) hs.r = gr;
+        if (!String(hs.w || '').trim() && gw && bwFactor(hx.name) === null) hs.w = gw;
+        if (!String(hs.r || '').trim()) { if (ri2) { if (kpTouch()) kpOpen(ri2); else try { ri2.focus(); } catch (e3) {} } toast('Skriv reps først, så kan settet hukes av.'); return; }
+        hs.done = true; d.restUntil = Date.now() + restDefault() * 1000; haptic(); rerender();
+      }
+      if (act === 'rest-' || act === 'rest+') {
+        var dl = act === 'rest+' ? 15 : -15, base = Math.max(Date.now(), d.restUntil || Date.now());
+        d.restUntil = Math.max(Date.now() + 1000, base + dl * 1000);
+        try { localStorage.setItem('coach.restSec', String(Math.max(15, Math.min(600, restDefault() + dl)))); } catch (e4) {}
+        saveDraft(); var rt = document.getElementById('lg_restt'), rb = document.getElementById('lg_rest'); if (rb) { rb.classList.remove('over'); var lb = rb.querySelector('.restlab'); if (lb) lb.textContent = 'Hvile'; } if (rt) rt.textContent = restTxt(restLeft(d));
+      }
+      if (act === 'restx') { delete d.restUntil; saveDraft(); var rb2 = document.getElementById('lg_rest'); if (rb2) rb2.remove(); }
       if (act === 'delex') { d.exercises.splice(i, 1); rerender(); }
       if (act === 'fold') {
         var fx = d.exercises[i]; fx.folded = !fx.folded; rerender();
@@ -9630,7 +9962,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       }
       if (act === 'userec') {
         var rex = d.exercises[i], rr0 = recFor(rex.name, d);
-        if (rr0) { rex.sets = rr0.plan.map(function (x) { return { w: x.w === null ? '' : String(x.w).replace('.', ','), r: '' }; }); saveDraft(); rerender(); toast('Vekten er fylt inn. Skriv reps etter hvert sett.'); }
+        if (rr0) { rex.sets = rr0.plan.map(function (x) { return { w: x.w === null ? '' : String(x.w).replace('.', ','), r: x.r === null || x.r === undefined ? '' : String(x.r).replace('.', ',') }; }); saveDraft(); rerender(); toast('Forslaget er fylt inn. Rett tallene hvis et sett ble annerledes.'); }
       }
       if (act === 'edittime') { S.editStart = true; rerender(); }
       if (act === 'canceltime') { S.editStart = false; rerender(); }
@@ -9884,6 +10216,31 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     renderTraining();
   }
   /* Historikk for én øvelse: sist, beste sett, utvikling og alle øktene. */
+  /* Fremgang for én øvelse: estimert 1RM av beste sett per økt, med tall over hver søyle, en enkel akse
+     (skalaen starter litt under laveste verdi så endringer synes) og datoer som «4. des». */
+  function exProgressChart(pts) {
+    var vals = pts.map(function (h) { return h.e; }).filter(function (v) { return v > 0; });
+    if (!vals.length) return '';
+    var lo0 = Math.min.apply(null, vals), hi0 = Math.max.apply(null, vals);
+    var lo = Math.max(0, Math.floor(lo0 * 0.85 / 5) * 5), hi = Math.ceil(hi0 / 5) * 5; if (hi <= lo) hi = lo + 5;
+    var many = pts.length > 6, prevMon = '';
+    function dLbl(ds, i) {
+      var dt = new Date(ds + 'T12:00:00'), mon = dt.toLocaleDateString('nb-NO', { month: 'short' }).replace(/\./g, ''), day = dt.getDate() + '.';
+      var show = !many || i === 0 || i === pts.length - 1 || mon !== prevMon; prevMon = mon;
+      return show ? day + ' ' + mon : day;
+    }
+    var first = pts[0], last = pts[pts.length - 1], diff = last.e && first.e ? Math.round(last.e) - Math.round(first.e) : 0;
+    var sum = diff ? (diff > 0 ? '+' : '−') + fmt(Math.abs(diff)) + ' kg siden ' + dLbl(first.date, 0) : 'Samme som ' + dLbl(first.date, 0);
+    prevMon = '';
+    return '<div class="exchart" role="img" aria-label="Estimert 1RM per økt, fra ' + fmt(first.e, 0) + ' til ' + fmt(last.e, 0) + ' kg">' +
+      '<div class="exchead"><b>' + fmt(last.e, 0) + ' kg</b><span class="' + (diff > 0 ? 'up' : diff < 0 ? 'down' : '') + '">' + esc(sum) + '</span></div>' +
+      '<div class="explot"><div class="exaxis"><span>' + fmt(hi) + '</span><span>' + fmt(lo) + '</span></div>' +
+      '<div class="exbars">' + pts.map(function (h, i) {
+        var pc = h.e ? Math.max(8, Math.round((h.e - lo) / (hi - lo) * 100)) : 4;
+        return '<div class="exbar"><b>' + (h.e ? fmt(h.e, 0) : '–') + '</b><i style="height:' + pc + '%"></i><span>' + esc(dLbl(h.date, i)) + '</span></div>';
+      }).join('') + '</div></div>' +
+      '<p class="small faint" style="margin:2px 2px 0">Estimert 1RM i kg, regnet fra beste sett per økt. Aksen starter på ' + fmt(lo) + ' kg.</p></div>';
+  }
   function openExHistory(name) {
     var d = loadDraft();
     openSheet(name, function (body) {
@@ -9899,7 +10256,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         '<div class="tiles exhtiles"><div class="tile"><div class="k">Sist</div><div class="v">' + esc(lt ? setTxt(lt) : '–') + '</div><div class="t">' + esc(shortDate(last.date)) + '</div></div>' +
         '<div class="tile"><div class="k">Beste</div><div class="v">' + esc(best ? setTxt(best.top) : '–') + '</div><div class="t">' + (best ? esc(shortDate(best.date)) : '') + '</div></div>' +
         '<div class="tile"><div class="k">Est. 1RM</div><div class="v">' + (bestE ? fmt(bestE, 0) + '<small>kg</small>' : '–') + '</div><div class="t">' + hist.length + (hist.length === 1 ? ' økt' : ' økter') + '</div></div></div>' +
-        (pts.length > 1 ? '<div class="exbars" aria-label="Utvikling, beste sett per økt">' + pts.map(function (h) { return '<div class="exbar"><i style="height:' + Math.max(6, Math.round(h.e / mx * 100)) + '%"></i><span>' + esc(shortDate(h.date).split(' ')[0]) + '</span></div>'; }).join('') + '</div><p class="small faint" style="margin:-4px 2px 0">Estimert 1RM av beste sett per økt</p>' : '') +
+        (pts.length > 1 ? exProgressChart(pts) : '') +
         '<div class="list">' + hist.map(function (h) { return '<button type="button" class="li" data-wid="' + esc(h.id) + '"><div class="grow"><div class="t1">' + esc(cap(dateLabel(h.date))) + ' <span class="faint">· ' + esc(h.title || '') + '</span></div><div class="t2">' + esc(h.sets.map(setTxt).join(', ')) + '</div></div></button>'; }).join('') + '</div>' +
         (Object.keys(names).length > 1 ? '<p class="small faint">Samlet fra: ' + esc(Object.keys(names).join(', ')) + '</p>' : '') +
         (draftEx && !draftEx.sets.some(function (x) { return String(x.w).trim() || String(x.r).trim(); }) ? '<button class="btn primary" id="exh_fill">Fyll inn samme som sist</button>' : '') +
@@ -9964,16 +10321,20 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   function sessionStats(list) {
     var o = { n: list.length, vol: 0, sets: 0, reps: 0, min: 0, ex: {} };
     list.forEach(function (w) {
-      o.vol += workoutVolume(w); if (w.durationMin) o.min += w.durationMin;
+      o.vol += workoutVolume(w); if (w.durationMin) { o.min += w.durationMin; o.timed = (o.timed || 0) + 1; }
       w.exercises.forEach(function (e) { var vs = (e.sets || []).filter(hasVal); o.sets += vs.length; if (!isTimed(e.name)) vs.forEach(function (x) { o.reps += x.reps || 0; }); if (vs.length) o.ex[exKey(e.name)] = 1; });
     });
     o.exN = Object.keys(o.ex).length;
     return o;
   }
-  function deltaTxt(cur, prev) {
-    if (!prev) return cur ? '' : '';
+  /* Endring mot forrige periode. Ved store hopp (forrige verdi liten) blir prosent meningsløst («↑ 999+ %»),
+     så da vises endringen i tall i stedet: «↑ 53» eller «↑ 17,8 tonn». */
+  function deltaTxt(cur, prev, absFmt) {
+    if (!prev) return '';
     var d = Math.round((cur - prev) / prev * 100);
-    return d === 0 ? '<em class="dz">som forrige</em>' : '<em class="' + (d > 0 ? 'du' : 'dd') + '">' + (d > 0 ? '↑ ' : '↓ ') + pctCap(Math.abs(d)) + ' %</em>';
+    if (d === 0) return '<em class="dz">som forrige</em>';
+    var txt = Math.abs(d) > 200 ? (absFmt || fmt)(Math.abs(cur - prev)) : Math.abs(d) + ' %';
+    return '<em class="' + (d > 0 ? 'du' : 'dd') + '">' + (d > 0 ? '↑ ' : '↓ ') + txt + '</em>';
   }
   /* Rangering av sett (beste sett, rekorder, fremgang): Epley uten tak, så 31,8 × 13 slår 31,8 × 12.
    * «Est. 1RM» som vises som tall bruker fortsatt E.e1rm (med tak på 12 reps, der formelen er pålitelig). */
@@ -9993,7 +10354,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         var k = mkey(m), o = M[k] || (M[k] = { key: k, score: 0, direct: 0, help: 0, vol: 0, ex: {} });
         o.score += vs.length * f; o.vol += vol * f; if (prim) o.direct += vs.length; else o.help += vs.length;
         var ek = exKey(e.name), x = o.ex[ek] || (o.ex[ek] = { name: e.name, sets: 0, vol: 0, prim: prim, last: w.date, best: null });
-        x.sets += vs.length; x.vol += vol; if (w.date > x.last) x.last = w.date; vs.forEach(function (q) { if (!x.best || e1(q) > e1(x.best)) x.best = q; });
+        x.sets += vs.length; x.vol += vol * f; if (w.date > x.last) x.last = w.date; vs.forEach(function (q) { if (!x.best || e1(q) > e1(x.best)) x.best = q; });
       }
       var seen = {};
       (lx.muscles[0] || []).forEach(function (m) { if (seen[mkey(m)]) return; seen[mkey(m)] = 1; add(m, 1, true); });
@@ -10068,8 +10429,9 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       } else if (sel && M[sel]) {
         var d = M[sel], exs = Object.keys(d.ex).map(function (k) { return d.ex[k]; }).sort(function (a, b) { return (b.prim - a.prim) || b.sets - a.sets; });
         html += '<div class="mmsel"><div class="mmselh"><span class="mmdot" style="background:' + heatColor(Math.min(1, .12 + .88 * d.score / mx)) + '"></span><b>' + esc(N[sel] || sel) + '</b><button type="button" class="btn ghost sm" data-msel="">Alle muskler</button></div>' +
-          '<div class="mmstats"><div><b>' + d.direct + '</b><span>sett direkte</span></div><div><b>' + d.help + '</b><span>som hjelpemuskel</span></div><div><b>' + kgTxt(d.vol) + '</b><span>belastning</span></div></div>' +
-          '<div class="list">' + exs.map(function (x) { return '<button type="button" class="li" data-exh="' + esc(x.name) + '">' + exThumb(x.name) + '<div class="grow"><div class="t1">' + esc(x.name) + '</div><div class="t2">' + x.sets + ' sett' + (x.prim ? '' : ' · hjelpemuskel') + (x.best ? ' · beste ' + esc(setTxt(x.best)) : '') + '</div></div><div class="kc">' + kgTxt(x.vol) + '</div></button>'; }).join('') + '</div></div>';
+          '<div class="mmstats"><div><b>' + d.direct + '</b><span>sett direkte</span></div><div><b>' + d.help + '</b><span>som hjelpemuskel</span></div><div><b>' + kgTxt(d.vol) + '</b><span>volum</span></div></div>' +
+          '<p class="small faint" style="margin:0 2px">Volum er kg × reps. Øvelser der muskelen bare hjelper til, teller halvt.</p>' +
+          '<div class="list">' + exs.map(function (x) { return '<button type="button" class="li" data-exh="' + esc(x.name) + '">' + exThumb(x.name) + '<div class="grow"><div class="t1">' + esc(x.name) + '</div><div class="t2">' + x.sets + ' sett' + (x.prim ? '' : ' · hjelpemuskel, teller halvt') + (x.best ? ' · beste ' + esc(setTxt(x.best)) : '') + '</div></div><div class="kc">' + kgTxt(x.vol) + '</div></button>'; }).join('') + '</div></div>';
       } else if (ranked.length) {
         html += '<div class="mmrank">' + ranked.map(function (k) { var d = M[k]; return '<button type="button" class="mmrow" data-msel="' + k + '"><span class="mmdot" style="background:' + heatColor(Math.min(1, .12 + .88 * d.score / mx)) + '"></span><span class="mmn">' + esc(N[k] || k) + '</span><span class="mmb"><i style="width:' + Math.round(d.score / mx * 100) + '%;background:' + heatColor(Math.min(1, .12 + .88 * d.score / mx)) + '"></i></span><b>' + (d.direct + (d.help ? '<small>+' + d.help + '</small>' : '')) + '</b></button>'; }).join('') +
           '<p class="small faint" style="margin:6px 2px 0">Tall: sett der muskelen er hovedmuskel (+ sett som hjelpemuskel). Trykk på en muskel på figuren eller i lista for å se alle settene.</p></div>';
@@ -10122,10 +10484,10 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     var html = opts.noPeriod ? '' : periodSeg(per);
     var title = per === 'dag' ? cap(dateLabel(r.from)) : per === 'uke' ? 'Uke ' + C.isoWeek(r.from).split('-U')[1] + ' · ' + rangeTxt(r.from, r.to) : per === 'maned' ? cap(new Date(r.from + 'T12:00:00').toLocaleDateString('nb-NO', { month: 'long', year: 'numeric' })) : per === 'ar' ? r.from.slice(0, 4) : 'All trening';
     html += '<div class="tshead"><b>' + esc(title) + '</b>' + (rp ? '<span>Sammenlignet med ' + prevLbl + '</span>' : '') + '</div>';
-    html += '<div class="tsbig"><span>Totalt løftet</span><b>' + kgTxt(a.vol) + '</b>' + (rp ? deltaTxt(a.vol, b.vol) : '') + '</div>';
+    html += '<div class="tsbig"><span>Totalt løftet</span><b>' + kgTxt(a.vol) + '</b>' + (rp ? deltaTxt(a.vol, b.vol, kgTxt) : '') + '</div>';
     function tile(k, v, d) { return '<div class="tile"><div class="k">' + k + '</div><div class="v' + fitc(v, 6, 8) + '">' + v + '</div><div class="t">' + (d || '') + '</div></div>'; }
     html += '<div class="tiles tstiles">' + tile('Økter', fmt(a.n), rp ? deltaTxt(a.n, b.n) : '') + tile('Sett', fmt(a.sets), rp ? deltaTxt(a.sets, b.sets) : '') + tile('Reps', fmt(a.reps), rp ? deltaTxt(a.reps, b.reps) : '') +
-      tile('Tid', a.min ? (a.min >= 120 ? fmt(a.min / 60, 1) + '<small>t</small>' : fmt(a.min) + '<small>min</small>') : '–', a.n && a.min ? 'snitt ' + fmt(a.min / a.n) + ' min' : '') + '</div>';
+      tile('Tid', a.min ? (a.min >= 120 ? fmt(a.min / 60, 1) + '<small>t</small>' : fmt(a.min) + '<small>min</small>') : '–', a.timed ? fmt(a.min / a.timed) + ' min per økt' : '') + '</div>';
     if (!a.n) {
       html += '<div class="gcard ts-empty"><p class="small muted" style="margin:0">Ingen styrkeøkter ' + (per === 'dag' ? 'i dag' : per === 'uke' ? 'denne uka' : per === 'maned' ? 'denne måneden' : per === 'ar' ? 'i år' : 'ennå') + '. Økter du lagrer under «Logg økt» vises her.</p></div>';
     } else {
@@ -10169,7 +10531,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
           ws.forEach(function (w) { w.exercises.forEach(function (e) { var k = exKey(e.name); if (!k) return; var o = exv[k] || (exv[k] = { name: e.name, vol: 0 }); o.vol += setsVolume(e.sets, e.name); }); });
           var tops = Object.keys(exv).map(function (k) { return exv[k]; }).sort(function (x, y) { return y.vol - x.vol; }).slice(0, 3);
           html += '<div class="tsdet"><div class="tsdeth"><b>' + esc(lbl) + '</b><button type="button" class="tsx" data-tsk="' + esc(selK) + '" aria-label="Lukk">×</button></div>' +
-            (ws.length ? '<div class="tsdetn"><div><span>Løftet</span><b>' + kgTxt(bx.v) + '</b>' + (pv && !isDay ? deltaTxt(bx.v, pv.v) : '') + '</div><div><span>Økter</span><b>' + st.n + '</b></div><div><span>Sett</span><b>' + fmt(st.sets) + '</b></div><div><span>Tid</span><b>' + (st.min ? (st.min >= 120 ? fmt(st.min / 60, 1) + ' t' : fmt(st.min) + ' min') : '–') + '</b></div></div>' +
+            (ws.length ? '<div class="tsdetn"><div><span>Løftet</span><b>' + kgTxt(bx.v) + '</b>' + (pv && !isDay ? deltaTxt(bx.v, pv.v, kgTxt) : '') + '</div><div><span>Økter</span><b>' + st.n + '</b></div><div><span>Sett</span><b>' + fmt(st.sets) + '</b></div><div><span>Tid</span><b>' + (st.min ? (st.min >= 120 ? fmt(st.min / 60, 1) + ' t' : fmt(st.min) + ' min') : '–') + '</b></div></div>' +
               (tops.length ? '<div class="small muted tsdett">Mest: ' + tops.map(function (o) { return esc(o.name) + ' ' + kgTxt(o.vol); }).join(' · ') + '</div>' : '') +
               '<div class="list tsdetl">' + ws.map(function (w) { var ns = w.exercises.reduce(function (a2, e) { return a2 + (e.sets || []).filter(hasVal).length; }, 0); return '<button type="button" class="li" data-wid="' + esc(w.id) + '"><div class="grow"><div class="t1">' + esc(w.title || 'Styrkeøkt') + '</div><div class="t2">' + esc(shortDate(w.date)) + ' · ' + ns + ' sett · ' + kgTxt(workoutVolume(w)) + '</div></div></button>'; }).join('') + '</div>'
               : '<p class="small muted" style="margin:6px 0 0">Ingen styrkeøkter ' + (isDay ? 'denne dagen' : 'denne måneden') + '.</p>') + '</div>';
@@ -10394,39 +10756,79 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     var num = 0, den = 0; xs.forEach(function (x, i) { num += (x - mx) * (ys[i] - my); den += (x - mx) * (x - mx); });
     return den ? num / den : null;
   }
+  /* Vektkortet viser alltid noe du kan lese: én veiing gir en prikk med tall, to eller flere gir graf.
+     Periodeknappene er grå (med forklaring) når de ikke har nok veiinger eller viser det samme som en kortere periode.
+     Endring vises nøytralt som «ned/opp X kg siden <dato>»; farge brukes ikke som dom over vekta. */
   function weightCard() {
-    var range = S.wRange || 90, all = S.weights.slice();
-    var p = S.profile || {};
+    var all = S.weights.slice(), p = S.profile || {};
     var head = '<div class="row"><h3 class="grow" style="margin:0">Vekt</h3><button type="button" class="btn sm primary" id="pg_addw">+ Registrer vekt</button></div>';
-    if (!all.length) return '<div class="section">' + head + '<div class="gcard pgempty"><p class="small muted" style="margin:0">Veie deg et par ganger i uka, gjerne om morgenen, så ser du trenden her. Ett snitt over flere dager sier mer enn én veiing.</p></div></div>';
-    var cut = range ? C.addDays(today(), -range) : '0000-00-00';
-    var pts = all.filter(function (w) { return w.date >= cut; }); if (pts.length < 2) pts = all.slice(-2);
+    if (!all.length) return '<div class="section pgwsec">' + head + '<div class="gcard pgempty"><p class="small muted" style="margin:0">Veie deg et par ganger i uka, gjerne om morgenen, så ser du trenden her. Ett snitt over flere dager sier mer enn én veiing.</p></div></div>';
+    var RANGES = [[30, '1 mnd'], [90, '3 mnd'], [180, '6 mnd'], [0, 'Alt']];
+    function inRange(r) { var cut = r ? C.addDays(today(), -r) : '0000-00-00'; return all.filter(function (w) { return w.date >= cut; }); }
+    /* En periode er brukbar når den har minst to veiinger og viser flere enn den forrige (kortere) perioden */
+    var info = [], prevN = -1;
+    RANGES.forEach(function (x) { var n = inRange(x[0]).length; info.push({ r: x[0], label: x[1], n: n, ok: n >= 2 && n !== prevN }); if (n >= 2 && n !== prevN) prevN = n; });
+    var want = S.wRange === undefined ? 90 : S.wRange, sel = null;
+    var wi = info.find(function (x) { return x.r === want; });
+    if (wi && wi.ok) sel = wi;
+    else if (wi && wi.n >= 2) sel = info.filter(function (x) { return x.ok && x.n === wi.n; })[0] || null; /* samme veiinger som en kortere periode */
+    if (!sel) sel = info.filter(function (x) { return x.ok; }).slice(-1)[0] || null;
+    var pts = sel ? inRange(sel.r) : all.slice(-1);
+    var lastW = all[all.length - 1];
+    /* Snitt bare når det finnes flere veiinger siste uka, ellers siste veiing */
+    var wk = all.filter(function (w) { return w.date > C.addDays(lastW.date, -7); });
     var ra = E.rollingAvg(pts, 7), last = ra[ra.length - 1], first = ra[0];
-    var change = last.avg - first.avg, rate = trendKgPerWeek(E.rollingAvg(all, 7), 28);
-    var goalDir = p.goalType === 'fettreduksjon' ? -1 : p.goalType === 'muskelvekst' ? 1 : 0;
-    var good = goalDir === 0 ? Math.abs(change) < 0.6 : change * goalDir > 0;
+    var useAvg = pts.length >= 4, big = wk.length >= 2 ? last.avg : lastW.kg;
+    var bigK = wk.length >= 2 ? 'Snitt siste 7 dager' : 'Sist veid ' + shortDate(lastW.date);
+    var change = pts.length >= 2 ? (useAvg ? last.avg - first.avg : pts[pts.length - 1].kg - pts[0].kg) : null;
+    var rate = pts.length >= 4 ? trendKgPerWeek(E.rollingAvg(all, 7), 28) : null;
+    var chTxt = change === null ? '' : Math.abs(change) < 0.05 ? 'Uendret siden ' + shortDate(pts[0].date) : (change < 0 ? 'Ned ' : 'Opp ') + fmt(Math.abs(change), 1) + ' kg siden ' + shortDate(pts[0].date);
     /* Graf */
-    var W = 340, H = 150, pl = 6, pr = 6, pt = 14, pb = 18;
-    var t0 = Date.parse(ra[0].date), t1 = Math.max(t0 + 864e5, Date.parse(last.date));
-    var ys = ra.map(function (q) { return q.kg; }).concat(ra.map(function (q) { return q.avg; }));
-    var lo = Math.min.apply(null, ys) - 0.4, hi = Math.max.apply(null, ys) + 0.4;
-    function X(d) { return pl + (Date.parse(d) - t0) / (t1 - t0) * (W - pl - pr); }
-    function Y(v) { return pt + (hi - v) / (hi - lo) * (H - pt - pb); }
-    var line = ra.map(function (q, i) { return (i ? 'L' : 'M') + X(q.date).toFixed(1) + ' ' + Y(q.avg).toFixed(1); }).join(' ');
-    var area = line + ' L' + X(last.date).toFixed(1) + ' ' + (H - pb) + ' L' + X(ra[0].date).toFixed(1) + ' ' + (H - pb) + ' Z';
-    var dots = ra.map(function (q) { return '<circle cx="' + X(q.date).toFixed(1) + '" cy="' + Y(q.kg).toFixed(1) + '" r="2.2" class="wdot"/>'; }).join('');
+    var W = 340, H = 150, pl = 34, pr = 10, pt = 14, pb = 20, chart;
     var lbl = function (d) { return shortDate(d); };
-    var chart = ra.length > 1 ? '<svg class="wchart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Vekt, 7-dagers snitt"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--accent)" stop-opacity="0"/></linearGradient></defs>' +
-      '<path d="' + area + '" fill="url(#wg)"/>' + dots + '<path d="' + line + '" fill="none" style="stroke:var(--accent)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>' +
-      '<circle cx="' + X(last.date).toFixed(1) + '" cy="' + Y(last.avg).toFixed(1) + '" r="5" style="fill:var(--accent);stroke:var(--bg)" stroke-width="2"/>' +
-      '<text x="' + pl + '" y="' + (H - 3) + '" class="wlbl">' + lbl(ra[0].date) + '</text><text x="' + (W - pr) + '" y="' + (H - 3) + '" class="wlbl" text-anchor="end">' + lbl(last.date) + '</text>' +
-      '<text x="' + (W - pr) + '" y="10" class="wlbl" text-anchor="end">' + fmt(hi - 0.4, 1) + '</text></svg>' : '';
-    return '<div class="section">' + head +
-      '<div class="gcard pgweight"><div class="pgw-top"><div><span class="pgk">Snitt siste 7 dager</span><div class="pgbig">' + fmt(last.avg, 1) + '<small>kg</small></div></div>' +
-      '<div class="pgw-side"><span class="pgchip ' + (Math.abs(change) < 0.05 ? '' : good ? 'ok' : 'warn') + '">' + (change > 0 ? '+' : change < 0 ? '−' : '±') + fmt(Math.abs(change), 1) + ' kg</span><span class="pgk">' + (range ? 'siste ' + (range >= 60 ? Math.round(range / 30) + ' mnd' : range + ' dager') : 'totalt') + '</span>' +
-      (rate !== null ? '<span class="pgk">' + (rate > 0 ? '+' : rate < 0 ? '−' : '') + fmt(Math.abs(rate), 2) + ' kg per uke</span>' : '') + '</div></div>' + chart +
-      '<div class="seg pgrange" role="group" aria-label="Periode">' + [[30, '1 mnd'], [90, '3 mnd'], [180, '6 mnd'], [0, 'Alt']].map(function (x) { return '<button type="button" data-wr="' + x[0] + '" aria-pressed="' + (range === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-      '<p class="small faint" style="margin:0">Linjen er snittet av de siste 7 dagene, prikkene er hver veiing. Sist veid ' + esc(shortDate(all[all.length - 1].date)) + ': ' + fmt(all[all.length - 1].kg, 1) + ' kg.</p></div></div>';
+    if (pts.length === 1) {
+      var q = pts[0];
+      chart = '<svg class="wchart wone" viewBox="0 0 ' + W + ' ' + (H - 40) + '" role="img" aria-label="Én veiing: ' + fmt(q.kg, 1) + ' kilo ' + esc(shortDate(q.date)) + '">' +
+        '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="55" y2="55" class="wgrid"/>' +
+        '<circle cx="' + (W / 2) + '" cy="55" r="6" style="fill:var(--accent);stroke:var(--bg)" stroke-width="2"/>' +
+        '<text x="' + (W / 2) + '" y="38" class="wval" text-anchor="middle">' + fmt(q.kg, 1) + ' kg</text>' +
+        '<text x="' + (W / 2) + '" y="' + (H - 47) + '" class="wlbl" text-anchor="middle">' + lbl(q.date) + '</text></svg>' +
+        '<p class="small muted pgwhint">Legg inn flere veiinger for å se trenden. Veie deg et par ganger i uka, helst om morgenen.</p>';
+    } else {
+      var t0 = Date.parse(pts[0].date), t1 = Math.max(t0 + 864e5, Date.parse(pts[pts.length - 1].date));
+      var ys = ra.map(function (x) { return x.kg; }).concat(useAvg ? ra.map(function (x) { return x.avg; }) : []);
+      var lo = Math.floor((Math.min.apply(null, ys) - 0.5) * 2) / 2, hi = Math.ceil((Math.max.apply(null, ys) + 0.5) * 2) / 2;
+      var X = function (d) { return pl + (Date.parse(d) - t0) / (t1 - t0) * (W - pl - pr); };
+      var Y = function (v) { return pt + (hi - v) / (hi - lo) * (H - pt - pb); };
+      var key = useAvg ? 'avg' : 'kg';
+      var line = ra.map(function (x, i) { return (i ? 'L' : 'M') + X(x.date).toFixed(1) + ' ' + Y(x[key]).toFixed(1); }).join(' ');
+      var area = line + ' L' + X(last.date).toFixed(1) + ' ' + (H - pb) + ' L' + X(ra[0].date).toFixed(1) + ' ' + (H - pb) + ' Z';
+      var dots = ra.map(function (x) { return '<circle cx="' + X(x.date).toFixed(1) + '" cy="' + Y(x.kg).toFixed(1) + '" r="' + (useAvg ? 2.4 : 4) + '" class="wdot' + (useAvg ? '' : ' wdot2') + '"/>'; }).join('');
+      var mid = Math.round((hi + lo) / 2 * 2) / 2;
+      var axis = [hi, mid, lo].map(function (g) { return '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(g).toFixed(1) + '" y2="' + Y(g).toFixed(1) + '" class="wgrid"/><text x="' + (pl - 5) + '" y="' + (Y(g) + 3.5).toFixed(1) + '" class="wlbl" text-anchor="end">' + fmt(g, g % 1 ? 1 : 0) + '</text>'; }).join('');
+      chart = '<svg class="wchart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Vekt fra ' + esc(lbl(pts[0].date)) + ' til ' + esc(lbl(last.date)) + ': ' + esc(chTxt) + '"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent)" stop-opacity=".30"/><stop offset="1" style="stop-color:var(--accent)" stop-opacity="0"/></linearGradient></defs>' +
+        axis + '<path d="' + area + '" fill="url(#wg)"/>' + dots + '<path d="' + line + '" fill="none" style="stroke:var(--accent)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>' +
+        '<circle cx="' + X(last.date).toFixed(1) + '" cy="' + Y(last[key]).toFixed(1) + '" r="5" style="fill:var(--accent);stroke:var(--bg)" stroke-width="2"/>' +
+        '<text x="' + pl + '" y="' + (H - 4) + '" class="wlbl">' + lbl(pts[0].date) + '</text><text x="' + (W - pr) + '" y="' + (H - 4) + '" class="wlbl" text-anchor="end">' + lbl(last.date) + '</text></svg>';
+    }
+    var anyOff = info.some(function (x) { return !x.ok; });
+    var seg = '<div class="seg pgrange" role="group" aria-label="Periode for vektgrafen">' + info.map(function (x) {
+      var on = sel && x.r === sel.r, why = x.n < 2 ? 'For få veiinger i denne perioden' : 'Viser det samme som en kortere periode';
+      return '<button type="button" data-wr="' + x.r + '" aria-pressed="' + on + '"' + (x.ok ? '' : ' aria-disabled="true" class="off" title="' + why + '"') + '>' + x.label + '</button>';
+    }).join('') + '</div>' +
+      (anyOff ? '<p class="small faint pgrnote">' + (all.length < 2 ? 'Periodene blir tilgjengelige når du har veid deg flere ganger.' : 'Grå perioder har for få veiinger, eller viser det samme som en kortere periode.') + '</p>' : '');
+    var foot = pts.length >= 4 ? 'Linjen er snittet av de siste 7 dagene, prikkene er hver veiing.' : pts.length >= 2 ? 'Prikkene er veiingene dine. Med flere veiinger viser linjen snittet over 7 dager.' : '';
+    return '<div class="section pgwsec">' + head +
+      '<div class="gcard pgweight"><div class="pgw-top"><div><span class="pgk">' + esc(bigK) + '</span><div class="pgbig">' + fmt(big, 1) + '<small>kg</small></div></div>' +
+      '<div class="pgw-side">' + (chTxt ? '<span class="pgchip pgchn">' + esc(chTxt) + '</span>' : '') +
+      (rate !== null ? '<span class="pgk">' + (Math.abs(rate) < 0.01 ? 'stabil' : (rate < 0 ? 'ned ' : 'opp ') + fmt(Math.abs(rate), 2) + ' kg per uke') + '</span>' : '') + '</div></div>' + chart + seg +
+      (foot ? '<p class="small faint" style="margin:0">' + foot + ' Sist veid ' + esc(shortDate(lastW.date)) + ': ' + fmt(lastW.kg, 1) + ' kg.</p>' : '') + '</div></div>';
+  }
+  function bindWeightRange(v, rerender) {
+    v.querySelectorAll('[data-wr]').forEach(function (b) { b.onclick = function () {
+      if (b.getAttribute('aria-disabled') === 'true') { toast(b.title || 'For få veiinger i denne perioden'); return; }
+      S.wRange = +b.dataset.wr; rerender();
+    }; });
   }
   function weekSummary() {
     var r = periodRange('uke', 0), tg = targets(), p = S.profile || {};
@@ -10472,6 +10874,17 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     return '<div class="section"><h3>Midjemål</h3><div class="gcard pgwaist"><div><span class="pgk">Sist målt ' + esc(shortDate(last.date)) + '</span><div class="pgbig sm">' + fmt(last.waistCm, 1) + '<small>cm</small></div></div>' +
       (S.measures.length > 1 ? '<span class="pgchip">' + (d > 0 ? '+' : d < 0 ? '−' : '±') + fmt(Math.abs(d), 1) + ' cm siden ' + esc(shortDate(first.date)) + '</span>' : '') + '</div></div>';
   }
+  /* Spør (ikke endre selv) om målene skal regnes ut på nytt når vekta har endret seg mye */
+  function askUpdateTargets(oldW, newW) {
+    var p = S.profile || {};
+    openSheet('Vekta di har endret seg', function (body) {
+      body.innerHTML = '<div class="stack"><p style="margin:0">Profilen din sa ' + fmt(oldW, 1) + ' kg, og nå veier du ' + fmt(newW, 1) + ' kg. Kalori- og proteinmålene er regnet ut fra vekta, så de kan trenge en oppdatering.</p>' +
+        '<p class="small muted" style="margin:0">Dagens mål: ' + (p.kcalTarget ? fmt(p.kcalTarget) + ' kcal' : '–') + ' og ' + (p.proteinTarget ? fmt(p.proteinTarget) + ' g protein' : '–') + ' per dag. Ingenting endres før du selv lagrer nye mål.</p>' +
+        '<button type="button" class="btn primary" id="ut_go" style="min-height:52px">Oppdater målene</button><button type="button" class="btn" id="ut_no">Ikke nå</button></div>';
+      $('#ut_go').onclick = function () { closeSheet(); setTimeout(openCalculator, 300); };
+      $('#ut_no').onclick = function () { closeSheet(); };
+    });
+  }
   function openWeightSheet() {
     var lastW = S.weights.length ? S.weights[S.weights.length - 1].kg : ((S.profile || {}).weightKg || 75), kg = lastW, date = today();
     openSheet('Registrer vekt', function (body) {
@@ -10489,9 +10902,15 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         var waist = E.num($('#ws_waist').value);
         if (!(kg > 25 && kg < 350)) { $('#ws_msg').innerHTML = '<div class="notice bad">Skriv inn vekten i kg.</div>'; return; }
         try {
+          var p0 = S.profile || {}, oldW = E.num(p0.weightKg), newest = !S.weights.some(function (w) { return w.date > date; });
           await C.logWeight(ctx, { date: date, kg: kg });
           if (waist) await C.logMeasurement(ctx, { date: date, waist_cm: waist });
-          closeSheet(); toast('Lagret ' + fmt(kg, 1) + ' kg'); S.plan = null;
+          /* Profilen viser siste veiing. Kalori- og proteinmål endres ikke her; brukeren får spørsmål og bestemmer selv. */
+          if (newest && (!oldW || Math.abs(oldW - kg) >= 0.1)) { try { var up = await C.updateProfile(ctx, { weightKg: kg }); if (up && up.profile) S.profile = up.profile; } catch (e2) {} }
+          closeSheet(); S.plan = null;
+          var prevW = S.weights.filter(function (w) { return w.date < date; }).slice(-1)[0], dTxt = prevW ? ' (' + (kg < prevW.kg ? 'ned ' : kg > prevW.kg ? 'opp ' : '') + (Math.abs(kg - prevW.kg) < 0.05 ? 'samme som sist' : fmt(Math.abs(kg - prevW.kg), 1) + ' kg siden ' + shortDate(prevW.date)) + ')' : '';
+          toast('Vekt lagret: ' + fmt(kg, 1) + ' kg' + dTxt);
+          if (newest && oldW && Math.abs(oldW - kg) >= 2 && (p0.kcalTarget || p0.proteinTarget)) setTimeout(function () { askUpdateTargets(oldW, kg); }, 1900);
         } catch (er) { $('#ws_msg').innerHTML = '<div class="notice bad">' + esc(er.message) + '</div>'; }
       };
     });
@@ -10548,7 +10967,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   }
   function levelsCardHtml() {
     var L = muscleLevelsNow();
-    return '<div class="section lvsec"><h3>Muskelnivå</h3><div class="lvgrid">' + L.map(function (g) {
+    return '<div class="section lvsec"><h3>Muskelnivå</h3><p class="small faint lvnote">Ut fra beste løft siste 6 måneder, kroppsvekten din og hvor mye du har trent siste 8 uker. Nivået kan derfor endre seg uten ny økt, for eksempel når du legger inn ny vekt eller tar en pause.</p><div class="lvgrid">' + L.map(function (g) {
       var none = g.strength === null && !g.setsPerWeek;
       return '<button type="button" class="lvtile lv' + g.level + (g.elite ? ' isel' : '') + (none ? ' lvnone' : '') + '" data-lvl="' + esc(g.group) + '">' + medalSvg(g.level, 40) +
         '<span class="lvt"><b>' + esc(({ 'Bakside lår og sete': 'Bakside lår' })[g.group] || g.group) + '</b><small>' + esc(none ? 'Ikke trent ennå' : g.name) + '</small><i class="lvbar"><i style="width:' + Math.round((g.level >= 6 ? 1 : g.progress) * 100) + '%"></i></i></span>' +
@@ -10598,11 +11017,11 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     html += '<div class="section"><h3>Denne uka</h3><div class="tiles tstiles td3">' +
       '<div class="tile"><div class="k">Økter</div><div class="v">' + fmt(a.n) + '</div><div class="t">' + deltaTxt(a.n, b.n) + '</div></div>' +
       '<div class="tile"><div class="k">Sett</div><div class="v">' + fmt(a.sets) + '</div><div class="t">' + deltaTxt(a.sets, b.sets) + '</div></div>' +
-      '<div class="tile"><div class="k">Løftet</div><div class="v">' + (a.vol ? kgTxt(a.vol) : '–') + '</div><div class="t">' + deltaTxt(a.vol, b.vol) + '</div></div></div></div>';
+      '<div class="tile"><div class="k">Løftet</div><div class="v">' + (a.vol ? kgTxt(a.vol) : '–') + '</div><div class="t">' + deltaTxt(a.vol, b.vol, kgTxt) + '</div></div></div></div>';
     html += weightCard();
     if (!patchHTML(v, html)) return;
     v.querySelectorAll('[data-wid]').forEach(function (bt) { bt.onclick = function () { openWorkout(bt.dataset.wid); }; });
-    v.querySelectorAll('[data-wr]').forEach(function (bt) { bt.onclick = function () { S.wRange = +bt.dataset.wr; renderTodayTraining(); }; });
+    bindWeightRange(v, renderTodayTraining);
     var aw = v.querySelector('#pg_addw'); if (aw) aw.onclick = openWeightSheet;
     v.querySelectorAll('[data-td]').forEach(function (bt) { bt.onclick = function () {
       var sp = bt.dataset.td === 'start' ? bt.dataset.split : null;
@@ -10622,17 +11041,19 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       var mh = '<div class="section"><h2 class="vh">Fremgang</h2></div>' + weightCard() + weekSummary() + goalsCard() + waistCard() + weeksList();
       if (!patchHTML(v, mh)) return;
       v.querySelectorAll('[data-calc]').forEach(function (b) { b.onclick = openCalculator; });
-      v.querySelectorAll('[data-wr]').forEach(function (b) { b.onclick = function () { S.wRange = +b.dataset.wr; renderProgress(); }; });
+      bindWeightRange(v, renderProgress);
       var aw0 = $('#pg_addw'); if (aw0) aw0.onclick = openWeightSheet;
       return;
     }
     /* Før øktene er hentet: hold av plassen muskeldelen hadde sist (per periode), i stedet for å vise «0 økter» og så skyve alt ned */
     var wl = !S.loaded.workouts, topH = 0;
     if (wl) { try { topH = +localStorage.getItem('coach.pgtopH.' + per) || 0; } catch (e) {} }
-    var html = '<div class="section"><h2 class="vh">Fremgang</h2></div>' +
+    /* Vekt øverst når den betyr noe for brukeren (har veiinger, eller målet er å gå ned/opp i vekt), ellers under treningen */
+    var gtW = (S.profile || {}).goalType, wFirst = mode !== 'trening' && (S.weights.length > 0 || gtW === 'fettreduksjon' || gtW === 'muskelvekst');
+    var html = '<div class="section"><h2 class="vh">Fremgang</h2></div>' + (wFirst ? weightCard() : '') +
       '<div class="section pgtop' + (wl ? ' pgload' : '') + '"' + (wl ? ' style="min-height:' + (topH || 620) + 'px"' : '') + '><h3>Musklene dine</h3>' + periodSeg(per) + (wl ? '<div class="pgskel" aria-busy="true" aria-label="Henter økter"></div>' : muscleSectionHtml(curS, { title: false })) + '</div>' +
       levelsCardHtml() +
-      weightCard() + (mode === 'trening' ? '' : weekSummary()) +
+      (wFirst ? '' : weightCard()) + (mode === 'trening' ? '' : weekSummary()) +
       '<div class="section pgstats"><h3>Trening: historikk og tall</h3><div class="small faint" style="margin:-6px 2px 10px">For perioden du har valgt øverst.</div>' + trainingStatsHtml({ noMuscles: true, noPeriod: true }) + '</div>' +
       (mode === 'trening' ? waistCard() : goalsCard() + waistCard() + weeksList());
     var changedP = patchHTML(v, html);
@@ -10641,7 +11062,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     if (!changedP) return;
     v.querySelectorAll('[data-calc]').forEach(function (b) { b.onclick = openCalculator; });
     bindStats(v, renderProgress);
-    v.querySelectorAll('[data-wr]').forEach(function (b) { b.onclick = function () { S.wRange = +b.dataset.wr; renderProgress(); }; });
+    bindWeightRange(v, renderProgress);
     v.querySelectorAll('[data-lvl]').forEach(function (b) { b.onclick = function () { openMuscleLevel(b.dataset.lvl); }; });
     var aw = $('#pg_addw'); if (aw) aw.onclick = openWeightSheet;
   }
@@ -10666,7 +11087,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     var same = t && cur.kcal === t.kcal && cur.protein === t.protein && cur.carbs === t.carbs && cur.fat === t.fat && cur.fiber === t.fiber;
     return '<div class="row"><h3 class="grow">Dine mål</h3><button type="button" class="btn sm" data-calc="1">Kalkulator</button></div><form id="tgForm" class="card stack" novalidate style="gap:12px">' +
       '<div class="tggrid">' + fld('kcal', 'Kalorier', 'kcal') + fld('protein', 'Protein', 'g') + fld('carbs', 'Karbo', 'g') + fld('fat', 'Fett', 'g') + fld('fiber', 'Fiber', 'g') + '</div>' +
-      (t && !same ? '<div class="row small"><span class="grow muted">Forslag: <b>' + fmt(t.kcal) + '</b> kcal · ' + t.protein + ' P · ' + t.carbs + ' K · ' + t.fat + ' F</span><button type="button" class="btn sm" data-usesug="1">Bruk forslag</button></div>' : '') +
+      (t && !same ? '<div class="row small"><span class="grow muted">Forslag: <b>' + fmt(t.kcal) + '</b> kcal · ' + 'protein ' + t.protein + ' g · karbo ' + t.carbs + ' g · fett ' + t.fat + ' g</span><button type="button" class="btn sm" data-usesug="1">Bruk forslag</button></div>' : '') +
       (rec && (rec.action === 'øk' || rec.action === 'reduser') ? '<div class="notice small">Vekttrenden tilsier ' + (rec.deltaKcal > 0 ? '+' : '') + rec.deltaKcal + ' kcal.</div>' : '') +
       (plan && !plan.ok && plan.missing ? '<div class="notice small">Mangler ' + esc(plan.missing.join(', ')) + ' for forslag.</div>' : '') +
       '<div id="tgMsg"></div><button class="btn primary" type="submit">Lagre mål</button></form>';
@@ -10796,7 +11217,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     { k: 'holde', t: 'Holde vekten', d: 'Spis omtrent det du forbrenner', goal: 'vedlikehold', pace: 'moderat' },
     { k: 'sunn', t: 'Spise sunnere', d: 'Følg med på protein, fiber og fett', goal: 'vedlikehold', pace: 'moderat' }
   ];
-  var onboardShown = false;
+  var onboardShown = false, OB_KEY = 'coach.onboarding';
   function maybeOnboard() {
     if (onboardShown || S.status !== 'ready' || !S.loaded.profile || !window.COACH_STANDALONE) return;
     var p = S.profile || {};
@@ -10823,8 +11244,22 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     }
     function numPage(key, q, sub, unit, min, max, step, dec) {
       return '<h1>' + q + '</h1><p class="onsub">' + sub + '</p><div class="onnum"><button type="button" class="onstep" data-d="-' + step + '" aria-label="Mindre">−</button>' +
-        '<label class="onin"><input id="on_in" inputmode="' + (dec ? 'decimal' : 'numeric') + '" value="' + esc(a[key] === null || a[key] === undefined ? '' : numStr(a[key])) + '" placeholder="' + (key === 'age' ? '30' : key === 'h' ? '175' : '75') + '" data-k="' + key + '" data-min="' + min + '" data-max="' + max + '"><span>' + unit + '</span></label>' +
-        '<button type="button" class="onstep" data-d="' + step + '" aria-label="Mer">+</button></div>';
+        '<label class="onin"><input id="on_in" inputmode="' + (dec ? 'decimal' : 'numeric') + '" value="' + esc(a[key] === null || a[key] === undefined ? '' : numStr(a[key])) + '" placeholder="–" data-sugg="' + (key === 'age' ? '30' : key === 'h' ? '175' : '75') + '" data-k="' + key + '" data-min="' + min + '" data-max="' + max + '"><span>' + unit + '</span></label>' +
+        '<button type="button" class="onstep" data-d="' + step + '" aria-label="Mer">+</button></div>' +
+        '<p class="onhint" id="on_hint" role="status" aria-live="polite" data-hint="Skriv inn tallet ditt, eller bruk − og +. For eksempel ' + (key === 'age' ? '30 år' : key === 'h' ? '175 cm' : '75 kg') + '.">Skriv inn tallet ditt, eller bruk − og +. For eksempel ' + (key === 'age' ? '30 år' : key === 'h' ? '175 cm' : '75 kg') + '.</p>';
+    }
+    /* Kort forklaring når «Neste» ikke kan brukes ennå (tom eller urimelig verdi). */
+    function whyNot(st) {
+      var range = { age: ['alderen din', 14, 100, 'år'], height: ['høyden din', 120, 230, 'cm'], weight: ['vekten din', 35, 250, 'kg'] }[st];
+      if (range) {
+        var v = a[st === 'age' ? 'age' : st === 'height' ? 'h' : 'w'];
+        if (v === null || v === undefined || v === '' || isNaN(v)) return 'Skriv inn ' + range[0] + ' for å gå videre.';
+        return 'Det må være mellom ' + range[1] + ' og ' + range[2] + ' ' + range[3] + '.';
+      }
+      if (st === 'name') return 'Skriv fornavnet ditt for å gå videre.';
+      if (st === 'sex' || st === 'goal') return 'Velg ett av valgene for å gå videre.';
+      if (st === 'activity') return !a.job ? 'Velg hvor aktiv du er i hverdagen.' : 'Velg hvor mange styrkeøkter du tar per uke.';
+      return '';
     }
     function valid(st) {
       if (st === 'name') return !!a.name.trim();
@@ -10858,8 +11293,13 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       return '<h1>' + (first ? esc(first) + ', her' : 'Her') + ' er planen din</h1><p class="onsub">' + esc(r.g.t) + (t.kgPerWeek ? ' · ca. ' + fmt(Math.abs(t.kgPerWeek), 2) + ' kg ' + (t.kgPerWeek < 0 ? 'ned' : 'opp') + ' per uke' : '') + '</p>' +
         '<div class="onres"><div class="onkcal"><b>' + fmt(t.kcal) + '</b><span>kcal per dag</span></div>' +
         '<div class="onmac"><div><i style="background:var(--protein)"></i><span>Protein</span><b>' + fmt(t.protein) + ' g</b></div><div><i style="background:var(--carbs)"></i><span>Karbo</span><b>' + fmt(t.carbs) + ' g</b></div><div><i style="background:var(--fat)"></i><span>Fett</span><b>' + fmt(t.fat) + ' g</b></div><div><i style="background:var(--fiber)"></i><span>Fiber</span><b>' + fmt(t.fiber) + ' g</b></div></div>' +
-        '<p class="small muted" style="margin:0">Du forbrenner rundt ' + fmt(Math.round(r.en.tdee / 10) * 10) + ' kcal per dag. Tallene bygger på forskning: Mifflin-St Jeor for forbrenning, ' + (a.age >= 65 ? 'PROT-AGE (Bauer mfl.) for protein' : 'Helms mfl. og Morton mfl. for protein') + ', Iraki mfl. for vektøkning og de nordiske næringsanbefalingene (NNR 2023) for fett og fiber. Følg vekten i 2–3 uker og juster ved behov.</p>' +
-        '<details class="cdet"><summary>Hvorfor disse tallene</summary><ul class="small">' + t.why.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details></div>';
+        /* Hovedteksten i vanlig norsk; forskningen og kildene ligger bak «Hvorfor disse tallene». */
+        '<p class="onplain">Kroppen din bruker rundt <b>' + fmt(Math.round(r.en.tdee / 10) * 10) + ' kcal</b> om dagen. ' +
+        (t.kgPerWeek ? 'Spiser du rundt ' + fmt(t.kcal) + ' kcal, ' + (t.kgPerWeek < 0 ? 'går du sakte ned' : 'går du sakte opp') + ', omtrent ' + fmt(Math.abs(t.kgPerWeek), 2) + ' kg i uka. ' : 'Spiser du rundt ' + fmt(t.kcal) + ' kcal, holder du vekten. ') +
+        '<b>' + fmt(t.protein) + ' g protein</b> er omtrent ' + Math.max(2, Math.round(t.protein / 30)) + ' porsjoner proteinrik mat om dagen, for eksempel kylling, fisk, egg, skyr eller cottage cheese. Det hjelper deg å holde på musklene og være mett.</p>' +
+        '<p class="onplain">Følg med på vekten i 2–3 uker. Coach hjelper deg å justere hvis det går for fort eller for sakte.</p>' +
+        '<details class="cdet"><summary>Hvorfor disse tallene</summary><ul class="small">' + t.why.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+        '<p class="onsrc">Kilder: Mifflin-St Jeor for forbrenning, ' + (a.age >= 65 ? 'PROT-AGE (Bauer mfl.) for protein' : 'Helms mfl. og Morton mfl. for protein') + (r.g.goal === 'muskelvekst' ? ', Iraki mfl. for vektøkning' : '') + ' og de nordiske næringsanbefalingene (NNR 2023) for fett og fiber.</p></details></div>';
     }
     function draw(dir) {
       var L = list(); if (i >= L.length) i = L.length - 1;
@@ -10867,41 +11307,94 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       ov.innerHTML = '<div class="ontop">' + (i > 0 ? '<button type="button" class="iconbtn" id="on_back" aria-label="Tilbake">' + ICON.left + '</button>' : (fromButton ? '<button type="button" class="iconbtn" id="on_close" aria-label="Lukk">' + ICON.close + '</button>' : '<span style="width:42px"></span>')) +
         '<div class="onprog"><i style="width:' + Math.round((i + 1) / L.length * 100) + '%"></i></div><span class="onlogo">' + LOGO_SVG + '</span></div>' +
         '<div class="onpage' + (dir ? ' in' + (dir < 0 ? ' back' : '') : '') + '">' + page(st) + '</div>' +
-        '<div class="onbot"><div id="on_msg"></div><button type="button" class="btn primary onnext" id="on_next"' + (valid(st) ? '' : ' disabled') + '>' + (last ? 'Start' : 'Neste') + '</button></div>';
-      var nx = $('#on_next');
-      function check() { nx.disabled = !valid(st); }
-      var nm = $('#on_name'); if (nm) nm.addEventListener('input', function () { a.name = nm.value; check(); });
-      var ni = $('#on_in');
+        '<div class="onbot"><div id="on_msg" class="onmsg" role="status" aria-live="polite"></div><button type="button" class="btn primary onnext' + (valid(st) ? '' : ' isoff') + '" id="on_next" aria-disabled="' + !valid(st) + '">' + (last ? 'Start' : 'Neste') + '</button></div>';
+      var nx = $('#on_next'), msg = $('#on_msg'), ni = $('#on_in');
+      /* Meldingen vises når brukeren har prøvd å gå videre, eller når et tall er urimelig (f.eks. 99999 år). */
+      function check(explain) {
+        var ok = valid(st); nx.classList.toggle('isoff', !ok); nx.setAttribute('aria-disabled', String(!ok));
+        var bad = !ok && ni && ni.value !== '' && !isNaN(E.num(ni.value)), txt = ok ? '' : (explain || bad) ? whyNot(st) : '';
+        var hint = $('#on_hint');
+        if (hint) { hint.textContent = txt || hint.dataset.hint; hint.classList.toggle('bad', !!txt); }
+        else msg.textContent = txt;
+      }
+      var nm = $('#on_name'); if (nm) nm.addEventListener('input', function () { a.name = nm.value; save(); check(); });
       if (ni) {
-        ni.addEventListener('input', function () { a[ni.dataset.k] = E.num(ni.value); check(); });
-        ov.querySelectorAll('.onstep').forEach(function (b) { b.onclick = function () { var k = ni.dataset.k, d = +b.dataset.d, cur = a[k] || +ni.placeholder; var nv = Math.min(+ni.dataset.max, Math.max(+ni.dataset.min, Math.round((cur + d) * 10) / 10)); a[k] = nv; ni.value = numStr(nv); check(); }; });
+        ni.addEventListener('input', function () { a[ni.dataset.k] = E.num(ni.value); save(); check(); });
+        ov.querySelectorAll('.onstep').forEach(function (b) { b.onclick = function () { var k = ni.dataset.k, d = +b.dataset.d, cur = a[k] || +ni.dataset.sugg; var nv = Math.min(+ni.dataset.max, Math.max(+ni.dataset.min, Math.round((cur + d) * 10) / 10)); a[k] = nv; ni.value = numStr(nv); save(); check(); }; });
       }
       ov.querySelectorAll('[data-set]').forEach(function (b) { b.onclick = function () {
         var k = b.dataset.set, v = b.dataset.v; a[k] = k === 'ss' ? +v : v;
         if (k === 'goalKey') { var g = goalObj(); a.pace = g.pace; }
         ov.querySelectorAll('[data-set="' + k + '"]').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
-        check();
-        if ((st === 'sex' || st === 'goal' || st === 'pace') && valid(st)) setTimeout(next, 220);
+        save(); check();
+        var at = i;
+        if ((st === 'sex' || st === 'goal' || st === 'pace') && valid(st)) setTimeout(function () { if (i === at) next(); }, 220);
       }; });
-      var bk = $('#on_back'); if (bk) bk.onclick = function () { i--; draw(-1); };
-      var cl = $('#on_close'); if (cl) cl.onclick = close;
+      var bk = $('#on_back'); if (bk) bk.onclick = back;
+      var cl = $('#on_close'); if (cl) cl.onclick = function () { try { localStorage.removeItem(OB_KEY); } catch (e) {} close(); };
       nx.onclick = next;
-      ov.onkeydown = function (e) { if (e.key === 'Enter' && !nx.disabled) { e.preventDefault(); next(); } };
+      ov.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); next(); } };
+      save();
     }
-    function close() { ov.classList.add('closing'); setTimeout(function () { ov.remove(); resetPageScroll(); }, 260); }
+    /* Fremdriften lagres underveis, så oppstarten fortsetter der du var om appen lukkes eller lastes på nytt. */
+    function save() { try { localStorage.setItem(OB_KEY, JSON.stringify({ a: a, step: list()[i], t: Date.now() })); } catch (e) {} }
+    function back() {
+      if (i <= 0) return;
+      if (hist > 0) { history.back(); return; }
+      i--; draw(-1);
+    }
+    /* Ett historikk-steg per side i oppstarten: nettleserens tilbake (og tilbakesveip) går ett steg tilbake i stedet for ut av appen. */
+    var hist = 0;
+    function onPop() {
+      if (!ov.isConnected) return;
+      if (hist > 0) hist--;
+      if (i > 0) { i--; draw(-1); }
+    }
+    window.addEventListener('popstate', onPop);
+    /* Sveip fra venstre kant går ett steg tilbake (som i iPhone-apper). */
+    var sx = null, sy = 0;
+    ov.addEventListener('touchstart', function (e) { var t = e.touches[0]; sx = t.clientX <= 28 ? t.clientX : null; sy = t.clientY; }, { passive: true });
+    ov.addEventListener('touchend', function (e) {
+      if (sx === null) return; var t = e.changedTouches[0], dx = t.clientX - sx, dy = Math.abs(t.clientY - sy); sx = null;
+      if (dx > 70 && dy < 60) back();
+    }, { passive: true });
+    function close() {
+      window.removeEventListener('popstate', onPop);
+      /* Rydd bort historikk-stegene oppstarten la til, så tilbake senere ikke «går» gjennom dem. */
+      if (hist > 0) { var h = hist; hist = 0; try { history.go(-h); } catch (e) {} }
+      ov.classList.add('closing'); setTimeout(function () { ov.remove(); resetPageScroll(); }, 260);
+    }
+    var lastStep = 0, busy = false;
     async function next() {
       var L = list(), st = L[i];
-      if (!valid(st)) return;
+      /* Et ekstra trykk (dobbelttrykk) rett etter at siden byttet skal ikke hoppe over neste steg. */
+      if (busy || Date.now() - lastStep < 450) return;
+      if (!valid(st)) {
+        var hn = $('#on_hint'), m = $('#on_msg');
+        if (hn) { hn.textContent = whyNot(st); hn.classList.add('bad'); } else if (m) m.textContent = whyNot(st);
+        haptic(); return;
+      }
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      if (st !== 'result') { i++; draw(1); return; }
+      if (KP.el) kpClose();
+      if (st !== 'result') { i++; lastStep = Date.now(); try { history.pushState({ coachOnb: i }, ''); hist++; } catch (e) {} draw(1); return; }
+      busy = true;
       var r = targetsNow(), btn = $('#on_next'); btn.disabled = true;
       try {
         await C.updateProfile(ctx, { name: a.name.trim(), sex: a.sex, age: a.age, heightCm: a.h, weightKg: a.w, jobActivity: a.job, strengthSessions: a.ss, strengthMinutes: 60, goalType: r.g.goal, pace: r.pace, goal: r.g.t, onboarded: 1 });
         await C.applyTargets(ctx, { kcal: r.t.kcal, protein: r.t.protein, carbs: r.t.carbs, fat: r.t.fat, fiber: r.t.fiber, waterMl: r.t.waterMl }, { method: 'oppstart i appen' });
         try { await C.logWeight(ctx, { date: today(), kg: a.w }); } catch (e) { /* vekten kan logges senere */ }
+        try { localStorage.removeItem(OB_KEY); } catch (e) {}
         S.plan = null; close(); go('idag'); toast('Velkommen, ' + (a.name.trim().split(' ')[0] || '') + '!');
-      } catch (er) { $('#on_msg').innerHTML = '<div class="notice bad">' + esc(er.message) + '</div>'; btn.disabled = false; }
+      } catch (er) { $('#on_msg').innerHTML = '<div class="notice bad">' + esc(er.message) + '</div>'; btn.disabled = false; busy = false; }
     }
+    /* Fortsett en påbegynt oppstart (lagret de siste 14 dagene). */
+    try {
+      var sv = JSON.parse(localStorage.getItem(OB_KEY) || 'null');
+      if (sv && sv.a && Date.now() - (sv.t || 0) < 14 * 864e5) {
+        Object.keys(a).forEach(function (k) { if (sv.a[k] !== undefined && sv.a[k] !== null && sv.a[k] !== '' && (a[k] === null || a[k] === undefined || a[k] === '' || k === 'goalKey' || k === 'pace')) a[k] = sv.a[k]; });
+        var at = list().indexOf(sv.step); if (at > 0) i = at;
+      }
+    } catch (e) {}
     draw(0);
   }
 
@@ -10948,6 +11441,8 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     var ex = inp.closest('[data-ex]'), sr = inp.closest('[data-set]');
     KP.key = inp.id ? '#' + inp.id : ex && sr && inp.dataset.f ? '[data-ex="' + ex.dataset.ex + '"] [data-set="' + sr.dataset.set + '"] input[data-f="' + inp.dataset.f + '"]' : null;
     inp.classList.add('kpfocus');
+    /* I oppstarten ligger tastaturet over «Neste»-knappen, så knappen blir der den var og et trykk der aldri skriver i feltet. */
+    document.documentElement.classList.toggle('kp-onb', !!inp.closest('.onb'));
     try { inp.focus({ preventScroll: true }); } catch (e) {}
     kpDraw();
     setTimeout(function () {
@@ -10963,9 +11458,20 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       el.innerHTML = '<div class="kpbar"><button type="button" class="kpnav" data-kpn="-1" aria-label="Forrige felt"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" class="kpnav" data-kpn="1" aria-label="Neste felt"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>' +
         '<div class="kplab"></div><div class="kpquick"></div><button type="button" class="kpdone" data-kpk="done">Ferdig</button></div>' +
         '<div class="kpkeys">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'del'].map(function (k) { return '<button type="button" data-kpk="' + k + '" aria-label="' + (k === 'del' ? 'Slett' : k) + '">' + (k === 'del' ? ICON.del : k) + '</button>'; }).join('') + '</div>';
-      el.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+      /* Tastene virker allerede ved berøring (pointerdown), ikke først ved slipp: mens panelet glir opp flytter knappen seg
+       * under fingeren, og da ble «klikket» borte. Klikket som kommer etterpå, ignoreres. Tastatur/skjermleser (klikk uten
+       * berøring) virker som før. */
+      el.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        var b0 = e.target.closest('button'); if (!b0 || b0.disabled || e.button > 0 || !el.classList.contains('in')) return;
+        KP.downAt = performance.now(); kpPress(b0);
+      });
       el.addEventListener('click', function (e) {
-        var b = e.target.closest('button'); if (!b || !KP.inp) return;
+        if (KP.downAt && performance.now() - KP.downAt < 900) { KP.downAt = 0; return; }
+        var b = e.target.closest('button'); if (b) kpPress(b);
+      });
+      function kpPress(b) {
+        if (!b || !KP.inp) return;
         var inp = KP.inp;
         if (b.dataset.kpn) { var fs = kpFields(), i = fs.indexOf(inp), nx = fs[i + +b.dataset.kpn]; if (nx) { haptic(); kpSet(nx); } else if (+b.dataset.kpn > 0) kpClose(); return; }
         if (b.dataset.kpq) { var q = b.dataset.kpq, cur = E.num(inp.value) || 0, v;
@@ -10982,9 +11488,10 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
           else { if (s === '0') s = ''; var d = s.indexOf(','); if (d >= 0 && s.length - d > 2) return; if (s.replace(',', '').length >= (inp.dataset.kp === 'numeric' ? 14 : 6)) return; s += k; }
         }
         KP.fresh = false; inp.value = s; kpFire(inp, 'input'); kpDraw();
-      });
+      }
       document.body.appendChild(el); KP.el = el;
-      requestAnimationFrame(function () { el.classList.add('in'); });
+      /* Startposisjonen leses først, så glir panelet inn med en gang (ikke først neste bilde etter en tung opptegning). */
+      el.getBoundingClientRect(); el.classList.add('in');
     }
     document.documentElement.classList.add('kp-open');
     kpSet(inp);
@@ -11008,7 +11515,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   }
   function kpClose() {
     kpLeave();
-    document.documentElement.classList.remove('kp-open');
+    document.documentElement.classList.remove('kp-open', 'kp-onb');
     var el = KP.el; KP.el = null; if (!el) return;
     el.classList.remove('in'); setTimeout(function () { el.remove(); }, MOTION ? 300 : 0);
   }
@@ -11018,6 +11525,8 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     if (!kpTouch() || !e.isTrusted || (hapticEl && hapticEl.contains(e.target))) return;
     var inp = e.target.closest && e.target.closest('input[data-kp]');
     if (inp) { e.preventDefault(); haptic(); kpOpen(inp); return; }
+    /* Et trykk som startet på tastaturet og sluttet utenfor (panelet gled under fingeren), lukker det ikke. */
+    if (KP.downAt && performance.now() - KP.downAt < 900 && !e.target.closest('.kp')) { KP.downAt = 0; return; }
     if (KP.el && !e.target.closest('.kp')) kpClose();
   }, true);
   /* ---------- «Nytt i Coach»: en melding til brukeren (lagres i meta/notice), vises én gang ----------
@@ -11137,6 +11646,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   /* ---------- Innstillinger: egen side med profil øverst og grupperte rader, som Innstillinger på iPhone ----------
    * Sider legges oppå hverandre (push), «Tilbake» går ett steg tilbake. Ark (kalkulator osv.) åpnes over sidene. */
   var PI = {
+    text: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 9 6l5 12M5.8 14h6.4M15 18l3-7.5 3 7.5M15.9 16h4.2"/></svg>',
     snow: '<svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>',
     mode: '<svg viewBox="0 0 24 24"><path d="M4 7h10M4 17h6"/><circle cx="17" cy="7" r="2.5"/><circle cx="13" cy="17" r="2.5"/><path d="M19.5 7H20M15.5 17H20"/></svg>',
     bell: '<svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
@@ -11200,7 +11710,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     var depth = [].filter.call(host.children, function (x) { return !x.classList.contains('out'); }).length;
     var pg = document.createElement('section');
     pg.className = 'page'; pg.setAttribute('role', 'dialog'); pg.setAttribute('aria-modal', 'true'); pg.setAttribute('aria-label', title); pg.tabIndex = -1; pg._opener = document.activeElement;
-    pg.innerHTML = '<div class="pghd"><button type="button" class="pgback" aria-label="' + (depth ? 'Tilbake' : 'Lukk') + '">' + PI.back + '<span>' + esc(depth ? o.backLabel || 'Innstillinger' : 'Tilbake') + '</span></button><h2 class="vh">' + esc(title) + '</h2></div><div class="pgbody"></div>';
+    pg.innerHTML = '<div class="pghd"><button type="button" class="pgback" aria-label="' + (depth ? 'Tilbake til ' + esc(o.backLabel || 'Innstillinger') : 'Tilbake') + '">' + PI.back + '<span>' + esc(depth ? o.backLabel || 'Innstillinger' : 'Tilbake') + '</span></button><h2 class="vh">' + esc(title) + '</h2></div><div class="pgbody"></div>';
     host.appendChild(pg);
     var body = pg.querySelector('.pgbody');
     function draw() { bodyFn(body, draw); }
@@ -11301,12 +11811,12 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
     openPage('Innstillinger', function (body) {
       var p = S.profile || {}, i = initialOf();
       var facts = [p.age ? fmt(p.age) + ' år' : '', p.heightCm ? fmt(p.heightCm) + ' cm' : '', p.weightKg ? fmt(p.weightKg, 1) + ' kg' : ''].filter(Boolean);
-      var goalTxt = { fettreduksjon: 'Gå ned i fett', vedlikehold: 'Holde vekten', muskelvekst: 'Bygge muskler' }[p.goalType] || '';
+      var goalTxt = { fettreduksjon: 'Gå ned i vekt', vedlikehold: 'Holde vekten', muskelvekst: 'Bygge muskler' }[p.goalType] || '';
       body.innerHTML =
         '<button type="button" class="gcard pfcard" id="pg_prof"><span class="pfbig">' + (i ? esc(i) : PI.person) + '</span><span class="pfinfo"><b>' + esc(p.name || 'Din profil') + '</b>' +
           (window.coachEmail ? '<span>' + esc(window.coachEmail) + '</span>' : '') + '<em>' + esc(facts.length ? facts.join(' · ') : 'Legg inn alder, høyde og vekt') + '</em></span><span class="pgch">' + PI.chevron + '</span></button>' +
         pgGroup('Mål', [
-          pgRow('pg_goals', PI.target, 'linear-gradient(150deg,#f7b77e,#e0823d)', 'Daglige mål', p.kcalTarget ? fmt(p.kcalTarget) + ' kcal' + (p.proteinTarget ? ' · ' + fmt(p.proteinTarget) + ' g P' : '') : 'Ikke satt'),
+          pgRow('pg_goals', PI.target, 'linear-gradient(150deg,#f7b77e,#e0823d)', 'Daglige mål', p.kcalTarget ? fmt(p.kcalTarget) + ' kcal' + (p.proteinTarget ? ' · ' + fmt(p.proteinTarget) + ' g protein' : '') : 'Ikke satt'),
           pgRow('pg_calc', PI.calc, 'linear-gradient(150deg,#7cc4a6,#2f8f6e)', 'Kalkulator', goalTxt)
         ], 'Kalkulatoren regner ut kalorier og protein ut fra forskning. Du velger selv om du vil bruke forslaget.') +
         pgGroup('Hverdag og trening', [
@@ -11315,6 +11825,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         ]) +
         pgGroup('Bruk', [pgRow('pg_mode', PI.mode, 'linear-gradient(150deg,#b9a6ff,#6a4fd6)', 'Bruksmåte', ({ begge: 'Mat og trening', trening: 'Bare trening', mat: 'Bare mat' })[appMode()])], 'Velg bare trening i ferien, så skjules mat og kalorier. Ingenting slettes.') +
         pgGroup('Utseende', [pgRow('pg_theme', PI.palette, 'linear-gradient(150deg,#ffcf8a,#e0823d 45%,#c8102e)', 'Design', themeOf(document.documentElement.getAttribute('data-theme')).name),
+          pgRow('pg_tsize', PI.text, 'linear-gradient(150deg,#9ec5ff,#4a78d6)', 'Tekststørrelse', TSIZES[textSize()].name),
           pgRow('pg_xmas', PI.snow, 'linear-gradient(150deg,#ff8f8f,#c8102e 55%,#1f7a4a)', 'Juledekor', !xmasSeason() ? 'I desember' : xmasPrefs().on ? 'På' : 'Av')]) +
         (window.COACH_STANDALONE ? pgGroup('Appen', [
           pgRow('pg_push', PI.bell, 'linear-gradient(150deg,#ff8a7a,#e0453a)', 'Varsler', pushState()),
@@ -11326,7 +11837,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
           pgRow('pg_priv', PI.shield, 'linear-gradient(150deg,#a8b0bd,#5f6876)', 'Personvern og status', ''),
           pgRow('pg_policy', PI.doc, 'linear-gradient(150deg,#b7c3d6,#6b7a92)', 'Personvernerklæring', ''),
           pgRow('pg_wipe', PI.trash, 'linear-gradient(150deg,#ff9a8a,#d64a3a)', 'Slett data', '', { danger: true })
-        ]) +
+        ].concat(window.COACH_STANDALONE ? [pgRow('pg_delacct', PI.trash, 'linear-gradient(150deg,#ff7a6a,#b3261e)', 'Slett konto', '', { danger: true })] : [])) +
         (window.COACH_STANDALONE ? pgGroup('', [pgRow('pg_logout', PI.logout, 'linear-gradient(150deg,#ff9a8a,#d64a3a)', 'Logg ut', '', { danger: true, noChevron: true })]) : '') +
         (window.COACH_BUILD ? '<p class="pgfoot center">Coach · versjon fra ' + esc(new Date(+window.COACH_BUILD).toLocaleString('nb-NO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</p>' : '');
       function on(id, fn) { var el = body.querySelector('#' + id); if (el) el.onclick = fn; }
@@ -11334,6 +11845,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       on('pg_theme', openThemePage);
       on('pg_mode', openModePage);
       on('pg_xmas', openXmasPage);
+      on('pg_tsize', openTextSizePage);
       on('pg_goals', openProfilePage);
       on('pg_calc', openCalculator);
       on('pg_act', openActivityPage);
@@ -11345,6 +11857,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       on('pg_export', exportAll);
       on('pg_priv', openPrivacyPage);
       on('pg_wipe', openWipePage);
+      on('pg_delacct', openDeleteAccountPage);
       on('pg_logout', function () { closeAllPages(); if (window.coachSignOut) window.coachSignOut(); });
     });
   }
@@ -11368,7 +11881,7 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         '<div id="s_sugg"></div>' +
         (p.weightKg ? '<p class="small muted" style="margin:0">Anbefalt protein ved ' + fmt(p.weightKg, 1) + ' kg: ' + fmt(p.weightKg * 1.6) + '–' + fmt(p.weightKg * 2.2) + ' g per dag (1,6–2,2 g/kg).</p>' : '') +
         '<button type="button" class="btn" id="s_calc2">Åpne kalkulatoren</button></div>' +
-        '<div class="pggt">Målet ditt</div><div class="gcard pgcard stack"><div class="grid2">' + profSel('s_gtype', 'Måltype', p.goalType || 'fettreduksjon', [['fettreduksjon', 'Gå ned i fett'], ['vedlikehold', 'Holde vekten'], ['muskelvekst', 'Bygge muskler']]) + profSel('s_pace', 'Tempo', p.pace || 'moderat', ['rolig', 'moderat', 'raskere']) + '</div>' +
+        '<div class="pggt">Målet ditt</div><div class="gcard pgcard stack"><div class="grid2">' + profSel('s_gtype', 'Måltype', p.goalType || 'fettreduksjon', [['fettreduksjon', 'Gå ned i vekt'], ['vedlikehold', 'Holde vekten'], ['muskelvekst', 'Bygge muskler']]) + profSel('s_pace', 'Tempo', p.pace || 'moderat', ['rolig', 'moderat', 'raskere']) + '</div>' +
         profField('s_goal', 'Med egne ord', p.goal, false, 'F.eks. ned 4 kg til sommeren') + '</div>' +
         ((p.notes || []).length ? '<div class="pggt">Notater</div><div class="gcard pgcard"><ul class="small" style="margin:0;padding-left:18px">' + p.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>' : '') +
         '<div id="sf_msg"></div><button class="btn primary pgsave" type="submit">Lagre</button></form>';
@@ -11503,18 +12016,53 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
       var flakes = '', N = calm ? 0 : 16;
       for (var k = 0; k < N; k++) {
         var size = 3 + Math.random() * 5, dur = 9 + Math.random() * 10;
-        flakes += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) + 'px;opacity:' + (0.45 + Math.random() * 0.5).toFixed(2) + ';animation-duration:' + dur.toFixed(1) + 's,' + (3 + Math.random() * 3).toFixed(1) + 's;animation-delay:' + (-Math.random() * dur).toFixed(1) + 's,' + (-Math.random() * 3).toFixed(1) + 's"></i>';
+        flakes += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) + 'px;--o:' + (0.45 + Math.random() * 0.5).toFixed(2) + ';animation-duration:' + dur.toFixed(1) + 's,' + (3 + Math.random() * 3).toFixed(1) + 's;animation-delay:' + (-Math.random() * dur).toFixed(1) + 's,' + (-Math.random() * 3).toFixed(1) + 's"></i>';
       }
       document.body.insertAdjacentHTML('afterbegin', '<div id="xsnow" aria-hidden="true">' + flakes + '</div>');
     } else if ((!p.on || !p.snow) && host) host.remove();
   }
   /* Én gang per enhet i desember: fortell at juledekoren er her og hvordan den slås av. */
+  /* Meldingskø: noe som dukker opp av seg selv (julearket, snømeldingen) venter til appen har vært i ro en stund,
+     ingen ark eller sider er åpne og ingen økt pågår, så det aldri tar et trykk som var ment for noe annet. */
+  var lastTouchAt = Date.now();
+  ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (t) { document.addEventListener(t, function () { lastTouchAt = Date.now(); }, { capture: true, passive: true }); });
+  function busyUI() { return !!document.querySelector('#sheetHost .sheet, .page, .onb, .scanner, #sheetBg, #toastHost .toast') || document.documentElement.hasAttribute('data-xworkout'); }
+  var autoMsgAt = 0;
+  function whenCalm(fn, quiet) {
+    quiet = quiet || 1500;
+    (function wait() {
+      var idle = Date.now() - lastTouchAt;
+      /* Én melding av gangen: etter at noe har dukket opp av seg selv, venter neste minst 4 s. */
+      if (document.hidden || idle < quiet || busyUI() || Date.now() - autoMsgAt < 4000) { setTimeout(wait, Math.max(400, quiet - idle)); return; }
+      autoMsgAt = Date.now();
+      fn();
+    })();
+  }
+  /* Et ark som kommer av seg selv tar ikke imot trykk de første 350 ms mens det glir inn. */
+  function guardSheetTaps(ms) {
+    ms = ms || 350;
+    var until = Date.now() + ms, evs = ['pointerdown', 'touchstart', 'click'];
+    function off() { evs.forEach(function (t) { document.removeEventListener(t, stop, true); }); }
+    function stop(e) {
+      if (Date.now() > until) { off(); return; }
+      var bg = document.getElementById('sheetBg');
+      if (bg && bg.contains(e.target)) { e.preventDefault(); e.stopPropagation(); }
+    }
+    evs.forEach(function (t) { document.addEventListener(t, stop, { capture: true, passive: false }); });
+    setTimeout(off, ms + 50);
+  }
   function xmasHello() {
     if (!xmasSeason()) return;
     if (S.status !== 'ready') { setTimeout(xmasHello, 4000); return; }
     var key = 'coach.xmasHello.' + new Date().getFullYear();
-    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) { return; }
-    if (document.querySelector('.onb') || document.querySelector('#sheetHost .sheet')) { try { localStorage.removeItem(key); } catch (e) {} setTimeout(xmasHello, 8000); return; }
+    try { if (localStorage.getItem(key)) return; } catch (e) { return; }
+    whenCalm(function () {
+      try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) { return; }
+      xmasHelloSheet();
+    }, 2000);
+  }
+  function xmasHelloSheet() {
+    guardSheetTaps(350);
     openSheet('God jul fra Coach', function (body) {
       body.innerHTML = '<div class="stack xhello"><p style="margin:0">Coach har pyntet seg til jul med nisselue, julelys, snø, snømann og juletre. Pynten passer til alle designene og tas ned av seg selv 1. januar.</p>' +
         '<div class="notice small" style="margin:0"><b>Vil du ikke ha det?</b> Trykk på profilbildet øverst til høyre, så <b>Utseende → Juledekor</b>. Der kan du slå av alt, eller bare deler av pynten.</div>' +
@@ -11547,23 +12095,37 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
   function pileLevel() { var p = xmasPrefs(); if (!p.on || !p.pile || S.status !== 'ready') return 0; var h = idleHours(); return h <= 8 ? 0 : Math.min(1, Math.pow((h - 8) / 208, 0.7)); }
   var XPILE_SVG = '<svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L0 26 C30 10 55 14 80 22 C110 31 130 8 165 12 C195 15 210 30 240 26 C270 22 290 6 325 10 C352 13 372 24 400 18 L400 60 Z"/></svg>';
   setInterval(function () { if (!document.hidden) applySnowPile(); }, 20 * 60e3);
+  /* Mens en økt pågår (startet, eller med sett fylt inn) skal ingen pynt ligge i veien. */
+  function workoutActive() { var d = S.draft; return !!(d && !d.editId && d.exercises && (d.startedAt || draftHasValues(d))); }
+  function syncPileState() {
+    var root = document.documentElement;
+    root.toggleAttribute('data-xworkout', workoutActive());
+    var tb = document.querySelector('nav.tabs');
+    if (tb && root.hasAttribute('data-xpile')) { var h = Math.round(window.innerHeight - tb.getBoundingClientRect().top); if (h > 0 && h < 220) root.style.setProperty('--xtabh', h + 'px'); }
+  }
+  setInterval(syncPileState, 1000);
+  window.addEventListener('resize', syncPileState);
   function applySnowPile(force) {
+    syncPileState();
     var L = pileLevel(), root = document.documentElement, el = document.getElementById('xpile');
     if (!force && el && +el.dataset.l === Math.round(L * 100)) return;
     if (L <= 0) { if (el) el.remove(); root.removeAttribute('data-xpile'); return; }
     if (!el) {
       var app = document.querySelector('.app'); if (!app) return;
-      app.insertAdjacentHTML('beforeend', '<div id="xpile" aria-hidden="true"><div class="xpdrift">' + XPILE_SVG + '<div class="xpbody"></div></div><div class="xpfrost"></div><div class="xpsign"></div></div>');
+      app.insertAdjacentHTML('beforeend', '<div id="xpile" aria-hidden="true"><div class="xpdrift">' + XPILE_SVG + '<div class="xpbody"></div></div><div class="xpfrost"></div><button type="button" class="xpsign" tabindex="-1"></button></div>');
       el = document.getElementById('xpile');
+      /* Skiltet er en snarvei: et trykk tar deg dit snøen smelter (Trening, eller I dag i «bare mat»). */
+      el.querySelector('.xpsign').onclick = function () { go(appMode() === 'mat' ? 'idag' : 'trening'); };
     }
     el.dataset.l = Math.round(L * 100);
     root.setAttribute('data-xpile', '');
+    syncPileState();
     root.style.setProperty('--xpile', L.toFixed(3));
     var d = idleDays();
     el.querySelector('.xpsign').textContent = d >= 3 ? (appMode() === 'mat' ? d + ' dager uten matlogg' : d + ' dager siden forrige økt') : '';
     if (L >= 0.2 && d >= 2) {
       var key = 'coach.xpileMsg.' + today();
-      try { if (!localStorage.getItem(key)) { localStorage.setItem(key, '1'); setTimeout(function () { toast(appMode() === 'mat' ? 'Det har snødd i ' + d + ' dager. Logg et måltid, så smelter snøen.' : 'Det har snødd i ' + d + ' dager siden forrige økt. Ta en økt, så smelter snøen.'); }, 3500); } } catch (e) {}
+      try { if (!localStorage.getItem(key)) { setTimeout(function () { whenCalm(function () { try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e2) { return; } toast(appMode() === 'mat' ? 'Det har snødd i ' + d + ' dager. Logg et måltid, så smelter snøen.' : 'Det har snødd i ' + d + ' dager siden forrige økt. Ta en økt, så smelter snøen.'); }, 2000); }, 3500); } } catch (e) {}
     }
   }
   function meltSnowPile() {
@@ -11588,6 +12150,29 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
         body.querySelectorAll('input').forEach(function (inp) { inp.onchange = function () {
           var q = xmasPrefs(); q.on = $('#xm_on').checked; q.hat = $('#xm_hat').checked; q.lights = $('#xm_lights').checked; q.snow = $('#xm_snow').checked; q.deco = $('#xm_deco').checked; q.pile = $('#xm_pile').checked;
           saveXmas(q); haptic(); draw(); var r = document.querySelector('#pg_xmas .pgv'); if (r) r.textContent = q.on ? 'På' : 'Av';
+        }; });
+      }
+      draw();
+    });
+  }
+  /* Tekststørrelse: innholdet i sidene, arkene og innstillingene skaleres (rammene, toppfeltet og fanelinja
+     står i ro), så layouten tilpasser seg bredden i stedet for å flyte over. */
+  var TSIZES = { '': { name: 'Normal', d: 'Som nå.' }, stor: { name: 'Stor', d: 'Litt større tekst og knapper overalt.' }, storst: { name: 'Størst', d: 'Mye større. Mer scrolling, men lettest å lese.' } };
+  function textSize() { var v = ''; try { v = localStorage.getItem('coach.textSize') || ''; } catch (e) {} return TSIZES[v] ? v : ''; }
+  function applyTextSize(v) {
+    if (v) document.documentElement.setAttribute('data-tsize', v); else document.documentElement.removeAttribute('data-tsize');
+  }
+  applyTextSize(textSize());
+  function openTextSizePage() {
+    openPage('Tekststørrelse', function (body) {
+      function draw() {
+        var cur = textSize();
+        body.innerHTML = '<div class="modelist">' + Object.keys(TSIZES).map(function (k) {
+          return '<button type="button" class="modeopt' + (cur === k ? ' on' : '') + '" data-ts="' + k + '" aria-pressed="' + (cur === k) + '"><span class="modeck" aria-hidden="true"></span><span class="grow"><b>' + esc(TSIZES[k].name) + '</b><em>' + esc(TSIZES[k].d) + '</em></span></button>';
+        }).join('') + '</div><p class="small faint" style="margin:12px 4px 0">Gjelder bare denne telefonen. Du kan også bruke et lyst design under «Design» for enda tydeligere tekst.</p>';
+        body.querySelectorAll('[data-ts]').forEach(function (b) { b.onclick = function () {
+          var v = b.dataset.ts; try { if (v) localStorage.setItem('coach.textSize', v); else localStorage.removeItem('coach.textSize'); } catch (e) {}
+          applyTextSize(v); haptic(); draw(); var r = document.querySelector('#pg_tsize .pgv'); if (r) r.textContent = TSIZES[v].name;
         }; });
       }
       draw();
@@ -11681,23 +12266,13 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
 
   function openWipePage() {
     openPage('Slett data', function (body) {
-      body.innerHTML = '<div class="gcard pgcard stack"><p class="small" style="margin:0">Velg hva som skal slettes. Dette kan ikke angres. Skriv SLETT for å bekrefte.</p>' +
-        profSel('s_wscope', 'Hva', 'logs', [['logs', 'Matlogg, vekt, trening og chat'], ['all', 'Alt, inkludert matvarer og oppskrifter']].concat(window.COACH_STANDALONE ? [['account', 'Hele kontoen min (alt slettes, og du logges ut)']] : [])) +
-        profField('s_wtext', 'Bekreft', '', false, 'SLETT') + '<button class="btn danger" id="s_wgo">Slett</button><div id="s_wres" class="small"></div></div>';
+      body.innerHTML = '<div class="gcard pgcard stack"><p class="small" style="margin:0">Velg hva som skal slettes fra kontoen din. Kontoen beholdes. Dette kan ikke angres.</p>' +
+        profSel('s_wscope', 'Hva', 'logs', [['logs', 'Matlogg, vekt, trening og chat'], ['all', 'Alt, inkludert matvarer og oppskrifter']]) +
+        profField('s_wtext', 'Skriv SLETT for å bekrefte', '', false, '') + '<button class="btn danger" id="s_wgo">Slett</button><div id="s_wres" class="small" role="status"></div></div>' +
+        (window.COACH_STANDALONE ? '<p class="small muted" style="margin:12px 4px 0">Vil du slette hele kontoen? <button type="button" class="linkbtn" id="s_wacct">Gå til «Slett konto»</button></p>' : '');
+      if ($('#s_wacct')) $('#s_wacct').onclick = openDeleteAccountPage;
       $('#s_wgo').onclick = async function () {
         if ($('#s_wtext').value.trim() !== 'SLETT') { $('#s_wres').textContent = 'Skriv SLETT for å bekrefte.'; return; }
-        if ($('#s_wscope').value === 'account') {
-          $('#s_wres').textContent = 'Sletter kontoen …';
-          try {
-            try { var rg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); var ps = rg && rg.pushManager && await rg.pushManager.getSubscription(); if (ps) await ps.unsubscribe(); } catch (e0) {}
-            var rr = await window.coachSupabase.rpc('delete_my_account');
-            if (rr.error) throw new Error(rr.error.message);
-            try { ['coach.draft', 'coach.theme'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e1) {}
-            $('#s_wres').textContent = 'Kontoen er slettet.';
-            setTimeout(function () { closeAllPages(); if (window.coachSignOut) window.coachSignOut(); }, 900);
-          } catch (er) { $('#s_wres').textContent = 'Kunne ikke slette kontoen: ' + er.message; }
-          return;
-        }
         var cols = ['days', 'weights', 'workouts', 'plans', 'chats', 'changes', 'garmin', 'measures'];
         if ($('#s_wscope').value === 'all') cols = cols.concat(['products', 'recipes']);
         $('#s_wres').textContent = 'Sletter …';
@@ -11707,6 +12282,33 @@ window.COACH_REST = {"chains":{"bb":{"name":"Big Bite","src":"Allergener og nær
           $('#s_wres').textContent = 'Slettet.';
         } catch (er) { $('#s_wres').textContent = dbErrorText(er); }
       };
+    });
+  }
+  /* Slett konto: egen side med full forklaring, så det ikke gjemmer seg i en nedtrekksmeny under «Slett data». */
+  async function deleteAccountNow(res) {
+    res.textContent = 'Sletter kontoen …';
+    try {
+      try { var rg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); var ps = rg && rg.pushManager && await rg.pushManager.getSubscription(); if (ps) await ps.unsubscribe(); } catch (e0) {}
+      var rr = await window.coachSupabase.rpc('delete_my_account');
+      if (rr.error) throw new Error(rr.error.message);
+      try { ['coach.draft', 'coach.theme'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e1) {}
+      res.textContent = 'Kontoen er slettet.';
+      setTimeout(function () { closeAllPages(); if (window.coachSignOut) window.coachSignOut(); }, 900);
+    } catch (er) { res.textContent = 'Kunne ikke slette kontoen nå. Sjekk nettet og prøv igjen.'; }
+  }
+  function openDeleteAccountPage() {
+    openPage('Slett konto', function (body) {
+      body.innerHTML = '<div class="gcard pgcard stack delacct"><p style="margin:0"><b>Kontoen og alt i den slettes med en gang.</b> Det kan ikke angres.</p>' +
+        '<ul class="delacct-list"><li>All matlogg, vekt, trening, mål og chat</li><li>Egne matvarer og oppskrifter</li><li>Profilen din og innloggingen (e-post og passord)</li><li>Varsler på denne telefonen</li></ul>' +
+        '<p class="small muted" style="margin:0">Vil du ta vare på noe, eksporter først. Etterpå logges du ut, og du kan lage en ny konto senere hvis du vil.</p>' +
+        '<button type="button" class="btn" id="s_dexp">Eksporter alt først</button>' +
+        profField('s_dtext', 'Skriv SLETT for å bekrefte', '', false, '') +
+        '<button class="btn danger" id="s_dgo" disabled>Slett kontoen min</button><div id="s_dres" class="small" role="status"></div></div>';
+      var inp = $('#s_dtext'), go = $('#s_dgo');
+      inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'characters');
+      inp.oninput = function () { go.disabled = inp.value.trim().toUpperCase() !== 'SLETT'; };
+      $('#s_dexp').onclick = exportAll;
+      go.onclick = function () { if (inp.value.trim().toUpperCase() === 'SLETT') deleteAccountNow($('#s_dres')); };
     });
   }
   async function exportAll() {

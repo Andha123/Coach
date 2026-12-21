@@ -1,12 +1,26 @@
-const C = 'coach-1797808013475';
+const C = 'coach-1797840361611';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-180.png']))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   if (u.pathname.endsWith('version.json')) return;
-  // Selve appen hentes alltid fersk fra nettet (ikke fra nettleserens mellomlager); lagret kopi brukes bare uten nett.
-  const html = e.request.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('.html');
+  // Selve appen (index.html) vises straks fra lagret kopi og oppdateres i bakgrunnen (stale-while-revalidate).
+  // Appen sjekker version.json etter oppstart og laster inn ny versjon når den finnes (se oppdateringssjekken i app.js).
+  const shell = u.pathname.endsWith('/') || u.pathname.endsWith('/index.html');
+  if (shell) {
+    const net = fetch(new Request(u.href, { cache: 'no-store', credentials: 'same-origin' })).then(r => {
+      if (r.ok && r.type === 'basic') { const a = r.clone(), b = r.clone(); caches.open(C).then(c => Promise.all([c.put(e.request, a), c.put('./index.html', b)])); }
+      return r;
+    });
+    e.respondWith(caches.match(e.request).then(c => c || caches.match('./index.html')).then(c => {
+      if (c) { e.waitUntil(net.catch(() => {})); return c; }
+      return net.catch(() => caches.match('./index.html'));
+    }));
+    return;
+  }
+  // Andre sider (personvern.html) hentes ferske; lagret kopi brukes bare uten nett.
+  const html = e.request.mode === 'navigate' || u.pathname.endsWith('.html');
   e.respondWith(fetch(html ? new Request(u.href, { cache: 'no-store', credentials: 'same-origin' }) : e.request).then(r => { if (r.ok && r.type === 'basic') { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); } return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
 });
 // Pushvarsler (påminnelser fra Coach). Safari på iPhone krever at hvert push viser et varsel.
