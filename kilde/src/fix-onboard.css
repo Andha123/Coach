@@ -1,0 +1,20 @@
+/* Oppstart etter brukertest (Sara, Ingrid) */
+
+/* Tastaturet legger seg over «Neste» i stedet for å dekke den: knappen blir der den var. */
+html.kp-onb .kp { bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 56px + 12px); }
+html.kp-onb .onb .onpage { padding-bottom: 340px; }
+
+/* «Neste» som ikke kan brukes ennå: ser avslått ut, men et trykk forklarer hvorfor (en deaktivert knapp sier ingenting). */
+.onnext.isoff { opacity: .38; box-shadow: none; }
+.onmsg { min-height: 0; font-size: 15px; font-weight: 500; color: var(--ink-2); text-align: center; line-height: 1.35; }
+.onmsg:empty { display: none; }
+
+/* Tom verdi vises som en strek, med et tydelig hint under (før så forslaget «30» ut som et ferdig svar). */
+.onin input::placeholder { color: color-mix(in srgb, var(--ink) 28%, transparent); }
+.onhint { margin: 14px 0 0; text-align: center; font-size: 14px; color: var(--ink-3); }
+
+/* Plansiden: kort tekst i vanlig norsk, kildene bak «Hvorfor disse tallene» */
+.onplain { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.onplain b { color: var(--ink); font-weight: 650; }
+.onsrc { margin: 8px 0 0; font-size: 13px; color: var(--ink-3); }
+.onhint.bad { color: var(--warn, #f0b04a); font-weight: 600; }

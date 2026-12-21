@@ -1,0 +1,12 @@
+/* Rettelser etter brukertest (vekt): nøytral endring, akse i grafen, tydelige periodeknapper, én veiing som prikk */
+.pgchip.pgchn { background: var(--surface-2); color: var(--ink); font-weight: 650; white-space: normal; text-align: right; line-height: 1.25; }
+.pgw-side { max-width: 58%; }
+.wchart .wgrid { stroke: var(--rule, color-mix(in srgb, var(--ink) 12%, transparent)); stroke-width: 1; }
+.wchart .wval { fill: var(--ink); font-size: 15px; font-weight: 700; font-family: var(--f-body); font-variant-numeric: tabular-nums; }
+.wchart .wlbl { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.wchart.wone { margin: 4px 0 0; }
+.pgwhint { margin: 2px 0 10px; text-align: center; }
+.pgrange button.off, .pgrange button[aria-disabled="true"] { opacity: .38; background: transparent; box-shadow: none; }
+.pgrange button[aria-pressed="true"]:not([aria-disabled="true"]) { font-weight: 700; }
+.pgrnote { margin: 6px 2px 0; }
+.wchart .wdot.wdot2 { fill: var(--accent); fill-opacity: .55; }

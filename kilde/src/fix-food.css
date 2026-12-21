@@ -1,0 +1,7 @@
+/* Rettinger etter brukertest: matlogging */
+/* Søkearket har fast høyde mens søket er åpent, så det ikke krymper eller vokser under fingeren mens treffene endres. */
+.sheet.ffsheet { height: 88%; max-height: 88%; }
+@supports (height: 1dvh) { .sheet.ffsheet { height: min(88%, calc(100dvh - 72px - env(safe-area-inset-top, 0px))); } }
+/* Én ramme rundt søkefeltet: boksen viser fokus, ikke feltet inni. */
+.ffsearch input:focus, .ffsearch input:focus-visible { outline: none !important; box-shadow: none !important; }
+.ffsearch:has(input:focus-visible) { border-color: color-mix(in srgb, var(--accent) 70%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }

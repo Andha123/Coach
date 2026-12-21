@@ -1,0 +1,39 @@
+/* Rettinger etter brukertest (Jonas): raskere logging av sett, hake per sett, hviletimer, navn som kan bryte. */
+
+/* Øvelsesnavnet bryter på to linjer i stedet for å kuttes («Shoulder p…»). */
+textarea.exname { resize: none; overflow: hidden; display: block; line-height: 1.25; min-height: 1.6em; white-space: normal; overflow-wrap: anywhere; font-family: inherit; text-overflow: clip; field-sizing: content; }
+
+/* Settrad: nummeret er en hake. Litt mer plass mellom reps og ×, så man ikke treffer feil. */
+.setrow { grid-template-columns: 30px minmax(0, 1.25fr) 14px minmax(0, 1fr) 36px; }
+.setrow .xbtn { justify-self: end; margin-left: 4px; width: 32px; height: 32px; }
+.setno { position: relative; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1.5px solid var(--line-strong, rgba(127, 127, 127, .4)); background: transparent; color: var(--ink-3); font: inherit; font-size: 12px; font-weight: 650; display: grid; place-items: center; cursor: pointer; justify-self: center; }
+.setno::before { content: ""; position: absolute; inset: -8px; } /* større trykkflate enn sirkelen */
+.setno svg { position: absolute; width: 16px; height: 16px; fill: none; stroke: var(--accent-ink, #fff); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.setrow.done .setno { background: var(--ok); border-color: var(--ok); color: transparent; }
+.setrow.done .setno svg { opacity: 1; stroke: #fff; }
+.setrow.done .unitin .input { background: color-mix(in srgb, var(--ok) 10%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .setno { transition: background .18s cubic-bezier(.23, 1, .32, 1), border-color .18s cubic-bezier(.23, 1, .32, 1); }
+  .setno svg { transition: opacity .15s cubic-bezier(.23, 1, .32, 1), transform .2s cubic-bezier(.23, 1, .32, 1); transform: scale(.6); }
+  .setrow.done .setno svg { transform: scale(1); }
+  .setno:active { transform: scale(.92); }
+}
+
+/* Hviletimer: liten linje som blir stående nederst mens du blar i økta. */
+.restbar { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 6; margin: 12px auto 0; width: fit-content; max-width: 100%;
+  display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 14px; border-radius: 999px;
+  background: var(--surface-solid, var(--bg)); border: 1px solid var(--line, rgba(127, 127, 127, .25)); box-shadow: 0 6px 18px var(--shadow-c, rgba(0, 0, 0, .25)); color: var(--ink); }
+.restbar .restlab { font-size: 13px; font-weight: 600; color: var(--ink-2, var(--ink)); }
+.restbar b { min-width: 3.1em; font-size: 16px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.restbar.over { border-color: var(--ok); }
+.restbar.over .restlab { color: var(--ok); }
+.restbtn { min-width: 40px; height: 32px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line, rgba(127, 127, 127, .25)); background: transparent; color: var(--ink); font: inherit; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.restbtn.x { min-width: 32px; font-size: 18px; line-height: 1; color: var(--ink-3); }
+@media (prefers-reduced-motion: no-preference) { .restbar.over { animation: restPulse .5s cubic-bezier(.23, 1, .32, 1) 1; } }
+@keyframes restPulse { from { transform: scale(1.04); } to { transform: none; } }
+
+/* Talltastaturet kom glidende fra under skjermen i 0,42 s, så knappene flyttet seg under fingeren og første trykk bommet.
+   Nå flytter det seg bare litt og er på plass på 0,2 s (tastene virker allerede ved berøring, se kpPress). */
+.kp { transform: translate3d(0, 28px, 0); opacity: 0; transition: transform .2s cubic-bezier(.23, 1, .32, 1), opacity .14s cubic-bezier(.23, 1, .32, 1); }
+.kp.in { transform: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .kp { transform: none; transition: opacity .1s linear; } }

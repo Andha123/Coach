@@ -1,0 +1,47 @@
+/* ---------- Rettinger etter brukertesten: snøfonna, meldinger og snøfnugg ----------
+ * Fonna dekket opptil en tredjedel av skjermen og skjulte knapper og felt, også midt i en økt.
+ * Nå er den en lav snøkant rett over fanelinja: 14 px når det begynner å snø, høyst 58 px ved full fonn.
+ * --xtabh (fra JS) er høyden fra toppen av fanelinja til bunnen av skjermen. */
+#xpile { --xpband: calc(14px + var(--xpile, 0) * 44px); }
+.xpdrift,
+#xpile.melt .xpdrift { height: calc(var(--xtabh, 84px) + var(--xpband)); }
+.xpdrift svg { height: 16px; }
+.xpdrift { filter: none; opacity: calc(.85 + var(--xpile, 0) * .15); }
+/* Den hvite frostkanten rundt hele skjermen la seg over innholdet langs kantene: fjernet. */
+.xpfrost { display: none; }
+
+/* Skiltet: lite, står i snøkanten over fanelinja, aldri oppå tekst. Et trykk tar deg til Trening. */
+.xpsign {
+  pointer-events: auto; cursor: pointer; border: 0; font: inherit; font-size: 12px; font-weight: 700; line-height: 1.2;
+  padding: 4px 10px; border-radius: 8px; white-space: nowrap;
+  bottom: calc(var(--xtabh, 84px) + 6px); transform: translateX(-50%) rotate(-2deg);
+}
+.xpsign::after { display: none; }
+#xpile.melt .xpsign { opacity: 0; transform: translateX(-50%) translateY(40px) rotate(-2deg); }
+.xpsign:active { transform: translateX(-50%) rotate(-2deg) scale(.96); }
+
+/* Sidene får luft nederst så alt kan scrolles opp over snøkanten */
+html[data-xpile] .view:not(.chatview) {
+  padding-bottom: calc(108px + max(0px, env(safe-area-inset-bottom, 0px) - 8px) + 14px + var(--xpile, 0) * 44px);
+}
+
+/* Ingen fonn mens en økt pågår, eller mens et ark eller en side er åpen */
+html[data-xworkout] #xpile,
+html:has(#sheetHost .sheet) #xpile,
+html:has(.page) #xpile { opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
+html[data-xworkout] .view:not(.chatview) { padding-bottom: calc(108px + max(0px, env(safe-area-inset-bottom, 0px) - 8px)); }
+
+/* Meldinger legger seg over snøkanten og skiltet, ikke oppå dem */
+html[data-xpile]:not([data-xworkout]) .toast { bottom: calc(var(--xtabh, 84px) + 14px + var(--xpile, 0) * 44px + 34px); }
+
+/* Snøfnugg: daler bare i toppen og tones ut i selve animasjonen (ingen maske over hele skjermen å tegne hvert bilde),
+   ingen skygge per fnugg, og står stille under fanebytte og når appen ikke vises. */
+#xsnow { bottom: auto; height: 42vh; -webkit-mask-image: none; mask-image: none; }
+#xsnow i { opacity: var(--o, .7); animation-name: xfall2, xsway; }
+html[data-light] #xsnow i { box-shadow: none; }
+@keyframes xfall2 {
+  0% { transform: translateY(0); opacity: var(--o, .7); }
+  55% { opacity: var(--o, .7); }
+  100% { transform: translateY(calc(42vh + 14px)); opacity: 0; }
+}
+html.xpause #xsnow i { animation-play-state: paused; }

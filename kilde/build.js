@@ -11,7 +11,7 @@ const artifact = `<title>Coach</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 ${src('styles.css')}
-${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
+${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
 </style>
 <div id="root"></div>
 <script>
@@ -99,7 +99,7 @@ html.standalone, html.standalone body { background: #120e0b; }
 @media (display-mode: standalone) { html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); } }
 [hidden] { display: none !important; }
 ${src('styles.css')}
-${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
+${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
 </style>
 </head>
 <body>
@@ -195,8 +195,22 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   if (u.pathname.endsWith('version.json')) return;
-  // Selve appen hentes alltid fersk fra nettet (ikke fra nettleserens mellomlager); lagret kopi brukes bare uten nett.
-  const html = e.request.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('.html');
+  // Selve appen (index.html) vises straks fra lagret kopi og oppdateres i bakgrunnen (stale-while-revalidate).
+  // Appen sjekker version.json etter oppstart og laster inn ny versjon når den finnes (se oppdateringssjekken i app.js).
+  const shell = u.pathname.endsWith('/') || u.pathname.endsWith('/index.html');
+  if (shell) {
+    const net = fetch(new Request(u.href, { cache: 'no-store', credentials: 'same-origin' })).then(r => {
+      if (r.ok && r.type === 'basic') { const a = r.clone(), b = r.clone(); caches.open(C).then(c => Promise.all([c.put(e.request, a), c.put('./index.html', b)])); }
+      return r;
+    });
+    e.respondWith(caches.match(e.request).then(c => c || caches.match('./index.html')).then(c => {
+      if (c) { e.waitUntil(net.catch(() => {})); return c; }
+      return net.catch(() => caches.match('./index.html'));
+    }));
+    return;
+  }
+  // Andre sider (personvern.html) hentes ferske; lagret kopi brukes bare uten nett.
+  const html = e.request.mode === 'navigate' || u.pathname.endsWith('.html');
   e.respondWith(fetch(html ? new Request(u.href, { cache: 'no-store', credentials: 'same-origin' }) : e.request).then(r => { if (r.ok && r.type === 'basic') { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); } return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
 });
 // Pushvarsler (påminnelser fra Coach). Safari på iPhone krever at hvert push viser et varsel.
