@@ -59,7 +59,5 @@ git commit -m "…" && git push origin gh-pages
 
 ## Åpne punkter
 - Kontakt-e-post på personvernsiden (står «e-post kommer snart») og en støtteside – eieren må gi adresse.
-- Sjekke ferdigmat (Grandiosa o.l.) i det ekte søket.
-- Første bilde når Innstillinger åpnes er litt tungt; temabytte tegner hele appen på nytt.
 - Supabase: slå på «Leaked password protection» (dashbord).
 - App Store: demokonto, varsler via APNs, Apple Helse, støtteside.

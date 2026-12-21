@@ -2143,7 +2143,7 @@
       var mvt = [], store = [];
       try { mvt = await mvtSearch(q, 6); } catch (e) {}
       paint(mvt, [], true);
-      try { store = (await storeSearch(q)).slice(0, 8); } catch (e) {}
+      try { store = (await storeSearch(q, function (loc) { paint(mvt, loc.slice(0, 8), true); })).slice(0, 8); } catch (e) {}
       paint(mvt, store, false);
     }, 280);
   }
@@ -2812,26 +2812,32 @@
         source: { type: 'nett', name: 'Open Food Facts', url: 'https://world.openfoodfacts.org/product/' + f.code } };
     });
   }
-  async function storeSearch(q) {
+  /* onLocal(list): kalles med treffene fra appens egen kopi før det åpne søket hos Open Food Facts er ferdig. Det åpne
+   * søket kjøres alltid: den lokale kopien mangler varer (f.eks. Grandiosa Original), og mange lokale treff betyr ikke
+   * at den du leter etter er blant dem. */
+  async function storeSearch(q, onLocal) {
     var key = C.norm(q); if (storeMem[key]) return storeMem[key];
     var sb = window.coachSupabase; if (!sb || !sb.functions || key.length < 2) return [];
+    var liveP = sb.functions.invoke('food-lookup', { body: { q: q } }).catch(function () { return { error: true }; });
     var local = await offLocal(q).catch(function () { return []; }), live = [];
-    if (local.length < 12) {
-      var r = await sb.functions.invoke('food-lookup', { body: { q: q } }).catch(function () { return { error: true }; });
-      if (!r.error) live = (r.data && r.data.results) || [];
-      else if (!local.length) throw new Error('Fikk ikke kontakt med butikkvarene');
-    }
+    if (onLocal && local.length) onLocal(rankStore(local, key));
+    var r = await liveP;
+    if (!r.error) live = (r.data && r.data.results) || [];
+    else if (!local.length) throw new Error('Fikk ikke kontakt med butikkvarene');
+    var ranked = rankStore(local.concat(live), key);
+    storeMem[key] = ranked;
+    return ranked;
+  }
+  function rankStore(foods, key) {
     var seenCodes = {};
-    var list = local.concat(live).filter(function (f) { var c = f.barcode || ''; if (c && seenCodes[c]) return false; if (c) seenCodes[c] = 1; return true; }).map(function (f, i) {
+    var list = foods.filter(function (f) { var c = f.barcode || ''; if (c && seenCodes[c]) return false; if (c) seenCodes[c] = 1; return true; }).map(function (f, i) {
       var p = Object.assign({}, f, { id: 'off:' + (f.barcode || i + ':' + key), state: 'ferdig', status: 'nett' });
       p.source = Object.assign({ checkedAt: today() }, f.source || {});
       if (p.kcalCorrected) p.notes = 'Energien fra kilden stemte ikke med makroene, så kcal er regnet ut fra protein, karbo og fett. Sjekk mot etiketten.';
       delete p.kcalCorrected;
       storeCache[p.id] = p; return p;
     });
-    var ranked = rankFoods(list, q).map(function (x) { return x.p; });
-    storeMem[key] = ranked;
-    return ranked;
+    return rankFoods(list, key).map(function (x) { return x.p; });
   }
   /* Finn eksisterende produkt (strekkode, Matvaretabellen-id eller navn+merke) eller lagre et nytt. */
   async function ensureProduct(data) {
@@ -3302,11 +3308,14 @@
             if (my !== seq) return;
             found.mvt = list.filter(function (p) { return !ownIds[p.mvtId]; }); paint('mvt'); done();
           }, function () { if (my !== seq) return; var b = $('#ff_mvt'); if (b) b.innerHTML = '<p class="small muted" style="margin:6px 2px">Fikk ikke kontakt med Matvaretabellen. Sjekk nettet og prøv igjen.</p>'; done(); });
-          storeSearch(q).then(function (list) {
-            if (my !== seq) return;
+          function showStore(list) {
             var good = list.filter(function (p) { return !(p.barcode && ownCodes[p.barcode]); });
             var exact = good.filter(function (p) { return matchScore(p.name, p.brand, qWords(q), q) < 20; });
-            found.store = exact.length >= 3 ? exact : good; paint('store'); done();
+            found.store = exact.length >= 3 ? exact : good; paint('store');
+          }
+          storeSearch(q, function (loc) { if (my === seq) showStore(loc); }).then(function (list) {
+            if (my !== seq) return;
+            showStore(list); done();
           }, function () { if (my !== seq) return; var b = $('#ff_store'); if (b) b.innerHTML = ''; done(); });
         }, 260);
       }
@@ -6354,6 +6363,7 @@
           pgRow('pg_wipe', PI.trash, 'linear-gradient(150deg,#ff9a8a,#d64a3a)', 'Slett data', '', { danger: true })
         ].concat(window.COACH_STANDALONE ? [pgRow('pg_delacct', PI.trash, 'linear-gradient(150deg,#ff7a6a,#b3261e)', 'Slett konto', '', { danger: true })] : [])) +
         (window.COACH_STANDALONE ? pgGroup('', [pgRow('pg_logout', PI.logout, 'linear-gradient(150deg,#ff9a8a,#d64a3a)', 'Logg ut', '', { danger: true, noChevron: true })]) : '') +
+        '<p class="pgfoot center">Coach gir generelle råd om mat og trening og erstatter ikke lege eller ernæringsfysiolog.</p>' +
         (window.COACH_BUILD ? '<p class="pgfoot center">Coach · versjon fra ' + esc(new Date(+window.COACH_BUILD).toLocaleString('nb-NO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</p>' : '');
       function on(id, fn) { var el = body.querySelector('#' + id); if (el) el.onclick = fn; }
       on('pg_prof', openProfilePage);
