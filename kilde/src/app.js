@@ -1397,7 +1397,7 @@
     openFoodConfirm(t, parsed);
   }
   /* Rull inni visningen, ikke hele siden: scrollIntoView flytter hele appen på iPhone og gir en stripe nederst. */
-  function scrollInView(el, top) {
+  function scrollInView(el, top, now) {
     var v = el.closest('.view'); if (!v) return;
     var r = el.getBoundingClientRect(), vr = v.getBoundingClientRect(), y = v.scrollTop;
     if (top) y += r.top - vr.top - 8;
@@ -1405,7 +1405,7 @@
     else if (r.top < vr.top) y += r.top - vr.top - 8;
     else return;
     v._xst = 0;
-    v.scrollTo({ top: Math.max(0, y), behavior: MOTION ? 'smooth' : 'auto' });
+    v.scrollTo({ top: Math.max(0, y), behavior: MOTION && !now ? 'smooth' : 'auto' });
     resetPageScroll();
   }
   /* Er siden zoomet inn (iPhone zoomer når man trykker i et lite felt), skal appen ikke flytte på noe. */
@@ -2598,7 +2598,7 @@
   document.addEventListener('click', function (e) {
     if (!e.isTrusted || !e.detail) return;
     var at = e.timeStamp && e.timeStamp > 1e12 ? performance.now() : e.timeStamp || performance.now();
-    var L = tapLock, same = L && at - L.at <= 350 && Math.abs(e.clientX - L.x) < 30 && Math.abs(e.clientY - L.y) < 30;
+    var L = tapLock, same = L && at - L.at <= 500 && Math.abs(e.clientX - L.x) < 30 && Math.abs(e.clientY - L.y) < 30;
     /* «Ferdig» på talltastaturet lukker det ved berøring: slippet skal ikke trykke på knappen under. */
     var pad = padDown && !e.target.closest('.kp'); padDown = false;
     if (same || pad) { if (pad) KP.downAt = 0; tapClickAt = Date.now(); e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); return; }
@@ -4903,7 +4903,7 @@
     d.exercises.push({ name: name, sets: sets });
     saveDraft(); renderTraining();
     var row = $('.logger .exrow[data-key="' + k.replace(/"/g, '') + '"]');
-    if (row) { row.classList.add('flash'); scrollInView(row); }
+    if (row) { row.classList.add('flash'); scrollInView(row, false, !!$('.sheet-bg')); /* bak et ark som lukkes: rull med en gang, så siden står stille når arket er borte */ }
   }
   /* Stor visning av en øvelse fra søket: tegning som veksler mellom start og slutt, og musklene den trener. */
   function openExPreview(name, back) {
@@ -6347,7 +6347,7 @@
         }
         KP.fresh = false; inp.value = s; kpFire(inp, 'input'); kpDraw();
       }
-      document.body.appendChild(el); KP.el = el;
+      document.body.appendChild(el); KP.el = el; KP.pend = 0;
       /* Startposisjonen leses først, så glir panelet inn med en gang (ikke først neste bilde etter en tung opptegning). */
       el.getBoundingClientRect(); el.classList.add('in');
     }
