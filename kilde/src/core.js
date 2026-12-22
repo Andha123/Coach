@@ -282,6 +282,7 @@
     var day = await getDay(ctx, date);
     var meal = (day.meals || []).find(function (m) { return m.id === args.meal_id; });
     if (!meal) throw new Error('Fant ikke måltidet ' + args.meal_id + ' på ' + date + '.');
+    if (args.onBefore) args.onBefore(clone(meal));
     var changed = [];
     var scale = E.num(args.scale);
     if (scale !== null) {
@@ -344,6 +345,28 @@
     if ((day.meals || []).some(function (m) { return m.id === meal.id; })) return day;
     day.meals = (day.meals || []).concat([meal]);
     day.updatedAt = nowIso(ctx);
+    await ctx.repo.set('days/' + date, day);
+    return day;
+  }
+
+  /* Angre fjerning av én vare: bare den varen legges tilbake (på samme plass), så andre endringer i måltidet består. */
+  async function restoreItem(ctx, date, a) {
+    var before = a.meal, itemId = a.itemId;
+    var idx = (before.items || []).findIndex(function (i) { return i.id === itemId; });
+    if (idx < 0) throw new Error('Fant ikke varen.');
+    var day = await getDay(ctx, date), t = nowIso(ctx);
+    var meal = (day.meals || []).find(function (m) { return m.id === before.id; });
+    if (!meal) { meal = clone(before); meal.items = [clone(before.items[idx])]; day.meals = (day.meals || []).concat([meal]); }
+    else if (!meal.items.some(function (i) { return i.id === itemId; })) meal.items.splice(Math.min(idx, meal.items.length), 0, clone(before.items[idx]));
+    if (meal.status !== 'foreslått') meal.status = meal.items.some(function (i) { return i.estimated; }) ? 'estimat' : 'bekreftet';
+    meal.updatedAt = t; day.date = date; day.updatedAt = t;
+    await ctx.repo.set('days/' + date, day);
+    return day;
+  }
+  /* Endre en dag på annen måte (f.eks. «alt er registrert»): fn får ferske data. */
+  async function mutateDay(ctx, date, fn) {
+    var day = await getDay(ctx, date);
+    day.date = date; day.meals = day.meals || []; fn(day); day.updatedAt = nowIso(ctx);
     await ctx.repo.set('days/' + date, day);
     return day;
   }
@@ -971,7 +994,7 @@
     uid: uid, slug: slug, norm: norm, exKey: exKey, localDate: localDate, addDays: addDays, isDate: isDate, mealType: mealType,
     findProducts: findProducts, cleanProductInput: cleanProductInput, saveProduct: serial('products', saveProduct),
     snapshotItem: snapshotItem, findRecipe: findRecipe, recipeItems: recipeItems, previewRecipe: previewRecipe,
-    getDay: getDay, mealTotals: mealTotals, compactMeal: compactMeal, logMeal: serial(dayKey, logMeal), updateMeal: serial(dayKey, updateMeal), deleteMeal: serial(dayKey, deleteMeal), restoreMeal: serial(dayKey, restoreMeal),
+    getDay: getDay, mealTotals: mealTotals, compactMeal: compactMeal, logMeal: serial(dayKey, logMeal), updateMeal: serial(dayKey, updateMeal), deleteMeal: serial(dayKey, deleteMeal), restoreMeal: serial(dayKey, restoreMeal), restoreItem: serial(dayKey, restoreItem), mutateDay: serial(dayKey, mutateDay),
     saveRecipe: serial('recipes', saveRecipe), saveRecipeVariant: serial('recipes', saveRecipeVariant),
     daySummary: daySummary, weekSummary: weekSummary, logWeight: logWeight, logWorkout: serial('workouts', logWorkout), trainingHistory: trainingHistory, savePlan: serial('plans', savePlan),
     updateProfile: serial('meta/profile', updateProfile), logChange: logChange, logMeasurement: logMeasurement, logCheckin: serial(dayKey, logCheckin), energyInputs: energyInputs, targetPlan: targetPlan, applyTargets: serial('meta/profile', applyTargets), lastSetsFor: lastSetsFor, logStrength: serial('workouts', logStrength), parseWorkoutNotes: parseWorkoutNotes, parseFoodText: parseFoodText, parseNutritionLabel: parseNutritionLabel, isoWeek: isoWeek, saveDailyMetrics: serial('garmin', saveDailyMetrics), DAILY_FIELDS: DAILY_FIELDS

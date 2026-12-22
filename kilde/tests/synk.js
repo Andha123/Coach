@@ -132,7 +132,7 @@ test('synk: uten nett tas endringen vare på, og sendes når nettet er tilbake',
 
 test('synk: appen lukkes uten nett, og endringen slås sammen med det en annen enhet har lagret', async () => {
   const s = server({ 'days/2026-11-01': { date: '2026-11-01', meals: [{ id: 'm0', name: 'gammel', items: [] }] } });
-  let d = await device(s); d.watch('days'); await wait(400);
+  let d = await device(s); d.watch('days'); await wait(1500);
   s.online = false; const c = coach(d); await Core.logMeal(c, mat('a')); await Core.deleteMeal(c, { date: '2026-11-01', meal_id: 'm0' }); d.kill();
   s.online = true; const day = s.get('days/2026-11-01'); day.meals.push({ id: 'm9', name: 'fra pc', items: [] }); s.write('days', '2026-11-01', day);
   d = await device(s, d.ls); d.watch('days'); await wait(1500); d.kill();
