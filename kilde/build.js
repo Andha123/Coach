@@ -11,7 +11,7 @@ const artifact = `<title>Coach</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 ${src('styles.css')}
-${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css','perf-bg.css','perf-press.css','perf-tabs.css','perf-settings.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
+${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css','perf-bg.css','perf-press.css','perf-tabs.css','perf-settings.css','perf-stabil.css','fix-stabil.css','stabil-trykk.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
 </style>
 <div id="root"></div>
 <script>
@@ -115,7 +115,7 @@ html.standalone, html.standalone body { background: #120e0b; }
 @media (display-mode: standalone) { html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); } }
 [hidden] { display: none !important; }
 ${src('styles.css')}
-${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css','perf-bg.css','perf-press.css','perf-tabs.css','perf-settings.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
+${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css','perf-bg.css','perf-press.css','perf-tabs.css','perf-settings.css','perf-stabil.css','fix-stabil.css','stabil-trykk.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
 </style>
 </head>
 <body>

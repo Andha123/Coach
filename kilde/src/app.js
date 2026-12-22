@@ -1564,7 +1564,7 @@
             (window.COACH_STANDALONE ? '<button type="button" class="btn sm" data-off="1">Søk i Open Food Facts</button>' : '');
           box.querySelectorAll('[data-hit]').forEach(function (h) { h.onclick = function () { l.kind = 'product'; l.id = h.dataset.hit; if (mvtCache[l.id]) l.mvt = [l.id].concat(l.mvt || []); else l.candidates = [h.dataset.hit].concat(l.candidates || []); l.confident = true; l.picked = true; if (l.amount === null) { var p = S.products.get(l.id) || mvtCache[l.id]; var dfu = defaultUnit(p); l.amount = dfu.amount; l.unit = dfu.unit; } draw(); }; });
           var ob = box.querySelector('[data-off]');
-          if (ob) ob.onclick = function () { closeSheet(); setTimeout(function () { openOffSearch(q); }, 230); };
+          if (ob) ob.onclick = function () { closeSheet(); thenSheet(function () { openOffSearch(q); }, 230); };
           }
         }
       });
@@ -1581,7 +1581,7 @@
           var al = await loadAliases(), changed = false;
           lines.forEach(function (l) { if (l.kind === 'product' && l.picked) { al[C.norm(l.name)] = l.id; changed = true; } if (l.kind === 'product') rememberUnit(l.id, l.unit || 'g', l.amount); });
           if (changed) await repo.set('meta/aliases', { map: al });
-          closeSheet();
+          closeOwn(body);
           var day = S.days.get(today()) || { meals: [] }, tt = E.dayTotals(day).values, tg = targets();
           var mk = results.reduce(function (a, r) { var v = C.mealTotals(r.meal).values; a.kcal += v.kcal || 0; a.protein += v.protein || 0; return a; }, { kcal: 0, protein: 0 });
           await localSay(text, 'Registrert ' + mt + ': **' + fmt(mk.kcal) + ' kcal · ' + fmt(mk.protein, 1) + ' g protein**' + (tg.kcal ? '\nIgjen i dag: ' + fmt(tg.kcal - tt.kcal) + ' kcal · ' + fmt((tg.protein || 0) - tt.protein, 1) + ' g protein' : ''));
@@ -2388,7 +2388,7 @@
        kompositoren. Da går den jevnt selv om hovedtråden er opptatt med å bygge innholdet i arket (fjæra i JS hakket
        og startet med et hopp når første bilde kom sent). Blir arket fanget midt i, leses posisjonen og fjæra tar over. */
     c.stop = function () {
-      if (c.raf) cancelAnimationFrame(c.raf); c.raf = 0;
+      if (c.raf) cancelAnimationFrame(c.raf); c.raf = 0; clearTimeout(c.late);
       if (c.anim) {
         var tr = getComputedStyle(sh).transform, y = c.y;
         try { if (tr && tr !== 'none') y = new DOMMatrixReadOnly(tr).m42; } catch (e) {}
@@ -2401,6 +2401,9 @@
     c.to = function (target, v, k, z, done, exit) {
       c.stop(); c.v = v || 0; c.done = done || null; c.exit = !!exit;
       if (!MOTION) { finish(exit ? c.H : target); return; }
+      /* Reserve: kommer aldri slutten på animasjonen (appen i bakgrunnen, elementet flyttet eller byttet ut), avsluttes
+         bevegelsen likevel, så et ark aldri blir liggende igjen over appen. */
+      c.late = setTimeout(function () { finish(exit ? c.H : target); }, exit ? 700 : 1500);
       if (!c.v && sh.animate) {
         var from = c.y, dist = Math.abs(target - from) / Math.max(1, c.H);
         if (dist < .002) { finish(exit ? c.H : target); return; }
@@ -2439,19 +2442,30 @@
   }
   /* Dra et ark ned for å lukke det (som på iPhone). Arket følger fingeren 1:1 (transform direkte, ingen overgang),
    * lukkes ut fra avstand eller fart ved slipp, og fjæra fortsetter med fingerens fart. Et ark som er i bevegelse kan fanges. */
+  /* Tegnes innholdet på nytt mens fingeren er nede, forsvinner elementet fingeren startet på, og touchend når aldri
+   * arket/siden. Lytt også på selve elementet, så et drag alltid blir avsluttet. */
+  function endAlso(t, host, end) {
+    if (!t || !t.addEventListener || t === host) return;
+    function h(e) { t.removeEventListener('touchend', h); t.removeEventListener('touchcancel', h); if (!host.contains(t)) end(e); }
+    t.addEventListener('touchend', h); t.addEventListener('touchcancel', h);
+  }
   function sheetDrag(bg) {
     var sh = bg.querySelector('.sheet'), c = bg._ctl; if (!sh || !c) return;
-    var y0 = 0, x0 = 0, base = 0, dy = 0, mode = 0, raf = 0, grab = false, vt = velTracker();
+    var y0 = 0, x0 = 0, base = 0, dy = 0, mode = 0, raf = 0, grab = false, caught = false, vt = velTracker();
     function paint() { raf = 0; c.set(dy); }
     sh.addEventListener('touchstart', function (e) {
+      /* En finger til (håndflaten) midt i et drag skal ikke avbryte det: da ble arket stående halvveis. */
+      if (mode === 1 && e.touches.length > 1) return;
+      caught = false;
       if (bg.classList.contains('closing')) { mode = -1; return; }
       if (e.touches.length !== 1) { mode = -1; return; }
+      endAlso(e.target, sh, end);
       var t = e.target, moving = !!c.raf || !!c.anim || Math.abs(c.y) > .5;
       grab = !!t.closest('.sh') || (e.touches[0].clientY - sh.getBoundingClientRect().top) < 34;
       y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; vt.reset(); vt.add(e.timeStamp, y0);
       if (moving) {
         /* Fang arket der det er: fjæra stoppes og fingeren tar over fra samme posisjon. */
-        c.stop(); c.H = Math.max(1, sh.offsetHeight); base = c.y; dy = c.y; mode = 1; sh.classList.add('dragging'); bg.classList.add('dragging'); return;
+        c.stop(); c.H = Math.max(1, sh.offsetHeight); base = c.y; dy = c.y; mode = 1; caught = true; sh.classList.add('dragging'); bg.classList.add('dragging'); return;
       }
       if (!grab && t.closest('input, textarea, select, .afchips, .mmscope, .numpad')) { mode = -1; return; }
       base = 0; dy = 0; mode = grab || sh.scrollTop <= 0 ? 0 : -1;
@@ -2460,12 +2474,14 @@
       if (mode < 0) return;
       var cy = e.touches[0].clientY, y = cy - y0, x = e.touches[0].clientX - x0;
       if (mode === 0) {
-        /* Hindre at iPhone begynner å rulle/strekke innholdet før vi har bestemt oss: da følger bare arket fingeren. */
-        if (y >= 0 && (grab || sh.scrollTop <= 0) && e.cancelable) e.preventDefault();
-        if (Math.abs(y) < 5 && Math.abs(x) < 5) return;
+        /* Under 8 px er det fortsatt et trykk: ingen preventDefault her, ellers sluker iPhone klikket når fingeren rører seg
+           bitte litt. iPhone begynner først å rulle ved ca. 10 px, så draget rekker å ta over før det. */
+        if (Math.abs(y) < 8 && Math.abs(x) < 8) return;
         if (y > 0 && y >= Math.abs(x) * .8 && (grab || sh.scrollTop <= 0)) { mode = 1; y0 = cy; c.stop(); c.H = Math.max(1, sh.offsetHeight); sh.classList.add('dragging'); bg.classList.add('dragging'); }
         else { mode = -1; return; }
       }
+      /* Arket ble fanget mens det gled inn: et rolig trykk på en knapp skal fortsatt være et trykk. */
+      if (caught) { if (Math.abs(y) < 8 && Math.abs(x) < 8) return; caught = false; y0 = cy; }
       if (e.cancelable) e.preventDefault();
       vt.add(e.timeStamp, cy);
       var raw = base + (cy - y0);
@@ -2476,6 +2492,7 @@
       if (mode !== 1) { mode = 0; return; }
       mode = 0; if (raf) { cancelAnimationFrame(raf); raf = 0; } c.set(dy);
       sh.classList.remove('dragging'); bg.classList.remove('dragging');
+      if (caught || (e && e.type === 'touchcancel')) { caught = false; c.to(0, 0, 420, .82); return; }
       var v = vt.v(e && e.timeStamp || performance.now()); /* px/ms, positiv = nedover */
       if ((v > .4 && dy > 12) || (dy > Math.min(150, c.H * .28) && v > -.2)) { haptic(); closeSheet(true, v * 1000); }
       else c.to(0, v * 1000, 420, .82);
@@ -2487,7 +2504,9 @@
   function pageSwipe(pg) {
     var x0 = 0, y0 = 0, dx = 0, mode = 0, vt = velTracker(), prev = null;
     pg.addEventListener('touchstart', function (e) {
-      var t = e.touches[0]; if (t.clientX > 28) { mode = -1; return; }
+      if (mode === 1 && e.touches.length > 1) return; /* en finger til midt i sveipet: fortsett, ikke bli stående halvveis */
+      var t = e.touches[0]; if (t.clientX > 28 || e.touches.length > 1) { mode = -1; return; }
+      endAlso(e.target, pg, end);
       x0 = t.clientX; y0 = t.clientY; dx = 0; mode = 0; vt.reset(); vt.add(e.timeStamp, x0);
     }, { passive: true });
     pg.addEventListener('touchmove', function (e) {
@@ -2510,7 +2529,7 @@
       if (mode !== 1) { mode = 0; return; }
       mode = 0;
       var W = pg.offsetWidth || 1, v = vt.v(e && e.timeStamp || performance.now()); /* px/ms */
-      var go = (v > .35 && dx > 24) || (dx > W * .33 && v > -.2);
+      var go = !(e && e.type === 'touchcancel') && ((v > .35 && dx > 24) || (dx > W * .33 && v > -.2));
       /* Varighet ut fra gjenværende avstand og slippfarten, med en kurve som starter i samme fart som fingeren. */
       var rest = go ? W - dx : dx, sp = Math.abs(v), ms = Math.round(Math.max(140, Math.min(go ? 300 : 340, sp > .05 ? rest / sp * 1.6 : 340)));
       var tr = 'transform ' + ms + 'ms cubic-bezier(.25, .8, .35, 1)';
@@ -2546,7 +2565,14 @@
     var opener = document.activeElement;
     host.innerHTML = '<div class="sheet-bg" id="sheetBg"><div class="sheet-dim" aria-hidden="true"></div><div class="sheet' + (opts.cls ? ' ' + esc(opts.cls) : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="sh"><h2>' + esc(title) + '</h2><button class="iconbtn" id="sheetClose" aria-label="Lukk">' + ICON.close + '</button></div><div id="sheetBody"></div></div></div>';
     var body = $('#sheetBody');
-    function draw() { if (!editingInside(body)) bodyFn(body); }
+    var drawT = 0;
+    /* Nye data skal ikke bytte ut knappen under fingeren (da blir trykket borte): vent til fingeren er løftet. */
+    function draw() {
+      if (editingInside(body) || !body.id) return;
+      if (fingerDown || Date.now() - lastTouchAt < 350) { clearTimeout(drawT); drawT = setTimeout(draw, 400); return; }
+      bodyFn(body);
+    }
+    S.sheetSeq = (S.sheetSeq || 0) + 1;
     S.sheet = { refresh: opts.live ? draw : null, force: function () { bodyFn(body); } };
     bodyFn(body);
     $('#sheetClose').onclick = function () { closeSheet(); };
@@ -2554,6 +2580,7 @@
     var shEl = $('#sheetBg').querySelector('.sheet'), resizedAt = 0;
     if (window.ResizeObserver && shEl) { var lastH = 0; new ResizeObserver(function () { var h = shEl.offsetHeight; if (lastH && Math.abs(h - lastH) > 2) resizedAt = performance.now(); lastH = h; }).observe(shEl); }
     $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg' && performance.now() - resizedAt > 400) closeSheet(); });
+    tapGuard();
     leaving.forEach(function (l) { host.insertBefore(l, host.firstChild); });
     var bg = $('#sheetBg'); bg._opener = opener;
     /* Åpnes med fjær fra under skjermkanten (ingen keyframe), så det kan lukkes eller fanges midt i åpningen. */
@@ -2562,27 +2589,39 @@
     document.addEventListener('keydown', escClose);
     setTimeout(function () { var sh = bg.querySelector('.sheet'); if (sh && bg.isConnected && !sh.contains(document.activeElement)) { sh.tabIndex = -1; modalFocus(sh); } }, 30);
   }
-  /* Et dobbelttrykk på en knapp som lukker et ark: det andre trykket skal ikke treffe det som ligger bak (fanelinja,
-     en knapp på siden). Trykk som skjedde mindre enn 350 ms etter lukkingen stoppes, også om de leveres sent fordi
-     siden tegnes på nytt. Trykk i et nytt ark slipper gjennom. */
+  /* Et dobbelttrykk på en knapp som åpner eller lukker noe: det andre trykket skal ikke treffe det som nå ligger der.
+     Bare et trykk på samme sted (30 px) innen 350 ms stoppes. Trykk andre steder er ekte og slipper gjennom, og det samme
+     gjør klikk appen lager selv (filvelgeren åpnes med inp.click()). Tiden er da trykket skjedde, også om det leveres sent. */
+  var lastTap = null, tapLock = null, padDown = false;
+  function tapGuard() { var n = performance.now(); if (lastTap && n - lastTap.at < 600) tapLock = { x: lastTap.x, y: lastTap.y, at: n }; }
+  document.addEventListener('pointerdown', function (e) { padDown = !!(e.target && e.target.closest && e.target.closest('.kp')); }, true);
   document.addEventListener('click', function (e) {
-    var t0 = S.sheetClosedAt; if (!t0) return;
+    if (!e.isTrusted || !e.detail) return;
     var at = e.timeStamp && e.timeStamp > 1e12 ? performance.now() : e.timeStamp || performance.now();
-    if (at - t0 > 350) return;
-    if (e.target && e.target.closest && e.target.closest('.sheet-bg:not(.closing)')) return;
-    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    var L = tapLock, same = L && at - L.at <= 350 && Math.abs(e.clientX - L.x) < 30 && Math.abs(e.clientY - L.y) < 30;
+    /* «Ferdig» på talltastaturet lukker det ved berøring: slippet skal ikke trykke på knappen under. */
+    var pad = padDown && !e.target.closest('.kp'); padDown = false;
+    if (same || pad) { if (pad) KP.downAt = 0; tapClickAt = Date.now(); e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); return; }
+    lastTap = { x: e.clientX, y: e.clientY, at: at };
   }, true);
+  /* Neste ark åpnes når det forrige har glidd ut, men ikke hvis brukeren i mellomtiden har åpnet noe annet eller byttet fane. */
+  function thenSheet(fn, ms) {
+    var q = S.sheetSeq, v = S.view, n = openPages();
+    setTimeout(function () { if (S.sheetSeq === q && S.view === v && openPages() <= n) fn(); }, ms || 230);
+  }
+  function openPages() { return document.querySelectorAll('#pageHost > .page:not(.out)').length; }
   function escClose(e) { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); closeSheet(); } }
   /* Lukker fra der arket er nå. v = slippfart i px/s etter et drag (0 ved knapp/Escape: da ingen sprett, bare rett ned).
    * Bakteppet slipper klikk med en gang, så siden bak kan brukes mens arket glir ut. */
   function closeSheet(dragged, v) {
+    if (dragged !== true) dragged = false; /* brukes også direkte som onclick */
     var bg = $('#sheetBg'); S.sheet = null; document.removeEventListener('keydown', escClose);
     if (!bg) return;
     var opener = bg._opener;
     bg.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); }); bg.removeAttribute('id');
     bg.classList.add('closing'); bg.style.pointerEvents = 'none';
-    if (!dragged) S.sheetClosedAt = performance.now();
-    if (opener && opener.isConnected && opener.focus && !/INPUT|TEXTAREA|SELECT/.test(opener.tagName) && document.activeElement && bg.contains(document.activeElement)) { try { opener.focus({ preventScroll: true }); } catch (e) {} }
+    if (!dragged) tapGuard();
+    if (document.activeElement && bg.contains(document.activeElement)) returnFocus(opener);
     var c = bg._ctl;
     if (!MOTION || !c) { bg.remove(); return; }
     c.H = Math.max(1, bg.querySelector('.sheet').offsetHeight);
@@ -2712,7 +2751,7 @@
     }
     lockPortrait();
     window.addEventListener('orientationchange', lockPortrait); window.addEventListener('resize', lockPortrait);
-    function stop() { alive = false; clearTimeout(timer); try { if (stream) stream.getVideoTracks().forEach(function (t) { t.applyConstraints({ advanced: [{ torch: false }] }).catch(function () {}); }); } catch (e) {} window.removeEventListener('orientationchange', lockPortrait); window.removeEventListener('resize', lockPortrait); try { video.pause(); video.srcObject = null; } catch (e) {} if (stream) releaseCamera(); ov.classList.add('closing'); setTimeout(function () { ov.remove(); }, 200); }
+    function stop() { if (!alive) return; alive = false; tapGuard(); ov.style.pointerEvents = 'none'; clearTimeout(timer); try { if (stream) stream.getVideoTracks().forEach(function (t) { t.applyConstraints({ advanced: [{ torch: false }] }).catch(function () {}); }); } catch (e) {} window.removeEventListener('orientationchange', lockPortrait); window.removeEventListener('resize', lockPortrait); try { video.pause(); video.srcObject = null; } catch (e) {} if (stream) releaseCamera(); ov.classList.add('closing'); setTimeout(function () { ov.remove(); }, 200); }
     ov.querySelector('[data-x]').onclick = stop;
     ov.querySelector('[data-photo]').onclick = function () { stop(); onFallback(); };
     var startAt = Date.now();
@@ -2780,11 +2819,11 @@
             }
           } catch (e) { code = null; }
         }
-        if (code) { code = String(code).replace(/\D/g, ''); if (validEan(code)) { haptic(); ov.classList.add('hit'); ov.querySelector('.scanhint').textContent = 'Fant strekkoden'; setTimeout(function () { stop(); onCode(code); }, 380); return; } }
+        if (code) { code = String(code).replace(/\D/g, ''); if (validEan(code)) { haptic(); ov.classList.add('hit'); ov.querySelector('.scanhint').textContent = 'Fant strekkoden'; setTimeout(function () { if (!alive) return; stop(); onCode(code); }, 380); return; } }
         timer = setTimeout(tick, det ? 90 : 50);
       }
       tick();
-    }, function () { stop(); onFallback(); });
+    }, function () { if (!alive) return; stop(); onFallback(); });
   }
 
   /* Skannemåte: «live» (kamera i appen, iPhone spør om lov én gang hver gang appen åpnes) eller «photo» (iPhone sin
@@ -3078,10 +3117,10 @@
       body.innerHTML = '<div class="stack">' + offCard(p) + '<div class="row"><button class="btn primary" id="of_save">Lagre og legg til i dag</button><button class="btn" id="of_edit">Rediger først</button></div><div id="of_msg"></div></div>';
       $('#of_save').onclick = async function () {
         var ofb = this; ofb.disabled = true;
-        try { var pr = await ensureProduct(p); if (!sheetAlive(body)) { toast('Lagret ' + pr.name); return; } closeSheet(); setTimeout(function () { openAddItem(today(), pr.id); }, 230); }
+        try { var pr = await ensureProduct(p); if (!sheetAlive(body)) { toast('Lagret ' + pr.name); return; } closeSheet(); thenSheet(function () { openAddItem(today(), pr.id); }); }
         catch (e) { sheetMsg(body, '#of_msg', e.message); ofb.disabled = false; }
       };
-      $('#of_edit').onclick = function () { closeSheet(); setTimeout(function () { openProductForm(null, p); }, 230); };
+      $('#of_edit').onclick = function () { closeSheet(); thenSheet(function () { openProductForm(null, p); }, 230); };
     });
   }
   function openOffSearch(q) {
@@ -3095,7 +3134,7 @@
           if (!sheetAlive(body) || $('#os_q').value.trim() !== qq) return;
           if (!list.length) { res.innerHTML = '<p class="small muted">Ingen norske treff med næringsinnhold. Prøv færre ord, eller skann strekkoden.</p>'; return; }
           res.innerHTML = '<div class="list">' + list.map(function (p, i) { return '<button class="li" data-o="' + i + '"><div class="grow"><div class="t1">' + esc(p.name) + '</div><div class="t2">' + esc(p.brand || '') + '</div></div><div class="kc">' + fmt(p.per100.kcal) + ' kcal<em>' + fmt(p.per100.protein, 1) + ' g protein</em></div></button>'; }).join('') + '</div>';
-          res.querySelectorAll('[data-o]').forEach(function (b) { b.onclick = function () { closeSheet(); setTimeout(function () { openOffProduct(list[+b.dataset.o]); }, 230); }; });
+          res.querySelectorAll('[data-o]').forEach(function (b) { b.onclick = function () { closeSheet(); thenSheet(function () { openOffProduct(list[+b.dataset.o]); }, 230); }; });
         } catch (e) { res.innerHTML = '<div class="notice bad">' + esc(e.message) + '</div>'; }
       }
       $('#os_go').onclick = run;
@@ -3136,8 +3175,8 @@
       var ob = $('#sc_ocr'); if (ob) ob.onclick = function () { closeSheet(); setTimeout(function () { readLabelPhoto(Object.assign({}, again, { pre: { barcode: code } })); }, 230); };
       var lb = $('#sc_label');
       if (lb) lb.onclick = function () { pickPhoto(function (f) { closeSheet(); askCoach('Ny vare med strekkode ' + code + '. Les næringsdeklarasjonen på bildet og lag et produktforslag med barcode "' + code + '".', [f]); }); };
-      $('#sc_manual').onclick = function () { closeSheet(); setTimeout(function () { openQuickProduct({ per100: {}, basis: 'g', barcode: code }, again); }, 230); };
-      $('#sc_search').onclick = function () { closeSheet(); setTimeout(function () { openFoodFinder(again); }, 230); };
+      $('#sc_manual').onclick = function () { closeSheet(); thenSheet(function () { openQuickProduct({ per100: {}, basis: 'g', barcode: code }, again); }, 230); };
+      $('#sc_search').onclick = function () { closeSheet(); thenSheet(function () { openFoodFinder(again); }, 230); };
     });
   }
   function openScanFail(file, o) {
@@ -3377,7 +3416,7 @@
       body.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { pStr = numStr(+b.dataset.q); fresh = true; upd(); }; });
       body.querySelectorAll('[data-var]').forEach(function (b) { b.onclick = function () { variant = b.dataset.var; body.querySelectorAll('[data-var]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); upd(); }; });
       body.querySelectorAll('[data-mt]').forEach(function (b) { b.onclick = function () { mt = b.dataset.mt; body.querySelectorAll('[data-mt]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }; });
-      $('#lr_other').onclick = function () { closeSheet(); setTimeout(function () { openFoodFinder({ date: date, mealType: mt, q: S.lastFoodQ }); }, 230); };
+      $('#lr_other').onclick = function () { closeSheet(); thenSheet(function () { openFoodFinder({ date: date, mealType: mt, q: S.lastFoodQ }); }, 230); };
       async function save() {
         var btn = $('#lr_go'); if (busy || !btn || btn.disabled) return; busy = btn.disabled = true;
         var n = portions();
@@ -3393,15 +3432,18 @@
   /* Loggfør mat: søk i dine varer og oppskrifter, Matvaretabellen og butikkvarer på én gang, eller skann. */
   function openFoodFinder(o) {
     o = o || {};
-    var mode = o.mode || 'log', date = o.date || S.date, mt = o.mealType || null, timer = null, seq = 0, tab = o.tab || 'mat', more = {}, place = o.place || '';
+    var mode = o.mode || 'log', date = o.date || S.date, mt = o.mealType || null, timer = null, seq = 0, tab = o.tab || 'mat', more = {}, place = o.place || '', sheetEl = null;
     var found = { mvt: [], store: [], rest: [] };
     function after(p) {
       if (!p) return;
+      /* Varen ble hentet mens søket var åpent. Er det lukket i mellomtiden, skal ingenting nytt sprette opp. */
+      if (sheetEl && $('#sheetBg') !== sheetEl) return;
       closeSheet();
       if (o.onPick) { setTimeout(function () { o.onPick(p); }, 230); return; }
       setTimeout(function () { if (mode === 'log') openAddItem(date, p.id, mt); else { toast('Lagret ' + p.name); openProduct(p.id); } }, 230);
     }
     openSheet(o.title || (mode === 'log' ? 'Loggfør mat' : 'Legg til matvare'), function (body) {
+      sheetEl = $('#sheetBg');
       body.innerHTML = '<div class="stack finder">' +
         '<div class="ffbar"><label class="ffsearch">' + ICON.search + '<input id="ff_q" type="search" enterkeyhint="search" placeholder="' + (mode === 'log' ? 'Søk etter mat, merke eller oppskrift' : 'Søk, f.eks. banan eller kvarg') + '" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(o.q || '') + '"><button type="button" class="ffclear" id="ff_clear" aria-label="Tøm søket" hidden>' + ICON.close + '</button></label>' +
         '<button type="button" class="ffscan" id="ff_scan" aria-label="Skann strekkode">' + ICON.barcode + '<span>Skann</span></button></div>' +
@@ -3416,8 +3458,8 @@
         var b = el.closest('[data-pid],[data-mvt],[data-off],[data-rest],[data-rid],[data-more],[data-place]'); if (!b) return;
         if (b.dataset.more) { more[b.dataset.more] = true; paint(b.dataset.more); return; }
         if (b.dataset.pid) { after(S.products.get(b.dataset.pid)); return; }
-        if (b.dataset.place) { var pl = b.dataset.place; closeSheet(); setTimeout(function () { openFoodFinder(Object.assign({}, o, { place: pl, q: '' })); }, 230); return; }
-        if (b.dataset.rid) { closeSheet(); setTimeout(function () { openLogRecipe(b.dataset.rid, date, mt); }, 230); return; }
+        if (b.dataset.place) { var pl = b.dataset.place; closeSheet(); thenSheet(function () { openFoodFinder(Object.assign({}, o, { place: pl, q: '' })); }, 230); return; }
+        if (b.dataset.rid) { closeSheet(); thenSheet(function () { openLogRecipe(b.dataset.rid, date, mt); }, 230); return; }
         var src = b.dataset.mvt ? mvtCache[b.dataset.mvt] : b.dataset.rest ? restCache[b.dataset.rest] : storeCache[b.dataset.off];
         /* Ute på et sted: retten lagres med stedets navn, så du finner den igjen neste gang du er der. */
         if (src && place && b.dataset.rest) src = Object.assign({}, src, { name: src.name.replace(/ \(.*\)$/, '') + ' (' + place + ')', brand: place, source: Object.assign({}, src.source, { restId: src.source.restId + '@' + C.norm(place) }) });
@@ -3460,7 +3502,7 @@
           var nq0 = C.norm(q), all = recipeList().filter(function (r) { return !nq0 || C.norm([r.name].concat(r.aliases || []).join(' ')).indexOf(nq0) >= 0; });
           res.innerHTML = (all.length ? '<div class="list">' + all.map(recipeLi).join('') + '</div>' : '<p class="small muted" style="margin:4px 2px">' + (S.recipes.size ? 'Ingen oppskrifter heter «' + esc(q) + '».' : 'Du har ingen oppskrifter ennå.') + '</p>') +
             '<button type="button" class="btn ghost" id="ff_newrec" style="width:100%;margin-top:8px">+ Lag ny oppskrift</button>';
-          $('#ff_newrec').onclick = function () { closeSheet(); setTimeout(function () { openRecipeBuilder(null); }, 230); };
+          $('#ff_newrec').onclick = function () { closeSheet(); thenSheet(function () { openRecipeBuilder(null); }, 230); };
           return;
         }
         if (!q) {
@@ -3526,7 +3568,7 @@
       var ffp = $('#ff_photo'); if (ffp) ffp.onclick = function () { var q = $('#ff_q').value.trim(); closeSheet(); setTimeout(function () { readLabelPhoto({ mode: o.onPick ? 'add' : mode, after: o.onPick, date: date, mealType: mt, pre: { name: q } }); }, 230); };
       var fb = $('#ff_build'); if (fb) fb.onclick = function () { closeSheet(); setTimeout(function () { openMealBuilder(Object.assign({ date: date, mt: mt || defaultMeal(), last: (mt || defaultMeal()) === 'kvelds' || new Date().getHours() >= 19, items: [], at: Date.now() }, S.mb && S.mb.items.length ? { items: S.mb.items } : {})); }, 230); };
       if (o.onPick) { var cancelPick = function () { setTimeout(function () { if (S.mb && !$('#sheetBg')) openMealBuilder(S.mb); }, 260); }; $('#sheetClose').addEventListener('click', cancelPick); }
-      var np = $('#ff_noplace'); if (np) np.onclick = function () { closeSheet(); setTimeout(function () { openFoodFinder(Object.assign({}, o, { place: '', q: place })); }, 230); };
+      var np = $('#ff_noplace'); if (np) np.onclick = function () { closeSheet(); thenSheet(function () { openFoodFinder(Object.assign({}, o, { place: '', q: place })); }, 230); };
       if (place) { $('#ff_q').placeholder = 'Hva spiste du? F.eks. carbonara, burger'; $('#ff_scan').hidden = true; if ($('#ff_photo')) $('#ff_photo').hidden = true; }
       $('#ff_own').onclick = function () { var q = $('#ff_q').value.trim(); closeSheet(); setTimeout(function () { openQuickProduct({ name: q }, { mode: o.onPick ? 'add' : mode, after: o.onPick, date: date, mealType: mt }); }, 230); };
       safeRun();
@@ -3584,7 +3626,7 @@
             '<div class="afday">' + dayImpactHtml(st.date, v) + '</div>' + mealSeg(st.mt) +
             '<div id="mb_msg"></div><button type="button" class="btn primary afgo" id="mb_go">Loggfør måltid · ' + fmt(v.kcal) + ' kcal</button>' : '') + '</div>';
         $('#mb_last').onchange = function (e) { st.last = e.target.checked; mbSuggest(st); draw(); };
-        $('#mb_add').onclick = function () { closeSheet(); setTimeout(function () { openFoodFinder({ date: st.date, mealType: st.mt, onPick: add, title: 'Legg til i måltidet' }); }, 230); };
+        $('#mb_add').onclick = function () { closeSheet(); thenSheet(function () { openFoodFinder({ date: st.date, mealType: st.mt, onPick: add, title: 'Legg til i måltidet' }); }, 230); };
         $('#mb_scan').onclick = function () { closeSheet(); setTimeout(function () { scanBarcode({ date: st.date, mealType: st.mt, onPick: add }); }, 120); };
         var rd = $('#mb_redo'); if (rd) rd.onclick = function () { st.items.forEach(function (x) { x.locked = false; }); mbSuggest(st); draw(); };
         body.querySelectorAll('[data-mbdel]').forEach(function (b) { b.onclick = function () { st.items.splice(+b.dataset.mbdel, 1); mbSuggest(st); draw(); }; });
@@ -3686,7 +3728,7 @@
       }).catch(function (e) {
         if (!alive || !sheetAlive(ocrBody)) return;
         prog(e.message || 'Klarte ikke å lese bildet.', 0);
-        var x = $('#ocr_x'); if (x) { x.textContent = 'Skriv inn selv'; x.onclick = function () { closeSheet(); setTimeout(function () { openQuickProduct(o.pre || {}, o); }, 230); }; }
+        var x = $('#ocr_x'); if (x) { x.textContent = 'Skriv inn selv'; x.onclick = function () { closeSheet(); thenSheet(function () { openQuickProduct(o.pre || {}, o); }, 230); }; }
       });
     });
   }
@@ -3870,7 +3912,7 @@
         }; });
         body.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { amtStr = numStr(+b.dataset.q); target = 'amt'; fresh = true; upd(); }; });
         body.querySelectorAll('[data-mt]').forEach(function (b) { b.onclick = function () { mt = b.dataset.mt; body.querySelectorAll('[data-mt]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }; });
-        $('#af_other').onclick = function () { closeSheet(); setTimeout(function () { openFoodFinder({ date: date, mealType: mt, q: S.lastFoodQ }); }, 230); };
+        $('#af_other').onclick = function () { closeSheet(); thenSheet(function () { openFoodFinder({ date: date, mealType: mt, q: S.lastFoodQ }); }, 230); };
         $('#af_go').onclick = save;
         upd();
       }
@@ -3969,7 +4011,7 @@
         '<div class="field"><label for="rl_por">Porsjoner</label><input class="input" id="rl_por" inputmode="decimal" value="' + esc(fPor) + '"></div>' +
         ((r.variants || []).length ? '<div class="field"><label for="rl_var">Variant</label><select class="input" id="rl_var"><option value="">Standard</option>' + r.variants.map(function (x) { return '<option' + (x.name === fVar ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></div>' : '') +
         '</div><div id="rl_msg"></div><div class="row"><button class="btn primary" id="rl_go"' + (vnum !== r.currentVersion ? ' disabled title="Bare gjeldende versjon kan logges"' : '') + '>Registrer i ' + esc(dateLabel(S.date).toLowerCase()) + '</button><button class="btn" id="rl_edit">Endre oppskrift</button></div></div></div>';
-      $('#rl_edit').onclick = function () { closeSheet(); setTimeout(function () { openRecipeBuilder(r); }, 230); };
+      $('#rl_edit').onclick = function () { closeSheet(); thenSheet(function () { openRecipeBuilder(r); }, 230); };
       if ($('#rv')) $('#rv').onchange = function (e) { selVer = +e.target.value; openRecipeRedraw(); };
       /* Arket tegnes på nytt når data endres; valgene dine her skal overleve det. */
       $('#rl_type').addEventListener('change', function (e) { fType = e.target.value; dupOk = false; });
@@ -5688,7 +5730,7 @@
       body.innerHTML = '<div class="stack"><p style="margin:0">Profilen din sa ' + fmt(oldW, 1) + ' kg, og nå veier du ' + fmt(newW, 1) + ' kg. Kalori- og proteinmålene er regnet ut fra vekta, så de kan trenge en oppdatering.</p>' +
         '<p class="small muted" style="margin:0">Dagens mål: ' + (p.kcalTarget ? fmt(p.kcalTarget) + ' kcal' : '–') + ' og ' + (p.proteinTarget ? fmt(p.proteinTarget) + ' g protein' : '–') + ' per dag. Ingenting endres før du selv lagrer nye mål.</p>' +
         '<button type="button" class="btn primary" id="ut_go" style="min-height:52px">Oppdater målene</button><button type="button" class="btn" id="ut_no">Ikke nå</button></div>';
-      $('#ut_go').onclick = function () { closeSheet(); setTimeout(openCalculator, 300); };
+      $('#ut_go').onclick = function () { closeSheet(); thenSheet(openCalculator, 300); };
       $('#ut_no').onclick = function () { closeSheet(); };
     });
   }
@@ -5933,7 +5975,7 @@
       '<div style="font-size:22px;font-weight:700;letter-spacing:-.02em">' + fmt(t.kcal) + ' kcal · ' + fmt(t.protein) + ' g protein</div>' +
       '<div class="small muted">' + fmt(t.carbs) + ' g karbo · ' + fmt(t.fat) + ' g fett · ' + fmt(t.fiber) + ' g fiber</div>' +
       '<div class="row">' + (same ? '<span class="small grow" style="color:var(--ok)">Dette er målene dine nå.</span>' : '<button type="button" class="btn primary sm" id="s_usesugg">Bruk forslaget</button>') + '<button type="button" class="btn sm" id="s_calc">Kalkulator</button></div></div>';
-    $('#s_calc').onclick = function () { closeSheet(); setTimeout(openCalculator, 230); };
+    $('#s_calc').onclick = function () { closeSheet(); thenSheet(openCalculator, 230); };
     var b = $('#s_usesugg');
     if (b) b.onclick = async function () {
       try {
@@ -6171,7 +6213,7 @@
       window.removeEventListener('popstate', onPop);
       /* Rydd bort historikk-stegene oppstarten la til, så tilbake senere ikke «går» gjennom dem. */
       if (hist > 0) { var h = hist; hist = 0; try { history.go(-h); } catch (e) {} }
-      ov.classList.add('closing'); setTimeout(function () { ov.remove(); resetPageScroll(); }, 260);
+      ov.style.pointerEvents = 'none'; ov.classList.add('closing'); setTimeout(function () { ov.remove(); resetPageScroll(); }, 260);
     }
     var lastStep = 0, busy = false;
     async function next() {
@@ -6402,14 +6444,16 @@
         '<div class="dpft">' + [['I dag', t], ['I går', C.addDays(t, -1)]].map(function (q) { return '<button type="button" class="dpq' + (q[1] === sel ? ' on' : '') + '" data-d="' + q[1] + '">' + q[0] + '</button>'; }).join('') +
         (opts.markLabel ? '<span class="dpleg"><i></i>' + esc(opts.markLabel) + '</span>' : '') + '</div>';
     }
+    var closed = false;
     function close(v) {
-      bg.classList.add('out'); setTimeout(function () { bg.remove(); }, 180);
+      if (closed) return; closed = true;
+      tapGuard(); bg.style.pointerEvents = 'none'; bg.classList.add('out'); setTimeout(function () { bg.remove(); }, 180);
       if (v) { haptic(); cb(v); }
     }
     card.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b || b.disabled) return;
       if (b.dataset.n) { cur = shift(cur, +b.dataset.n); draw(+b.dataset.n); return; }
-      if (b.dataset.d) { sel = b.dataset.d; draw(); setTimeout(function () { close(sel); }, 120); }
+      if (b.dataset.d) { sel = b.dataset.d; bg.style.pointerEvents = 'none'; draw(); setTimeout(function () { close(sel); }, 120); }
     });
     var sx = 0, sy = 0;
     card.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
@@ -6427,6 +6471,8 @@
     var kind = inp.dataset.datepick, marks = {};
     if (kind === 'workouts' || kind === 'cardio') S.workouts.forEach(function (w) { if (w && w.date && (kind === 'cardio' ? w.type === 'kondisjon' : w.type !== 'kondisjon')) marks[w.date] = 1; });
     openDatePicker(inp.closest('.lgdate') || inp, inp.value, { marks: marks, markLabel: kind === 'cardio' ? 'kondisjonsøkt' : 'styrkeøkt' }, function (v) {
+      /* Er siden tegnet på nytt mens kalenderen var åpen, gjelder valget det nye feltet. */
+      if (!inp.isConnected) inp = (inp.id && document.getElementById(inp.id)) || inp;
       inp.value = v; inp.dispatchEvent(new Event('change', { bubbles: true }));
     });
   });
@@ -6459,10 +6505,10 @@
     if (below > mh + 16 || below > r.top) { m.style.top = (r.bottom + 6) + 'px'; m.style.maxHeight = Math.max(160, below - 20) + 'px'; m.classList.add('down'); }
     else { m.style.bottom = (vh - r.top + 6) + 'px'; m.style.maxHeight = Math.max(160, r.top - 20) + 'px'; m.classList.add('up'); }
     var cur = m.querySelector('[aria-selected="true"]'); if (cur) m.scrollTop = Math.max(0, cur.offsetTop - 60);
-    function close() { bg.classList.add('closing'); setTimeout(function () { bg.remove(); }, 160); }
+    function close() { tapGuard(); bg.style.pointerEvents = 'none'; bg.classList.add('closing'); setTimeout(function () { bg.remove(); }, 160); }
     bg.addEventListener('click', function (e) {
       var o = e.target.closest('[data-k]');
-      if (o) { sel.selectedIndex = +o.dataset.k; sel.dispatchEvent(new Event('change', { bubbles: true })); sel._sync(); }
+      if (o) { if (!sel.isConnected && sel.id && document.getElementById(sel.id)) sel = document.getElementById(sel.id); sel.selectedIndex = +o.dataset.k; sel.dispatchEvent(new Event('change', { bubbles: true })); if (sel._sync) sel._sync(); }
       close();
     });
   }
@@ -6504,6 +6550,13 @@
   /* Tilgjengelighet (WCAG 2.1.2/2.4.3): et åpent ark eller en side får fokus, Tab blir inne i det øverste laget,
      og Escape lukker øverste side når ingen ark er åpent. Fokus går tilbake dit det kom fra når laget lukkes. */
   function modalFocus(el) { if (!el || !el.isConnected || el.contains(document.activeElement)) return; try { el.focus({ preventScroll: true }); } catch (e) {} }
+  /* Fokus tilbake til det som åpnet laget, men aldri til et skrivefelt: da spretter iPhone-tastaturet opp av seg selv
+     (en knapp får ikke fokus ved trykk på iPhone, så «åpneren» er ofte feltet man skrev i sist). */
+  function returnFocus(to) {
+    var a = document.activeElement;
+    if (to && to.isConnected && to.focus && !/^(INPUT|TEXTAREA|SELECT)$/.test(to.tagName)) { try { to.focus({ preventScroll: true }); return; } catch (e) {} }
+    if (a && a !== document.body && a.blur) a.blur();
+  }
   function topModal() {
     var bg = document.querySelector('#sheetHost .sheet-bg:not(.closing)'); if (bg) return bg.querySelector('.sheet');
     var host = $('#pageHost'); if (!host) return null;
@@ -6549,9 +6602,12 @@
       return last;
     }
     dropKeyboard();
+    /* Dobbelttrykk på samme rad: siden er alt åpen, ikke legg en kopi oppå. */
+    if (last && !last.classList.contains('out') && last.getAttribute('aria-label') === title) return last;
     var depth = [].filter.call(host.children, function (x) { return !x.classList.contains('out'); }).length;
     var pg = document.createElement('section');
     pg.className = 'page'; pg.setAttribute('role', 'dialog'); pg.setAttribute('aria-modal', 'true'); pg.setAttribute('aria-label', title); pg.tabIndex = -1; pg._opener = document.activeElement;
+    if (pg._opener && /^(INPUT|TEXTAREA)$/.test(pg._opener.tagName)) pg._opener.blur(); /* tastaturet ned med en gang */
     pg.innerHTML = '<div class="pghd"><button type="button" class="pgback" aria-label="' + (depth ? 'Tilbake til ' + esc(o.backLabel || 'Innstillinger') : 'Tilbake') + '">' + PI.back + '<span>' + esc(depth ? o.backLabel || 'Innstillinger' : 'Tilbake') + '</span></button><h2 class="vh">' + esc(title) + '</h2></div><div class="pgbody"></div>';
     host.appendChild(pg);
     /* Snø, julelys og snømann står stille mens en side glir og mens den står over appen: animasjonene deres
@@ -6565,6 +6621,7 @@
     draw();
     var prev = pg.previousElementSibling; if (prev) prev.classList.add('under');
     requestAnimationFrame(function () { requestAnimationFrame(function () {
+      if (pg.classList.contains('out')) return; /* lukket før den rakk å gli inn */
       pg.classList.add('in');
       /* Fokus flyttes først når siden har glidd på plass: focus() midt i første bilde tvang stil og layout for hele appen.
          Da står siden også i ro over appen, og snø og julelys under kan stå stille (html.pg-covered). */
@@ -6589,7 +6646,7 @@
     clearTimeout(pg._rm); pg._rm = setTimeout(function () {
       var ae = document.activeElement, refocus = !ae || ae === document.body || pg.contains(ae);
       pg.remove(); if (!host.querySelector('.page')) document.documentElement.classList.remove('pg-still');
-      if (refocus) { var to = op && op.isConnected ? op : prev; if (to && to.isConnected && to.focus) try { to.focus({ preventScroll: true }); } catch (e) {} }
+      if (refocus) returnFocus(op && op.isConnected ? op : prev);
     }, MOTION ? (ms || 320) + 20 : 0);
   }
   function closeAllPages() { var host = $('#pageHost'); if (host) host.innerHTML = ''; document.documentElement.classList.remove('pg-still', 'pg-covered'); }
@@ -6961,6 +7018,10 @@
      ingen ark eller sider er åpne og ingen økt pågår, så det aldri tar et trykk som var ment for noe annet. */
   var lastTouchAt = Date.now();
   ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (t) { document.addEventListener(t, function () { lastTouchAt = Date.now(); }, { capture: true, passive: true }); });
+  var fingerDown = false;
+  document.addEventListener('touchstart', function () { fingerDown = true; }, { capture: true, passive: true });
+  ['touchend', 'touchcancel'].forEach(function (t) { document.addEventListener(t, function (e) { fingerDown = !!(e.touches && e.touches.length); lastTouchAt = Date.now(); }, { capture: true, passive: true }); });
+  document.addEventListener('visibilitychange', function () { fingerDown = false; });
   function busyUI() { return !!document.querySelector('#sheetHost .sheet, .page, .onb, .scanner, #sheetBg, #toastHost .toast') || document.documentElement.hasAttribute('data-xworkout'); }
   var autoMsgAt = 0;
   function whenCalm(fn, quiet) {
@@ -7346,6 +7407,8 @@
     var tRaf = 0, tD = 0;
     tEl.addEventListener('touchmove', function (e) { tD = Math.max(0, e.touches[0].clientY - ty0); tEl.style.transition = 'none'; tEl.style.animation = 'none'; if (!tRaf) tRaf = requestAnimationFrame(function () { tRaf = 0; tEl.style.transform = 'translate3d(-50%,' + tD + 'px,0)'; tEl.style.opacity = String(Math.max(0, 1 - tD / 90)); }); }, { passive: true });
     tEl.addEventListener('touchend', function (e) { var d = e.changedTouches[0].clientY - ty0, tv = tVt.v(e.timeStamp); tEl.style.transition = ''; if (d > 40 || (tv > .4 && d > 8)) { tEl.style.transform = 'translate3d(-50%,120px,0)'; tEl.style.opacity = '0'; clearTimeout(toastTimer); toastUntil = 0; setTimeout(function () { if (tEl.parentNode) tEl.remove(); }, 250); } else { tEl.style.transform = ''; tEl.style.opacity = ''; if (toastUntil) { clearTimeout(toastTimer); toastUntil = Date.now() + 1800; toastTimer = setTimeout(hideToast, 1800); } } });
+    /* Meldingen kan ligge oppå en knapp: et trykk på den fjerner den med en gang. */
+    tEl.addEventListener('click', function (e) { if (!e.target.closest('button')) hideToast(); });
     var ms = actionLabel ? 5000 : 3000;
     toastBorn = Date.now(); toastUntil = toastBorn + ms;
     clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms);

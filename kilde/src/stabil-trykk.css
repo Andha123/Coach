@@ -1,0 +1,14 @@
+/* ---------- Stabilitet: trykk ----------
+ * Lag som er på vei ut er usynlige eller nesten usynlige, men lå 160–350 ms over appen og tok imot trykk
+ * (talltastaturet nederst, velgere, skanner, oppstart). De skal aldri stå i veien for knappen under. */
+.kp:not(.in),
+.toast.closing,
+.cpick-bg.closing,
+.dp-bg.out,
+.scanner.closing,
+.onb.closing,
+.splash.out,
+.sheet-bg.closing,
+.page.out { pointer-events: none !important; }
+/* «Ny versjon er klar» lå oppå Tilbake-knappen på sidene (og toppen av høye ark): vises igjen når de er lukket. */
+html.pg-open .updbar, html.sh-open .updbar { display: none; }
