@@ -1,0 +1,117 @@
+/* ---------- Visuelle feil: ting som lå oppå hverandre, ble kuttet eller var vanskelige å lese ---------- */
+
+/* Toppfeltet: på smale skjermer og i dagbok presset datolinja profilknappen ut over høyre kant. */
+.topbar .brand { flex: 1 1 0; min-width: 0; }
+.topbar .btwrap { min-width: 0; }
+.topbar .spacer { display: none; }
+.topbar .profbtn { flex: none; }
+@media (max-width: 380px) { .topbar .brand small { font-size: 12.5px; } }
+
+/* Nisselua ble kuttet av skjermkanten der toppfeltet er lavt (dagbok), og lua og lysene stakk fram over kanten på åpne ark. */
+.xhat { top: -16px; transition: opacity .18s ease; }
+html[data-xhat][data-theme="paper"] .topbar { padding-top: 21px; }
+html.sh-open .xhat { opacity: 0; }
+
+/* Talltastaturet: «Ferdig» ble presset ut av skjermen når «Sist 72,5» var med, og feltnavnet ble kuttet til én bokstav.
+   Feltnavnet får sin egen linje, og knapperaden får plass på 375 px. */
+.kpbar { flex-wrap: wrap; row-gap: 4px; padding-bottom: 7px; }
+.kplab { order: -1; flex: 1 0 100%; text-align: center; font-size: 13px; line-height: 18px; }
+.kpquick { flex: 1 1 0; min-width: 0; justify-content: center; }
+.kpquick button { padding-inline: 9px; min-height: 36px; }
+.kpdone { min-height: 38px; }
+@media (max-width: 380px) {
+  .kpquick { gap: 4px; }
+  .kpquick button { padding-inline: 7px; font-size: 13px; }
+  .kpdone { padding-inline: 12px; }
+}
+/* De lyse temaene har ingen uskarphet bak tastaturet, så innholdet skinte gjennom tastene. */
+html[data-light] .kp { background: linear-gradient(160deg, var(--dk2), var(--dk1)) !important; }
+/* Hviletimeren la seg oppå feltet du skriver i når tastaturet er oppe. Den teller videre og er tilbake når du trykker Ferdig. */
+html.kp-open .restbar { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* Meldinger («Sett fjernet · Angre») legger seg over hviletimeren og tastaturet, ikke oppå dem. */
+#toastHost.overrest .toast,
+html[data-xpile]:not([data-xworkout]) #toastHost.overrest .toast { bottom: calc(172px + env(safe-area-inset-bottom, 0px)); }
+html.kp-open #toastHost .toast { bottom: calc(340px + env(safe-area-inset-bottom, 0px)) !important; }
+/* «Angre» var blå skrift på mørk blå bunn. */
+html[data-light] .toast button { color: color-mix(in srgb, var(--accent-2) 45%, #fff); }
+
+/* Lesbarhet */
+html[data-light] { --bad: #b3261e; --bad-soft: rgba(179, 38, 30, .12); }
+.setrow .input::placeholder { color: color-mix(in srgb, var(--ink) 50%, transparent); }
+html[data-light] .setrow .input::placeholder { color: color-mix(in srgb, var(--ink) 58%, transparent); }
+.input:placeholder-shown, .ffsearch input:placeholder-shown { text-overflow: ellipsis; }
+.dleg em, .info .sub { font-weight: 500; }
+
+/* Dagbok: ringen for protein er rød, men prikken i forklaringen var blå som kaloriene. Teipen lå inntil datoen over. */
+html[data-theme="paper"] .hero .legend span:nth-child(2) .dot { background: #d64545 !important; }
+html[data-theme="paper"][data-surface="flat"] .hero::after { top: -6px; }
+
+/* Innstillinger: verdien til høyre ble kuttet ved halve bredden selv om det var plass («150 g p…»). */
+.pgrow .pgl:has(+ .pgv) { flex: 0 0 auto; }
+.pgrow .pgv { max-width: none; flex: 1 1 0; min-width: 0; text-align: right; font-size: 13.5px; }
+@media (max-width: 380px) { .pgrow .pgv { font-size: 12.5px; } }
+
+/* Teksten under fanelinja skinte gjennom nederst på skjermen (bare den nederste kanten er tettet). */
+.app::after { background: linear-gradient(to bottom, color-mix(in srgb, var(--dk1) 0%, transparent) 0%, color-mix(in srgb, var(--dk1) 55%, transparent) 45%, color-mix(in srgb, var(--dk1) 75%, transparent) 78%, var(--dk1) 92%); }
+
+/* Smale skjermer: «Bakre skulder» og «Triceps pushdown» ble kuttet med én bokstav for lite plass. */
+@media (max-width: 380px) { .expchips .expchip b { font-size: 13px; } .lvt b { font-size: 13px; } }
+
+/* Tekst under 12 px */
+.explot .exbar b, .explot .exbar span, .exaxis, .ffscan span { font-size: 12px; }
+/* Hvit skrift på lys blå knapp */
+html[data-light] .kpquick button[data-kpq="last"] { background: var(--accent); color: var(--accent-ink); }
+
+/* Legg til mat: «1 537/2 400» ble kuttet på små skjermer; kalorier og protein trenger mer bredde enn karbo og fett. */
+@media (max-width: 380px) { .afday .afdg { grid-template-columns: 1.45fr 1.15fr .8fr .8fr; column-gap: 8px; } }
+
+/* Snømannen sto bak «+»-knappen i Matvarer. */
+#v-matvarer .xsnowman { right: 96px; }
+
+/* Skanneren: i de lyse temaene var «Ta bilde i stedet» og Lukk hvit skrift på hvit knapp, altså usynlige. */
+.scanner .scantop .iconbtn:not(.on), .scanner .scanbot .btn { background: rgba(20, 20, 24, .62) !important; color: #fff !important; border-color: rgba(255, 255, 255, .28) !important; }
+.scanner .scantop .iconbtn:not(.on) svg { stroke: #fff; }
+html[data-light] .scanner:not(.hit) .scanframe { border-color: rgba(255, 255, 255, .85); }
+.pgw-side .pgchn { white-space: nowrap; }
+
+/* Ark: rammen for tastaturfokus (stiplet i dagbok) la seg rundt hele arket etter at man hadde skrevet i et felt. */
+.sheet:focus, .sheet:focus-visible, .page:focus-visible { outline: none !important; }
+
+/* Gul advarselstekst var nesten usynlig på lys bunn. */
+html[data-light] { --warn: #8f5200; --warn-soft: rgba(176, 100, 0, .12); }
+
+/* Design: navnet lå oppå fargeknappen i forhåndsvisningen, «Ny» oppå logoen, og hvit tekst på lys bunn i lyse design. */
+.thcard .thprev { padding-bottom: 72px; }
+.thcard .thprev .thc { height: 26px; }
+.thcard .thprev .thc.s { height: 16px; }
+.thcard .thprev .thb { height: 22px; }
+.thcard .thprev .tht { font-size: 24px; }
+.thcard .thname { background: none; display: flex; flex-direction: column; justify-content: flex-start; height: 68px; box-sizing: border-box; padding: 4px 14px 8px; line-height: 1.2; }
+.thcard .thname small { font-size: 12px; line-height: 1.25; margin-top: 2px; opacity: .85; }
+.thcard.lt .thname { color: #1d1a16; }
+.thcard .thnew { left: auto; right: 10px; }
+
+/* Strekkodeskanner: overskrift og forklaring sto rett etter hverandre på samme linje («Kamera i appenSkanner …»). */
+.pgradio .pgl { white-space: normal; }
+.pgradio .pgl b, .pgradio .pgl small { display: block; }
+.pgradio .pgl small { margin-top: 2px; }
+
+/* Muskelnivå: nivåene du ikke har nådd var for bleke til å leses. */
+.lvladder span { opacity: 1; }
+.lvladder span:not(.on) > :not(small) { opacity: .35; }
+
+/* Felt på rad: når én etikett går over to linjer («Karbohydrater (g)»), står feltene fortsatt på linje. */
+.grid2, .grid3 { align-items: end; }
+
+/* Registrer vekt og oppstart: regelen som hindrer iPhone i å zoome (16 px) krympet også det store tallet til vanlig tekst. */
+.onin input { font-size: 48px !important; line-height: 1.1; border-radius: 12px; }
+.onin input:focus-visible { outline: none; }
+.thgrid { margin-top: 10px; }
+/* Lys dag og Marmor: aksentfarget og grønn skrift i øktloggen var for lys på hvitt (1,4–2,8:1). */
+.ell, .exrec .elt, .expchip.more b, .expmore, .exdone { color: var(--accent-text); }
+html[data-light]:not([data-theme="paper"]) .eltr.up { color: #1d6b3c; background: rgba(29, 107, 60, .12); }
+/* Retro har brede tall: «1 022» gikk oppå ringen. */
+html[data-theme="retro"] .hero .center .n.fit1 { zoom: .66; }
+@media (max-width: 380px) { .ffsearch input::placeholder { font-size: 14.5px; } .pgrow .pgv { font-weight: 500; } }
+.amt span { font-weight: 500; }

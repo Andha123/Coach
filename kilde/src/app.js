@@ -23,7 +23,17 @@
   function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fmt(v, d) {
     if (v === null || v === undefined || !isFinite(v)) return '–';
-    return Number(v).toLocaleString('nb-NO', { minimumFractionDigits: 0, maximumFractionDigits: d === undefined ? 0 : d });
+    var k = d === undefined ? 0 : d, f = NUMF[k] || (NUMF[k] = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 0, maximumFractionDigits: k }));
+    return f.format(Number(v));
+  }
+  /* toLocaleString lager en ny formaterer for hvert kall. Det er tregt (særlig i Safari) når en side har hundrevis av tall og datoer,
+   * så formatererne og ferdige datotekster gjenbrukes. */
+  var NUMF = {}, DATEF = {}, DATET = {}, dateTn = 0;
+  function dateTxt(ds, key, opts) {
+    var k = key + ds, t = DATET[k]; if (t !== undefined) return t;
+    var dt = new Date(ds + 'T12:00:00'); if (isNaN(dt)) return 'Invalid Date'; /* som toLocaleDateString; Intl kaster feil */
+    if (dateTn++ > 3000) { DATET = {}; dateTn = 0; }
+    return (DATET[k] = (DATEF[key] || (DATEF[key] = new Intl.DateTimeFormat('nb-NO', opts))).format(dt));
   }
   function clone(o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); }
   function today() { return C.localDate(); }
@@ -32,7 +42,7 @@
     if (ds === t) return 'I dag';
     if (ds === C.addDays(t, -1)) return 'I går';
     if (ds === C.addDays(t, 1)) return 'I morgen';
-    return new Date(ds + 'T12:00:00').toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long' });
+    return dateTxt(ds, 'l', { weekday: 'long', day: 'numeric', month: 'long' });
   }
   function greeting() {
     var h = new Date().getHours();
@@ -705,12 +715,13 @@
 
   var TAB_ORDER = ['idag', 'matvarer', 'oppskrifter', 'trening', 'fremgang'];
   /* Den glassaktige markøren i fanelinja glir over til valgt fane. */
-  function placeTabInd(instant) {
+  function placeTabInd(instant, pos) {
     var nav = $('#tabs'), ind = nav && nav.querySelector('.tabind'), b = nav && nav.querySelector('button[aria-current="page"]');
     if (!ind) return;
     if (!b) { ind.style.opacity = '0'; return; }
+    var bw = pos ? pos[0] : b.offsetWidth, bl = pos ? pos[1] : b.offsetLeft;
     if (instant) ind.classList.add('noanim');
-    ind.style.opacity = '1'; ind.style.width = b.offsetWidth + 'px'; ind.style.transform = 'translateX(' + b.offsetLeft + 'px)';
+    ind.style.opacity = '1'; ind.style.width = bw + 'px'; ind.style.transform = 'translateX(' + bl + 'px)';
     if (instant) { void ind.offsetWidth; ind.classList.remove('noanim'); }
   }
   window.addEventListener('resize', function () { placeTabInd(true); });
@@ -735,6 +746,8 @@
   function pauseSnow(ms) { var r = document.documentElement; r.classList.add('xpause'); clearTimeout(pauseSnow._t); if (ms) pauseSnow._t = setTimeout(function () { if (!document.hidden) r.classList.remove('xpause'); }, ms); }
   document.addEventListener('visibilitychange', function () { if (document.hidden) pauseSnow(0); else document.documentElement.classList.remove('xpause'); });
   function goNow(view, silent, viaVT) {
+    /* Plassen til fanen leses før noe endres; etterpå tvang det fram layout av hele den nye siden midt i trykket. */
+    var tabB = S.view !== view && document.querySelector('#tabs button[data-view="' + view + '"]'), tabPos = tabB && tabB.offsetWidth ? [tabB.offsetWidth, tabB.offsetLeft] : null;
     if (S.view !== view) pauseSnow(450);
     var changed = S.view !== view, from = TAB_ORDER.indexOf(S.view), to = TAB_ORDER.indexOf(view);
     if (changed && S.view && from >= 0 && to >= 0) haptic();
@@ -742,7 +755,7 @@
     if (view === 'fremgang' && S.plan && Date.now() - (S.planAt || 0) > 120000) S.plan = null;
     /* Fanebytte fra fanelinja: har fanen vært tegnet før, vises den med en gang (forrige innhold) og animasjonen starter
      * uten å vente på at hele siden bygges på nytt. Ny tegning skjer rett etter animasjonen; er ingenting endret, skjer ingenting. */
-    var tv = document.getElementById('v-' + view), fast = goNow._fast && changed && view !== 'chat' && tv && tv._html !== undefined;
+    var tv = document.getElementById('v-' + view), drawn = view === 'matvarer' ? document.getElementById('prodList') : tv, fast = goNow._fast && changed && view !== 'chat' && drawn && drawn._html !== undefined;
     clearTimeout(goNow._rt);
     if (fast) goNow._rt = setTimeout(function () {
       goNow._rt = 0; if (S.view !== view) return;
@@ -750,6 +763,8 @@
       if (tv._rev === DATA_REV && Date.now() - (tv._revAt || 0) < 60000) return;
       render._quiet = 1; try { render(); } finally { render._quiet = 0; }
     }, MOTION ? 240 : 0);
+    /* Første gang en fane åpnes med fanelinja, er ingen data endret: de andre fanene skal ikke regnes som utdaterte av den grunn. */
+    else if (goNow._fast && changed) { render._quiet = 1; try { render(); } finally { render._quiet = 0; } }
     else render();
     document.querySelectorAll('.view').forEach(function (v) {
       var on = v.id === 'v-' + view;
@@ -767,7 +782,7 @@
       }
     });
     document.querySelectorAll('#tabs button').forEach(function (b) { if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    placeTabInd(!changed || from < 0);
+    placeTabInd(!changed || from < 0, tabPos);
     try { localStorage.setItem('pt.view', view); } catch (e) {}
     /* I appen på hjemskjermen endres ikke adressen: på iPhone nullstiller en endret adresse kameratillatelsen (WebKit-feil 215884). */
     if (!silent && !window.COACH_STANDALONE && location.hash.slice(1) !== view) { try { history.replaceState(null, '', '#' + view); } catch (e) {} }
@@ -820,7 +835,7 @@
       $('#messages').innerHTML = '<div class="empty"><h3>Lagring er ikke tilgjengelig her</h3><p class="small">Åpne Coach i Claude (innlogget) for å bruke matloggen og coachen. Dataene dine lagres i appens egen database knyttet til kontoen din.</p></div>';
       return;
     }
-    renderChatStrip();
+    if (S.view === 'chat') renderChatStrip(); /* stripen ligger bare i chatten; den ble bygd ved hver tegning av alle faner */
     /* Mens dataene hentes: tom side (bare toppfelt og faner) i stedet for en halv side som hopper når resten kommer. */
     if (S.status === 'connecting' && /^(idag|trening|fremgang)$/.test(S.view)) {
       setHTML($('#v-' + S.view), S.slow ? '<div class="empty"><p class="small">Får ikke kontakt med databasen ennå. Sjekk nettforbindelsen.</p></div>' : '');
@@ -834,6 +849,20 @@
     if (S.view === 'fremgang') { var f = $('#v-fremgang'); if (!editingInside(f)) renderProgress(); }
     if (S.sheet && S.sheet.refresh) S.sheet.refresh();
     maybeOnboard();
+    warmTabs();
+  }
+  /* De to tyngste fanene tegnes skjult når appen er ferdig lastet og i ro, én om gangen, så første trykk på dem ikke må vente
+   * på at hele siden bygges. Bare tegning, ingen lagring. (Trening tas ikke med: den styrer øktutkastet.) */
+  function warmTabs() {
+    if (warmTabs._t || warmTabs._done || !(window.CSS && CSS.supports && CSS.supports('content-visibility', 'hidden'))) return;
+    warmTabs._t = setTimeout(function () {
+      warmTabs._t = 0;
+      if (S.status !== 'ready' || !S.loaded.workouts || !S.loaded.profile || document.hidden || Date.now() - lastTouchAt < 1200 || busyUI() || document.querySelector('.splash')) { if ((warmTabs._n = (warmTabs._n || 0) + 1) < 60) warmTabs(); return; }
+      var hide = MODE_HIDE[appMode()], next = [['fremgang', '#v-fremgang', renderProgress], ['matvarer', '#prodList', renderProducts]].filter(function (x) {
+        var el = $(x[1]); return el && el._html === undefined && x[0] !== S.view && hide.indexOf(x[0]) < 0; })[0];
+      if (!next) { warmTabs._done = 1; return; }
+      idleRun(function () { if (S.view !== next[0] && Date.now() - lastTouchAt > 1000) next[2](); warmTabs(); });
+    }, 900);
   }
 
   /* Hvordan en mengde endrer dagens totaler, før du loggfører: grå = allerede spist, farget = denne varen. */
@@ -2074,7 +2103,7 @@
       '<div class="datenav"><button class="iconbtn" id="dPrev" aria-label="Forrige dag">' + ICON.left + '</button><div class="d">' + esc(cap(dateLabel(date))) + '<small>' + esc(new Date(date + 'T12:00:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' })) + '</small></div><button class="iconbtn" id="dNext" aria-label="Neste dag">' + ICON.right + '</button></div>' +
       '<div class="hero" aria-label="Dagens energi og protein">' +
       '<div class="dial ring dial-' + (document.documentElement.getAttribute('data-theme') || 'std') + (themeOf(document.documentElement.getAttribute('data-theme')).dial === 'plate' ? ' dial-steel' : '') + '">' + dialSvg(val, tg) +
-      '<div class="center"><div class="eyebrow">' + (remK === null ? 'Spist' : remK >= 0 ? (date < today() ? 'Under målet' : 'Igjen') : 'Over målet') + '</div><div class="n' + (remK !== null && remK < 0 ? ' over' : '') + fitc(fmt(remK === null ? val.kcal : Math.abs(remK)), 6, 7) + '">' + fmt(remK === null ? val.kcal : Math.abs(remK)) + '</div><div class="of">kcal</div></div></div>' +
+      '<div class="center"><div class="eyebrow">' + (remK === null ? 'Spist' : remK >= 0 ? (date < today() ? 'Under målet' : 'Igjen') : 'Over målet') + '</div><div class="n' + (remK !== null && remK < 0 ? ' over' : '') + fitc(fmt(remK === null ? val.kcal : Math.abs(remK)), 5, 6) + '">' + fmt(remK === null ? val.kcal : Math.abs(remK)) + '</div><div class="of">kcal</div></div></div>' +
       '<div class="legend"><span><i class="dot" style="background:var(--energy)"></i>Spist <b>' + fmt(val.kcal) + '</b> / ' + (tg.kcal ? fmt(tg.kcal) : '–') + '</span>' +
       '<span><i class="dot" style="background:var(--protein)"></i>Protein <b>' + fmt(val.protein) + '</b> / ' + (tg.protein ? fmt(tg.protein) : '–') + ' g</span></div></div>' +
       '<div class="tiles">' + tile('protein', 'Protein', val.protein, 'g', tg.protein, tg.protein ? (tg.protein - val.protein > 0 ? fmt(tg.protein - val.protein) + ' g igjen' : 'Mål nådd') : '') +
@@ -2251,7 +2280,7 @@
   function workoutLine(w) {
     var det = w.cardio ? [w.cardio.durationMin ? fmt(w.cardio.durationMin) + ' min' : '', w.cardio.distanceKm ? fmt(w.cardio.distanceKm, 2) + ' km' : '', w.cardio.speedKmh ? fmt(w.cardio.speedKmh, 1) + ' km/t' : '', w.cardio.inclinePct ? w.cardio.inclinePct + ' % stigning' : '', w.cardio.avgHr ? 'puls ' + fmt(w.cardio.avgHr) : '', w.cardio.rpe ? 'RPE ' + w.cardio.rpe : ''].filter(Boolean).join(' · ')
       : [(w.exercises || []).length ? w.exercises.length + ' øvelser' : 'ingen øvelser ennå', workoutVolume(w) ? kgTxt(workoutVolume(w)) + ' løftet' : '', w.durationMin ? fmt(w.durationMin) + ' min' : '', w.avgHr ? 'puls ' + fmt(w.avgHr) : ''].filter(Boolean).join(' · ');
-    return '<button type="button" class="li" data-wid="' + esc(w.id) + '"><div class="grow"><div class="t1">' + esc(w.title) + ' ' + (w.planned ? '<span class="pill foreslått">planlagt</span>' : '') + (w.source === 'garmin' ? ' <span class="pill garmin">Garmin</span>' : '') + '</div><div class="t2">' + esc(w.date + ' · ' + w.type + (det ? ' · ' + det : '')) + '</div></div></button>';
+    return '<button type="button" class="li" data-wid="' + esc(w.id) + '"><div class="grow"><div class="t1">' + esc(w.title) + ' ' + (w.planned ? '<span class="pill foreslått">planlagt</span>' : '') + (w.source === 'garmin' ? ' <span class="pill garmin">Garmin</span>' : '') + '</div><div class="t2">' + esc(shortDate(w.date) + ' · ' + w.type + (det ? ' · ' + det : '')) + '</div></div></button>';
   }
 
   /* ---------- Matvarer ---------- */
@@ -3446,7 +3475,7 @@
     openSheet(o.title || (mode === 'log' ? 'Loggfør mat' : 'Legg til matvare'), function (body) {
       sheetEl = $('#sheetBg');
       body.innerHTML = '<div class="stack finder">' +
-        '<div class="ffbar"><label class="ffsearch">' + ICON.search + '<input id="ff_q" type="search" enterkeyhint="search" placeholder="' + (mode === 'log' ? 'Søk etter mat, merke eller oppskrift' : 'Søk, f.eks. banan eller kvarg') + '" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(o.q || '') + '"><button type="button" class="ffclear" id="ff_clear" aria-label="Tøm søket" hidden>' + ICON.close + '</button></label>' +
+        '<div class="ffbar"><label class="ffsearch">' + ICON.search + '<input id="ff_q" type="search" enterkeyhint="search" placeholder="' + (mode === 'log' ? 'Søk mat, merke eller oppskrift' : 'Søk, f.eks. banan eller kvarg') + '" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(o.q || '') + '"><button type="button" class="ffclear" id="ff_clear" aria-label="Tøm søket" hidden>' + ICON.close + '</button></label>' +
         '<button type="button" class="ffscan" id="ff_scan" aria-label="Skann strekkode">' + ICON.barcode + '<span>Skann</span></button></div>' +
         (place ? '<div class="ffplace"><span>Spiste ute på <b>' + esc(place) + '</b></span><button type="button" class="iconbtn" id="ff_noplace" aria-label="Ikke ute likevel">' + ICON.close + '</button></div>' : '') +
         (mode === 'log' && !place && !o.onPick ? '<button type="button" class="ffbuild" id="ff_build"><span class="ffouti">' + ICON.fork + '</span><span><b>Lag et måltid av det du har</b><em>Velg eller skann maten, så foreslår appen hvor mye</em></span></button>' : '') +
@@ -3562,7 +3591,7 @@
       body.querySelectorAll('[data-fft]').forEach(function (b) { b.onclick = function () {
         tab = b.dataset.fft; lastQ = null;
         body.querySelectorAll('[data-fft]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        $('#ff_q').placeholder = tab === 'rec' ? 'Søk i oppskriftene dine' : 'Søk etter mat, merke eller oppskrift';
+        $('#ff_q').placeholder = tab === 'rec' ? 'Søk i oppskriftene dine' : 'Søk mat, merke eller oppskrift';
         $('#ff_own').hidden = tab === 'rec'; $('#ff_scan').hidden = tab === 'rec'; if ($('#ff_photo')) $('#ff_photo').hidden = tab === 'rec';
         safeRun();
       }; });
@@ -4050,7 +4079,7 @@
       function totHtml() {
         var x = totals();
         return '<div class="rbtot"><div><span>Hele oppskriften</span><b>' + fmt(x.t.kcal) + ' kcal</b><em>' + fmt(x.t.protein, 1) + ' g protein</em></div>' +
-          '<div class="per"><span>Per porsjon (1/' + fmt(x.n, 1) + ')</span><b>' + fmt(x.per.kcal) + ' kcal</b><em>' + fmt(x.per.protein, 1) + ' g protein · ' + fmt(x.per.carbs, 1) + ' g karbo · ' + fmt(x.per.fat, 1) + ' g F</em></div></div>' +
+          '<div class="per"><span>Per porsjon (1/' + fmt(x.n, 1) + ')</span><b>' + fmt(x.per.kcal) + ' kcal</b><em>' + fmt(x.per.protein, 1) + ' g protein · ' + fmt(x.per.carbs, 1) + ' g karbo · ' + fmt(x.per.fat, 1) + ' g fett</em></div></div>' +
           (x.bad ? '<div class="small" style="color:var(--fat)">Sjekk mengden på ' + x.bad + ' ingrediens' + (x.bad > 1 ? 'er' : '') + '.</div>' : '');
       }
       function itemHtml(it, i) {
@@ -4319,19 +4348,33 @@
     return sp ? sp + (d.volume ? ' (volum)' : '') : 'Styrketrening';
   }
   function doneWorkouts(excludeId) { return S.workouts.filter(function (w) { return !w.planned && w.id !== excludeId && (w.exercises || []).length; }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }); }
-  function exKey(n) { return C.exKey(n); }
+  /* Samme navn gir alltid samme nøkkel, og en tegning spør tusenvis av ganger: husk svarene. */
+  var EXK = new Map();
+  function exKey(n) { var k = EXK.get(n); if (k === undefined) { if (EXK.size > 4000) EXK.clear(); k = C.exKey(n); EXK.set(n, k); } return k; }
   function hasVal(x) { return x && ((x.weightKg !== null && x.weightKg !== undefined) || (x.reps !== null && x.reps !== undefined)); }
   /* Lengste navn først, så «Push + Pull» ikke leses som «Push». */
   var SPLITS_LONG = SPLITS.slice().sort(function (a, b) { return b.length - a.length; });
   function splitOf(title) { return SPLITS_LONG.find(function (x) { return C.norm(title || '').indexOf(C.norm(x)) === 0; }) || ''; }
   /* Alle tidligere ganger en øvelse er gjort (nyest først), uansett skrivemåte. */
   function exHistory(name, excludeId) {
-    var k = exKey(name), out = []; if (!k) return out;
-    doneWorkouts(excludeId).forEach(function (w) {
-      var ex = w.exercises.find(function (e) { return exKey(e.name) === k && (e.sets || []).some(hasVal); });
-      if (ex) out.push({ id: w.id, date: w.date, title: w.title, name: ex.name, sets: ex.sets.filter(hasVal) });
+    var k = exKey(name); if (!k) return [];
+    /* Alle øktene slås opp én gang per ny liste fra databasen (S.workouts byttes alltid ut, den endres aldri på stedet),
+     * ikke én gang per øvelse på skjermen. */
+    if (exHistory._ws !== S.workouts) {
+      var by = new Map();
+      doneWorkouts().forEach(function (w) {
+        var seen = {};
+        w.exercises.forEach(function (e) {
+          var q = exKey(e.name); if (!q || seen[q] || !(e.sets || []).some(hasVal)) return; seen[q] = 1;
+          if (!by.has(q)) by.set(q, []);
+          by.get(q).push({ w: w, e: e });
+        });
+      });
+      exHistory._ws = S.workouts; exHistory._by = by;
+    }
+    return (exHistory._by.get(k) || []).filter(function (x) { return x.w.id !== excludeId; }).map(function (x) {
+      return { id: x.w.id, date: x.w.date, title: x.w.title, name: x.e.name, sets: x.e.sets.filter(hasVal) };
     });
-    return out;
   }
   function isVol(t) { return /volum/i.test(t || ''); }
   /* Med «Volum» på: tidligere volumøkter først, så vanlige. Uten: vanlige først. */
@@ -4367,7 +4410,7 @@
     }); });
     return order.map(function (k) { var c = m[k], l = lastFor(c.name, excludeId, volume); c.last = l; if (l) c.name = l.name; c.name = fixExName(c.name); return c; });
   }
-  function shortDate(ds) { return new Date(ds + 'T12:00:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' }).replace(/\./g, ''); }
+  function shortDate(ds) { return dateTxt(ds, 's', { day: 'numeric', month: 'short' }).replace(/\./g, ''); }
   /* Intervall: «7–13 des» i samme måned, «30 nov–6 des» over månedsskiftet */
   function rangeTxt(a, b) { return a.slice(0, 7) === b.slice(0, 7) ? new Date(a + 'T12:00:00').getDate() + '–' + shortDate(b) : shortDate(a) + '–' + shortDate(b); }
   /* Uten kg men med reps = kroppsvekt («KV × 12»). */
@@ -4966,7 +5009,7 @@
       ['input', 'search'].forEach(function (ev) { $('#xp_q').addEventListener(ev, run); });
       $('#xp_q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
       if (initialQ) $('#xp_q').value = initialQ;
-      if (split && EXLIB.splitGroups[split]) { var first = EXLIB.splitGroups[split][0]; var fb = body.querySelector('[data-g="' + first + '"]'); if (fb && !knownExercises().length) fb.click(); }
+      if (split && EXLIB.splitGroups[split]) { var first = EXLIB.splitGroups[split][0]; var fb = body.querySelector('[data-g="' + first + '"]'); if (fb && !knownExercises().length) { fb.click(); return; } }
       run();
     });
   }
@@ -5741,7 +5784,7 @@
     var lastW = S.weights.length ? S.weights[S.weights.length - 1].kg : ((S.profile || {}).weightKg || 75), kg = lastW, date = today();
     openSheet('Registrer vekt', function (body) {
       body.innerHTML = '<div class="stack">' +
-        '<div class="onnum" style="margin-top:4px"><button type="button" class="onstep" data-d="-0.1" aria-label="Mindre">−</button><label class="onin"><input id="ws_kg" inputmode="decimal" value="' + esc(numStr(kg)) + '"><span>kg</span></label><button type="button" class="onstep" data-d="0.1" aria-label="Mer">+</button></div>' +
+        '<div class="onnum" style="margin-top:4px"><button type="button" class="onstep" data-d="-0.1" aria-label="Mindre">−</button><label class="onin"><input id="ws_kg" aria-label="Kroppsvekt" inputmode="decimal" value="' + esc(numStr(kg)) + '"><span>kg</span></label><button type="button" class="onstep" data-d="0.1" aria-label="Mer">+</button></div>' +
         '<div class="seg afmt" role="group" aria-label="Dag">' + [[today(), 'I dag'], [C.addDays(today(), -1), 'I går']].map(function (x) { return '<button type="button" data-wd="' + x[0] + '" aria-pressed="' + (x[0] === date) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
         '<details class="cdet"><summary>Midjemål (valgfritt)</summary><div class="field" style="margin-top:8px"><label for="ws_waist">Midje i cm, målt i navlehøyde</label><input class="input" id="ws_waist" inputmode="decimal"></div></details>' +
         '<p class="small faint" style="margin:0">Best: veie deg om morgenen, etter toalettbesøk og før frokost.</p>' +
@@ -5805,8 +5848,10 @@
     1: ['#24282c', '#4f575e', '#858e96'], 2: ['#6b3a17', '#c27a3e', '#f3c08a'], 3: ['#6f7a85', '#cfd8e0', '#ffffff'],
     4: ['#8a5a00', '#f1b722', '#fff0a8'], 5: ['#1d5fb8', '#7fd6ff', '#f2fdff'], 6: ['#4b0f8a', '#ff3d7f', '#ffd166']
   };
-  function medalSvg(lvl, size) {
-    var c = MEDAL[lvl] || MEDAL[1], id = 'md' + lvl + Math.random().toString(36).slice(2, 6), elite = lvl === 6;
+  /* key: fast id for medaljer på en side som tegnes om. Med tilfeldig id ble HTML-en for Fremgang aldri lik forrige gang, så
+   * muskelnivåene ble byttet ut og alle knapper koblet på nytt ved hvert besøk og hver synk, også når ingenting var endret. */
+  function medalSvg(lvl, size, key) {
+    var c = MEDAL[lvl] || MEDAL[1], id = 'md' + lvl + (key || Math.random().toString(36).slice(2, 6)), elite = lvl === 6;
     var star = '<path d="M32 21.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L32 36.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="' + c[2] + '" stroke="' + c[0] + '" stroke-width="1"/>';
     return '<svg class="medal' + (elite ? ' elite' : '') + '" viewBox="0 0 64 72" width="' + (size || 44) + '" aria-hidden="true"><defs>' +
       '<radialGradient id="' + id + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="' + c[2] + '"/><stop offset=".45" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[0] + '"/></radialGradient>' +
@@ -5820,9 +5865,9 @@
   }
   function levelsCardHtml() {
     var L = muscleLevelsNow();
-    return '<div class="section lvsec"><h3>Muskelnivå</h3><p class="small faint lvnote">Ut fra beste løft siste 6 måneder, kroppsvekten din og hvor mye du har trent siste 8 uker. Nivået kan derfor endre seg uten ny økt, for eksempel når du legger inn ny vekt eller tar en pause.</p><div class="lvgrid">' + L.map(function (g) {
+    return '<div class="section lvsec"><h3>Muskelnivå</h3><p class="small faint lvnote">Ut fra beste løft siste 6 måneder, kroppsvekten din og hvor mye du har trent siste 8 uker. Nivået kan derfor endre seg uten ny økt, for eksempel når du legger inn ny vekt eller tar en pause.</p><div class="lvgrid">' + L.map(function (g, gi) {
       var none = g.strength === null && !g.setsPerWeek;
-      return '<button type="button" class="lvtile lv' + g.level + (g.elite ? ' isel' : '') + (none ? ' lvnone' : '') + '" data-lvl="' + esc(g.group) + '">' + medalSvg(g.level, 40) +
+      return '<button type="button" class="lvtile lv' + g.level + (g.elite ? ' isel' : '') + (none ? ' lvnone' : '') + '" data-lvl="' + esc(g.group) + '">' + medalSvg(g.level, 40, 'k' + gi) +
         '<span class="lvt"><b>' + esc(({ 'Bakside lår og sete': 'Bakside lår' })[g.group] || g.group) + '</b><small>' + esc(none ? 'Ikke trent ennå' : g.name) + '</small><i class="lvbar"><i style="width:' + Math.round((g.level >= 6 ? 1 : g.progress) * 100) + '%"></i></i></span>' +
         (g.elite ? '<span class="elitetag">ELITE</span>' : '') + '</button>';
     }).join('') + '</div></div>';
@@ -5911,7 +5956,11 @@
       '<div class="section pgstats"><h3>Trening: historikk og tall</h3><div class="small faint" style="margin:-6px 2px 10px">For perioden du har valgt øverst.</div>' + trainingStatsHtml({ noMuscles: true, noPeriod: true }) + '</div>' +
       (mode === 'trening' ? waistCard() : goalsCard() + waistCard() + weeksList());
     var changedP = patchHTML(v, html);
-    if (!wl) { var pt = v.querySelector('.pgtop'); if (pt && pt.offsetHeight) { try { localStorage.setItem('coach.pgtopH.' + per, String(pt.offsetHeight)); } catch (e) {} } }
+    /* Høyden huskes til neste oppstart. Leses når siden er tegnet, ikke midt i tegningen (tvang fram layout av hele Fremgang). */
+    if (!wl && changedP) idleRun(function () {
+      var pt = v.querySelector('.pgtop'), h = pt && !v.hidden && (S.trPeriod || 'uke') === per ? pt.offsetHeight : 0;
+      if (h) { try { localStorage.setItem('coach.pgtopH.' + per, String(h)); } catch (e) {} }
+    });
     if (!S.plan && !S.planLoading) refreshPlan();
     if (!changedP) return;
     v.querySelectorAll('[data-calc]').forEach(function (b) { b.onclick = openCalculator; });
@@ -6320,10 +6369,9 @@
     kpDraw();
     setTimeout(function () {
       var r = inp.getBoundingClientRect(), kh = KP.el ? KP.el.offsetHeight : 320, vis = window.innerHeight - kh - 16;
-      /* I øktloggen skal også «+ Sett» være synlig, over både tastaturet og hviletimeren. */
-      var row = inp.closest('.exrow'), add = row && row.querySelector('.addset'), rest = row && document.getElementById('lg_rest'), low = r.bottom + 40;
+      /* I øktloggen skal også «+ Sett» være synlig, over tastaturet (hviletimeren er skjult mens du skriver). */
+      var row = inp.closest('.exrow'), add = row && row.querySelector('.addset'), low = r.bottom + 40;
       if (add) { var ab = add.getBoundingClientRect().bottom; if (ab > r.bottom && ab - r.top < 260) low = Math.max(low, ab + 10); }
-      if (rest) vis = Math.min(vis, rest.getBoundingClientRect().top - 10);
       if (low > vis || r.top < 90) {
         var sc = inp.closest('.sheet, .pgbody, .view'); if (sc) sc.scrollBy({ top: low > vis ? low - vis : r.top - 120, behavior: MOTION ? 'smooth' : 'auto' });
       }
@@ -7457,6 +7505,7 @@
   }, true);
   function toast(text, actionLabel, action) {
     var host = $('#toastHost');
+    var rb = $('#lg_rest'); host.classList.toggle('overrest', !!rb && S.view === 'trening');
     host.innerHTML = '<div class="toast"><span>' + esc(text) + '</span>' + (actionLabel ? '<button id="toastAct">' + esc(actionLabel) + '</button>' : '') + '</div>';
     if (actionLabel) $('#toastAct').onclick = async function () { hideToast(true); try { await action(); } catch (e) { toast(e.message); } };
     var tEl = host.firstChild, ty0 = 0;

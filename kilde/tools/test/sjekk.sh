@@ -14,7 +14,7 @@ export PORT
 
 cd "$KILDE"
 echo "== Bygg"; node build.js | tail -1
-echo "== Enhetstester"; node --test tests/test.js 2>&1 | grep -E '^ℹ (tests|pass|fail)'
+echo "== Enhetstester"; node --test tests/test.js 2>&1 | grep -E '^(ℹ|#) (tests|pass|fail)'
 node --test tests/test.js >/dev/null 2>&1 || { echo "Enhetstestene feilet – kjør: node --test tests/test.js"; exit 1; }
 python3 tools/test/mk.py --siste 0 >/dev/null
 

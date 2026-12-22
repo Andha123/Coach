@@ -1,0 +1,27 @@
+/* ---------- Ytelse (stabilitetsrunden desember 2026) ----------
+ * Bare ting som koster uten å synes. Legges sist i build.js. */
+
+/* 1) Snømannen nederst i hver side sto og vugget også i faner som er skjult. */
+.view[hidden] .xsnowman { animation-play-state: paused; }
+
+/* 2) Snøen i lyse temaer: drop-shadow på et lag som beveger seg må regnes ut på nytt for hvert bilde på iPhone.
+ * Samme svake kant ligger nå i selve fnuggene (gradienten), så laget bare flyttes. */
+html[data-light] #xsnow .xs1, html[data-light] #xsnow .xs2 { filter: none; --xk: rgba(80, 100, 130, .2); }
+html[data-light] #xsnow .xs1 {
+  background-image:
+    radial-gradient(circle at 22px 40px, var(--xsnow) 0 2.6px, var(--xk) 3.1px, transparent 4.2px),
+    radial-gradient(circle at 118px 92px, var(--xsnow) 0 2px, var(--xk) 2.5px, transparent 3.6px),
+    radial-gradient(circle at 64px 168px, var(--xsnow) 0 3px, var(--xk) 3.5px, transparent 4.6px),
+    radial-gradient(circle at 156px 214px, var(--xsnow) 0 2.2px, var(--xk) 2.7px, transparent 3.8px),
+    radial-gradient(circle at 92px 266px, var(--xsnow) 0 1.8px, var(--xk) 2.3px, transparent 3.4px); }
+html[data-light] #xsnow .xs2 {
+  background-image:
+    radial-gradient(circle at 40px 20px, var(--xsnow) 0 1.6px, var(--xk) 2px, transparent 3px),
+    radial-gradient(circle at 132px 120px, var(--xsnow) 0 1.4px, var(--xk) 1.8px, transparent 2.8px),
+    radial-gradient(circle at 84px 230px, var(--xsnow) 0 1.8px, var(--xk) 2.2px, transparent 3.2px); }
+
+/* 3) Elite-medaljen: gløden animerer filter, som males på nytt for hvert bilde så lenge siden vises.
+ * Den pulserer nå tre ganger og blir så stående med samme glød som før mellom pulsene. */
+.medal.elite { animation-iteration-count: 3 !important; }
+/* Samme for den valgte muskelen på figuren: omrisset har filter og pulserte uten stopp. */
+.mmhit polygon.sel { animation-iteration-count: 3; }
