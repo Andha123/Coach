@@ -219,6 +219,18 @@
     setTimeout(function () { el.remove(); }, 1500);
   }
 
+  /* Teller lagringer som er på vei (S.writes) og husker om en feilet, så appen aldri lastes på nytt midt i en lagring. */
+  function trackWrites(db) {
+    var doc0 = db.doc; S.writes = 0;
+    db.doc = function (p) {
+      var x = doc0(p);
+      ['set', 'delete'].forEach(function (k) { var f = x[k]; x[k] = function () {
+        S.writes++;
+        return f.apply(x, arguments).then(function (v) { S.writes--; return v; }, function (e) { S.writes--; S.writeFail = true; throw e; });
+      }; });
+      return x;
+    };
+  }
   async function boot() {
     splash();
     renderShell();
@@ -226,7 +238,7 @@
     var db = null;
     try { db = await window.claude.use('db'); } catch (e) { db = null; }
     if (!db) { clearTimeout(timer); S.status = 'nodb'; scheduleRender(); return; }
-    S.db = db;
+    S.db = db; if (window.COACH_STANDALONE) trackWrites(db);
     try { S.user = await window.claude.use('user'); } catch (e) { S.user = null; }
     subscribe();
     try {
@@ -378,54 +390,81 @@
       var maxH = full();
       function typing() { var a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== 'button'; }
       function rootH() { return root.getBoundingClientRect().height; }
+      /* Skånsom: høyden må ha stått stille i to målinger (et tastatur på vei ned retter seg selv), brukeren må ha sluppet
+       * skjermen, og samme krympede høyde prøves bare én gang. Før ble hele appen revet ned og bygd opp igjen (display:none)
+       * inntil tre ganger etter hvert felt når høyden var varig mindre, og da hoppet og blinket alt. */
+      var seen = 0, tried = 0;
       function fix() {
         if (typing() || zoomed()) return;
-        if (window.innerHeight < maxH - 4) {
-          var sc = Array.prototype.map.call(document.querySelectorAll('.view, .sheet'), function (el) { return [el, el.scrollTop]; });
-          root.style.display = 'none'; void root.offsetHeight; root.style.display = '';
-          sc.forEach(function (x) { x[0].scrollTop = x[1]; });
-          resetPageScroll();
-        }
-        maxH = Math.max(maxH, window.innerHeight);
+        var h = window.innerHeight;
+        if (h >= maxH - 4) { maxH = Math.max(maxH, h); seen = 0; tried = 0; return; }
+        if (tried === h) return;
+        if (seen !== h) { seen = h; later(400); return; }
+        if (Date.now() - lastTouchAt < 500 || document.querySelector('.sheet-bg, .page.out, .page.dragging')) { later(700); return; }
+        tried = h;
+        var sc = Array.prototype.map.call(document.querySelectorAll('.view, .sheet, .pgbody, .messages'), function (el) { return [el, el.scrollTop]; });
+        root.style.display = 'none'; void root.offsetHeight; root.style.display = '';
+        sc.forEach(function (x) { if (x[0].scrollTop !== x[1]) x[0].scrollTop = x[1]; });
+        resetPageScroll();
       }
       window.coachViewport = function () { return { inner: window.innerHeight, screen: window.screen && window.screen.height, root: Math.round(rootH()), top: Math.round(parseFloat(getComputedStyle(root).paddingTop) || 0), vv: window.visualViewport ? Math.round(window.visualViewport.height) : null }; };
       [300, 1200].forEach(function (ms) { setTimeout(fix, ms); });
       var t = null;
       function later(ms) { clearTimeout(t); t = setTimeout(fix, ms || 160); }
       window.addEventListener('resize', function () { if (!typing()) maxH = Math.max(maxH, window.innerHeight); later(); });
-      document.addEventListener('focusout', function () { later(180); setTimeout(fix, 600); });
+      document.addEventListener('focusout', function () { later(600); });
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') later(250); });
       window.addEventListener('pageshow', function () { later(250); });
-      window.addEventListener('orientationchange', function () { maxH = 0; setTimeout(function () { maxH = full(); fix(); }, 400); });
+      window.addEventListener('orientationchange', function () { maxH = 0; setTimeout(function () { maxH = full(); seen = tried = 0; fix(); }, 400); });
       if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { later(); });
       setTimeout(fix, 600);
     })();
     /* Oppdateringer: appen sjekker om det finnes en nyere versjon når den åpnes eller kommer tilbake i forgrunnen,
-     * og laster den inn med en gang hvis du ikke er midt i noe (utkast til økta er lagret uansett). */
+     * men laster aldri på nytt mens du ser på den: den nye versjonen hentes i bakgrunnen, og byttes inn når appen legges bort
+     * og alt er lagret, eller når du trykker på oppdateringsknappen. */
     (function () {
       /* I iOS-appen kommer oppdateringer fra App Store, ikke fra nettet. */
       if (!window.COACH_STANDALONE || !window.COACH_BUILD || !window.fetch || isNativeApp()) return;
-      var pending = false;
-      function busy() { return typing() || $('#sheetBg') || document.querySelector('.onb, .scanner, .cpick-bg'); }
-      function typing() { var a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); }
-      function apply() {
-        if (S.draft) { try { localStorage.setItem('coach.draft', JSON.stringify(S.draft)); } catch (e) {} }
-        var go2 = function () { location.reload(); };
-        /* Service workeren viser lagret kopi straks; legg den nye versjonen i lageret før vi laster på nytt, ellers vises den gamle igjen. */
-        var fresh = function () {
-          if (!window.caches || !caches.keys) return Promise.resolve();
-          return fetch('./index.html?t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
-            if (!r.ok) return;
-            return caches.keys().then(function (ks) {
-              return Promise.all(ks.filter(function (k) { return k.indexOf('coach-') === 0; }).map(function (k) {
-                return caches.open(k).then(function (c) { return Promise.all([c.put('./index.html', r.clone()), c.put('./', r.clone())]); });
-              }));
-            });
-          }).catch(function () {});
-        };
-        var sw = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { if (r) return r.update(); }).catch(function () {}) : Promise.resolve();
-        sw.then(fresh).then(go2, go2);
+      var pending = null, ready = false;
+      function busy() {
+        var d = S.draft;
+        return typing() || busyUI() || document.querySelector('.cpick-bg') || document.documentElement.classList.contains('kp-open') ||
+          !!(d && (d.startedAt || d.editId || draftHasValues(d)));
       }
+      function typing() { var a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); }
+      function tries() { try { var ut = JSON.parse(sessionStorage.getItem('coach.updTry') || '{}'); return ut.b === pending ? ut.n : 0; } catch (e) { return 9; } }
+      function reload() {
+        if (S.draft) { try { localStorage.setItem('coach.draft', JSON.stringify(S.draft)); } catch (e) {} }
+        try { sessionStorage.setItem('coach.updTry', JSON.stringify({ b: pending, n: tries() + 1 })); } catch (e) {}
+        location.reload();
+      }
+      /* Service workeren viser lagret kopi straks; legg den nye versjonen i lageret før vi laster på nytt, ellers vises den gamle igjen. */
+      function fresh() {
+        if (!window.caches || !caches.keys) return Promise.resolve(true);
+        return fetch('./index.html?t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
+          if (!r.ok) return false;
+          return caches.keys().then(function (ks) {
+            return Promise.all(ks.filter(function (k) { return k.indexOf('coach-') === 0; }).map(function (k) {
+              return caches.open(k).then(function (c) { return Promise.all([c.put('./index.html', r.clone()), c.put('./', r.clone())]); });
+            }));
+          }).then(function () { return true; });
+        }).catch(function () { return false; });
+      }
+      function prepare() {
+        var sw = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { if (r) return r.update(); }).catch(function () {}) : Promise.resolve();
+        return sw.then(fresh).then(function (ok) { ready = ok; });
+      }
+      function apply() {
+        /* Tregt nett: ikke la knappen stå uten svar */
+        var go2 = function () { if (go2.d) return; go2.d = 1; reload(); };
+        if (ready) return go2();
+        setTimeout(go2, 5000); prepare().then(go2, go2);
+      }
+      /* I bakgrunnen: bare når ingenting er i gang, siste trykk er en stund siden og alle lagringer har kommet fram. */
+      function swapHidden() {
+        if (pending && ready && document.visibilityState === 'hidden' && !busy() && !S.writes && !S.writeFail && Date.now() - lastTouchAt > 3000 && tries() < 2) reload();
+      }
+      function offer() { if (busy()) { clearTimeout(offer._t); offer._t = setTimeout(offer, 15000); } else banner(); }
       function banner() {
         if ($('#updBar')) return;
         var b = document.createElement('button'); b.id = 'updBar'; b.className = 'updbar'; b.type = 'button';
@@ -435,30 +474,38 @@
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
           if (!v || !v.build || v.build === window.COACH_BUILD) return;
-          /* Vern mot evig omlasting hvis lageret ikke lar seg oppdatere: etter to forsøk på samme versjon vises bare knappen. */
-          var tries = 0; try { var ut = JSON.parse(sessionStorage.getItem('coach.updTry') || '{}'); tries = ut.b === v.build ? ut.n : 0; sessionStorage.setItem('coach.updTry', JSON.stringify({ b: v.build, n: tries + 1 })); } catch (e) {}
-          pending = true;
-          if (tries >= 2) { banner(); return; }
-          if (!busy()) apply(); else banner();
+          /* Vern mot evig omlasting hvis lageret ikke lar seg oppdatere: etter to forsøk på samme versjon virker bare knappen (se tries). */
+          if (pending !== v.build) { pending = v.build; ready = false; }
+          offer();
+          if (!ready) return prepare();
         }).catch(function () {});
       }
       setTimeout(check, 1500);
-      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(check, 300); });
-      setInterval(function () { if (pending && !busy()) apply(); else if (!pending) check(); }, 5 * 60 * 1000);
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(check, 300); else swapHidden(); });
+      setInterval(function () { if (!pending && !document.hidden) check(); }, 5 * 60 * 1000);
     })();
     /* Ark følger det synlige området: når tastaturet er oppe, krymper arket over det i stedet for å bli dekket. */
     (function () {
       var vv = window.visualViewport; if (!vv) return;
-      var de = document.documentElement;
+      var de = document.documentElement, sv = '';
+      /* Bare arkene bruker disse målene: settes på #sheetHost og bare når de er endret. På <html> måtte hele appen få stilen
+       * regnet på nytt for hvert bilde mens tastaturet glir. */
       function set() {
-        de.style.setProperty('--vvh', Math.round(vv.height) + 'px');
-        de.style.setProperty('--vvt', Math.round(Math.max(0, vv.offsetTop)) + 'px');
+        var h = Math.round(vv.height) + 'px', t = Math.round(Math.max(0, vv.offsetTop)) + 'px', host = document.getElementById('sheetHost');
+        if (host && sv !== h + t) { sv = h + t; host.style.setProperty('--vvh', h); host.style.setProperty('--vvt', t); }
         de.classList.toggle('kb', vv.scale < 1.01 && window.innerHeight - vv.height > 120);
       }
       vv.addEventListener('resize', set); vv.addEventListener('scroll', set); set();
       document.addEventListener('focusin', function (e) {
         var t = e.target; if (!t || !/INPUT|TEXTAREA/.test(t.tagName) || !t.closest('.sheet')) return;
-        setTimeout(function () { try { t.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (er) {} }, 320);
+        if (t.dataset.kp) return; /* tallfelt: kpSet ruller selv */
+        /* Rull bare selve arket. scrollIntoView ruller også siden bak, og da hopper hele appen på iPhone. */
+        setTimeout(function () {
+          var sh = t.closest('.sheet'); if (!sh || document.activeElement !== t) return;
+          var r = t.getBoundingClientRect(), s = sh.getBoundingClientRect(), bot = Math.min(s.bottom, vv.offsetTop + vv.height), dy = 0;
+          if (r.top < s.top + 8) dy = r.top - s.top - 60; else if (r.bottom > bot - 8) dy = Math.min(r.bottom - bot + 24, r.top - s.top - 60);
+          if (dy) sh.scrollBy({ top: dy, behavior: MOTION ? 'smooth' : 'auto' });
+        }, 320);
       });
     })();
     /* iPhone: tastatur og rulling kan skyve hele appen opp og la en stripe stå igjen nederst. Hold siden i ro. */
@@ -494,7 +541,8 @@
     if (!el) return false;
     if (el._html === html) return false;
     var tpl = document.createElement('template'); tpl.innerHTML = html;
-    var nk = tpl.content.childNodes, oc = el.children;
+    /* Juletreet (.xscene) legges til etterpå og er ikke en del av innholdet. */
+    var nk = tpl.content.childNodes, oc = Array.prototype.filter.call(el.children, function (c) { return !c.classList.contains('xscene'); });
     var ok = el._html !== undefined && nk.length === tpl.content.children.length && nk.length === oc.length;
     el._html = html;
     if (!ok) {
@@ -596,6 +644,9 @@
   function morphKids(a, b) {
     var next = a.firstChild, news = Array.prototype.slice.call(b.childNodes), keyed = {};
     Array.prototype.forEach.call(a.childNodes, function (c) { var k = c.nodeType === 1 && (c.dataset && (c.dataset.exid || c.dataset.setid)); if (k) keyed[k] = c; });
+    /* Rader som er slettet, fjernes først, ellers kunne de bli stående nederst. */
+    var alive = {}; news.forEach(function (n) { var k = n.nodeType === 1 && n.dataset && (n.dataset.exid || n.dataset.setid); if (k) alive[k] = 1; });
+    Object.keys(keyed).forEach(function (k) { if (alive[k]) return; if (next === keyed[k]) next = next.nextSibling; a.removeChild(keyed[k]); delete keyed[k]; });
     news.forEach(function (n) {
       while (next && next.nodeType === 1 && next.classList.contains('xscene')) next = next.nextSibling;
       var k = n.nodeType === 1 && n.dataset && (n.dataset.exid || n.dataset.setid), hit = k ? keyed[k] : null;
@@ -1353,6 +1404,7 @@
     else if (r.bottom > vr.bottom - 12) y += r.bottom - vr.bottom + 24;
     else if (r.top < vr.top) y += r.top - vr.top - 8;
     else return;
+    v._xst = 0;
     v.scrollTo({ top: Math.max(0, y), behavior: MOTION ? 'smooth' : 'auto' });
     resetPageScroll();
   }
@@ -1360,11 +1412,11 @@
   function zoomed() { return !!(window.visualViewport && window.visualViewport.scale > 1.01); }
   /* Tilbakestill zoom: bytt viewport-taggen kort, så iPhone hopper tilbake til normal størrelse. */
   function unzoom() {
-    if (!zoomed()) return;
+    if (!zoomed() || unzoom._on) return; /* pågår allerede: et nytt kall ville husket den midlertidige taggen som den ekte */
     var m = document.querySelector('meta[name="viewport"]'); if (!m) return;
-    var c = m.getAttribute('content');
+    var c = m.getAttribute('content'); unzoom._on = true;
     m.setAttribute('content', 'width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover');
-    setTimeout(function () { m.setAttribute('content', c); window.scrollTo(0, 0); }, 60);
+    setTimeout(function () { m.setAttribute('content', c); window.scrollTo(0, 0); unzoom._on = false; }, 60);
   }
   /* Ingen zoom i appen: Safari overser «user-scalable=no», så knip og dobbelttrykk stoppes her (og med touch-action i CSS). */
   (function () {
@@ -4239,7 +4291,7 @@
     return Math.min(240, Math.round(d.timeManual ? span + 1 : span + per));
   }
   function elapsedTxt(d) { if (!d.startedAt) return ''; var t = Math.max(0, Math.floor((Date.now() - d.startedAt) / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = t % 60; return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + sec).slice(-2); }
-  setInterval(function () { if (!S.draft || !S.draft.startedAt) return; var t = elapsedTxt(S.draft), el = document.getElementById('lg_time'); if (el) el.textContent = t; document.querySelectorAll('[data-clock]').forEach(function (x) { x.textContent = t; }); }, 1000);
+  setInterval(function () { if (!S.draft || !S.draft.startedAt) return; var t = elapsedTxt(S.draft), el = document.getElementById('lg_time'); if (el) tickTxt(el, t); document.querySelectorAll('[data-clock]').forEach(function (x) { tickTxt(x, t); }); }, 1000);
   /* Vurdering av en økt: tallene sammenlignes med forrige økt av samme slag (vanlig/volum) før denne. */
   function sessE(x) { var w = E.num(x.weightKg), r = E.num(x.reps); return r > 0 ? (w ? w * (1 + Math.min(r, 15) / 30) : r) : 0; }
   function rateWorkout(w) {
@@ -4307,6 +4359,9 @@
   }
   function kgTxt(v) { return v >= 10000 ? fmt(v / 1000, 1) + ' tonn' : fmt(v) + ' kg'; }
   var CHEV_D = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>';
+  /* Tall som tikker (klokke, hvile, totalvekt): endrer teksten i noden som alt finnes. textContent bytter ut noden, og da
+   * søkte appen gjennom hele siden og målte julepynten på nytt for hvert tikk. */
+  function tickTxt(el, t) { var n = el.firstChild; if (n && n.nodeType === 3 && !n.nextSibling) { if (n.nodeValue !== t) n.nodeValue = t; } else el.textContent = t; }
   /* Telleren for total vekt: starter fort og bremser inn mot det nye tallet. */
   function animateKg(el, to) {
     var from = el._cur !== undefined ? el._cur : (+el.dataset.v || 0);
@@ -4314,15 +4369,15 @@
     cancelAnimationFrame(el._raf);
     /* Skjer ved hvert sett: kort, og ease-out så tallet svarer med en gang (var opptil 1,6 s med treg start) */
     var dur = Math.min(750, 320 + Math.sqrt(Math.abs(to - from)) * 6), t0 = performance.now();
-    var box = el.closest('.lgvolbox'); if (box && to > from) { box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump'); }
+    var box = el.closest('.lgvolbox'); if (box && to > from) { if (box.classList.contains('bump')) { box.classList.remove('bump'); void box.offsetWidth; } box.classList.add('bump'); }
     /* Grønt mens tallet øker, så du ser at totalen gikk opp. Toner tilbake når det er ferdig. */
     clearTimeout(el._upT); el.classList.toggle('up', to > from); if (to > from && box) box.classList.add('up');
     function ease(t) { return 1 - Math.pow(1 - t, 4); }
     function step(now) {
       var t = Math.min(1, (now - t0) / dur), v = from + (to - from) * ease(t);
-      el._cur = v; el.textContent = kgTxt(Math.round(v)); if (el.id === 'lg_total') S.lgTotShown = v;
+      el._cur = v; tickTxt(el, kgTxt(Math.round(v))); if (el.id === 'lg_total') S.lgTotShown = v;
       if (t < 1) el._raf = requestAnimationFrame(step); else {
-        el._cur = to; el.textContent = kgTxt(to); el.dataset.v = to; if (el.id === 'lg_total') S.lgTotShown = to;
+        el._cur = to; tickTxt(el, kgTxt(to)); el.dataset.v = to; if (el.id === 'lg_total') S.lgTotShown = to;
         el._upT = setTimeout(function () { el.classList.remove('up'); if (box) box.classList.remove('up'); }, 500);
       }
     }
@@ -4384,7 +4439,7 @@
     if (!bar) return;
     var t = document.getElementById('lg_restt'), lab = bar.querySelector('.restlab');
     if (left <= 0) { if (!bar.classList.contains('over')) { bar.classList.add('over'); if (lab) lab.textContent = 'Hvile ferdig'; if (t) t.textContent = ''; } }
-    else if (t) t.textContent = restTxt(left);
+    else if (t) tickTxt(t, restTxt(left));
   }, 500);
   function strengthLoggerHtml() {
     var d = loadDraft();
@@ -6095,7 +6150,8 @@
     try { inp.blur(); } catch (e) {}
   }
   function kpSet(inp) {
-    if (KP.inp === inp) return;
+    /* Nytt trykk i samme felt markerer tallet, så det neste du skriver erstatter det. */
+    if (KP.inp === inp) { KP.fresh = true; kpDraw(); return; }
     kpLeave();
     /* Feltet må være skrivebeskyttet FØR det får fokus, ellers kommer iPhone-tastaturet opp i tillegg. */
     kpGuard(inp);
@@ -6688,7 +6744,8 @@
     var root = document.documentElement, on = root.hasAttribute('data-xdeco');
     document.querySelectorAll('.view:not(.chatview)').forEach(function (v) {
       var sc = v.querySelector(':scope > .xscene');
-      if (!on || v.hidden || !sc) { if (v.style.paddingBottom) v.style.paddingBottom = ''; if (sc) sc.style.marginTop = ''; return; }
+      if (on && v.hidden) return; /* skjult fane beholder luften nederst, ellers er rullingen flyttet når du kommer tilbake */
+      if (!on || !sc) { if (v.style.paddingBottom) v.style.paddingBottom = ''; if (sc) sc.style.marginTop = ''; return; }
       var vr = v.getBoundingClientRect(); if (!vr.height) return;
       var tabs = document.querySelector('nav.tabs'), ground = tabs ? tabs.getBoundingClientRect().top : vr.bottom;
       var pile = document.getElementById('xpile');
@@ -6738,11 +6795,15 @@
       var last = v.lastElementChild;
       if (last && last.classList.contains('xscene')) { queueXScene(); return; }
       var old = v.querySelector(':scope > .xscene'); if (old) old.remove();
+      /* Sto du nederst da siden ble tegnet på nytt, ble rullingen kuttet fordi scenen manglet et øyeblikk. Sett den tilbake. */
+      var st = v.scrollTop, cut = st > 0 && v._xst > st && st >= v.scrollHeight - v.clientHeight - 1 ? v._xst : 0;
       v.insertAdjacentHTML('beforeend', XMAS_SCENE);
+      if (cut) v.scrollTop = cut;
       queueXScene();
     };
     document.querySelectorAll('.view:not(.chatview)').forEach(function (v) {
       fix(v);
+      v.addEventListener('scroll', function () { v._xst = v.scrollTop; }, { passive: true });
       if (window.MutationObserver) new MutationObserver(function () { fix(v); }).observe(v, { childList: true });
     });
   }

@@ -1,7 +1,7 @@
 """Tilfeldig bruk av øktloggeren (Trening) med fasit. Finner tapte sett/øvelser, verdier i feil rad, iPhone-tastatur og døde knapper.
 
   python3 fuzz_logger.py                         # faste scenarioer + 12 tilfeldige runder à 45 steg
-  python3 fuzz_logger.py --seed 7 --runder 1 -v  # kjør én runde på nytt og vis hvert steg
+  python3 fuzz_logger.py --scenario ingen --seed 7 --runder 1 -v  # kjør én runde på nytt og vis hvert steg
   python3 fuzz_logger.py --sim treg,ekko         # bare disse simuleringene (se SIM under)
   python3 fuzz_logger.py --scenario alle --runder 0      # bare de faste, minste reproduksjonene
   python3 fuzz_logger.py --scenario navn,navn --runder 0
@@ -22,10 +22,13 @@ SIM = {
     'treg': {'min': 200, 'max': 2000},                         # databasen svarer sent
     'ekko': {'min': 40, 'max': 250, 'echo': True},              # sanntidsekko etter hver skriving
     'tregekko': {'min': 200, 'max': 2000, 'echo': True},
-    'fjern': {'min': 200, 'max': 2000, 'echo': True, 'fjern': 1},   # en annen enhet har skrevet et nyere utkast
+    'fjern': {'min': 200, 'max': 2000, 'echo': True, 'fjern': 1, 'doc': 2600},   # en annen enhet har skrevet et nyere utkast
     'lagre': {'min': 200, 'max': 2000, 'echo': True, 'lagre': 1},   # økta lagres mens brukeren skriver videre
     'auto': {'min': 200, 'max': 2000, 'echo': True, 'auto': 1},     # tilbake etter lang pause: autolagring
 }
+
+# Faste forsinkelser, så scenarioene gir samme svar hver gang
+FAST = {'fast': {'min': 1500, 'max': 1500, 'echo': True}, 'fastfjern': {'min': 100, 'max': 100, 'echo': True, 'doc': 3000}}
 
 INIT = r"""
 (() => {
@@ -91,7 +94,7 @@ class Fuzz:
     def __init__(self, page, cdp, rng, opt, name, args):
         self.p, self.cdp, self.r, self.opt, self.name, self.args = page, cdp, rng, opt, name, args
         self.m, self.log, self.err, self.pending, self.jsn = [], [], [], None, 0
-        self.js = []; page.on('pageerror', lambda e: self.js.append(str(e)))
+        self.fixed = False; self.js = []; page.on('pageerror', lambda e: self.js.append(str(e)))
 
     # ---------- hjelpere ----------
     async def ev(self, js, *a): return await self.p.evaluate(js, *a)
@@ -296,7 +299,7 @@ class Fuzz:
         if not await self.keys(ks, gap): self.m = (await self.st())['draft']; return
         if w0: self.m[i]['sets'][j][0] = w0
         self.m[i]['sets'][j][0 if f == 'w' else 1] = val
-        x = self.r.random()
+        x = 1 if self.fixed else self.r.random()
         if x < .25: self.note('Ferdig på talltastaturet'); await self.tap('.kp.in .kpdone')
         elif x < .4: await self.a_quick(i, j, f)
     async def a_quick(self, i, j, f):
@@ -484,25 +487,26 @@ class Fuzz:
 async def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--seed', type=int, default=1); ap.add_argument('--runder', type=int, default=12); ap.add_argument('--steg', type=int, default=45)
-    ap.add_argument('--sim', default='alle', help=', '.join(SIM)); ap.add_argument('--scenario', default='', help="'alle', eller navn med komma"); ap.add_argument('--cpu', type=float, default=1, help='gjør CPU-en N ganger tregere (4 ligner en iPhone)')
+    ap.add_argument('--sim', default='alle', help=', '.join(SIM)); ap.add_argument('--scenario', default='alle', help="'alle' (standard), 'ingen', eller navn med komma"); ap.add_argument('--cpu', type=float, default=1, help='gjør CPU-en N ganger tregere (4 ligner en iPhone)')
     ap.add_argument('--streng', action='store_true'); ap.add_argument('-v', action='store_true')
     a = ap.parse_args(); sims = list(SIM) if a.sim == 'alle' else a.sim.split(',')
-    names = list(SCEN) if a.scenario == 'alle' else [x for x in a.scenario.split(',') if x]
+    names = list(SCEN) if a.scenario == 'alle' else [x for x in a.scenario.split(',') if x and x != 'ingen']
     jobs = [(n, 0, SCEN[n][0], SCEN[n][1]) for n in names] + [('seed %d %s' % (a.seed + k, sims[(a.seed + k - 1) % len(sims)]), a.seed + k, sims[(a.seed + k - 1) % len(sims)], None) for k in range(a.runder)]
     stub, allerr = open(os.path.join(HERE, 'stub.js'), encoding='utf-8').read(), []
     async with async_playwright() as p:
-        b = await p.chromium.launch(**launch_args())
+        b = await p.chromium.launch(**{**launch_args(), 'args': launch_args()['args'] + ['--disable-background-networking', '--disable-component-update']})
         for name, seed, sim, scen in jobs:
             c = await b.new_context(viewport={'width': 393, 'height': 852}, device_scale_factor=1, is_mobile=True, has_touch=True)
-            await c.add_init_script('window.__STUBOPT=%s;' % json.dumps(SIM[sim]) + INIT)
+            await c.add_init_script('window.__STUBOPT=%s;' % json.dumps({**SIM, **FAST}[sim]) + INIT)
             pg = await c.new_page(); await pg.route('**/stub.js', lambda r: r.fulfill(body=stub, content_type='text/javascript'))
             cdp = await c.new_cdp_session(pg)
             if a.cpu > 1: await cdp.send('Emulation.setCPUThrottlingRate', {'rate': a.cpu})
-            f = Fuzz(pg, cdp, random.Random(seed), SIM[sim], name, a); f.sim = sim
-            try: await (scen(f) if scen else f.run(a.steg))
+            f = Fuzz(pg, cdp, random.Random(seed), {**SIM, **FAST}[sim], name, a); f.sim = sim
+            try: f.fixed = bool(scen); await (scen(f) if scen else f.run(a.steg))
+            except Miss: pass
             except Exception as e: f.fail('testen-stoppet', '', repr(e)[:300])
             allerr += f.err; hard = [x for x in f.err if a.streng or not x['note']]
-            print('%-34s %3d steg  %s' % (name, len(f.log), 'OK' if not hard else 'FEIL: ' + ', '.join('%s×%d' % x for x in collections.Counter(x['kind'] for x in hard).items())), flush=True)
+            print('%-26s %3d steg  %s' % (name, len(f.log), 'OK' if not hard else 'FEIL: ' + ', '.join('%s×%d' % x for x in collections.Counter(x['kind'] for x in hard).items())), flush=True)
             await c.close()
         await b.close()
     groups = collections.OrderedDict()
@@ -516,5 +520,65 @@ async def main():
     print('\n%d runder, %d feil i %d typer, %d merknader' % (len(jobs), len(bad), len(set(e['kind'] for e in bad)), len(allerr) - len(bad)))
     sys.exit(1 if bad else 0)
 
-SCEN = {}
+# ---------- faste scenarioer: minste reproduksjon av hver feil ----------
+async def s_nytt_sett(f):
+    """+ Sett: feltet får fokus før det er gjort skrivebeskyttet, så iPhone-tastaturet kommer opp."""
+    await f.setup(['Zz en']); await f.a_addset(0, 1, False); await f.check()
+async def s_okttype(f):
+    """Øvelse lagt til før økttypen er valgt."""
+    await f.setup(['Zz en'], None); await f.a_split('Push'); await f.check()
+async def s_bytt_okttype(f):
+    """Bytt økttype med to øvelser uten tall."""
+    await f.setup(); await f.a_split('Pull'); await f.check()
+async def s_dobbel_sett(f):
+    await f.setup(['Zz en']); await f.a_addset(0, 1, False); await f.a_addset(0, 1, False); await f.a_delset(0, 0, False, True); await f.check()
+async def s_dobbel_ovelse(f):
+    await f.setup(['Zz en', 'Zz to', 'Zz tre']); await f.a_delex(0, True); await f.check()
+async def s_etter_ark(f):
+    """Lukk Historikk og trykk + Sett med en gang."""
+    await f.setup(['Zz en']); await f.tap('.exrow [data-lg="hist"]'); await f.sheet_open('Historikk'); await f.wait(500); q = await f.ev("__fz.point('.addset', 0, false)")
+    f.note('lukk Historikk, trykk + Sett 250 ms etter'); await f.tap('#sheetHost .sheet-bg:not(.closing) #sheetClose'); await f.wait(40); await f.touch(q['x'], q['y'], 30); f.m[0]['sets'].append(['', '', False]); await f.check()
+async def s_raske_siffer(f):
+    """Første tall i økta: loggeren tegnes på nytt etter første siffer, det andre går til et løst felt."""
+    await f.setup(['Zz en']); f.note('skriv reps=12 uten pause'); await f.open_field(0, 0, 'r')
+    await f.ev("['1','2'].forEach(k => document.querySelector('.kp [data-kpk=\"' + k + '\"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })))")   # to trykk før neste tegning, som når telefonen henger
+    f.m[0]['sets'][0][1] = '12'; await f.wait(200); await f.check()
+async def s_bruk_etter_tall(f):
+    """«Bruk» blir stående etter at du har skrevet et tall, og overskriver det."""
+    await f.setup(['Zz en']); await f.a_type(0, 0, 'r', '5', 60)
+    n = await f.ev("document.querySelectorAll('.logger .expchip:not(.on):not(.sugg)').length")
+    for k in range(n):
+        await f.add_chip('.logger .expchip:not(.on):not(.sugg)', ''); await f.wait(700); await f.check()
+        if await f.ev("!!document.querySelector('[data-lg=userec]')"): break
+    i = await f.ev("(() => { const b = document.querySelector('[data-lg=userec]'); return b ? +b.closest('[data-ex]').dataset.ex : -1 })()")
+    if i < 0: f.note('ingen forslag i testdata'); return
+    await f.a_type(i, 0, 'r', '3', 60); await f.wait(200)
+    if await f.ev("i => !!document.querySelector('.exrow[data-ex=\"' + i + '\"] [data-lg=userec]')", i): f.fail('forslagsknapp-står-igjen', '«Bruk» er borte når øvelsen har tall (ellers overskriver den dem)', 'knappen er fortsatt synlig')
+async def s_lagre_skriv(f):
+    """Skriv reps mens lagringen venter på databasen."""
+    await f.setup(['Zz en']); await f.a_type(0, 0, 'r', '5', 60); await f.a_lagre(True)
+async def s_autolagring(f):
+    """40 min pause, åpne appen, skriv reps mens autolagringen venter på databasen."""
+    await f.setup(['Zz en', 'Zz to']); await f.a_type(0, 0, 'r', '5', 60); await f.a_type(1, 0, 'w', '20', 60); await f.tap('.kp.in .kpdone'); f.r.choice = lambda l, c=f.r.choice: 2700 if l == [400, 2300, 2700] else c(l); await f.a_auto(True)
+async def s_autolagring_rolig(f):
+    await f.setup(['Zz en', 'Zz to']); await f.a_type(0, 0, 'r', '5', 60); await f.a_type(1, 0, 'w', '20', 60); await f.tap('.kp.in .kpdone'); await f.a_auto(False)
+async def s_fjernutkast(f):
+    await f.setup(['Zz en']); await f.a_type(0, 0, 'r', '5', 60); await f.a_fjern()
+async def s_fjern_likt(f):
+    """Samme utkast, bare nyere, fra databasen: HTML-en er lik, så knappene er bundet til det gamle objektet."""
+    await f.setup(['Zz en']); await f.wait(5200); f.note('databasen har samme utkast med nyere tid; appen åpnes på nytt')
+    await f.ev("() => { const d = JSON.parse(localStorage.getItem('coach.draft')); d.updatedAt = Date.now() + 500; window.__remote('meta', 'draft', { draft: d, savedAt: '' }); }")
+    await f.boot(reload=True); await f.wait(3500); await f.a_type(0, 0, 'r', '9', 60); await f.check()
+async def s_ekko_under_trykk(f):
+    """Et ekko fra databasen kommer mens fingeren ligger på en knapp, etter at du har skrevet et tall."""
+    await f.setup(['Zz en', 'Zz to']); await f.a_type(0, 0, 'r', '5', 60); await f.wait(300); await f.a_type(0, 0, 'w', '20', 60); f.note('Ferdig på talltastaturet'); await f.tap('.kp.in .kpdone'); await f.wait(500)
+    q = await f.pt('.exrow[data-ex="1"] .addset'); f.note('hold + Sett mens databasen melder om en endring')
+    await f.cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': q['x'], 'y': q['y']}]}); await f.ev("window.__remote('meta', 'garminSync', { lastSync: new Date().toISOString() })"); await f.wait(900)
+    await f.cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await f.wait(100)
+    s = await f.st(); f.m = copy.deepcopy(s['draft'])
+    for x in s['ios']: f.fail('ios-trykk-mistet', 'knappen under fingeren skal ikke byttes ut mens den holdes', x, note=True)
+SCEN = {'nytt_sett': (s_nytt_sett, 'vanlig'), 'okttype': (s_okttype, 'vanlig'), 'bytt_okttype': (s_bytt_okttype, 'vanlig'), 'dobbel_sett': (s_dobbel_sett, 'vanlig'), 'dobbel_ovelse': (s_dobbel_ovelse, 'vanlig'),
+        'etter_ark': (s_etter_ark, 'vanlig'), 'raske_siffer': (s_raske_siffer, 'vanlig'), 'bruk_etter_tall': (s_bruk_etter_tall, 'vanlig'), 'lagre_skriv': (s_lagre_skriv, 'fast'), 'autolagring': (s_autolagring, 'fast'),
+        'autolagring_rolig': (s_autolagring_rolig, 'fast'), 'fjernutkast': (s_fjernutkast, 'fastfjern'), 'fjern_likt': (s_fjern_likt, 'fastfjern'), 'ekko_under_trykk': (s_ekko_under_trykk, 'ekko')}
+SCEN = {k: (v[1], v[0]) for k, v in SCEN.items()}
 asyncio.run(main())
