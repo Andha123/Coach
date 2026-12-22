@@ -50,6 +50,15 @@
     var x = c.getContext('2d'); x.clearRect(0, 0, w, h);
     [0, 1].forEach(function (i) { km.az = vri + i * Math.PI; km.el = .05; km.tegn(.35); x.drawImage(kc, i * b, 0); });
   }
+  /* Stort bilde av én øvelse (brukes når du deler en økt). null = telefonen støtter ikke 3D. */
+  window.COACH_OVELSEBILDE = function (slug, w, h) {
+    if (window.COACH_3D_OK === false) return Promise.resolve(null);
+    return Promise.all([Coach3D.loadFig(BASE + 'figur.bin' + V), Coach3D.hent(BASE + slug + '.bin' + V)]).then(function (r) {
+      var c = document.createElement('canvas'); c.width = w; c.height = h; var m = new Coach3D.Motor(c, { hold: true }), f = r[1].th == null ? .35 : r[1].th, ut = document.createElement('canvas');
+      m.tema({ lys: false, accent: '#ff7a2e' }); m.sett(r[1]); m.fase(f); m.tegn(f); ut.width = w; ut.height = h; ut.getContext('2d').drawImage(c, 0, 0);
+      var gl = c.getContext('webgl2'), x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return ut;
+    }).catch(function () { return null; });
+  };
   function kropp(k) {
     k.dataset.paa = '1'; if (window.COACH_3D_OK === false) return;
     function klar() { try { if (!km) { kc = document.createElement('canvas'); kc.width = 200; kc.height = 400; km = new Coach3D.Motor(kc, { hold: true }); km.sett(kex); km.kart = 1; } if (!k.isConnected) return; kroppTegn(k); k.classList.add('klar'); } catch (e) { window.COACH_3D_OK = false; km = null; } }

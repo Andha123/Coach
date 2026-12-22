@@ -22,7 +22,7 @@ Coach er en norsk PWA for mat- og treningslogg, laget for iPhone. Eieren skriver
 cd kilde
 node tools/vendor.js          # første gang: laster Supabase, ZXing, Tesseract og temafonter til vendor/ (kontrolleres mot tools/vendor-lock.json)
 node build.js                 # lager ex/smaa-<hash>.bin og dist/web/ med lib/ og fonts/ (og dist/pt-appen.html for Claude-artefakten)
-node --test tests/test.js     # 72 tester skal bestå (syntetiske data i tests/testdata.js, synk i tests/synk.js)
+node --test tests/test.js     # 73 tester skal bestå (syntetiske data i tests/testdata.js, synk i tests/synk.js)
 bash tools/test/sjekk.sh      # alt over + audit.py, overlap.py og e2e6.py i én kjøring
 ```
 Visuell test med syntetiske data: se `kilde/tools/test/README.md` (mk.py, shots.py, audit.py, overlap.py, perfcmp.py, e2e6.py; Playwright, 393×852, temaene `''` og `paper`). Krav før publisering: ingen JS-feil, `audit.py` ren (ingen sidelengs scrolling, ingen knapper som brytes, ingen tekst under 12 px), `overlap.py` uten tekst oppå tekst (bortsett fra «+»-knappen i Matvarer).
@@ -38,6 +38,7 @@ git commit -m "…" && git push origin gh-pages
 
 ## Arkitektur
 - Én HTML-fil bygges av `kilde/src/*.js` og CSS. Rekkefølge på CSS (senere vinner): `styles.css` → `polish-*` → `emil-*` → `ecc-*` → `fix-*` → `perf-*`. Listen står to steder i `build.js` – oppdater begge.
+- `nytt.js` (settes inn i `app.js` på merket `/*@@NYTT@@*/` av `build.js`) har «Tren nå» (ett sett om gangen, hviletimer, skiver per side), treningsprogrammer (`PROGRAMMER`, lagres i samlingen `plans`), øvelsesbiblioteket og «Del økta». Stil i `nytt.css`, test i `tools/test/nytt_e2e.py`. «Tren nå» skriver rett i utkastet og slår opp med `uid`.
 - `app.js` er UI-en (render, faner, ark, sider, julepynt), `core.js` datamodell og beregninger, `engine.js` treningsmotor, `standalone.js` Supabase-innlogging/synk, `exercises*.js` 663 øvelser med tegninger.
 - Temaer: `html[data-theme]` (14 temaer, `''` = standard mørk, `paper` = dagbok), `data-shape`, `data-light`, tekststørrelse `data-tsize`. Bruksmåte: `html[data-mode]` = `begge` / `trening` / `mat`.
 - Julepynt (bare i desember, av for alle fra 1. januar): `data-xmas`, `data-xhat`, `data-xlights`, `data-xsnow`, `data-xdeco`, `data-xpile`. Snøfonna regnes i timer siden siste økt og vises som en lav kant over fanelinja; den skjules under økt og når ark/sider er åpne.
@@ -53,14 +54,16 @@ git commit -m "…" && git push origin gh-pages
 - **Ark:** `tapGuard()` stopper bare et nytt trykk på samme sted. Etter `await`: lukk med `closeOwn(body)` og vis feil med `sheetMsg(body, …)`, aldri `closeSheet()` direkte. Neste ark åpnes med `thenSheet`.
 - **Lagring:** les–endre–skriv i `core.js` går i kø (`locked`/`serial`). Uten nett ligger endringer i `coach.outbox`. Egne ekko fra Supabase skal ikke gi ny tegning.
 - **Appen laster aldri seg selv på nytt mens den er i bruk** (oppdateringssjekken i app.js).
-- **Øvelsestegninger:** de små bildene ligger samlet i `ex/smaa-<hash>.bin` (lages av `build.js`, `COACH_THUMBS`). `ex/` og `fonts/` ligger i det faste lageret `coach-fast-2` i service workeren. Byttes en tegning ut under samme filnavn, må `FAST` i `build.js` få nytt nummer.
+- **Øvelsestegninger:** de små bildene ligger samlet i `ex/smaa-<hash>.bin` (lages av `build.js`, `COACH_THUMBS`). `ex/` og `fonts/` ligger i det faste lageret `coach-fast-3` i service workeren. Byttes en tegning ut under samme filnavn, må `FAST` i `build.js` få nytt nummer.
 - **Regresjonstester** i `kilde/tools/test/` (krever `mk.py --siste 0` og `PORT=…`): `fuzz_logger.py` (tilfeldig bruk av øktloggen med fasit; kjør `--scenario alle` etter hver endring der), `stabil_mat.py`, `sider_e2e.py`, `trykk.py`, `treff.py`, `synk_e2e.py`. Kjente falske treff: `klikk-gjennom-talltastaturet` (klikket stoppes, men telles) og `kalender_etter_omtegning` (siden tegnes ikke lenger om).
 - Når jsDelivr er sperret for `tools/vendor.js`: `mkdir -p kilde/vendor && cp -r lib fonts kilde/vendor/`.
 
 ## 3D-øvelsene (fra 22. desember 2026) – erstatter alle tegningene
 - Alle 663 øvelser vises med samme 3D-figur i bevegelse. `src/motor3d.js` er vår egen WebGL2-motor (ingen biblioteker), `src/tre.js` kobler den til appen, `src/fix-tre.css` er stilen. Figur og muskelkart: `ex/3d/figur.bin`; én fil per øvelse: `ex/3d/<slug>.bin`; stillbilder: `ex/cv/<slug>{a,t}.webp`; kroppskartet i Fremgang: `ex/3d/kropp.bin` (samme figur).
 - Data lages av Python-verktøyene i `kilde/tre-d/` (les `GUIDE.md`): `ov/<gruppe>.py` beskriver øvelsene, `kjor.py <gruppe> ["Navn"]` baker og sjekker, `eksport.py` skriver alt til appen. Stiene der peker på skyøkta der de ble laget (`/home/claude/m3`), og grunnfigurene (MakeHuman CC0, Z-Anatomy/BodyParts3D CC BY-SA 4.0) må lastes ned på nytt for å lage `figur.bin` fra bunnen.
-- Kroppskartet (`km.kart = 1` i `tre.js`, `uKart` i `motor3d.js`) lar det være et mellomrom i figurens egen farge mellom musklene (eieren ville ikke ha svarte streker), og `heatT` i `muscleMapCard` bruker hele fargeskalaen fra minst til mest trent, så forskjellene synes også når hele kroppen er trent.
+- Musklene skilles av formen og fargen, ikke av streker (eieren ville det slik): `figur.py` hvelver hver muskelgruppe (`STOR`, `BUE`) og lager feltet `buk` (sterkest midt på muskelen, svakt mot kant og sene). Feltet ligger i samme byte som deltypen (`slag + 8*buk`) og styrer fargen i `motor3d.js` (`vB`). `heatT` i `muscleMapCard` bruker hele fargeskalaen fra minst til mest trent.
+- Hodet (ansikt, øyne, bryn, kort hår) lages i `hode.py` av MakeHuman (CC0). Deltyper i motoren: 0 hud, 2 sko, 3 såle, 4 hår og bryn, 5 øyehvitt, 6 iris, 7 pupill.
+- Kontroll av utførelsen: `vurder.py <gruppe> ["Navn"]` lager ark med fem bilder per øvelse og leddvinkler. `utstyr.py` leser av hvilket utstyr hver øvelse bruker.
 - Kreditering «Z-Anatomy og BodyParts3D, CC BY-SA 4.0» skal stå i appen. Uten WebGL2/DecompressionStream (iOS under 16.4) vises stillbildet.
 - Andreas merker feil i «Coach-verkstedet» (artefakt edead4ee-9f77-4124-9745-9143545b26cb, samling `merker`). Rett øvelsen i `ov/<gruppe>.py`, eksporter, og sett `status:"rettet"` og `svar` på merket.
 

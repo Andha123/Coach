@@ -36,9 +36,3 @@ Svar til slutt kort: antall ferdige av antall i lista, øvelser du er usikker p�
 
 ## RETTET kl. 17.15 (gjelder alle)
 Håndflaten var speilvendt i motoren; det er nå rettet i fig.py. `axis` peker fortsatt mot tommelen, men håndleddet ligger nå på riktig side av stanga (ca. 6 cm flyttet), og `palm` er retningen håndflaten vender. Kjør og se over alt du laget før dette på nytt. Kompenserte du for feilen med omvendte akser: ta det bort. Biceps curl i eksempel.py er rettet (supinert på toppen = axis (+s,0,0)).
-
-## Regler etter gjennomgangen til Andreas (22. desember)
-- Full bevegelse: strake armer i ytterstilling, stang/manualer helt ned til brystet i benkpress. `bake.strekk`/`bake.dybde` gjør dette automatisk; `strak.py` styrer hvilke øvelser det gjelder.
-- Hender som møtes, møtes på midten og krysser aldri. Tommelen ligger rundt grepet (`tommel.json`).
-- Kabler og strikk går aldri gjennom armer, bein eller kropp: kjør `sjekk_kabel.py`.
-- Se også på mellomstillingene, ikke bare start og slutt.

@@ -816,7 +816,7 @@
       days: (args.days || []).map(function (d) {
         return { name: String(d.name || ''), focus: d.focus || '', exercises: (d.exercises || []).map(function (e) { return { name: String(e.name || ''), sets: E.num(e.sets), reps: String(e.reps || ''), rir: e.rir !== undefined ? String(e.rir) : '', notes: e.notes || '' }; }) };
       }),
-      cardio: args.cardio || '', notes: args.notes || '', createdAt: t, updatedAt: t
+      cardio: args.cardio || '', notes: args.notes || '', createdAt: args.created_at || t, updatedAt: t
     };
     if (plan.active) {
       var plans = await ctx.repo.list('plans');

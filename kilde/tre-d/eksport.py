@@ -1,11 +1,14 @@
 """Samler alle øvelser -> coach/ex/3d, ex/cv, kilde/src/exercises-art.js og panelets liste. python3 eksport.py [--uten-bilder]"""
-import sys,json,re,gzip,os,glob,hashlib,shutil,io,base64
+import sys;sys.path.insert(0,'/home/claude/m3')
+import json,re,gzip,os,glob,hashlib,shutil,io,base64
 R='/home/claude/coach/';A=json.load(open('/tmp/all.json'));D={}
 for f in sorted(glob.glob('/home/claude/m3/ov/ut_*.json')):
     if 'eksempel' in f: continue
     D.update(json.load(open(f)))
 for q in('Dumbbell Zottman curl','Dumbbell Zottman preacher curl'):
     if q in D: D[q]['o']=1
+from tempo import juster
+D={n:juster(n,d) for n,d in D.items()}
 nv=[x['n'] for x in A];mangler=[n for n in nv if n not in D];print('har',len(nv)-len(mangler),'mangler',len(mangler),mangler[:12])
 def slug(n): return re.sub(r'-+','-',re.sub(r'[^a-z0-9]+','-',n.lower().replace('’',''))).strip('-')
 S={};br={}

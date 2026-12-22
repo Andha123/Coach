@@ -53,7 +53,7 @@ def shrug(k,t,u):
     return dict(pelvis=pel,pitch=p,spine=[2],neck=-4,hands=both(lambda s:grep(G[s],ax(s),pole=[s*.5,1,0],hand=[0,0,-1],shrug=sv)),feet=stand(.13))
 R1=[1.0,.4,1.4,.25]
 for n,u,az in(('Barbell shrug','bar',30),('Dumbbell shrug','db',32),('Barbell shrug behind the back','bak',145),('Cable shrug','kab',150),('Leverage shrug','lev',145),('Smith machine behind the back shrug','sbak',150)):
-    ex(n,dict(trapes=1,ovrerygg=.4,underarm=.4),az=az,el=8,r=R1,th=1)(lambda k,t,u=u:shrug(k,t,u))
+    ex(n,dict(trapes=1,ovrerygg=.4,underarm=.4),az=150 if u=='db' else az,el=8,r=R1,th=1)(lambda k,t,u=u:shrug(k,t,u))
 @ex('Calf-machine shoulder shrug',dict(trapes=1,ovrerygg=.4),az=145,el=9,r=R1,th=1)
 def _(k,t):
     sv=mix(-2,20,t);d=A3(0,0,.11);C=Kr([0,.02,.935],1,[1]);z=mix(1.585,1.625,t)
@@ -132,22 +132,22 @@ def _(k,t):
     k.barbell(c,L=1.6,plates=(.10,));return dict(pelvis=[0,.02,.935],pitch=0,neck=16,hands=H,feet=stand(.15))
 @ex('Dumbbell lying pronation',dict(underarm=1,bdelt=.3),az=60,el=14,r=[1.0,.3,1.3,.25],th=.5)
 def _(k,t): # på magen, overarmen rett ut til siden, underarmen svinger fra hengende til fram
-    k.bench([0,.22,.46],L=1.45);pel=[0,.25,.615];sh=Kr(pel,90).sh(1,[.5,-.2,.4]);e=sh+A3(.257,0,0);a=math.radians(mix(0,82,t));d=A3(0,-math.sin(a),-math.cos(a));g=e+d*.345;k.dumbbell(g,[1,0,0],L=.28,r=.055)
-    return dict(pelvis=pel,pitch=90,neck=-6,hands={'L':dict(at=g.tolist(),axis=[-1,0,0],hand=d.tolist(),hw=1,pole=[1,0,0]),'R':flat([-.03,-.42,.50],hand=[1,-.2,0],pole=[-1,-.3,-.2])},feet=both(lambda s:dict(at=[s*.10,1.09,.52],toe=[0,.6,-1],sole=[0,1,.6],pole=[0,0,-1])))
+    k.bench([0,.22,.46],L=1.45);pel=[0,.25,.632];sh=Kr(pel,90).sh(1,[.5,-.2,.4]);e=sh+A3(.257,0,0);a=math.radians(mix(0,82,t));d=A3(0,-math.sin(a),-math.cos(a));g=e+d*.345;k.dumbbell(g,[1,0,0],L=.28,r=.055)
+    return dict(pelvis=pel,pitch=90,neck=-6,hands={'L':dict(at=g.tolist(),axis=[-1,0,0],hand=d.tolist(),hw=1,pole=[1,0,0]),'R':flat([-.03,-.42,.50],hand=[1,-.2,0],pole=[-1,-.3,-.2])},feet=both(lambda s:dict(at=[s*.10,1.09,.54],toe=[0,.6,-1],sole=[0,1,.6],pole=[0,0,-1])))
 @ex('Dumbbell lying supination',dict(underarm=1,bdelt=.3),az=-50,el=14,r=[1.0,.3,1.3,.25],th=.6)
 def _(k,t): # på siden, albuen mot kroppen, underarmen roteres opp
-    k.bench([0,.0,.46],L=1.95);pel=[0,-.15,.665];sh=Kr(pel,-90,roll=-90).sh(1,[-.2,.1,.9]);e=sh+A3(-.02,-.255,.02);a=math.radians(mix(-22,68,t));d=A3(-math.cos(a),0,math.sin(a));g=e+d*.345;k.dumbbell(g,[0,1,0],L=.28,r=.055)
-    return dict(pelvis=pel,pitch=-90,roll=-90,neck=8,hands={'L':dict(at=g.tolist(),axis=[0,1,0],hand=d.tolist(),hw=1,pole=[.2,-1,.1]),'R':flat([.0,.84,.485],palm=[0,0,1],hand=[0,1,0],pole=[-1,0,-.1])},feet={'L':dict(at=[-.12,-.93,.62],toe=[-1,-.5,0],sole=[.5,-1,0],pole=[-1,0,0]),'R':dict(at=[-.10,-.93,.515],toe=[-1,-.5,0],sole=[.5,-1,0],pole=[-1,0,0])})
+    k.bench([0,.0,.46],L=1.95);pel=[0,-.15,.685];sh=Kr(pel,-90,roll=-90).sh(1,[-.2,.1,.9]);e=sh+A3(-.02,-.255,.02);a=math.radians(mix(-22,68,t));d=A3(-math.cos(a),0,math.sin(a));g=e+d*.345;k.dumbbell(g,[0,1,0],L=.28,r=.055)
+    return dict(pelvis=pel,pitch=-90,roll=-90,neck=8,hands={'L':dict(at=g.tolist(),axis=[0,1,0],hand=d.tolist(),hw=1,pole=[.2,-1,.1]),'R':flat([.0,.84,.53],palm=[0,0,1],hand=[0,1,0],pole=[-1,0,-.1])},feet={'L':dict(at=[-.12,-.93,.62],toe=[-1,-.5,0],sole=[.5,-1,0],pole=[-1,0,0]),'R':dict(at=[-.10,-.93,.515],toe=[-1,-.5,0],sole=[.5,-1,0],pole=[-1,0,0])})
 # ---------- nakke ----------
 NA=dict(hals=1,trapes=.4);RN=[1.0,.3,1.4,.3]
 def ligg_nakke(k,t,ned):
-    if ned: k.bench([0,.49,.46],L=1.22);pel=[0,.35,.61];p=90;n=mix(34,-22,t);py=.075
+    if ned: k.bench([0,.49,.46],L=1.22);pel=[0,.35,.630];p=90;n=mix(34,-22,t);py=.075
     else: k.bench([0,-.44,.46],L=1.06);pel=[0,-.34,.575];p=-90;n=mix(-30,30,t);py=-.215
     C=Kr(pel,p,[0],n);z=1.665;c=C.hd([0,py,z]);ax=C.hR@A3(0,1,0);k.plate(c,ax,.145,.04)
     H={}
     for s in(1,-1):
         g=C.hd([s*.150,py,z-.01]);H['L' if s>0 else 'R']=dict(at=g.tolist(),axis=(C.hR@A3(0,0,1)).tolist(),hand=(C.hR@A3(s*.15,1 if ned else -1,0)).tolist(),hw=1,curl=.62,pole=[s*1,.1 if ned else -.35,-.5])
-    f=both(lambda s:dict(at=[s*.10,1.19,.52],toe=[0,.6,-1],sole=[0,1,.6],pole=[0,0,-1])) if ned else both(lambda s:dict(at=[s*.22,-.70,.075],toe=[s*.3,-1,0],pole=[s*.3,-.7,1]))
+    f=both(lambda s:dict(at=[s*.10,1.19,.54],toe=[0,.6,-1],sole=[0,1,.6],pole=[0,0,-1])) if ned else both(lambda s:dict(at=[s*.22,-.70,.075],toe=[s*.3,-1,0],pole=[s*.3,-.7,1]))
     return dict(pelvis=pel,pitch=p,neck=n,hands=H,feet=f)
 ex('Lying face down plate neck resistance',NA,az=62,el=14,r=RN,th=.6)(lambda k,t:ligg_nakke(k,t,1))
 ex('Lying face up plate neck resistance',dict(hals=1),az=118,el=14,r=RN,th=.8)(lambda k,t:ligg_nakke(k,t,0))
@@ -291,7 +291,7 @@ lf('Olympic squat',dict(forside=1,sete=.8,innside=.4,korsrygg=.4),[(0,{**BST,'w'
 def _(k,t):
     P=LF(k,t,[(0,{**STA,'w':.17,'ut':.35}),(1,{**RBU,'w':.18})],.3);C=Kr(P['pelvis'],P['pitch'],P['spine']);H={}
     for s in(1,-1): sh=C.sh(s,C.sh(s,[s*.2,-2,1.4])+A3(0,-.5,.06));H['L' if s>0 else 'R']=flat(sh+A3(-s*.01,-.585,.09),palm=[0,0,-1],hand=[0,-1,.12],pole=[s*1,0,-.6])
-    return dict(P,hands=H)
+    k.P=[flytt(p,(0,-.025,.078),1,1) for p in k.P];return dict(P,hands=H)
 @ex('Kneeling jump squat',dict(sete=1,forside=.8,bakside=.5,legg=.5),az=56,el=9,r=[1.6,.4,1.6,.4],th=.5)
 def _(k,t):
     T=[0,.25,.5,.625,1];I=lambda *a:float(np.interp(t,T,a));pel=[0,I(.02,.13,-.02,.13,-.10),I(.505,.42,.64,.47,.935)];p=I(4,24,14,26,2);C=Kr(pel,p,[2]);b=C.at([0,.082,1.452]);k.barbell(b);k.mat_((0,.12),(1.0,1.2))
@@ -319,7 +319,7 @@ def _(k,t):
     for s in(1,-1): f=fot(s,I(.13,.14,.16,.14,.11,.11),I(0,0,0,.42,1.14,1.165),I(38,4,22,55,72,74),.12,[s*mix(.45,.05,t),-1,-.2*t]);f['at'][2]+=I(.115,0,0,.07,0,0);F['L' if s>0 else 'R']=f
     H={}
     for s in(1,-1):
-        v_=math.radians(I(178,70,90,90,90,90));at=[s*I(.24,.27,.235,.235,.235,.235),I(-.06,-.44,-.30,-.30,-.30,-.30),I(2.08,1.02,.036,.036,.036,.036)];H['L' if s>0 else 'R']=flat(at,palm=nrm([-s*I(1,.6,0,0,0,0),0,-I(.05,.8,1,1,1,1)]),hand=[-s*.05,-math.sin(v_),-math.cos(v_)],pole=[s*I(.6,.7,.6,.6,.6,.9),I(.5,1,1,1,1,1),I(-.6,-.6,.1,.2,.2,.7)])
+        v_=math.radians(I(178,70,90,90,90,90));at=[s*I(.20,.27,.235,.235,.235,.235),I(-.06,-.44,-.30,-.30,-.30,-.30),I(2.27,1.02,.036,.036,.036,.036)];H['L' if s>0 else 'R']=flat(at,palm=nrm([-s*I(1,.6,0,0,0,0),0,-I(.05,.8,1,1,1,1)]),hand=[-s*.05,-math.sin(v_),-math.cos(v_)],pole=[s*I(.6,.7,.6,.6,.6,.9),I(.5,1,1,1,1,1),I(-.6,-.6,.1,.2,.2,.7)])
     return dict(pelvis=pel,pitch=p,spine=[I(-3,2,12,8,0,-4)],neck=I(-8,-2,-24,-22,-14,-18),hands=H,feet=F)
 @ex('Turkish get-up',dict(mage=1,sdelt=.8,sete=.7,forside=.6,skraa=.6),az=-42,el=11,r=[3.2,.5,3.2,.5],th=.5)
 def _(k,t):

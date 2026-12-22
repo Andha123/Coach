@@ -5,21 +5,30 @@ BAK=[0,.085,.505];FRONT=[0,-.120,.478];SK=[0,-.02,.455]
 def ip(t,ts,vs):
     v=np.array(vs,float)
     return float(np.interp(t,ts,v)) if v.ndim==1 else np.array([np.interp(t,ts,v[:,i]) for i in range(v.shape[1])])
+def rettz(P,S='LR',v=176,opp=False): # flytter grepet loddrett til armen er strak (v grader i albuen); gir grepets z
+    L=math.sqrt(MAN.la**2+MAN.lb**2-2*MAN.la*MAN.lb*math.cos(math.radians(v)))
+    for _ in range(14):
+        MAN.pose(P,skinn=False);D=[]
+        for s in S: sh,w,d=MAN.info['rekk'+s];D.append((d-L)/max(.45,abs(w[2]-sh[2])/d))
+        q=sum(D)/len(D)*(-1 if opp else 1)
+        for s in S: P['hands'][s]['at']=[*P['hands'][s]['at'][:2],P['hands'][s]['at'][2]+q]
+        if abs(q)<4e-4: break
+    return P['hands'][S[0]]['at'][2]
 ss=lambda a:(lambda q:q*q*(3-2*q))(min(1,max(0,a)))
 def fot(w=.21,out=.42,y=0,z=0): return both(lambda s:dict(at=[s*w,y,.075+z],toe=[s*out,-1,0],pole=[s*out*1.3,-1,0]))
 def taa(x,by,a,out=0,z=0,pole=None): # foten på tåballen: by=tåballens y, a=hvor mye hælen er løftet
     u=math.radians(a);c,s_=math.cos(u),math.sin(u);n=nrm([out,-1,0])
     return dict(at=[x-n[0]*(.13*c-.055*s_),by-n[1]*(.13*c-.055*s_),z+.02+.13*s_+.055*c],toe=[n[0]*c,n[1]*c,-s_],sole=[-n[0]*s_,-n[1]*s_,-c],ball=a*.9,pole=pole or [out,-1,-.15])
 def bal(p,off,yb,z,x=0): return A3(x,yb-(rot([1,0,0],p)@A3(*off))[1],z) # hofta slik at punktet off står over y=yb
-def hopp(w,y,ay=0): return .075+math.sqrt(max(.01,.866**2-(w-.11)**2-(y-ay)**2))
+def hopp(w,y,ay=0): return .075+math.sqrt(max(.01,.872**2-(w-.11)**2-(y-ay)**2))
 def H_rygg(c,w=.36): return both(lambda s:dict(at=[c[0]+s*w,c[1],c[2]],axis=[-s,0,0],pole=[s*.35,.55,-1],hand=[0,.25,1]))
 def H_front(c,w=.355): return both(lambda s:dict(at=[c[0]+s*w,c[1],c[2]],axis=[-s,0,0],pole=[s*.1,-1,-.5],hand=[0,.3,.95],hw=1))
-def H_kryss(c): return both(lambda s:flat([c[0]-s*.13,c[1]+.005,c[2]+.018],[0,.15,-1],[-s,.12,-.05],[s*.8,-1,.25],curl=.45))
+def H_kryss(c): return both(lambda s:flat([c[0]-s*.13,c[1]-.005,c[2]+.03],[0,.15,-1],[-s,.12,-.05],[s*.8,-1,.45],curl=.45))
 def H_hofte(pel,p): return both(lambda s:flat(lok(pel,p,[s*.175,-.035,.115]),[-s*.9,.25,-.3],[-s*.35,-.9,-.25],[s,.75,0],curl=.25))
 def H_bryst(pel,p): return both(lambda s:flat(lok(pel,p,[-s*.10,-.155-.02*(s>0),.36+.02*s]),[0,1,-.1],[-s,-.1,.25],[s*.6,-.6,-.7],curl=.2)) # armene i kryss foran brystet
 def H_fram(pel,p,t): # armene løftes fram som motvekt
-    sh=lok(pel,p,SK);u=math.radians(12+77*t);return both(lambda s:flat(sh+A3(s*(.24-.08*t),-math.sin(u)*.56,-math.cos(u)*.56),[-s*(1-t),0,-t-.01],[0,-math.sin(u),-math.cos(u)],[s,.6,-.4]))
-def henge(k,pel,p,l=.55,ut=.075,ys=0): # manualer hengende ved siden
+    sh=lok(pel,p,SK);u=math.radians(12+77*t);l=.575+.085*t;return both(lambda s:flat(sh+A3(s*(.24-.08*t),-math.sin(u)*l,-math.cos(u)*l),[-s*(1-t),0,-t-.01],[0,-math.sin(u),-math.cos(u)],[s,.6,-.4]))
+def henge(k,pel,p,l=.592,ut=.075,ys=0): # manualer hengende ved siden
     H={}
     for s in 'LR': x=X(s);g=lok(pel,p,[x*.205,-.02,.455])+A3(x*ut,ys,-l);k.dumbbell(g,[0,1,0]);H[s]=grep(g,[0,-1,0],[x*.4,1,-.1],[0,0,-1])
     return H
@@ -31,10 +40,10 @@ def bur(k,x=.60,y=.42,h=2.32): # styrkestativ med fire stolper
         k.box([e*x,.03,h],(.06,2*y+.06,.06));k.box([e*x,.03,.03],(.07,2*y+.25,.06))
     k.box([0,.03+y,h],(2*x,.05,.06));k.box([0,.03+y,.05],(2*x,.05,.05))
 def kasse(k,y,h,w=.55,d=.42): k.box([0,y,h/2],(w,d,h),mat='r',bev=.01);k.box([0,y,h-.004],(w+.01,d+.01,.03),mat='p')
-def belte(k,pel,p,z=.06,rx=.172,ry=.118): k.tube([lok(pel,p,[rx*math.sin(a),ry*math.cos(a)-.018,z-.010*(1-math.cos(a))]) for a in np.linspace(0,2*math.pi,17)],.019,'a')
+def belte(k,pel,p,z=.06,rx=.178,ry=.128): k.tube([lok(pel,p,[rx*math.sin(a),ry*math.cos(a)-.018,z-.010*(1-math.cos(a))]) for a in np.linspace(0,2*math.pi,17)],.019,'a')
 def sele(k,pel,p): # belte og skulderstropper
     belte(k,pel,p,.08)
-    for e in(-1,1): k.tube([lok(pel,p,q) for q in([e*.06,.105,.06],[e*.08,.125,.30],[e*.105,.10,.46],[e*.115,.03,.53],[e*.115,-.07,.50],[e*.12,-.145,.40],[e*.12,-.128,.25],[e*.125,-.115,.07])],.013,'a')
+    for e in(-1,1): k.tube([lok(pel,p,q) for q in([e*.06,.105,.06],[e*.08,.13,.30],[e*.085,.105,.46],[e*.085,.03,.54],[e*.085,-.075,.505],[e*.10,-.155,.40],[e*.115,-.14,.25],[e*.125,-.115,.07])],.013,'a')
 def tverrbenk(k,y,z,L=1.1,wid=.30): # benk på tvers (langs x)
     k.box([0,y,z-.04],(L,wid,.08),mat='p',bev=.025);k.box([0,y,z-.11],(L*.8,.07,.06))
     for e in(-1,1): k.box([e*L*.38,y,(z-.08)/2],(.06,.06,z-.08));k.box([e*L*.38,y,.022],(.07,.48,.045))
@@ -55,7 +64,7 @@ def boy(t,z1=.47,p=(4,38),w=.21,out=.42,yb=.03,off=BAK,z0=None,ay=0,fz=0,neck=(-
     pi=p[0]+(p[1]-p[0])*t;a=bal(p[0],off,yb,0);zt=(hopp(w,a[1],ay) if z0 is None else z0)+fz;pel=bal(pi,off,yb,zt+(z1+fz-zt)*t,x)
     return pel,pi,dict(pelvis=pel,pitch=pi,spine=[sp],neck=neck[0]+(neck[1]-neck[0])*t,feet=fot(w,out,ay,fz))
 def stangboy(k,t,mode='rygg',plates=(.225,),hw=.36,ekstra=None,stang=True,L=2.0,**a):
-    off=BAK if mode=='rygg' else FRONT;pel,p,P=boy(t,off=off,**a);c=lok(pel,p,off)
+    off=BAK if mode=='rygg' else FRONT if mode=='front' else [0,-.165,.445];pel,p,P=boy(t,off=off,**a);c=lok(pel,p,off)
     if stang: k.barbell(c,plates=plates,L=L)
     P['hands']=H_rygg(c,hw) if mode=='rygg' else H_front(c) if mode=='front' else H_kryss(c)
     if ekstra: ekstra(k,c,t,pel,p)
@@ -100,7 +109,7 @@ def _(k,t):
     P['hands']=both(lambda s:grep([s*.50,c[1],c[2]],[-s,0,0],[s*.5,.6,-.8],[s*.3,0,1]));return P
 @ex('Goblet squat',dict(forside=1,sete=.7,innside=.5,mage=.3),36,7,R0,.8)
 def _(k,t):
-    pel,p,P=boy(t,z1=.40,p=(1,16),w=.23,out=.55,off=SK,yb=-.05,neck=(0,-8));c=lok(pel,p,[0,-.235,.40]);k.kettlebell(c,r=.095)
+    pel,p,P=boy(t,z1=.40,p=(1,16),w=.23,out=.55,off=SK,yb=-.05,neck=(0,-8));c=lok(pel,p,[0,-.235,.475]);k.kettlebell(c,r=.095)
     P['hands']=both(lambda s:grep(c+A3(s*.068,0,-.045),[0,0,1],[s*.35,-.3,-1],[-s*.2,-.8,.4]));return P
 @ex('Bodyweight squat',dict(forside=1,sete=.7,innside=.35),48,7,R0,.8)
 def _(k,t): pel,p,P=boy(t,z1=.42,p=(1,32),off=SK,yb=-.03,neck=(0,-18));P['hands']=H_fram(pel,p,t);return P
@@ -111,7 +120,7 @@ def _(k,t):
     pel,p,P=boy(t,z1=.545,p=(1,30),w=.19,out=.3,off=SK,yb=.0,neck=(0,-15));pel=P['pelvis']=pel+A3(0,.12*t,0);P['hands']=H_fram(pel,p,t);return P
 @ex('Plie dumbbell squat',dict(innside=1,forside=.9,sete=.7),12,7,R0,.75)
 def _(k,t):
-    pel,p,P=boy(t,z1=.50,p=(0,10),w=.42,out=1.1,off=SK,yb=-.04,neck=(0,-4));c=A3(0,-.17,lok(pel,p,SK)[2]-.45);k.dumbbell(c-A3(0,0,.155),[0,0,1],L=.36,r=.075)
+    pel,p,P=boy(t,z1=.50,p=(0,10),w=.42,out=1.1,off=SK,yb=-.04,neck=(0,-4));c=A3(0,-.215,lok(pel,p,SK)[2]-.45);k.dumbbell(c-A3(0,0,.155),[0,0,1],L=.36,r=.075)
     P['hands']=both(lambda s:flat(c+A3(s*.05,0,-.045),[-s*.35,0,.95],[-s*.35,-.8,-.55],[s,.3,0],curl=.45));return P
 @ex('Dumbbell iron cross',dict(forside=1,sdelt=.6,fdelt=.5,sete=.6,trapes=.35),20,7,R0,0)
 def _(k,t):
@@ -119,7 +128,7 @@ def _(k,t):
     for s in 'LR': x=X(s);d=nrm([x*math.sin(u),-math.cos(u)-.06,0]);g=sh+A3(x*.235,0,.01)+d*.555;a=nrm([-x*math.cos(u),-math.sin(u),0]);k.dumbbell(g,a);H[s]=grep(g,a,[x*.3,.5,-1])
     P['hands']=H;return P
 def hopp_(k,t,stang):
-    T=[0,.4,.7,1];z=ip(t,T,[.935,.50,.945,1.20]);p=ip(t,T,[3,38,4,2]);pel=bal(p,BAK if stang else SK,.03 if stang else -.02,z);a=ip(t,[0,.55,.7,1],[0,0,35,60]);l=ip(t,[0,.7,1],[0,0,.245]);c=lok(pel,p,BAK)
+    T=[0,.4,.7,1];z=ip(t,T,[.943,.50,.945,1.20]);p=ip(t,T,[3,38,4,2]);pel=bal(p,BAK if stang else SK,.03 if stang else -.02,z);a=ip(t,[0,.55,.7,1],[0,0,35,60]);l=ip(t,[0,.7,1],[0,0,.245]);c=lok(pel,p,BAK)
     if stang: k.barbell(c,plates=(.17,))
     return dict(pelvis=pel,pitch=p,spine=[2],neck=-.55*p,hands=H_rygg(c) if stang else H_bryst(pel,p),feet=both(lambda s:taa(s*.19,-.125,a,s*.3,l)))
 ex('Freehand jump squat',dict(forside=1,sete=.7,legg=.6,bakside=.35),40,7,[1.25,.05,1.0,.35],1)(lambda k,t:hopp_(k,t,0))
@@ -127,20 +136,20 @@ ex('Weighted jump squat',dict(forside=1,sete=.7,legg=.6,bakside=.35),40,7,[1.25,
 @ex('Front squat with two kettlebells',MF,34,7,R0,.8)
 def _(k,t):
     pel,p,P=boy(t,z1=.42,p=(1,16),w=.23,out=.5,off=SK,yb=-.05,neck=(0,-8));H={}
-    for s in 'LR': x=X(s);g=lok(pel,p,[x*.115,-.185,.43]);dn=nrm([x*.72,.42,-.55]);a=nrm(A3(0,1,0)-dn*dn[1]);k.kettlebell(g,down=dn,ax=a,r=.085);H[s]=grep(g,a,[-x*.12,.05,-1],[-x*.35,-.1,1])
+    for s in 'LR': x=X(s);g=lok(pel,p,[x*.115,-.185,.43]);dn=nrm([x*.86,-.18,-.45]);a=nrm(A3(0,1,0)-dn*dn[1]);k.kettlebell(g,down=dn,ax=a,r=.085);H[s]=grep(g,a,[-x*.12,.05,-1],[-x*.35,-.1,1])
     P['hands']=H;return P
 @ex('One-arm overhead kettlebell squat',dict(forside=1,sete=.7,fdelt=.5,mage=.35,trapes=.3),32,7,R0,.8)
 def _(k,t):
-    pel,p,P=boy(t,z1=.43,p=(1,24),w=.23,out=.5,off=SK,yb=0,neck=(0,-12));g=lok(pel,p,[.205,-.02,.455])+A3(.02,.035,.655);k.kettlebell(g,down=[0,.62,-.75],r=.09)
+    pel,p,P=boy(t,z1=.43,p=(1,24),w=.23,out=.5,off=SK,yb=0,neck=(0,-12));g=lok(pel,p,[.205,-.02,.455])+A3(.02,.035,.655);k.kettlebell(g,down=[0,.82,-.55],r=.09)
     P['hands']=dict(L=grep(g,[-1,0,0],[.6,.6,-.3],[0,0,1]),R=flat(lok(pel,p,[-.205,-.02,.455])+A3(-.45,-.14,-.16),[0,0,-1],[-1,-.25,-.1],[-.3,.8,-.5]));return P
 @ex('Squat with bands',STD,30,7,R0,.6)
 def _(k,t): # strikk under føttene, holdt ved skuldrene
     pel,p,P=boy(t,z1=.45,p=(2,28),w=.24,out=.45,off=SK,yb=0,neck=(0,-14));H={}
     for s in 'LR':
-        x=X(s);g=lok(pel,p,[x*.30,-.13,.47])
-        for d in(-.03,.03): k.tube([[x*.26,-.05+d,.01],[x*.40,-.05+d,.03],g+A3(x*.035,0,-.03)],.008,'a')
+        x=X(s);g=lok(pel,p,[x*.36,-.13,.47])
+        for d in(-.03,.03): k.tube([[x*.26,-.05+d,.01],[x*.46,-.05+d,.03],g+A3(x*.035,0,-.03)],.008,'a')
         k.handle(g,[-1,0,0],.12);H[s]=grep(g,[-x,0,0],[x*.35,.1,-1],[0,-.1,1])
-    k.tube([[-.40,-.05,.012],[.40,-.05,.012]],.010,'a');P['hands']=H;return P
+    k.tube([[-.46,-.05,.012],[.46,-.05,.012]],.010,'a');P['hands']=H;return P
 @ex('Squat with plate movers',dict(forside=1,innside=.7,sete2=.5,sete=.7,korsrygg=.3),25,8,R0,.8)
 def _(k,t): # føttene på hver sin vektskive som glir utover
     w=.20+.20*t;pel,p,P=boy(t,z1=.49,p=(4,36),w=w,out=.3+.4*t,fz=.045,z0=.93);c=lok(pel,p,BAK);k.barbell(c);P['hands']=H_rygg(c)
@@ -153,8 +162,8 @@ def rekkverk(k,y=-.62,z=1.12):
 def _(k,t):
     h=.24;pel,p,P=boy(t,z1=.45,p=(3,24),w=.27,out=.45,off=SK,yb=0,fz=h,neck=(0,-10));belte(k,pel,p)
     for e in(-1,1): k.box([e*.33,.05,h/2],(.34,.95,h-.01));k.box([e*.33,.05,h-.004],(.33,.93,.02),mat='p')
-    rekkverk(k,-.56,1.26);q=lok(pel,p,[0,-.12,0]);piv=A3(0,1.0,.16);e_=A3(0,-.10,max(.10,q[2]-.62));d=nrm(piv-e_);w=piv+d*.42;k.arm(piv,e_);k.cyl(piv,piv+d*.5,.022,mat='r')
-    k.cyl(piv-A3(.25,0,0),piv+A3(.25,0,0),.03,mat='r');k.cyl(mix(e_,piv,(q[1]-e_[1])/1.1),q,.011,mat='a');k.cyl(w-A3(.20,0,0),w+A3(.20,0,0),.02);[k.plate(w+A3(e*.10,0,0),(1,0,0),.17) for e in(-1,1)]
+    rekkverk(k,-.56,1.26);q=lok(pel,p,[0,-.12,0]);piv=A3(0,1.12,.30);e_=A3(0,-.10,max(.10,q[2]-.62));d=nrm(piv-e_);w=piv-d*.36;k.arm(piv,e_);k.box([0,1.12,.15],(.12,.12,.30));k.box([0,1.12,.02],(.7,.12,.04))
+    k.cyl(piv-A3(.25,0,0),piv+A3(.25,0,0),.03,mat='r');k.cyl(mix(e_,piv,(q[1]-e_[1])/1.22),q,.011,mat='a');k.cyl(w-A3(.20,0,0),w+A3(.20,0,0),.02);[k.plate(w+A3(e*.10,0,0),(1,0,0),.17) for e in(-1,1)]
     P['hands']=both(lambda s:grep([s*.22,-.56,1.26],[-s,0,0],[s*.6,.4,-.8]));return P
 @ex('Weighted squat',dict(forside=1,sete=.8,innside=.5),28,8,R0,.7)
 def _(k,t): # to benker, vekt i belte mellom beina
@@ -164,10 +173,10 @@ def _(k,t): # to benker, vekt i belte mellom beina
     P['hands']=H_bryst(pel,p);return P
 # ---------- ettbeins ----------
 def ettb(t,z1=.36,p=(2,34),yb=-.02,off=SK,neck=(0,-18)):
-    pi=p[0]+(p[1]-p[0])*t;pel=bal(pi,off,yb,mix(.93,z1,t),-.035)
+    pi=p[0]+(p[1]-p[0])*t;pel=bal(pi,off,yb,mix(.941,z1,t),-.035)
     return pel,pi,dict(pelvis=pel,pitch=pi,spine=[4*t],neck=neck[0]+(neck[1]-neck[0])*t,feet=dict(L=dict(at=[.045,0,.075],toe=[.10,-1,0],pole=[.12,-1,0]),R=None))
 def fri(pel,t,z=.24): # strakt bein fram
-    hp=pel+A3(-.13,0,0);e=math.asin(max(-1,min(1,(pel[2]-z)/.845)));e=mix(math.radians(74),e,ss(t*1.25));L=mix(.775,.845,ss(t*2))
+    hp=pel+A3(-.13,0,0);e=math.asin(max(-1,min(1,(pel[2]-z)/.845)));e=mix(math.radians(74),e,ss(t*2));L=mix(.775,.845,ss(t*2))
     u=A3(0,-math.cos(e),-math.sin(e));v=A3(0,-math.sin(e),math.cos(e));to=nrm(v*(.55+.45*t)+u*(1-t)*.6);return dict(at=hp+u*L,toe=to,sole=nrm(u-to*(u@to)),pole=[0,-.6,1])
 @ex('Kettlebell pistol squat',dict(forside=1,sete=.8,innside=.35,mage=.35),62,7,R0,1)
 def _(k,t):
@@ -206,7 +215,7 @@ def _(k,t):
     for e in(-1,1): k.tube([[-.12,.80,2.12],[-.12+e*.055,y+.07,.52],[-.12+e*.055,y+.09,.375]],.009,'a')
     k.cyl([-.185,y+.09,.365],[-.055,y+.09,.365],.016,mat='g');return P
 def bakutfall(k,t,utst,step=0): # steg bak
-    u=ss(t/.65);v=ss((t-.12)/.88);lf=.09*math.sin(math.pi*u);pel=A3(0,mix(.01,.40,v),mix(.935,.525,v)+step);p=mix(2,8,v)
+    u=ss(t/.65);v=ss((t-.12)/.88);lf=.09*math.sin(math.pi*u);pel=A3(0,mix(.01,.40,v),mix(.943,.525,v)+step);p=mix(2,8,v)
     R=taa(-.12,mix(-.13,.77,u),mix(0,62,u),-.1*(1-u),step*(1-ss((t-.12)/.5))+lf,[-.05,-1,-.1]);P=dict(pelvis=pel,pitch=p,neck=-p*.6,feet=dict(L=dict(at=[.11,0,.075+step],toe=[.1,-1,0],pole=[.12,-1,0]),R=R))
     if step: k.box([0,-.06,step/2],(.62,.42,step));k.box([0,-.06,step-.004],(.63,.43,.02),mat='p')
     if utst=='db': P['hands']=henge(k,pel,p)
@@ -224,7 +233,7 @@ ex('Walking lunge',MU,62,8,[2.0,.2,2.0,.2],1)(lambda k,t:gaa(k,t,1))
 ex('Bodyweight walking lunge',MU,55,8,[2.0,.2,2.0,.2],1)(lambda k,t:gaa(k,t,0))
 @ex('Step-up',MU,72,8,[1.1,.25,1.5,.3],.4)
 def _(k,t):
-    h=.42;T=[0,.25,.5,.75,1];k.plyo([0,-.42,0],(.62,.50,h));pel=ip(t,T,[[0,.02,.90],[0,-.13,.99],[0,-.24,1.14],[0,-.30,1.28],[0,-.32,.935+h]]);p=ip(t,[0,.3,1],[14,18,2]);d=ip(t,T,[0,.7,.5,.1,0])
+    h=.42;T=[0,.25,.5,.75,1];k.plyo([0,-.42,0],(.62,.50,h));pel=ip(t,T,[[0,.02,.90],[0,-.13,.99],[0,-.24,1.14],[0,-.30,1.28],[0,-.32,.943+h]]);p=ip(t,[0,.3,1],[14,18,2]);d=ip(t,T,[0,.7,.5,.1,0])
     R=dict(at=ip(t,[0,.125,.25,.5,.75,1],[[-.12,.16,.075],[-.12,.16,.14],[-.12,.15,.27],[-.12,.08,.56],[-.12,-.18,.58],[-.12,-.33,.075+h]]),toe=[-.08,-1,-d],sole=[0,-d,-1],pole=[-.08,-1,0])
     return dict(pelvis=pel,pitch=p,neck=-p*.5,hands=henge(k,pel,p),feet=dict(L=dict(at=[.12,-.33,.075+h],toe=[.08,-1,0],pole=[.1,-1,0]),R=R))
 @ex('Barbell side split squat',dict(innside=1,forside=1,sete=.7,korsrygg=.3),12,7,R0,.9)
@@ -237,7 +246,7 @@ def _(k,t): # fra side til side
     return dict(pelvis=pel,pitch=p,neck=-.5*p,hands=H_rygg(c),feet=both(lambda s:dict(at=[s*.57,0,.075],toe=[s*.55,-1,0],pole=[s*.75,-1,0])))
 # ---------- maskiner ----------
 def benpress(k,t,w=.17,out=.25): # t=0 strake bein, t=1 dypt
-    pel=A3(0,.25,.44);th=-52;u=nrm([0,-.72,.69]);v=A3(0,.69,.72);A=pel+u*mix(.835,.43,t)+v*.06;T=rot([1,0,0],th)@A3(0,0,1);B=rot([1,0,0],th)@A3(0,1,0)
+    pel=A3(0,.25,.44);th=-52;u=nrm([0,-.72,.69]);v=A3(0,.69,.72);A=pel+u*mix(.853,.43,t)+v*.06;T=rot([1,0,0],th)@A3(0,0,1);B=rot([1,0,0],th)@A3(0,1,0)
     pad(k,pel+T*.33+B*.118,T,-B,.86,.40);pad(k,pel+A3(0,-.05,-.118),[0,-1,.22],[0,.22,1],.34,.40)
     R=np.stack([[1,0,0],u,np.cross([1,0,0],u)],1);pl=A+u*.10+v*.03;k.box(pl,(.66,.045,.52),R,'g',.01);k.box(pl+u*.05,(.80,.06,.10),R)
     for e in(-1,1):
@@ -247,11 +256,11 @@ def benpress(k,t,w=.17,out=.25): # t=0 strake bein, t=1 dypt
     k.box([0,.80,.03],(.8,.07,.06));k.box([0,b[1],b[2]],(.80,.06,.06));k.box([0,pel[1],pel[2]-.24],(.12,.12,.22))
     return dict(pelvis=pel,pitch=th,spine=[4],neck=12,hands=both(lambda s:grep([s*.30,pel[1]-.02,pel[2]],[0,-1,0],[s*.8,.8,.2])),feet=both(lambda s:dict(at=A+A3(s*w,0,0),toe=v+A3(s*out,0,0),sole=u,pole=[s*(.25+out*.8),.5,1])))
 ML=dict(forside=1,sete=.6,innside=.35,bakside=.3)
-ex('Leg press',ML,72,9,R0,.6)(lambda k,t:benpress(k,t))
-ex('Narrow stance leg press',dict(forside=1,sete=.5,bakside=.3),64,14,R0,.6)(lambda k,t:benpress(k,t,.07,0))
-@ex('Smith machine leg press',ML,34,13,R0,.4)
+ex('Leg press',ML,108,20,R0,.6)(lambda k,t:benpress(k,t))
+ex('Narrow stance leg press',dict(forside=1,sete=.5,bakside=.3),112,22,R0,.6)(lambda k,t:benpress(k,t,.07,0))
+@ex('Smith machine leg press',ML,116,14,R0,.4)
 def _(k,t): # på ryggen under stanga
-    k.mat_((0,.35),(.7,1.7));a=A3(0,.02,mix(.945,.56,t));k.smith(a+A3(0,.045,.092),h=1.9)
+    k.mat_((0,.35),(.7,1.7));a=A3(0,.02,mix(.962,.56,t));k.smith(a+A3(0,.045,.092),h=1.9)
     return dict(pelvis=[0,0,.13],pitch=-90,neck=6,hands=both(lambda s:flat([s*.36,.10,.045],[0,0,-1],[s*.1,-1,0],[s,.4,.1])),feet=both(lambda s:dict(at=a+A3(s*.14,0,0),toe=[s*.1,1,0],sole=[0,0,1],pole=[s*.45,.9,.25])))
 def skulderputer(k,pel,th,B,T): # skulderputer og håndtak på hack-/pendelsleder
     for e in(-1,1):
@@ -259,13 +268,13 @@ def skulderputer(k,pel,th,B,T): # skulderputer og håndtak på hack-/pendelslede
     return both(lambda s:grep(lok(pel,th,[s*.27,-.17,.56]),T,[s*.8,-.2,-.6]))
 def hack(k,t,w=.20,out=.3,th=-45,ligg=False):
     T=rot([1,0,0],th)@A3(0,0,1);B=rot([1,0,0],th)@A3(0,1,0);A=A3(0,-.95,.62) if ligg else A3(0,-.62,.30);so=nrm(-T) if ligg else nrm(-T*.92-B*.38);to=nrm(np.cross([1,0,0],so));to=to if to@(-B)>0 else -to
-    pel=A+T*mix(.845,.40,t)+B*(.02 if ligg else .13);pl=A+so*.095+to*.05;k.box(pl,(.72,.52,.04),np.stack([[1,0,0],to,np.cross([1,0,0],to)],1),'g',.01)
+    pel=A+T*mix(.857,.40,t)+B*(.02 if ligg else .13);pl=A+so*.095+to*.05;k.box(pl,(.72,.52,.04),np.stack([[1,0,0],to,np.cross([1,0,0],to)],1),'g',.01)
     pad(k,pel+T*.30+B*.118,T,-B,.98,.40,.07);pad(k,pel+T*.71+B*.055,T,-B,.18,.24,.05);d=.24 if ligg else .29;RT=np.stack([[1,0,0],B,T],1)
     q0=A+B*((.02 if ligg else .13)+d);q1=q0+T*1.70
     for e in(-1,1):
         x=A3(e*.27,0,0);k.cyl(q0+x,q1+x,.022);k.box(pel+T*.05+B*d+x,(.07,.12,.12),RT,'a');k.box(pel+T*.60+B*d+x,(.07,.12,.12),RT,'a')
         k.box([e*.27,q1[1],q1[2]/2],(.06,.06,q1[2]));k.box([e*.27,(q1[1]+pl[1])/2,.03],(.07,q1[1]-pl[1]+.15,.06));k.cyl([e*.27,pl[1],.05],pl+x,.025,mat='r')
-        h=pel+T*.50+B*.20;k.cyl(h,h+A3(e*.62,0,0),.022);[k.plate(h+A3(e*(.44+.046*i),0,0),(1,0,0),.20) for i in range(2)]
+        h=pel+T*.50+B*.20;k.cyl(h,h+A3(e*(.68 if ligg else .62),0,0),.022);[k.plate(h+A3(e*((.50 if ligg else .44)+.046*i),0,0),(1,0,0),.20) for i in range(2)]
     k.box([0,q1[1],q1[2]],(.60,.06,.06));k.box([0,q1[1],.03],(.6,.06,.06));H=skulderputer(k,pel,th,B,T)
     return dict(pelvis=pel,pitch=th,neck=4,hands=H,feet=both(lambda s:dict(at=A+A3(s*w,0,0),toe=to+A3(s*out,0,0),sole=so,pole=-B+A3(s*(out+.1),0,0))))
 MH=dict(forside=1,sete=.6,innside=.35)
@@ -283,8 +292,8 @@ def _(k,t):
     k.cyl(C-A3(.40,0,0),C+A3(.40,0,0),.03);H=skulderputer(k,pel,th,B,T)
     return dict(pelvis=pel,pitch=th,neck=2,hands=H,feet=both(lambda s:dict(at=[s*.17,-.17,.302],toe=[s*.25,-1,.21],sole=[0,-.21,-1],pole=[s*.35,-1,0])))
 def legext(k,t,en=False):
-    pel=A3(0,.10,.66);k.sete([0,.005,.545],d=.44,w=.42,rygg=True,ang=80);kn=pel+A3(0,-.43,-.015);ft={};k.stabel(0,.66,lift=.24*t,h=1.35)
-    v=lambda s:math.radians(-12+92*(t if s=='L' or not en else 0));D=lambda s:A3(0,-math.sin(v(s)),-math.cos(v(s)));Fr=lambda s:A3(0,-math.cos(v(s)),math.sin(v(s)))
+    pel=A3(0,.10,.66);k.sete([0,.03,.545],d=.39,w=.42,rygg=True,ang=80);kn=pel+A3(0,-.43,-.015);ft={};k.stabel(0,.66,lift=.24*t,h=1.35)
+    v=lambda s:math.radians(-12+98*(t if s=='L' or not en else 0));D=lambda s:A3(0,-math.sin(v(s)),-math.cos(v(s)));Fr=lambda s:A3(0,-math.cos(v(s)),math.sin(v(s)))
     for s in 'LR': x=X(s);ft[s]=dict(at=kn+A3(x*.13,0,0)+D(s)*.443,toe=Fr(s)+A3(x*.08,0,0)-D(s)*.15,sole=D(s),pole=[x*.08,-1,.5])
     ro=kn+D('L')*.40+Fr('L')*.105;k.rulle(ro+A3(.13 if en else 0,0,0),.22 if en else .44);piv=kn+A3(.30,0,-.01);k.arm(piv,ro+A3(.30,0,0));k.cyl(ro+A3(.1,0,0),ro+A3(.30,0,0),.018,mat='r');k.tube([piv,[.30,-.17,.47],[0,-.12,.44]],.026,'r')
     k.box([0,-.02,.42],(.10,.40,.08));k.box([0,.32,.03],(.09,.75,.06))
@@ -313,7 +322,7 @@ ex('Band hip adductions',dict(innside=1),8,7,[1.1,.35,1.5,.25],.7)(lambda k,t:ad
 ex('Cable hip adduction',dict(innside=1),12,7,[1.1,.35,1.5,.25],.7)(lambda k,t:adduk(k,t,'kabel'))
 @ex('Hip flexion with band',dict(forside=1,mage=.4),68,7,[1.0,.35,1.5,.25],1)
 def _(k,t):
-    pel=A3(-.05,0,.932);u=math.radians(mix(-14,88,t));w=u-math.radians(mix(12,84,t));kn=pel+A3(.13,-math.sin(u)*.431,-math.cos(u)*.431);dn=A3(0,-math.sin(w),-math.cos(w));a=kn+dn*.443;q=a-dn*.03
+    pel=A3(-.05,0,.932);u=math.radians(mix(-14,88,t));w=u-math.radians(mix(34,84,t)+14*math.sin(math.pi*t));kn=pel+A3(.13,-math.sin(u)*.431,-math.cos(u)*.431);dn=A3(0,-math.sin(w),-math.cos(w));a=kn+dn*.443;q=a-dn*.03
     k.box([.07,1.0,.35],(.07,.07,.70));k.box([.07,1.0,.03],(.4,.4,.06));p=A3(.07,.96,.16);k.ball(p,.03,'s');k.band(p,q+A3(0,.04,0),.011);k.cyl(q-dn*.04,q+dn*.03,.058,mat='a')
     return dict(pelvis=pel,pitch=1,hands=H_hofte(pel,1),feet=dict(R=STAA,L=dict(at=a,toe=[0,-math.cos(w),math.sin(w)],sole=dn,pole=[0,-1,.4])))
 # ---------- slede / gange ----------
@@ -335,9 +344,9 @@ def _(k,t):
     return dict(pelvis=pel,pitch=p,neck=-20,hands={s:h(s) for s in 'LR'},feet=steg(t,.27,y0=.10,lift=.10))
 @ex('Bear crawl sled drags',dict(forside=1,sete=.6,fdelt=.5,mage=.4,legg=.4),62,10,RG,0)
 def _(k,t):
-    k.slede([0,1.90,0],.5);pel=A3(0,.33,.615);p=83;belte(k,pel,p,.06);u=ss(t);l=math.sin(math.pi*t)*.06
-    for e in(-1,1): k.cyl(lok(pel,p,[e*.10,.09,.05]),[e*.28,1.41,.055],.011,mat='a')
-    return dict(pelvis=pel,pitch=p,neck=-28,hands=dict(L=flat([.21,-.20+mix(.10,-.16,u),.02+l],pole=[.6,.9,0]),R=flat([-.21,-.20+mix(-.16,.10,u),.02],pole=[-.6,.9,0])),feet=dict(L=taa(.15,.40+mix(-.14,.16,u),55,.1),R=taa(-.15,.40+mix(.16,-.14,u),55,-.1,l)))
+    k.slede([0,1.90,0],.5);pel=A3(0,.33,.618);p=83;belte(k,pel,p,.06);u=ss(t);l=math.sin(math.pi*t)*.06
+    for e in(-1,1): k.cyl(lok(pel,p,[e*.185,.045,.06]),[e*.28,1.41,.055],.011,mat='a')
+    return dict(pelvis=pel,pitch=p,neck=-28,hands=dict(L=flat([.21,-.20+mix(.10,-.16,u),.042+l],pole=[.6,.9,0]),R=flat([-.21,-.20+mix(-.16,.10,u),.042],pole=[-.6,.9,0])),feet=dict(L=taa(.15,.40+mix(-.14,.16,u),55,.1),R=taa(-.15,.40+mix(.16,-.14,u),55,-.1,l)))
 @ex('Yoke walk',dict(forside=1,trapes=.6,korsrygg=.6,sete=.6,mage=.5),35,8,RG,0)
 def _(k,t):
     pel=A3(0,.02,.885+.015*math.sin(math.pi*t));p=8;c=lok(pel,p,BAK);b=c[2];k.cyl(c-A3(.72,0,0),c+A3(.72,0,0),.03)
@@ -359,12 +368,12 @@ def _(k,t):
     k.cyl(c+A3(.42,0,0),e,.028);k.cyl([*e[:2],0],[*e[:2],c[2]+.12],.05,mat='r');k.cyl([*e[:2],0],[*e[:2],.05],.30,mat='r');k.ball(e+A3(0,0,.12),.06,'s');[k.plate(e+A3(.42+.046*i,0,0),(1,0,0),.225) for i in range(4)];k.box(e+A3(.62,0,0),(.05,.08,.08),mat='a');k.box(c+A3(.42,0,0),(.03,.07,.07),mat='a');return P
 # ---------- løft fra gulvet ----------
 MM=dict(forside=1,sete=.8,bakside=.6,korsrygg=.6,trapes=.45);RM=[1.5,.15,1.1,.35]
-def markpos(t,z1=.52,p1=42,z0=.93,w=.17,yb=-.01): # nøytralt grep ved siden
+def markpos(t,z1=.52,p1=42,z0=.941,w=.17,yb=-.01): # nøytralt grep ved siden
     p=mix(2,p1,t);pel=bal(p,SK,yb,mix(z0,z1,t));return pel,p,lok(pel,p,SK),dict(pelvis=pel,pitch=p,spine=[2],neck=-.55*p,feet=fot(w,.2))
 def H_side(g,x): return both(lambda s:grep(g+A3(s*x,0,0),[0,-1,0],[s*.5,.8,0],[0,0,-1]))
 @ex('Barbell one arm side deadlift',dict(forside=1,sete=.7,skraa=.6,korsrygg=.5,underarm=.45),32,9,RM,.5)
 def _(k,t):
-    pel,p,sh,P=markpos(t,.44,44,yb=-.03);g=A3(.30,sh[1],mix(.825,.225,t));k.barbell(g,(0,1,0),L=1.7);P['spine']=[2,8*t];P['hands']=dict(L=grep(g,[0,-1,0],[.5,.8,0],[0,0,-1]),R=flat(sh+A3(-.36-.10*t,-.08,-.42),[1,0,-.3],[-.3,-.4,-1],[-.5,.8,0]));return P
+    pel,p,sh,P=markpos(t,.47,42,yb=-.03);P['spine']=[2,0];P['hands']=dict(L=grep([.30,sh[1],mix(.825,.225,t)],[0,-1,0],[.5,.8,0],[0,0,-1]),R=flat(sh+A3(-.36-.10*t,-.08,-.42),[1,0,-.3],[-.3,-.4,-1],[-.5,.8,0]));k.barbell([.30,sh[1],max(.225,rettz(P,'L'))],(0,1,0),L=1.7);return P
 @ex('Rickshaw deadlift',MM,48,10,RM,.6)
 def _(k,t):
     pel,p,sh,P=markpos(t,.50,42);g=A3(0,-.03,mix(.805,.27,t))
@@ -381,7 +390,7 @@ def _(k,t):
     k.cyl(piv-A3(.50,0,0),piv+A3(.50,0,0),.035);k.box([0,1.15,.03],(1.0,.08,.06));P['hands']=H_side(g,.36);return P
 @ex('Car deadlift',MM,60,9,RM,.3)
 def _(k,t):
-    pel,p,sh,P=markpos(t,.50,42);g=A3(0,-.03,mix(.805,.36,t));piv=A3(0,-2.35,.14);u=nrm(g-piv);n=A3(0,-u[2],u[1]);R=np.stack([[1,0,0],u,n],1);m=piv+u*1.05+n*.16
+    pel,p,sh,P=markpos(t,.575,40);g=A3(0,-.03,mix(.815,.38,t));piv=A3(0,-2.35,.14);u=nrm(g-piv);n=A3(0,-u[2],u[1]);R=np.stack([[1,0,0],u,n],1);m=piv+u*1.05+n*.16
     for e in(-1,1): x=A3(e*.36,0,0);k.cyl(piv+x,g+x+u*.12,.026,mat='r');k.cyl(g+x-u*.07,g+x+u*.07,.032,mat='g')
     k.cyl(piv-A3(.5,0,0),piv+A3(.5,0,0),.04);k.box([0,-2.35,.05],(1.1,.25,.10));k.box(m-n*.06,(.80,.06,.05),R);k.box(m+n*.13,(.86,1.45,.24),R,'a',.05);k.box(m+n*.36-u*.12,(.74,.75,.24),R,'g',.06);k.box(m+n*.49-u*.12,(.66,.60,.03),R,'a',.01)
     for e in(-1,1):
@@ -396,14 +405,14 @@ def _(k,t):
     P['hands']=H;return P
 @ex('Barbell one arm snatch',dict(forside=1,sete=.8,trapes=.6,sdelt=.6,korsrygg=.5),35,7,[1.5,.4,1.7,.4],1)
 def _(k,t):
-    T=[0,.25,.45,.625,.75,1];z=ip(t,T,[.50,.72,.95,.80,.70,.935]);p=ip(t,T,[48,42,-4,10,14,1]);pel=A3(0,ip(t,T,[.33,.28,0,.09,.13,.02]),z);h=ip(t,T,[0,0,34,0,0,0]);sh=lok(pel,p,[.205,-.02,.455])
-    g=ip(t,T,[[.05,-.13,.225],[.07,-.11,.52],[.12,-.25,1.12],[.21,-.14,1.62],[.22,.02,1.80],[.21,0,2.05]])
-    if t>=.75: g[2]=sh[2]+.655
+    T=[0,.25,.45,.625,.75,1];z=ip(t,T,[.55,.74,.95,.80,.70,.943]);p=ip(t,T,[48,42,-4,10,14,1]);pel=A3(0,ip(t,T,[.33,.28,0,.09,.13,.02]),z);h=ip(t,T,[0,0,34,0,0,0]);sh=lok(pel,p,[.205,-.02,.455])
+    g=ip(t,T,[[.09,-.13,.225],[.10,-.12,.45],[.12,-.25,1.12],[.21,-.14,1.62],[.22,.02,1.80],[.21,0,2.05]])
+    if t>=.75: g[2]=sh[2]+.685
     k.barbell(g,L=1.7)
     return dict(pelvis=pel,pitch=p,spine=[2],neck=-.5*p,hands=dict(L=grep(g,[-1,0,0],ip(t,[0,.25,.45,.7,1],[[.7,.5,0],[.7,.5,0],[1,.3,.6],[.9,-.2,-.5],[.7,.4,-.4]])),R=flat(lok(pel,p,[-.40,-.04,.10]),[1,0,0],[-.3,-.3,-1],[-.5,1,0])),feet=both(lambda s:taa(s*.18,-.13,h,s*.25,0,[s*.35,-1,0])))
 @ex('Squat jerk',dict(forside=1,fdelt=.8,sete=.7,triceps=.6,trapes=.4),36,7,[1.4,.5,1.6,.4],1)
 def _(k,t):
-    T=[0,.25,.45,.625,.875,1];z=ip(t,T,[.935,.80,.95,.72,.43,.43]);p=ip(t,T,[1,3,0,12,26,26]);pel=bal(p,SK,0,z);sh=lok(pel,p,SK);h=ip(t,T,[0,0,34,8,0,0]);q=ss((t-.40)/.24);c=mix(lok(pel,p,FRONT),A3(0,.04,sh[2]+.56),q);c[1]-=.17*math.sin(math.pi*q);k.barbell(c);w=ip(t,T,[.15,.15,.15,.21,.23,.23])
+    T=[0,.25,.45,.625,.875,1];z=ip(t,T,[.935,.80,.95,.72,.43,.43]);p=ip(t,T,[1,3,0,12,26,26]);pel=bal(p,SK,0,z);sh=lok(pel,p,SK);h=ip(t,T,[0,0,34,8,0,0]);q=ss((t-.40)/.24);c=mix(lok(pel,p,FRONT),A3(0,.04,sh[2]+.64),q);c[1]-=.17*math.sin(math.pi*q);k.barbell(c);w=ip(t,T,[.15,.15,.15,.21,.23,.23])
     return dict(pelvis=pel,pitch=p,spine=[2],neck=-.7*p,hands=both(lambda s:grep([s*.355,c[1],c[2]],[-s,0,0],mix([s*.1,-1,-.5],[s*.7,.35,-.7],q),mix([0,.3,.95],[s*.2,0,1],q),hw=.95)),feet=both(lambda s:taa(s*w,-.13,h,s*mix(.25,.5,t),0,[s*mix(.3,.65,t),-1,0])))
 @ex('Tire flip',dict(forside=1,sete=.9,bakside=.6,korsrygg=.6,bryst=.4),68,9,[1.9,.3,1.9,.3],.3)
 def _(k,t):
@@ -416,10 +425,10 @@ def _(k,t):
     return dict(pelvis=pel,pitch=p,spine=[2],neck=-.5*p,hands=H,feet=dict(L=L,R=R))
 @ex('Sandbag load',dict(forside=1,sete=.8,korsrygg=.6,biceps=.45,bakside=.5),58,9,[1.9,.35,1.9,.35],.5)
 def _(k,t):
-    h=1.0;k.box([0,-.98,h/2],(.80,.50,h));k.box([0,-.98,h-.004],(.81,.51,.03),mat='p');T=[0,.25,.5,.75,1];pel=ip(t,T,[[0,.27,.45],[0,.20,.62],[0,.07,.90],[0,.03,.93],[0,-.05,.92]]);p=ip(t,T,[52,44,8,2,24]);b=ip(t,T,[[0,-.27,.185],[0,-.22,.45],[0,-.235,.98],[0,-.38,1.24],[0,-.84,1.20]])
-    k.cyl(b-A3(.26,0,0),b+A3(.26,0,0),.165,mat='a')
-    for e in(-1,1): k.cyl(b+A3(e*.26,0,0),b+A3(e*.33,0,0),.165,.09,mat='a');k.cyl(b+A3(e*.33,0,0),b+A3(e*.37,0,0),.05,.07,mat='g');k.cyl(b+A3(e*.13,0,0),b+A3(e*.16,0,0),.169,mat='g')
-    q=ip(t,T,[[-.10,-.13],[-.13,-.12],[-.15,-.10],[-.08,-.16],[.02,-.175]])
-    return dict(pelvis=pel,pitch=p,spine=[8*(1-t)],neck=-.45*p,hands=both(lambda s:flat(b+A3(s*.19,q[0],q[1]),[0,-q[0],-q[1]],[-s*.55,q[1]*4,-q[0]*4],[s,.35,-.2],curl=.3)),feet=both(lambda s:dict(at=[s*.20,0,.075],toe=[s*.4,-1,0],pole=[s*.6,-1,0])))
+    h=1.0;k.box([0,-.98,h/2],(.80,.50,h));k.box([0,-.98,h-.004],(.81,.51,.03),mat='p');T=[0,.25,.5,.75,1];pel=ip(t,T,[[0,.27,.45],[0,.20,.62],[0,.07,.90],[0,.03,.93],[0,-.05,.92]]);p=ip(t,T,[52,44,8,2,24]);b=ip(t,T,[[0,-.31,.145],[0,-.31,.47],[0,-.30,1.00],[0,-.36,1.22],[0,-.77,1.165]])
+    k.cyl(b-A3(.19,0,0),b+A3(.19,0,0),.14,mat='a')
+    for e in(-1,1): k.cyl(b+A3(e*.19,0,0),b+A3(e*.225,0,0),.14,.09,mat='a');k.cyl(b+A3(e*.225,0,0),b+A3(e*.24,0,0),.05,.06,mat='g');k.cyl(b+A3(e*.09,0,0),b+A3(e*.12,0,0),.144,mat='g')
+    u=ip(t,T,[20,10,10,10,10]);y=.145*math.sin(math.radians(u));z=-.145*math.cos(math.radians(u));c=ip(t,T,[.75,.2,0,0,0]) # hendene rundt endene (nede) og inn under sekken
+    return dict(pelvis=pel,pitch=p,spine=[8*(1-t)],neck=-.45*p,hands=both(lambda s:flat(b+mix([s*.15,-y,z],[s*.245,0,-.02],c),mix([0,0,1],[-s,0,.1],c),mix([-s*.8,-.6,0],[-s*.1,-.6,-.8],c),[s,.35,-.3],curl=.3)),feet=both(lambda s:dict(at=[s*.20,0,.075],toe=[s*.4,-1,0],pole=[s*.6,-1,0])))
 L_=[l.strip() for l in open('/home/claude/m3/ov/liste_forside.txt') if l.strip()]
 if set(L_)^set(E): print('MANGLER',set(L_)-set(E),'EKSTRA',set(E)-set(L_))

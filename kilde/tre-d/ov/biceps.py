@@ -65,17 +65,17 @@ for n,a in {'Barbell curl':dict(),'Barbell close grip standing biceps curl':dict
     ex(n,BI,30 if 'grip' in n else 38,7,OPP,.6)(lambda k,t,a=a:st_bar(k,t,**a))
 def st_db(k,t,mode='sup',vek=0,arms='LR',psi=0,sitt=0,strikk=0):
     P=stat()
-    if sitt: k.bench([0,.05,.46],L=1.0,head=(1,0,0));P=dict(pelvis=[0,.05,.57],pitch=1,neck=0)
+    if sitt: k.bench([0,.36,.46],L=1.0);P=dict(pelvis=[0,.05,.57],pitch=1,neck=0)
     H={}
     for S in 'LR':
         q=t
         if vek: q=max(0,1-2*t) if S=='R' else max(0,2*t-1)
         if vek==2: q=t if S=='L' else 1-t
         if S not in arms: H[S]=heng(P,S);continue
-        if mode=='sup': g=cu(P,S,mix(3,14,q),mix(12,138,q),90*min(1,.12+q*2.2),mix(9,5,q),mix(4,2,q))
+        if mode=='sup': b=np.interp(q,[0,.12,.45,.7,1],[1,1,.8,0,0]);g=cu(P,S,mix(3,14,q),mix(12,138,q),90*np.interp(q,[0,.15,.6,1] if not sitt else [0,.4,.8,1],[.05,.1,1,1]),mix(9,5,q)+(4+4*sitt)*b,mix(4,2,q)+(6+6*sitt)*b)
         elif mode=='hel': g=cu(P,S,mix(7,14,q),mix(24,138,q),90,mix(9,5,q),mix(5,2,q))
-        elif mode=='ham': g=cu(P,S,mix(3,12,q),mix(12,132,q),0,mix(9,5,q),mix(4,0,q))
-        elif mode=='kryss': g=cu(P,S,mix(3,12,q),mix(12,124,q),0,mix(9,4,q),mix(4,0,q),psi=-46*min(1,q*1.6))
+        elif mode=='ham': b=np.interp(q,[0,.15,.4],[1,1,0]);g=cu(P,S,mix(3,12,q),mix(12,132,q),0,mix(9,5,q)+4*b,mix(4,0,q)+5*b)
+        elif mode=='kryss': g=cu(P,S,mix(3,12,q),mix(12,124,q),0,mix(9,4,q)+4*max(0,1-2*q),mix(4,0,q)+5*max(0,1-2*q),psi=-46*float(np.interp(q,[0,.3,.85,1],[0,0,1,1])))
         elif mode=='inn': g=cu(P,S,mix(2,8,q),mix(20,132,q),90,mix(7,3,q),0,psi=52)
         H[S]=g[0]
         if strikk: k.handle(g[1],g[2]);k.band([X(S)*.17,-.18,.03],g[1]+A3(0,0,-.02))
@@ -92,7 +92,7 @@ ZR=[3.2,.3,3.2,.3]
 @ex('Dumbbell Zottman curl',HA,30,7,ZR,.3,runde=True)
 def _(k,t):
     q,su=zott(t);P=stat();H={}
-    for S in 'LR': g=cu(P,S,mix(7,12,q),mix(22,126,q),su,mix(10,7,q),mix(6,3,q));manual(k,g);H[S]=g[0]
+    for S in 'LR': g=cu(P,S,mix(7,12,q),mix(22,126,q),su,mix(13,7,q),mix(9,3,q));manual(k,g);H[S]=g[0]
     return P_(P,H)
 @ex('Barbell drag curl',dict(biceps=1,underarm=.4,bdelt=.3),62,7,OPP,.6)
 def _(k,t):
@@ -142,9 +142,9 @@ def inc(k,t,mode='sup',ang=52,vek=0,a0=0):
     for S in 'LR':
         r=t if not vek else (max(0,1-2*t) if S=='R' else max(0,2*t-1))
         if mode=='inn': g=cu(P,S,mix(-2,4,r),mix(10,124,r),90,mix(12,9,r),0,psi=52)
-        elif mode=='ham': g=cu(P,S,mix(-4,6,r),mix(4,122,r),0,mix(9,7,r),mix(4,1,r))
-        elif mode=='flex': g=cu(P,S,mix(-2,6,r),mix(12,126,r),90,mix(9,7,r),mix(8,3,r))
-        else: g=cu(P,S,mix(-4,6,r),mix(4,126,r),90*min(1,.15+r*2.2),mix(9,7,r),mix(4,2,r))
+        elif mode=='ham': b=math.sin(math.pi*r);g=cu(P,S,mix(-4,6,r),mix(4,122,r),0,mix(9,7,r)+5*b,mix(4,1,r)+9*b)
+        elif mode=='flex': b=math.sin(math.pi*r);g=cu(P,S,mix(-2,6,r),mix(12,126,r),90,mix(9,7,r)+6*b,mix(8,3,r)+10*b)
+        else: b=math.sin(math.pi*r);g=cu(P,S,mix(-4,6,r),mix(4,126,r),90*np.interp(r,[0,.5,.95,1],[.12,.18,1,1]),mix(9,7,r)+6*b,mix(4,2,r)+10*b)
         H[S]=g[0]
         if mode=='flex': k.dumbbell(g[1]+g[2]*.032,g[2],L=.30,r=.06)
         else: manual(k,g)
@@ -163,17 +163,17 @@ def mage(k,t,typ='bar',ang=48,gx=.21,ez=0,s0=.33,plates=(.15,)):
     if typ=='db':
         H={S:cu(P,S,mix(2,8,t),mix(10,134,t),90,mix(6,4,t),2) for S in 'LR'};[manual(k,H[S]) for S in 'LR']
     else: H=to(P,mix(2,8,t),mix(10,134,t),gx,90-ez,out=4 if gx<.3 else 9);stang(k,H,typ,plates,1.5)
-    y=pel[1]+math.sqrt(max(.01,.845**2-(pel[2]-.135)**2));F=both(lambda s:cfot([s*.25,y-.13,0],24,s*.12,pole=[s*.3,-1,-.2]));return P_(P,hh(H),F)
+    y=pel[1]+math.sqrt(max(.01,.845**2-(pel[2]-.135)**2));F=both(lambda s:cfot([s*.32,y-.13,0],24,s*.12,pole=[s*.3,-1,-.2]));return P_(P,hh(H),F)
 for n,a,m,az in [('Spider curl',dict(typ='ez',gx=.185,ez=17,ang=58,s0=.36),BI,58),('Dumbbell prone incline biceps curl',dict(typ='db',ang=45),BI,50),('Barbell curl lying against an incline',dict(gx=.24,ang=45),BI,44),('Barbell lying incline curl',dict(gx=.12,ang=34,s0=.36),BI,62)]:
     ex(n,m,az,9,OPP,.6)(lambda k,t,a=a:mage(k,t,**a))
 @ex('Barbell lying high bench biceps curl',BI,58,8,OPP,.6)
 def _(k,t):
-    z=1.0;P=dict(pelvis=[0,.42,z+.145],pitch=88,spine=[-2],neck=-12);k.bench([0,.80,z],L=1.55,wid=.34);H=to(P,mix(2,6,t),mix(10,132,t),.22);stang(k,H,'bar',(.15,),1.5)
-    return P_(P,hh(H),both(lambda s:dict(at=[s*.09,1.28,z+.085],toe=[0,.45,-1],sole=[0,1,.45],pole=[0,0,-1])))
+    z=1.0;P=dict(pelvis=[0,.42,z+.145],pitch=88,spine=[-2],neck=-12);k.bench([0,.80,z],L=1.55,wid=.34);H=to(P,mix(2,6,t),mix(10,120,t),.22);stang(k,H,'bar',(.15,),1.5)
+    return P_(P,hh(H),both(lambda s:dict(at=[s*.09,1.28,z+.085],toe=[0,1,-.25],sole=[0,.25,1],pole=[0,0,-1])))
 @ex('Dumbbell lying supine biceps curl',BI,58,10,OPP,.6)
 def _(k,t):
     z=.56;k.bench([0,.05,z],L=1.25,wid=.28);P=dict(pelvis=[0,-.22,z+.10],pitch=-90,neck=4);H={}
-    for S in 'LR': g=cu(P,S,mix(22,34,t),mix(26,150,t),90,mix(12,10,t),mix(5,3,t));manual(k,g);H[S]=g[0]
+    for S in 'LR': b=math.sin(math.pi*min(1,t*.72));g=cu(P,S,mix(22,34,t),mix(26,150,t),90,mix(12,10,t)+7*b,mix(5,3,t)+11*b);manual(k,g);H[S]=g[0]
     return P_(P,H,both(lambda s:dict(at=[s*.25,-.60,.075],toe=[s*.2,-1,0],pole=[s*.25,-.7,1])))
 # ================= liggende kabel =================
 def gulv(k,t,gx=.21):
@@ -214,7 +214,7 @@ def _(k,t):
 # ================= konsentrasjon =================
 @ex('Concentration curl',BI,28,9,OPP,.6)
 def _(k,t):
-    k.bench([0,.10,.46],L=1.0,head=(1,0,0));P=dict(pelvis=[0,.06,.57],pitch=44,spine=[10,0,-6],neck=6);a=mix(8,128,t);d=A3(-math.sin(D2(a))*.62,-math.sin(D2(a))*.78,-math.cos(D2(a)));N=A3(-math.cos(D2(a))*.62,-math.cos(D2(a))*.78,math.sin(D2(a)));A=np.cross(N,d);A=A if pal('L',A,d)@N>0 else -A
+    k.bench([0,.10,.46],L=1.0,head=(1,0,0));P=dict(pelvis=[0,.06,.57],pitch=44,spine=[10,0,-6],neck=6);a=mix(8,120,t);d=A3(-math.sin(D2(a))*.62,-math.sin(D2(a))*.78,-math.cos(D2(a)));N=A3(-math.cos(D2(a))*.62,-math.cos(D2(a))*.78,math.sin(D2(a)));A=np.cross(N,d);A=A if pal('L',A,d)@N>0 else -A
     g=arm(P,'L',[.06,-.02,-1],d,A);manual(k,g)
     return P_(P,dict(L=g[0],R=fl('R',[-.30,-.30,.625],[.1,0,-1],[-.1,-1,-.1],[-1,.4,.5])),both(lambda s:dict(at=[s*.36,-.40,.075],toe=[s*.5,-1,0],pole=[s*.62,-1,.3])))
 @ex('Seated close-grip concentration barbell curl',BI,34,9,OPP,.6)

@@ -29,6 +29,8 @@ def bein(K,g,a,k,pf=0,ab=0,ut=0,inn=0,R=None):
     B=np.eye(3) if R is None else R;Q=B@rot([0,0,1],g*ut)@rot([0,1,0],-g*ab);h=K.hip([g*.11,0,0]);kn=h+Q@D(a)*.428;Q2=Q@rot([0,0,1],-g*inn);an=kn+Q2@D(a-k)*.438
     return dict(at=list(an),pole=list(Q@D(a+90)),toe=list(Q2@D(a-k+90-pf)),sole=list(Q2@D(a-k-pf)))
 def bak(K,g,opp=0): "hånd ved bakhodet/øret";return flat(K.ho([g*.105,.045,.665]),palm=K.oR@A3(-g*.75,-.6,0),hand=K.oR@A3(-g*.35,.45,.6),pole=K.oR@A3(g*1,-.15+opp,-.1),off=.07)
+def motkne(K,g,F,t): # bak(), men albuen peker mot motsatt kne når t går mot 1
+    S='R' if g>0 else 'L';h=K.hip([-g*.11,0,0]);kn=MAN.ik(h,A3(*F[S]['at']),.428,.438,A3(*F[S]['pole']))[0];b=bak(K,g);b['pole']=list(mix(b['pole'],nrm(kn-(K.sk(g)+A3(*b['at']))/2)+K.bR@A3(g*.25,0,0),t));return b
 def kryss(K,g): "hånd på motsatt skulder";return flat(K.br([-g*.115,-.135-(g<0)*.035,.415]),palm=K.bR@A3(0,1,-.1),hand=K.bR@A3(-g,0,.45),pole=K.bR@A3(g*.35,-.6,-1),off=.06)
 def gulvh(K,g,x=.30,y=None,z=.03): "hånd flatt ned langs siden";p=K.sk(g);return flat([p[0]+g*(x-.195),p[1]-.53 if y is None else y,z],hand=(0,-1,0),pole=(g*1,.2,.3))
 def kne(y,x=.12,z=.058): "knestående: ankel for kne på (x,y)";return both(lambda g:dict(at=[g*x,y+.438,z],toe=[0,1,-.06],sole=[0,.06,1],pole=[g*.08,-1,-.35]))
@@ -61,9 +63,9 @@ def _(k,t):
     L=np.linalg.norm(K.pel-an);y=an[1] if L<.86 else K.pel[1]+math.sqrt(max(0,.86**2-(K.pel[2]-.165)**2))
     return K.ut(both(lambda g:dict(underarm(K,g),at=[g*.195,-.805,.046])),taa(y))
 def hoyplanke(k,knx): pass
-@ex('Spider crawl',dict(mage=1,skraa=.8,bryst=.4,triceps=.3,fdelt=.35),42,12,[1.0,.25,1.0,.25],1)
+@ex('Spider crawl',dict(mage=1,skraa=.8,bryst=.4,triceps=.3,fdelt=.35),82,14,[1.0,.25,1.0,.25],1)
 def _(k,t): # høy planke -> kne ut til albue
-    pel,p=plankekropp(.585,.165);pel=A3(*pel)+A3(0,-.02*t,.02*t);K=Kr(pel,p,[4,0,8*t],-14)
+    pel,p=plankekropp(.610,.165);pel=A3(*pel)+A3(0,-.02*t,.02*t);K=Kr(pel,p,[4,0,8*t],-14)
     f=taa(.80,.13);a=mix(A3(.13,.80,.172),A3(.37,.11,.33),t);a[2]+=.04*math.sin(math.pi*t)
     f['L']=dict(at=list(a),toe=list(mix([0,-.25,-1],[.3,-.1,-1],t)),sole=list(mix([0,1,-.25],[0,1,-.1],t)),pole=list(mix([.15,-.3,-1],[1,-.9,.25],t)),ball=62*(1-t))
     return K.ut(both(lambda g:flat([g*.25,-.50,.022],hand=(g*.05,-1,0),pole=(g*.7,1,0))),f)
@@ -73,7 +75,7 @@ def _(k,t):
     a=ip(t,-4,42,82);kb=ip(t,3,62,108);F=both(lambda g:bein(K,g,a-86+0,kb,pf=55) if 0 else None)
     # lår: vinkel i verden 270=bakover(+y); kneet går fram under magen
     th=270+ip(t,-6,30,66);sk=th-ip(t,2,38,72) # leggen peker bakover
-    h=K.pel;kn=h+D(th)*.428;an=kn+D(sk)*.438;m=kn+D(sk)*ip(t,.36,.33,.27);n=D(sk-90);n=n if n[2]<0 else -n;c=m+n*(r+.062)
+    h=K.pel;kn=h+D(th)*.428;an=kn+D(sk)*.438;m=kn+D(sk)*ip(t,.36,.33,.27);n=D(sk-90);n=n if n[2]<0 else -n;c=m+n*(r+.082)
     dz=c[2]-r;an[2]-=dz;kn[2]-=dz;c[2]=r;k.swissball(c,r)
     return K.ut(both(lambda g:flat([g*.23,-.48,.022],hand=(0,-1,0),pole=(g*.7,1,0))),both(lambda g:dict(at=[g*.08,an[1],an[2]],toe=list(D(sk-8)),sole=list(-n),pole=[g*.1,-1,-.6])))
 # ---------- sideplanke ----------
@@ -91,7 +93,7 @@ def _(k,t): K,H,F=side(k,t,False);return K.ut(H,F)
 @ex('Side jackknife',dict(skraa=1,mage=.6,sete2=.45),22,14,[1.0,.35,1.4,.2],1)
 def _(k,t):
     k.mat_((0,-.05),(2.0,.8));K0=lambda v:Kr((0,0,.185+MZ),-8,[4+6*t,v,0],[0,0,0],0,88);K=K0(los(lambda v:K0(v).sk(1)[2]-.10,-40,25)-22*t);H={'R':bak(K,-1)}
-    H['L']=flat([K.sk(1)[0]+.10,-.50+.06*t,.04],hand=(.2,-1,0),pole=(1,.1,-.15 if 0 else 0));R=K.hR
+    H['L']=flat([K.sk(1)[0]+.08,-.585+.06*t,.04],hand=(.2,-1,0),pole=(1,.1,.8));R=K.hR
     return K.ut(H,{'L':dict(bein(K,1,8,10,30,ab=-5,R=R)),'R':bein(K,-1,8+6*t,8,30,ab=-5+36*t,R=R)})
 # ---------- liggende crunch og situps ----------
 def ligg(k,t,pitch=-90,fx=0,tw=0,lt=0,neck=None,z=LIG,y=0,yaw=0): return Kr((0,y,z),pitch,[fx,lt,tw],(6+fx*.25) if neck is None else neck,yaw)
@@ -112,25 +114,25 @@ def _(k,t):
 def plate_h(k,c,n,r=.17): k.plate(c,n,r,.04)
 @ex('Otis-up',dict(mage=1,fdelt=.45,forside=.4,triceps=.35),68,9,[1.2,.3,1.7,.2],1)
 def _(k,t): # vektskive fra bryst til over hodet mens man setter seg opp
-    k.mat_((0,.1));K=ligg(k,t,ip(t,-90,-66,-12),ip(t,0,32,14),neck=ip(t,8,8,0));c0=K.br([0,-.235,.39]);u=A3(0,0,1);c1=(K.sk(1)+K.sk(-1))/2+A3(0,-.10,.53);w=glatt(t*1.05);c=mix(c0,c1,w);n=nrm(mix(K.bR@A3(0,-1,0),A3(0,-.95,.3),w))
+    k.mat_((0,.1));K=ligg(k,t,ip(t,-90,-66,-12),ip(t,0,32,14),neck=ip(t,8,8,0));c0=K.br([0,-.235,.39]);u=A3(0,0,1);c1=(K.sk(1)+K.sk(-1))/2+A3(0,-.06,.62);w=glatt(t*1.05);c=mix(c0,c1,w);n=nrm(mix(K.bR@A3(0,-1,0),A3(0,-.95,.3),w))
     k.plate(c,n,.17);return K.ut(both(lambda g:flat(c+A3(g*.178,0,0),palm=(-g,0,0),hand=nrm(mix(K.bR@A3(0,-1,.35),A3(0,-.1,1),w)),pole=K.bR@A3(g*1,.2,-.7),off=.06,curl=.35)),fot(-.60))
 @ex('Weighted sit-up (with bands)',dict(mage=1,forside=.45,skraa=.4),68,9,[1.1,.25,1.6,.2],.7)
 def _(k,t):
     k.mat_((0,.1));K=ligg(k,t,ip(t,-90,-68,-26),ip(t,0,34,36),neck=8);H={}
-    for e in(-1,1): k.box([e*.22,1.42,.04],(.10,.10,.08));k.cyl([e*.22,1.42,.07],[e*.22,1.42,.16],.014)
-    k.box([0,1.42,.025],(.62,.16,.05))
-    for S,g in(('L',1),('R',-1)): p=K.br([g*.165,-.10,.555]);a=A3(g*.22,1.42,.14);d=nrm(p-a);k.band(a,p,.007);H[S]=grep(p,(g*.9,0,.1) if 0 else nrm(K.bR@A3(-g,0,.1)),pole=K.bR@A3(g*.5,-.5,-1),hand=K.bR@A3(0,.2,1));k.handle(p,K.bR@A3(1,0,0),.11)
+    for e in(-1,1): k.box([e*.30,1.42,.04],(.10,.10,.08));k.cyl([e*.30,1.42,.07],[e*.30,1.42,.16],.014)
+    k.box([0,1.42,.025],(.80,.16,.05))
+    for S,g in(('L',1),('R',-1)): p=K.br([g*.235,-.11,.665]);a=A3(g*.30,1.42,.14);d=nrm(p-a);k.band(a,p,.007);H[S]=grep(p,(g*.9,0,.1) if 0 else nrm(K.bR@A3(-g,0,.1)),pole=K.bR@A3(g*.5,-.5,-1),hand=K.bR@A3(0,.2,1));k.handle(p,K.bR@A3(1,0,0),.11)
     return K.ut(H,fot(-.60))
 @ex('Jackknife sit-up',dict(mage=1,forside=.5,skraa=.35),75,8,[1.0,.25,1.5,.2],1)
 def _(k,t):
     k.mat_((0,0),(.7,2.0));K=ligg(k,t,ip(t,-90,-70,-46),ip(t,0,30,44),neck=ip(t,0,8,14));a=ip(t,88,115,140);f=both(lambda g:bein(K,g,a,2,35));d=mix(A3(0,1,.10),nrm(D(118)),glatt(t));return K.ut(both(lambda g:flat(arm(K,g,d+A3(-g*.06*t,0,0),mix(.60,.56,glatt(3*t))),palm=nrm(A3(0,-.1,1)*(1-t)+A3(0,.4,-1)*t+A3(-g,0,0)*math.sin(math.pi*t)),hand=d,pole=(g*1,0,-.2),off=.085)),f)
-@ex('Elbow to knee',dict(skraa=1,mage=.9),58,13,[.9,.3,1.4,.2],1)
+@ex('Elbow to knee',dict(skraa=1,mage=.9),-48,13,[.9,.3,1.4,.2],1)
 def _(k,t): # høyre ankel over venstre kne, venstre albue mot høyre kne
-    k.mat_((0,.1),(.9,1.9));K=ligg(k,t,pitch=-90+12*t,fx=2+48*t,tw=-42*t);F=fot(-.56);h=K.hip([.11,0,0]);kn=MAN.ik(h,A3(*F['L']['at']),.428,.438,A3(*F['L']['pole']))[0]
-    F['R']=dict(at=list(kn+A3(.045,-.05,.055)),toe=[.15,-.8,.75],sole=[1,.1,.15],pole=[-1,-.2,.75]);H={'L':bak(K,1,-.9*t),'R':flat([-.70,mix(.40,.20,t),.040],hand=(-1,-.25,0),pole=(0,.2,1))};return K.ut(H,F)
+    k.mat_((0,.1),(.9,1.9));K=ligg(k,t,pitch=-90+22*t,fx=2+50*t,tw=-46*t);F=fot(-.56);h=K.hip([.11,0,0]);kn=MAN.ik(h,A3(*F['L']['at']),.428,.438,A3(*F['L']['pole']))[0]
+    F['R']=dict(at=list(kn+A3(.045,-.05,.055)),toe=[.15,-.8,.75],sole=[1,.1,.15],pole=[-1,-.2,.75]);H={'L':motkne(K,1,F,t),'R':flat([-.70,mix(.40,.20,t),.040],hand=(-1,-.25,0),pole=(0,.2,1))};return K.ut(H,F)
 @ex('Cross body crunch',dict(skraa=1,mage=.9,forside=.3),58,12,[.9,.25,1.3,.2],1)
 def _(k,t): # høyre albue mot venstre kne som løftes
-    k.mat_((0,.1));K=ligg(k,t,pitch=-90+8*t,fx=2+46*t,tw=36*t);F=fot(-.60);b=bein(K,1,196,125,20);a=mix(A3(*F['L']['at']),A3(*b['at']),t);F['L']=dict(at=list(a),toe=list(mix([.1,-1,0],b['toe'],t)),sole=list(mix([0,0,-1],b['sole'],t)),pole=[.05,-.4,1]);return K.ut({'L':bak(K,1),'R':bak(K,-1,-.9*t)},F)
+    k.mat_((0,.1));K=ligg(k,t,pitch=-90+12*t,fx=2+48*t,tw=42*t);F=fot(-.60);b=bein(K,1,196,125,20);a=mix(A3(*F['L']['at']),A3(*b['at']),t);F['L']=dict(at=list(a),toe=list(mix([.1,-1,0],b['toe'],t)),sole=list(mix([0,0,-1],b['sole'],t)),pole=[.05,-.4,1]);return K.ut({'L':bak(K,1),'R':motkne(K,-1,F,t)},F)
 @ex('Alternate heel touchers',dict(skraa=1,mage=.8),48,20,[1.0,.25,1.0,.25],1)
 def _(k,t):
     k.mat_((0,.1),(.9,1.9));q=2*t-1;K=ligg(k,t,fx=30,lt=0,neck=12);K=Kr((0,0,LIG),-90,[30,26*q,0],[12,0,0]);H={}
@@ -151,7 +153,7 @@ def _(k,t): k.mat_((0,-.05),(.7,2.0));K=hoft(12*t);return K.ut(both(lambda g:gul
 def _(k,t): k.mat_((0,.1));K=hoft(ip(t,0,8,42));return K.ut(both(lambda g:gulvh(K,g,.32,-.10)),both(lambda g:bein(K,g,ip(t,140,185,222),ip(t,104,112,112),15)))
 @ex('Bottoms up',dict(mage=1,skraa=.45,forside=.3),72,9,[1.3,.35,1.7,.2],1)
 def _(k,t): # knær mot bryst -> strekk beina rett opp og løft setet
-    k.mat_((0,-.05),(.7,2.0));K=hoft(ip(t,0,14,40));return K.ut(both(lambda g:gulvh(K,g,.32,-.10)),both(lambda g:bein(K,g,ip(t,212,196,186),ip(t,132,70,4),ip(t,20,20,25))))
+    k.mat_((0,-.05),(.7,2.0));K=hoft(ip(t,0,8,42));return K.ut(both(lambda g:gulvh(K,g,.32,-.10)),both(lambda g:bein(K,g,ip(t,96,208,186),ip(t,6,130,4),ip(t,25,20,25))))
 def flatbenk(k,y0=0,z=.46): k.bench([0,.50+y0,z],L=1.18);return z+.115
 def benkgrep(K,g,y,z=.46): return grep([g*.165,y,z-.035],(0,-1,0) if 0 else (0,1,0),pole=(g*1,.1,-.45),hand=(-g*.3,-.1,-1))
 @ex('Flat bench lying leg raise',dict(mage=1,forside=.5,skraa=.35),72,9,[1.1,.25,1.6,.2],.7)
@@ -160,7 +162,7 @@ def _(k,t): z=flatbenk(k);K=hoft(10*t,z=.46);return K.ut(both(lambda g:grep([g*.
 def _(k,t): z=flatbenk(k);K=hoft(14*t,z=.46);return K.ut(both(lambda g:grep([g*.165,.16,.425],(0,-1,0),pole=(g*1,.4,0),hand=(-g*.2,-.6,-1))),both(lambda g:bein(K,g,ip(t,88,150,212),ip(t,4,84,132),25)))
 @ex('Smith machine hip raise',dict(mage=1,skraa=.45),62,9,[1.0,.35,1.5,.2],1)
 def _(k,t):
-    k.bench([0,.50,.46],L=1.18);K=hoft(48*t,.42,.46);K.pel;an=K.pel+A3(0,-.10*(1-t)-.06*t,.848);b=[0,an[1]-.035,an[2]+.095];k.smith(b,plates=(.17,),y=None,h=2.2)
+    k.bench([0,.50,.46],L=1.18);K=hoft(70*t,.42,.46);K.pel;an=K.pel+A3(0,-.10*(1-t)-.06*t,.848);b=[0,an[1]-.035,an[2]+.095];k.smith(b,plates=(.17,),y=None,h=2.2)
     return K.ut(both(lambda g:grep([g*.165,.16,.425],(0,-1,0),pole=(g*1,.4,0),hand=(-g*.2,-.6,-1))),both(lambda g:dict(at=[g*.12,an[1],an[2]],toe=[0,-1,.05],sole=[0,.05,1],pole=[g*.1,1,.2])))
 # ---------- hengende og dips ----------
 def heng(k,vipp,a,kb,w=.30,pf=25):
@@ -184,7 +186,10 @@ def _(k,t):
     k.dipbars(1.22,.29);v=ip(t,0,8,26);K=Kr((0,0,0),4-v,[v],2);K.regn(A3(0,-.01,1.735)-(K.sk(1)+K.sk(-1))/2)
     return K.ut(both(lambda g:grep([g*.29,0,1.22],(0,-1,0),pole=(g*.3,1,0),hand=(g*.1,-.2,-1))),both(lambda g:bein(K,g,ip(t,2,60,112),ip(t,12,70,112),20)))
 # ---------- utrulling ----------
-def rull(K,zg,w,v,L=.572): "hvor stanga må stå (y) når armene er strake og grepet er i høyde zg";sh=sk2(K,1,K.sk(1)+D(v));return A3(0,sh[1]-math.sqrt(max(0,L*L-(w-sh[0])**2-(sh[2]-zg)**2)),zg)
+def rull(K,zg,w,v,L=.580): # hvor stanga må stå (y) når armene er strake og grepet er i høyde zg
+    q=K.sk(1)+D(v)
+    for _ in range(12): sh=sk2(K,1,q);q=A3(w,sh[1]-math.sqrt(max(0,L*L-(w-sh[0])**2-(sh[2]-zg)**2)),zg)
+    return A3(0,q[1],zg)
 def knel(kz,lean,x=0): u=math.radians(lean);return A3(0,-.428*math.sin(u),kz+.428*math.cos(u)) # hofte over kne i (0,kz); lean=lårets vinkel framover
 def bakoverpol(g): return (g*.35,1,.15)
 def hjulgrep(c,w): return both(lambda g:grep([g*w,c[1],c[2]],(-g,0,0),pole=(g*.5,1,.2)))
@@ -216,7 +221,7 @@ def nedbenk(k,H,th=25): # H = hoftesenter; tegner benk med hodet lavest og rulle
     b=A3(0,cos(th),-sin(th));n=A3(0,sin(th),cos(th));R=np.stack([[1,0,0],b,n],1);c=H+b*.36-n*.148;k.box(c,(.32,1.08,.08),R,'p',.025);k.box(c-n*.07,(.07,1.0,.06),R)
     top=c-b*.42-n*.08;bun=c+b*.40-n*.08;k.box([0,top[1],top[2]/2],(.07,.07,top[2]));k.box([0,bun[1],bun[2]/2],(.07,.07,bun[2]))
     for y in(top[1],bun[1]): k.box([0,y,.025],(.55,.08,.05))
-    k.box([0,(top[1]+bun[1])/2,.03],(.07,bun[1]-top[1],.05));K=Kr(H);F=both(lambda g:bein(K,g,120,80,5));kn=H+D(120)*.428;an=kn+D(40)*.438;r1=kn-D(125)*.0+D(40)*.05+D(-55)*.115;r2=an+D(130)*.105-D(40)*.05
+    k.box([0,(top[1]+bun[1])/2,.03],(.07,bun[1]-top[1],.05));K=Kr(H);F=both(lambda g:bein(K,g,120,80,5));kn=H+D(120)*.428;an=kn+D(40)*.438;r1=kn+nrm(D(40)-D(120))*.172;r2=an+D(130)*.105-D(40)*.05
     e=H-b*.20-n*.20;k.cyl(e,r1,.022,mat='r');k.rulle(r1,.44,.055);k.cyl(r1,r1+D(40)*.40+D(-55)*.0,.02,mat='r');q=r1+D(40)*.40;k.cyl(q,r2,.02,mat='r') if 0 else k.cyl([.24,*q[1:]],[.24,*r2[1:]],.014);k.cyl([-.24,*q[1:]],[-.24,*r2[1:]],.014);k.cyl([-.24,*q[1:]],[.24,*q[1:]],.014);k.rulle(r2,.46,.045);return F
 def ned(k,p,fx,tw=0): H=A3(0,0,.70);F=nedbenk(k,H);return Kr(H,-115+p,[fx,0,tw],8),F
 @ex('Decline sit-up',dict(mage=1,forside=.5,skraa=.4),68,8,[1.1,.25,1.7,.2],.7)
@@ -225,7 +230,7 @@ def _(k,t): K,F=ned(k,ip(t,0,24,76),ip(t,0,34,36));return K.ut(both(lambda g:kry
 def _(k,t): K,F=ned(k,2*t,2+42*t);return K.ut(both(lambda g:bak(K,g)),F)
 @ex('Decline oblique crunch',dict(skraa=1,mage=.9,forside=.3),58,10,[1.0,.3,1.5,.2],1)
 def _(k,t): # høyre albue mot venstre kne, venstre hånd på låret
-    K,F=ned(k,26*t,2+44*t,38*t);return K.ut({'R':bak(K,-1,-.8*t),'L':flat(K.pel+A3(.13,-.10-.02*t,.135+.02*t),palm=(-.15,-.35,-1),hand=(-.2,-1,.45),pole=(1,.3,-.2))},F)
+    K,F=ned(k,40*t,2+44*t,40*t);return K.ut({'R':motkne(K,-1,F,t),'L':flat(K.pel+A3(.13,-.10-.02*t,.135+.02*t),palm=(-.15,-.35,-1),hand=(-.2,-1,.45),pole=(1,.3,-.2))},F)
 def tverrbenk(k,y=.02,z=.46): # benk på tvers (langs x)
     k.box([0,y,z-.04],(1.18,.30,.08),mat='p',bev=.025);k.box([0,y,z-.11],(1.0,.07,.06))
     for e in(-1,1): k.box([e*.44,y,(z-.08)/2],(.06,.06,z-.08));k.box([e*.44,y,.022],(.07,.48,.045))
@@ -262,17 +267,17 @@ def _(k,t): return sittbenk(k,t,True)
 # ---------- ball ----------
 @ex('Stability ball abdominal crunch',dict(mage=1,skraa=.45),68,8,[1.0,.35,1.5,.2],1)
 def _(k,t):
-    c=A3(0,.05,.30);k.swissball(c,.30);K=Kr((0,0,0),-98,[ip(t,-20,10,38)],ip(t,4,8,12),fest=None);K.regn(A3(0,-.10,.685))
+    c=A3(0,.05,.30);k.swissball(c,.30);K=Kr((0,0,0),-98,[ip(t,-20,10,38)],ip(t,4,8,12),fest=None);K.regn(A3(0,-.10,.705))
     return K.ut(both(lambda g:bak(K,g)),both(lambda g:dict(at=[g*.19,-.56,.075],toe=[g*.2,-1,0],pole=[g*.2,-.6,1])))
 @ex('Cable Russian twists',dict(skraa=1,mage=.7,sete=.3),32,14,[1.2,.2,1.4,.2],1)
 def _(k,t): # skuldrene på ball, strake armer, vri bort fra kabelen
-    c=A3(0,.42,.30);k.swissball(c,.30);q=mix(-22,52,t);K=Kr((0,0,0),-90,[2,0,q],[4,-q*.5]);K.regn(A3(0,.0,.70));P=taarn(k,-1.45,.36,.95,lift=.02+.30*t)
+    c=A3(0,.42,.30);k.swissball(c,.30);q=mix(-22,52,t);K=Kr((0,0,0),-90,[2,0,q],[4,-q*.5]);K.regn(A3(0,.0,.725));P=taarn(k,-1.45,.36,.95,lift=.02+.30*t)
     m=(K.sk(1)+K.sk(-1))/2+K.bR@A3(0,-.585,-.05);ax=K.bR@A3(0,0,1);k.handle(m,ax,.17);k.cable(P,m-K.bR@A3(.035,0,0))
     return K.ut({S:grep(m+ax*X(S)*.04,ax,pole=K.bR@A3(X(S)*1,0,-.3),hand=K.bR@A3(-X(S)*.3,-1,0)) for S in 'LR'},both(lambda g:dict(at=[g*.20,-.42,.075],toe=[g*.2,-1,0],pole=[g*.15,-.6,1])))
 @ex('Weighted ball side bend',dict(skraa=1,mage=.5,sete2=.3),18,8,[1.1,.35,1.5,.2],1)
 def _(k,t): # venstre side ned over ballen
-    k.swissball((0,0,.30),.30);K0=Kr((0,0,0),0,[2,mix(24,-22,t),0],[0,0],0,68);K0.regn(A3(-.10,0,.735));K=K0;f=lambda g,y,z:dict(at=[K.pel[0]-math.sqrt(.855**2-(K.hip([g*.11,0,0])[2]-z)**2-(y-K.pel[1])**2)+K.hip([g*.11,0,0])[0]-K.pel[0],y,z],toe=[.1,-1,0],sole=[-.55,0,-1],pole=[0,-1,.2]);c=K.br([0,-.185,.37]);ax=K.bR@A3(0,0,1);k.dumbbell(c,ax,.30,.06)
-    return K.ut(both(lambda g:grep(c+ax*(.0),ax if 0 else ax,pole=K.bR@A3(g*1,-.1,-.8),hand=K.bR@A3(-g*1,-.2,.2)) if g<0 else flat(c+K.bR@A3(.03,-.06,0) ,palm=K.bR@A3(-.3,1,0),hand=K.bR@A3(-1,-.3,.1),pole=K.bR@A3(1,-.1,-.8),off=.06,curl=.6)),{'L':f(1,-.16,.085),'R':f(-1,.12,.085)})
+    k.swissball((0,0,.30),.30);K0=Kr((0,0,0),0,[2,mix(24,-22,t),0],[0,0],0,68);K0.regn(A3(-.10,0,.765));K=K0;f=lambda g,y,z:dict(at=[K.pel[0]-math.sqrt(.855**2-(K.hip([g*.11,0,0])[2]-z)**2-(y-K.pel[1])**2)+K.hip([g*.11,0,0])[0]-K.pel[0],y,z],toe=[.1,-1,0],sole=[-.55,0,-1],pole=[0,-1,.2]);c=K.br([0,-.185,.37]);ax=K.bR@A3(0,0,1);k.dumbbell(c,ax,.30,.06)
+    return K.ut(both(lambda g:grep(c+ax*(.0),ax if 0 else ax,pole=K.bR@A3(g*1,-.1,-.8),hand=K.bR@A3(-g*1,-.2,.2)) if g<0 else flat(c+K.bR@A3(.03,-.06,0) ,palm=K.bR@A3(-.3,1,0),hand=K.bR@A3(-1,-.3,.1),pole=K.bR@A3(.35,-1,-.35),off=.06,curl=.6)),{'L':f(1,-.16,.085),'R':f(-1,.12,.085)})
 # ---------- kabel ----------
 def hofte_h(K,g): return flat(K.hip([g*.172,-.02,.07]),palm=K.hR@A3(-g,.1,0),hand=K.hR@A3(-g*.1,-.75,-.6),pole=K.hR@A3(g*1,.45,.1),off=.05)
 def to_grep(K,m,ax,w=.04,pole=(1,.35,-.7),hand=(-.25,-1,.1)): return {S:grep(m+ax*X(S)*w,ax,pole=K.bR@A3(X(S)*pole[0],*pole[1:]),hand=K.bR@A3(X(S)*hand[0],*hand[1:])) for S in 'LR'}
@@ -309,7 +314,7 @@ def _(k,t):
 def mill(t,ned=0): # vindmølle: høyre arm rett opp, overkroppen felles mot venstre fot
     return Kr(mix([0,.02,.885],[-.13,.11,.835],t),mix(0,12,t),[0,mix(0,34,t),mix(0,-8,t)],[0,-42*t+(-6)],0,mix(0,50+ned,t))
 MF=lambda:{'L':dict(at=[.36,-.02,.075],toe=[.75,-1,0],pole=[.6,-1,.1]),'R':dict(at=[-.36,.04,.075],toe=[.45,-1,0],pole=[.1,-1,.1])}
-def kbopp(k,K,d=(0,0,1)): h=arm(K,-1,d,.575);k.kettlebell(h,down=(0,.86,-.45),ax=(1,0,0));return grep(h,(1,0,0),pole=(-1,.4,.1),hand=d)
+def kbopp(k,K,d=(0,0,1)): h=arm(K,-1,d,.592);k.kettlebell(h,down=(0,.86,-.45),ax=(1,0,0));return grep(h,(1,0,0),pole=(-1,.4,.1),hand=d)
 @ex('Kettlebell windmill',dict(skraa=1,mage=.7,sete=.5,bakside=.45,fdelt=.4),20,7,[1.8,.3,1.4,.3],1)
 def _(k,t):
     K=mill(t);R=kbopp(k,K);h=arm(K,1,mix(A3(.25,-.05,-1),A3(.03,-.14,-1),t),mix(.60,.575,t));return K.ut({'R':R,'L':flat(h,palm=mix(A3(-1,0,0),A3(-.3,.6,-.6),t),hand=(0,-.05,-1),pole=(.4,1,0))},MF())
@@ -318,10 +323,10 @@ def _(k,t): # fri hånd på ryggen
     K=mill(t,6);R=kbopp(k,K);return K.ut({'R':R,'L':flat(K.br([.02,.150,.10]),palm=K.bR@A3(0,-1,0),hand=K.bR@A3(-1,.1,.15),pole=K.bR@A3(1,.7,-.1),off=.05)},MF())
 @ex('Double kettlebell windmill',dict(skraa=1,mage=.7,sete=.5,bakside=.45,fdelt=.4),20,7,[1.8,.3,1.4,.3],1)
 def _(k,t): # én over hodet, én løftes fra gulvet
-    K=mill(t);R=kbopp(k,K);h=arm(K,1,mix(A3(.30,-.10,-1),A3(.0,-.42,-1),t),mix(.572,.50,t));k.kettlebell(h,down=(0,0,-1),ax=(0,1,0),r=.095);return K.ut({'R':R,'L':grep(h,(0,-1,0),pole=(.7,.8,.2),hand=(0,0,-1))},MF())
+    K=mill(t);R=kbopp(k,K);h=arm(K,1,mix(A3(.36,-.10,-1),A3(.03,-.45,-1),t),mix(.59,.585,t));k.kettlebell(h,down=(0,0,-1),ax=(0,1,0),r=.095);return K.ut({'R':R,'L':grep(h,(0,-1,0),pole=(.7,.8,.2),hand=(0,0,-1))},MF())
 @ex('Bent press',dict(skraa=1,mage=.7,sete=.45,fdelt=.5,triceps=.45),20,7,[1.8,.35,1.6,.25],1)
 def _(k,t): # kroppen bøyes under vekta til armen er strak
-    K=Kr(mix([0,.02,.90],[-.12,.12,.77],t),mix(0,16,t),[0,mix(-4,32,t),mix(0,-8,t)],[0,-40*t-4],0,mix(0,42,t));h0=K.br([-.255,-.13,.43]);h1=arm(K,-1,(0,0,1),.575);w=glatt(t);h=mix(h0,h1,w)+A3(-.06,0,0)*math.sin(math.pi*w);k.kettlebell(h,down=nrm(mix(A3(-.45,.45,-.75),A3(0,.86,-.45),w)),ax=nrm(mix(A3(.75,.55,-.1),A3(1,0,0),w)))
+    K=Kr(mix([0,.02,.90],[-.12,.12,.77],t),mix(0,16,t),[0,mix(-4,32,t),mix(0,-8,t)],[0,-40*t-4],0,mix(0,42,t));h0=K.br([-.255,-.13,.43]);h1=arm(K,-1,(0,0,1),.592);w=glatt(t);h=mix(h0,h1,w)+A3(-.06,0,0)*math.sin(math.pi*w);k.kettlebell(h,down=nrm(mix(A3(-.75,.60,-.28),A3(0,.86,-.45),w)),ax=nrm(mix(A3(.75,.55,-.1),A3(1,0,0),w)))
     a=nrm(mix(A3(.75,.55,-.1),A3(1,0,0),w));l0=arm(K,1,(.9,-.1,-.45),.52);q=MF()['L'];hp=K.hip([.11,0,0]);kn=MAN.ik(hp,A3(*q['at']),.428,.438,A3(*q['pole']))[0];nn=nrm(A3(.1,-1,.35));l1=hp+(kn-hp)*.80+nn*.085;return K.ut({'R':grep(h,a,pole=mix(K.bR@A3(-.6,.1,-1),A3(-1,.4,.1),w),hand=(0,-.05,1)),'L':flat(mix(l0,l1,w),palm=nrm(mix(A3(0,0,-1),-nn,w)),hand=nrm(mix(A3(.9,-.2,-.3),A3(-.1,-.15,-1),w)),pole=(.8,.5,.2))},MF())
 def slep(t,a,b): return glatt((t-a)/(b-a))
 def kbvei(k,t,vei,pel,pitch,hvile,ut): # én kettlebell fra venstre til høyre hånd langs en vei av punkter
@@ -332,12 +337,12 @@ def kbvei(k,t,vei,pel,pitch,hvile,ut): # én kettlebell fra venstre til høyre h
 @ex('Kettlebell figure 8',dict(mage=1,skraa=.7,bakside=.5,sete=.4,fdelt=.3),24,10,[1.3,.1,1.3,.1],0)
 def _(k,t): return kbvei(k,t,[(.56,.02,.42),(.36,-.44,.46),(.0,.10,.36),(-.36,-.44,.46) if 0 else (-.30,.30,.42),(-.56,.02,.42)],(0,.34,.60),58,(.20,-.02,-.48),lambda g:(g*1,.35,.2))
 @ex('Kettlebell pass between the legs',dict(mage=1,skraa=.6,bakside=.5,sete=.45,fdelt=.3),24,10,[1.1,.12,1.1,.12],0)
-def _(k,t): return kbvei(k,t,[(.36,-.50,.55),(.20,-.38,.42),(.0,-.10,.37),(-.20,-.38,.42),(-.36,-.50,.55)],(0,.32,.66),56,(.22,-.04,-.46),lambda g:(g*1,.35,.2))
+def _(k,t): return kbvei(k,t,[(.36,-.50,.55),(.20,-.38,.42),(.0,.08,.36),(-.20,-.38,.42),(-.36,-.50,.55)],(0,.32,.66),56,(.22,-.04,-.46),lambda g:(g*1,.35,.2))
 # ---------- andre stående ----------
 @ex('Landmine 180',dict(skraa=1,mage=.8,fdelt=.45,sete=.3),26,9,[1.0,.12,1.0,.12],.08)
 def _(k,t):
     u=math.pi*t;gx=.35*math.cos(u);gz=.97+.52*math.sin(u);L=1.93;y=-1.95+math.sqrt(L*L-gx*gx-(gz-.05)**2);g=A3(gx,y,gz);q=math.cos(u);s=math.sin(u);d=k.landmine(g,foot=(0,-1.95,.05),plate=.15,forb=.10)
-    K=Kr([-.03*q,mix(.015,-.13,s),mix(.86,.92,s)],mix(16,2,s),[4,0,32*q],[-4,-12*q],20*q);return K.ut({S:grep(g+d*(.035 if S=='L' else -.045),d,pole=K.bR@A3(X(S)*1,.1,-.6),hand=A3(-X(S)*.4,-.8,.2)+A3(0,0,.5*s)) for S in 'LR'},both(lambda g:dict(at=[g*.27,.02,.075],toe=[g*.25+.25*q,-1,0])))
+    K=Kr([-.03*q,mix(.015,-.03,s),mix(.86,.92,s)],mix(16,2,s),[4,0,32*q],[-4,-12*q],20*q);return K.ut({S:grep(g+d*(.035 if S=='L' else -.045),d,pole=K.bR@A3(X(S)*1,.1,-.6),hand=A3(-X(S)*.4,-.8,.2)+A3(0,0,.5*s)) for S in 'LR'},both(lambda g:dict(at=[g*.27,.02,.075],toe=[g*.25+.25*q,-1,0])))
 @ex('One-arm medicine ball slam',dict(mage=1,skraa=.6,lats=.5,fdelt=.4,sete=.3),58,7,[.75,.25,1.4,.3],0)
 def _(k,t): # ball over hodet i én hånd -> slås i gulvet
     r=.115;u=min(1,t/.75);v=glatt(u);K=Kr(ipv(u,(0,-.01,.945),(0,.12,.85),(0,.30,.70)),ip(u,-6,18,56),[ip(u,-10,8,22)],ip(u,-8,0,-14));a=ip(u,186,110,28);h=arm(K,-1,D(a)+A3(-.05+.12*u,0,0),mix(.54,.575,v));pd=ip(u,132,62,14);n=D(pd);c=h+n*(r+.004)

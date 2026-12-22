@@ -20,8 +20,25 @@ amp=np.where(rect,.0050,.0042)*np.where(V[:,2]>1.49,.35,1)
 amp=amp*np.where(gm[:,GN.index('sete2')]>.5,.35,1);b=amp*(1-np.exp(-(D2/.0085)**1.4))-amp*.62 # fure på grensa, buet muskel
 fib=0
 disp=sm(b[:,None],2)[:,0]*sm(has[:,None].astype(float),12)[:,0]
+# store muskelbuker: hver muskelgruppe hvelver seg ut fra grensa, så musklene skilles av formen og ikke av streker
+STOR=dict(bryst=.022,fdelt=.014,sdelt=.014,bdelt=.014,trapes=.010,lats=.016,ovrerygg=.009,biceps=.012,triceps=.011,underarm=.006,forside=.014,bakside=.012,legg=.012,sete=.010,mage=.0045,skraa=.003,korsrygg=.005,innside=.004,sete2=.004)
+BUE=dict(fdelt=.028,sdelt=.028,bdelt=.028,biceps=.023,triceps=.025,bryst=.024,lats=.026,ovrerygg=.022,forside=.024,bakside=.022,sete=.026,mage=.014)
+gi_=gm.argmax(1);hg=gm.max(1)>.35;gi_=np.where(hg,gi_,-1);gd_=np.where(np.isin(gi_,[GN.index(q) for q in('fdelt','sdelt','bdelt')]),GN.index('sdelt'),gi_);kg=gd_*2+(V[:,0]>0);dg_=kg[E[:,0]]!=kg[E[:,1]];PG=(V[E[dg_,0]]+V[E[dg_,1]])/2;DG,_=cKDTree(PG).query(V)
+Ag=np.array([STOR.get(GN[i],0) if i>=0 else 0 for i in gi_]);Rg=np.array([BUE.get(GN[i],.019) if i>=0 else .019 for i in gi_])
+stor=Ag*(1-np.exp(-(DG/Rg)**1.5))
+br_=gi_==GN.index('bryst');stor=np.where(br_,stor*(1.18-.55*np.clip((V[:,2]-1.29)/.12,0,1)),stor) # brystet er fyldigst nede
+fure=np.where(hg,.0028*np.exp(-(DG/.0075)**2),0)
+hnd=W[:,[i for i,b in enumerate(BN) if any(k in b for k in('wrist','finger','metac'))]].sum(1);dem=np.clip(1-hnd*2,0,1)
+disp=disp*1.12+(sm(stor[:,None],26)[:,0]-sm(fure[:,None],1)[:,0])*dem
 V2=V+N*disp[:,None]
 groove=np.exp(-(D2/.0045)**2)*has
+# fargefelt: fargen følger hver enkelt muskel, sterkest midt på muskelbuken og svakere mot kant og sene
+_ss=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1))
+Di=np.where(rect,D2,D)
+buk=np.where(hg,(1-np.exp(-(DG/(.50*Rg))**1.5))*(.45+.55*(1-np.exp(-(Di/.0065)**1.5))),0)
+_h=cKDTree(V[hnd>.5]).query(V)[0]
+buk*=np.where(gi_==GN.index('underarm'),.15+.85*_ss((_h-.025)/.10),1)*np.where(gi_==GN.index('legg'),.15+.85*_ss((V[:,2]-.17)/.13),1)
+buk=sm(buk[:,None],4)[:,0]
 def normals(V,F):
     Nn=np.zeros_like(V);a=V[F];c=np.cross(a[:,2]-a[:,0],a[:,3]-a[:,1]) if F.shape[1]==4 else np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0])
     for k in range(F.shape[1]): np.add.at(Nn,F[:,k],c)

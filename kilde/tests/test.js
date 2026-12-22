@@ -626,3 +626,16 @@ test('protein: referansevekt ved BMI over 25 og egne anbefalinger fra 65 år', (
 });
 
 require('./synk.js'); // synk mot databasen (falsk Supabase)
+
+test('treningsprogrammene bruker bare øvelser som finnes, og hver dag har et eget navn', () => {
+  const fs = require('fs'), path = require('path'), w = {}; const les = f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
+  for (const f of ['exercises-db.js', 'exercises-art.js', 'exercises.js']) new Function('window', les(f))(w);
+  const t = les('nytt.js'), a = t.indexOf('  function dag('), b = t.indexOf('  function aktivPlan');
+  new Function('window', t.slice(a, b))(w);
+  const navn = new Set(w.COACH_EXERCISES.list.map(x => x.name));
+  assert.ok(w.COACH_PROGRAMMER.length >= 5);
+  for (const p of w.COACH_PROGRAMMER) {
+    assert.strictEqual(new Set(p.days.map(d => d.name)).size, p.days.length, p.name);
+    for (const d of p.days) for (const e of d.exercises) { assert.ok(navn.has(e.name), e.name); assert.match(e.reps, /^\d+–\d+$/); assert.ok(e.sets >= 2 && e.sets <= 5); }
+  }
+});

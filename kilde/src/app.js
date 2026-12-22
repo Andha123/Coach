@@ -2111,6 +2111,7 @@
       tile('fat', 'Fett', val.fat, 'g', (S.profile || {}).fatTarget || null, (S.profile || {}).fatTarget ? 'av ' + fmt(S.profile.fatTarget) + ' g' : '') +
       tile('fiber', 'Fiber', val.fiber, 'g', (S.profile || {}).fiberTarget || 30, missFiber ? 'mangler data for ' + t.missing.fiber : 'av ' + fmt((S.profile || {}).fiberTarget || 30) + ' g') + '</div>' +
       '<div class="row logrow"><button type="button" class="btn primary logfood grow" id="btnLogFood"><span aria-hidden="true">+</span> Loggfør mat</button>' + (needSetup ? '' : '<button type="button" class="btn" id="btnGoals">Mål</button>') + '</div>' +
+      (date === today() ? planRadHtml() : '') +
       (gd ? '<div class="garminrow">' +
         (gd.steps !== undefined ? '<div class="tile"><div class="k">Skritt</div><div class="v">' + fmt(gd.steps) + '</div><div class="t">Garmin</div></div>' : '') +
         (gd.sleepSeconds !== undefined ? '<div class="tile"><div class="k">Søvn</div><div class="v">' + Math.floor(gd.sleepSeconds / 3600) + '<small>t</small> ' + Math.round(gd.sleepSeconds % 3600 / 60) + '<small>m</small></div><div class="t">' + (gd.sleepScore !== undefined ? 'score ' + fmt(gd.sleepScore) : 'Garmin') + '</div></div>' : '') +
@@ -2168,6 +2169,7 @@
     }
     v._prot = { date: date, hit: protHit };
 
+    bindPlanCard(v);
     $('#dPrev').onclick = function () { S.date = C.addDays(S.date, -1); renderToday(); };
     v.querySelectorAll('[data-goto]').forEach(function (b) { b.onclick = function () { go(b.dataset.goto); }; });
     v.querySelectorAll('[data-wid]').forEach(function (b) { b.onclick = function () { openWorkout(b.dataset.wid); }; });
@@ -4526,8 +4528,9 @@
         (r.muscles.length ? '<p class="small faint" style="margin:0 2px">Sett per muskel: ' + esc(r.muscles.slice(0, 5).map(function (m) { return m.name + ' ' + String(m.sets).replace('.', ','); }).join(' · ')) + '</p>' : '') +
         (tips.length && r.grade < 6 ? '<div class="srtips"><b>Til neste gang</b>' + tips.map(function (t) { return '<p>' + esc(cap(t.tip)) + '.</p>'; }).join('') + '</div>' : '') +
         (!r.durationMin ? '<p class="small faint" style="margin:0 2px">Tiden ble ikke målt. Appen tar tiden når du fyller inn settene underveis i økta, eller henter den fra Garmin.</p>' : '') +
-        '<button type="button" class="btn primary" id="sr_ok">Ferdig</button>' + (onResume ? '<button type="button" class="btn ghost" id="sr_resume">Ikke ferdig? Fortsett økta</button>' : '') + '</div>';
+        '<div class="row"><button type="button" class="btn primary grow" id="sr_ok">Ferdig</button><button type="button" class="btn" id="sr_del">' + NI.share + 'Del</button></div>' + (onResume ? '<button type="button" class="btn ghost" id="sr_resume">Ikke ferdig? Fortsett økta</button>' : '') + '</div>';
       $('#sr_ok').onclick = closeSheet;
+      $('#sr_del').onclick = function () { closeSheet(); setTimeout(function () { openShare(w); }, 260); };
       var rs = $('#sr_resume'); if (rs) rs.onclick = function () { closeSheet(); onResume(); };
     });
   }
@@ -4658,6 +4661,7 @@
         '<button type="button" class="expmore search" data-lg="picker">' + ICON.search + 'Søk i alle ' + EXLIB.list.length + '</button>' +
         '</div></div>';
     }
+    if (d.exercises.length && (!d.editId || d.resume)) html += '<button type="button" class="btn primary tnstart" data-lg="guide">' + NI.play + 'Tren nå</button>';
     html += '<div class="exlist">' + d.exercises.map(function (e, i) {
       var hist = histFor(e.name, d.editId, d.volume), last = hist[0], prev = hist[1], rec = recFor(e.name, d);
       var otherType = last && isVol(last.title) !== !!d.volume ? ' <span class="faint">(' + (isVol(last.title) ? 'volumøkt' : 'vanlig økt') + ')</span>' : '';
@@ -4795,6 +4799,7 @@
         if (!fx.folded) { var orow = $('.logger .exrow[data-ex="' + i + '"]'); if (orow) scrollInView(orow); }
       }
       if (act === 'hist') { openExHistory(d.exercises[i].name); }
+      if (act === 'guide') openGuide();
       if (act === 'tplall') {
         templateFor(d.split, d.editId, d.volume).forEach(function (t) { if (!d.exercises.some(function (e) { return exKey(e.name) === exKey(t.name); })) d.exercises.push(t); });
         rerender();
@@ -5584,26 +5589,12 @@
     }
     html += '<div class="seg trtype" role="group" aria-label="Type økt"><button type="button" data-tt="styrke" aria-pressed="' + (t === 'styrke') + '">' + CI.lift + ' Styrke</button><button type="button" data-tt="kondisjon" aria-pressed="' + (t === 'kondisjon') + '">' + CI.run + ' Kondisjon og løping</button></div>';
     v._flip = t === 'styrke' ? 'logg:' + ((S.draft && (S.draft.editId || S.draft.wid || S.draft.split)) || '') : undefined;
-    if (t === 'styrke') html += strengthLoggerHtml();
+    if (t === 'styrke') { var dn = loadDraft(); if (!dn.exercises.length && !dn.editId) html += planCardHtml() + snarveierHtml(); html += strengthLoggerHtml(); }
     else html += cardioLoggerHtml();
-    if (plan) {
-      html += '<div class="section"><h3>Aktiv plan: ' + esc(plan.name) + '</h3>' + (plan.goal ? '<p class="small muted">' + esc(plan.goal) + '</p>' : '') +
-        (plan.days || []).map(function (d) { return '<details><summary>' + esc(d.name) + (d.focus ? ' <span class="faint small">· ' + esc(d.focus) + '</span>' : '') + '</summary><div class="tbl"><table><thead><tr><th>Øvelse</th><th class="r">Sett</th><th class="r">Reps</th><th class="r">RIR</th></tr></thead><tbody>' + (d.exercises || []).map(function (e) { return '<tr><td>' + esc(e.name) + (e.notes ? '<div class="small faint">' + esc(e.notes) + '</div>' : '') + '</td><td class="r">' + esc(e.sets || '') + '</td><td class="r">' + esc(e.reps) + '</td><td class="r">' + esc(e.rir) + '</td></tr>'; }).join('') + '</tbody></table></div></details>'; }).join('') +
-        (plan.cardio ? '<p class="small"><b>Kondisjon:</b> ' + esc(plan.cardio) + '</p>' : '') + '</div>';
-    }
     var best = {};
     var bestName = {};
     done.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }).forEach(function (w) { (w.exercises || []).forEach(function (e) { var k = exKey(e.name); if (!k) return; bestName[k] = e.name; (e.sets || []).forEach(function (s) { if (s.weightKg !== null && s.reps) { var b = best[k]; if (!b || s.weightKg > b.weightKg || (s.weightKg === b.weightKg && s.reps > b.reps)) best[k] = { weightKg: s.weightKg, reps: s.reps, date: w.date }; } }); }); });
     var bk = Object.keys(best);
-    if (plan) {
-      var prog = [];
-      (plan.days || []).forEach(function (d) { (d.exercises || []).forEach(function (e) {
-        var last = null;
-        for (var i = 0; i < done.length && !last; i++) { var ex = (done[i].exercises || []).find(function (x) { return exKey(x.name) === exKey(e.name); }); if (ex && ex.sets && ex.sets.length) last = { date: done[i].date, sets: ex.sets }; }
-        if (last) prog.push({ name: e.name, s: E.progressionSuggestion(last.sets, e.reps || '8-12'), date: last.date });
-      }); });
-      if (prog.length) html += '<div class="section"><h3>Neste økt</h3><div class="list">' + prog.map(function (x) { return '<div class="li"><div class="grow"><div class="t1">' + esc(x.name) + ' <span class="pill ' + (x.s.action === 'øk vekt' ? 'bekreftet' : '') + '">' + esc(x.s.action) + '</span></div><div class="t2" style="white-space:normal">' + esc(x.s.text) + ' (sist ' + esc(x.date) + ')</div></div></div>'; }).join('') + '</div></div>';
-    }
     if (false && bk.length) html += '<div class="section"><h3>Beste sett</h3><div class="tbl"><table><thead><tr><th>Øvelse</th><th class="r">Belastning</th><th class="r">Reps</th><th class="r">e1RM</th><th class="r">Dato</th></tr></thead><tbody>' + bk.sort(function (a, b) { return bestName[a].localeCompare(bestName[b], 'nb'); }).map(function (k) { return '<tr><td>' + esc(bestName[k]) + '</td><td class="r">' + fmt(best[k].weightKg, 1) + ' kg</td><td class="r">' + best[k].reps + '</td><td class="r">' + fmt(E.e1rm(best[k].weightKg, best[k].reps), 1) + '</td><td class="r">' + best[k].date + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
     html += '<div class="trfoot"><button type="button" class="btn ghost sm" data-trtab="stats">Historikk og tall ›</button></div>';
     var same = t === 'styrke' && v._mode === 'styrke' && v.querySelector('.logger'); v._mode = t;
@@ -5611,11 +5602,12 @@
     v.querySelectorAll('[data-trtab]').forEach(function (b) { b.onclick = function () { S.trTab = b.dataset.trtab; renderTraining(); v.scrollTop = 0; }; });
     v.querySelectorAll('[data-tt]').forEach(function (b) { b.onclick = function () { S.trType = b.dataset.tt; renderTraining(); }; });
     bindGarminCard(v);
-    if (t === 'styrke') bindStrengthLogger(v);
+    if (t === 'styrke') { bindStrengthLogger(v); bindPlanCard(v); bindSnarveier(v); }
     v.querySelectorAll('[data-wid]').forEach(function (b) { b.onclick = function () { openWorkout(b.dataset.wid); }; });
     if (t !== 'styrke') bindCardioLogger(v);
   }
 
+  /*@@NYTT@@*/
   /* ---------- Fremgang ---------- */
   function weightChart(points) {
     if (points.length < 2) return '<p class="small muted">Registrer vekt noen dager for å se kurven. Ett snitt over flere uker sier mer enn én enkelt veiing.</p>';
@@ -5917,6 +5909,7 @@
         (sug && !trainedToday ? '<div class="tdsug">Forslag i dag: <b>' + esc(sug) + '</b><span>sist ' + esc(shortDate(lastBy[sug])) + '</span></div>' : '') +
         '<button type="button" class="btn primary tdstart" data-td="start"' + (sug ? ' data-split="' + esc(sug) + '"' : '') + '>' + ICON.trening + ' Start økt' + (sug && !trainedToday ? ': ' + esc(sug) : '') + '</button>') +
       '</div></div>';
+    var pk = !live && planCardHtml(); if (pk) html = '<div class="section">' + pk + '</div>';
     if (last) {
       var rr = rateWorkout(last), ns = last.exercises.reduce(function (a2, e) { return a2 + (e.sets || []).filter(hasVal).length; }, 0);
       html += '<div class="section"><h3>Forrige økt</h3><div class="list"><button type="button" class="li" data-wid="' + esc(last.id) + '"><div class="tsdate"><b>' + new Date(last.date + 'T12:00:00').getDate() + '</b><span>' + MONTHS[+last.date.slice(5, 7) - 1] + '</span></div>' +
@@ -5933,6 +5926,7 @@
     v.querySelectorAll('[data-wid]').forEach(function (bt) { bt.onclick = function () { openWorkout(bt.dataset.wid); }; });
     bindWeightRange(v, renderTodayTraining);
     var aw = v.querySelector('#pg_addw'); if (aw) aw.onclick = openWeightSheet;
+    bindPlanCard(v);
     v.querySelectorAll('[data-td]').forEach(function (bt) { bt.onclick = function () {
       var sp = bt.dataset.td === 'start' ? bt.dataset.split : null;
       go('trening');

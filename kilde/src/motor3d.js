@@ -30,15 +30,15 @@
     'c+=fr*(.20+.55*max(dot(N,vec3(0.,.55,.65)),0.))*vec3(.80,.86,1.)*ao*uLys;return c;}' +
     'vec3 ton(vec3 c){c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}';
   var VSF = '#version 300 es\nprecision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec4 aI;layout(location=3)in vec4 aW;layout(location=4)in vec2 aM;layout(location=5)in vec2 aMw;layout(location=6)in vec3 aX;' +
-    'const float uBl=.75;uniform vec3 uLo,uHi;uniform vec4 uQ[NB];uniform vec4 uD[NB];uniform mat4 uVP,uSM;uniform float uAct[NM];uniform vec3 uCol[NM];out vec3 vH;out vec3 vN;out vec3 vP;out vec4 vS;out float vA;out vec3 vX;out vec2 vG;' +
+    'const float uBl=.75;uniform vec3 uLo,uHi;uniform vec4 uQ[NB];uniform vec4 uD[NB];uniform mat4 uVP,uSM;uniform float uAct[NM];uniform vec3 uCol[NM];out vec3 vH;out vec3 vN;out vec3 vP;out vec4 vS;out float vA;out vec3 vX;out vec2 vG;out float vB;' +
     'vec3 stiv(vec3 p,int i){vec4 q=uQ[i],d=uD[i];return p+2.*cross(q.yzw,cross(q.yzw,p)+q.x*p)+2.*(q.x*d.yzw-d.x*q.yzw+cross(q.yzw,d.yzw));}' +
     'void main(){vec3 p=mix(uLo,uHi,aP);ivec4 b=ivec4(aI+.5);vec4 q0=uQ[b.x];vec4 q=q0*aW.x,d=uD[b.x]*aW.x;float s;' +
     's=dot(q0,uQ[b.y])<0.?-aW.y:aW.y;q+=uQ[b.y]*s;d+=uD[b.y]*s;s=dot(q0,uQ[b.z])<0.?-aW.z:aW.z;q+=uQ[b.z]*s;d+=uD[b.z]*s;s=dot(q0,uQ[b.w])<0.?-aW.w:aW.w;q+=uQ[b.w]*s;d+=uD[b.w]*s;' +
     'float l=length(q);q/=l;d/=l;vec3 r=p+2.*cross(q.yzw,cross(q.yzw,p)+q.x*p)+2.*(q.x*d.yzw-d.x*q.yzw+cross(q.yzw,d.yzw));float bl=smoothstep(.985,.86,l)*uBl;if(bl>0.)r=mix(r,stiv(p,b.x)*aW.x+stiv(p,b.y)*aW.y+stiv(p,b.z)*aW.z+stiv(p,b.w)*aW.w,bl);vN=aN+2.*cross(q.yzw,cross(q.yzw,aN)+q.x*aN);vP=r;vS=uSM*vec4(r,1.);gl_Position=uVP*vec4(r,1.);' +
-    'int m1=int(aM.x+.5),m2=int(aM.y+.5);float a1=uAct[m1]*aMw.x,a2=uAct[m2]*aMw.y;vA=a1+a2;vH=uCol[m1]*a1+uCol[m2]*a2;vX=aX;vG=aMw;}';
-  var FSF = '#version 300 es\nprecision highp float;' + LYS + 'uniform vec3 uBody,uShort,uSko,uSaal;uniform float uPuls,uKart;in float vA;in vec3 vH;in vec3 vX;in vec2 vG;' +
+    'int m1=int(aM.x+.5),m2=int(aM.y+.5);float a1=uAct[m1]*aMw.x,a2=uAct[m2]*aMw.y;vA=a1+a2;vH=uCol[m1]*a1+uCol[m2]*a2;float hb=floor(aX.x/8.+.001);vB=hb/31.;vX=vec3(aX.x-hb*8.,aX.yz);vG=aMw;}';
+  var FSF = '#version 300 es\nprecision highp float;' + LYS + 'uniform vec3 uBody,uShort,uSko,uSaal;uniform float uPuls,uKart;in float vA;in vec3 vH;in vec3 vX;in vec2 vG;in float vB;' +
     'void main(){vec3 N=normalize(vN);float k=floor(vX.x+.5);float g=vX.y;vec3 A=uBody*(1.-.58*g);float ru=.52,sp=.16;float s=smoothstep(.46,.54,vX.z);A=mix(A,uShort*(1.-.2*g),s);ru=mix(ru,.85,s);' +
-    'float m=mix(smoothstep(.10,.62,vA),smoothstep(.30,.44,vA),uKart);vec3 K=vH/max(vA,.001);float gr=uKart*smoothstep(.62,.30,abs(vG.x-vG.y)/max(vG.x+vG.y,.001))*smoothstep(.12,.3,vG.x+vG.y)*smoothstep(.06,.2,vA);vec3 H=K*(1.-.42*g);m*=1.-gr;A=mix(A,uBody*(1.-.2*g),gr);ru=mix(ru,.52,gr);A=mix(A,H,min(m,1.)*.96);if(k>1.5){A=k>2.5?uSaal:uSko;ru=.7;sp=.10;m=0.;}' +
+    'float m=mix(smoothstep(.10,.55,vA),smoothstep(.30,.44,vA),uKart);vec3 K=vH/max(vA,.001);float bu=smoothstep(.10,.62,vB);vec3 H=K*(1.-.30*g)*mix(1.12,.86,smoothstep(.5,1.,vB));A=mix(A,H,min(m,1.)*mix(.10,.98,bu));m*=mix(.3,1.,bu);if(k>1.5){A=k>2.5?uSaal:uSko;ru=.7;sp=.10;m=0.;}if(k>3.5){A=vec3(.040,.030,.025)*(1.25-1.1*g);ru=.42;sp=.22;}if(k>4.5){A=vec3(.42,.42,.41);ru=.3;sp=.2;}if(k>5.5){A=vec3(.085,.13,.16);}if(k>6.5)A=vec3(.006);' +
     'if(dot(N,normalize(uEye-vP))<-.3)A*=.12;vec3 c=lys(A,N,ru,sp,1.-.35*g);c+=K*m*(.10+.16*uPuls)*(1.-.5*g);o=vec4(ton(c),1.);}';
   var VSU = '#version 300 es\nprecision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec4 m0;layout(location=3)in vec4 m1;layout(location=4)in vec4 m2;layout(location=5)in vec4 aC;layout(location=6)in vec4 aE;' +
     'uniform mat4 uVP,uSM;out vec3 vN;out vec3 vP;out vec4 vS;flat out vec4 vC;void main(){vec3 p=aP;vec3 n=aN;' +
@@ -146,7 +146,10 @@
   P.finn = function (x, y, rad) { var S = this, as = S.cv.width / S.cv.height, best = 99, v = -1, i; for (i = 0; i < FIG.n; i += 2) { var p = S.skjerm(S.rom(i)); if (Math.abs((p[0] - x) * as) < rad && Math.abs(p[1] - y) < rad && p[2] < best - .01) { best = p[2]; v = i; } } return v; };
   /* rytme: rolig ned, kort stopp, kraftig opp, kort stopp */
   function ease(x) { return x * x * x * (x * (6 * x - 15) + 10); }
-  function rytme(s, ex) { var r = ex.r || [1.5, .25, 1.0, .35], T = r[0] + r[1] + r[2] + r[3], u = s % T; if (ex.o) return Math.min(1, u / (T - r[3])); if (u < r[0]) return ease(u / r[0]); u -= r[0]; if (u < r[1]) return 1; u -= r[1]; if (u < r[2]) return 1 - ease(u / r[2]); return 0; }
+  /* w: omkoding av fasen så sammensatte øvelser går i jevnt tempo (tre-d/tempo.py) */
+  function jevn(x, w) { x = Math.max(0, Math.min(1, x)); if (!w) return x; var i = x * (w.length - 1), k = Math.min(w.length - 2, Math.floor(i)); return w[k] + (w[k + 1] - w[k]) * (i - k); }
+  function myk(x) { return x < .18 ? x * x / .2952 : x > .82 ? 1 - (1 - x) * (1 - x) / .2952 : (x - .09) / .82; }
+  function rytme(s, ex) { var r = ex.r || [1.5, .25, 1.0, .35], T = r[0] + r[1] + r[2] + r[3], u = s % T; if (ex.o) return Math.min(1, u / (T - r[3])); if (u < r[0]) return jevn((ex.l ? myk : ease)(u / r[0]), ex.w); u -= r[0]; if (u < r[1]) return 1; u -= r[1]; if (u < r[2]) return jevn(1 - (ex.l ? myk : ease)(u / r[2]), ex.w); return 0; }
   function hent(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('3d ' + r.status); return gunzip(r); }).then(function (b) { return JSON.parse(new TextDecoder().decode(b)); }); }
   root.Coach3D = { fig: function () { return FIG; }, pakk: gunzip, hent: hent, loadFig: loadFig, Motor: Motor, rytme: rytme };
 })(window);

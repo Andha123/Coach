@@ -165,7 +165,7 @@ def strekk(f,K=9,strak=None,mål=177):
         EQ[i]=ny
     return EQ,PP
 TORSO=None
-def dybde(EQ,PP,H=None,luft=.004):
+def dybde(EQ,PP,H=None,luft=.022):
     """Senk stang/håndtak helt ned til brystet i bunnen av pressen"""
     global TORSO
     K=len(PP)
