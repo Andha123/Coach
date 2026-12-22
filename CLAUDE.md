@@ -60,7 +60,7 @@ git commit -m "…" && git push origin gh-pages
 ## 3D-øvelsene (fra 22. desember 2026) – erstatter alle tegningene
 - Alle 663 øvelser vises med samme 3D-figur i bevegelse. `src/motor3d.js` er vår egen WebGL2-motor (ingen biblioteker), `src/tre.js` kobler den til appen, `src/fix-tre.css` er stilen. Figur og muskelkart: `ex/3d/figur.bin`; én fil per øvelse: `ex/3d/<slug>.bin`; stillbilder: `ex/cv/<slug>{a,t}.webp`; kroppskartet i Fremgang: `ex/3d/kropp.bin` (samme figur).
 - Data lages av Python-verktøyene i `kilde/tre-d/` (les `GUIDE.md`): `ov/<gruppe>.py` beskriver øvelsene, `kjor.py <gruppe> ["Navn"]` baker og sjekker, `eksport.py` skriver alt til appen. Stiene der peker på skyøkta der de ble laget (`/home/claude/m3`), og grunnfigurene (MakeHuman CC0, Z-Anatomy/BodyParts3D CC BY-SA 4.0) må lastes ned på nytt for å lage `figur.bin` fra bunnen.
-- Kroppskartet (`km.kart = 1` i `tre.js`, `uKart` i `motor3d.js`) tegner mørke skillelinjer mellom musklene, og `heatT` i `muscleMapCard` bruker hele fargeskalaen fra minst til mest trent, så forskjellene synes også når hele kroppen er trent.
+- Kroppskartet (`km.kart = 1` i `tre.js`, `uKart` i `motor3d.js`) lar det være et mellomrom i figurens egen farge mellom musklene (eieren ville ikke ha svarte streker), og `heatT` i `muscleMapCard` bruker hele fargeskalaen fra minst til mest trent, så forskjellene synes også når hele kroppen er trent.
 - Kreditering «Z-Anatomy og BodyParts3D, CC BY-SA 4.0» skal stå i appen. Uten WebGL2/DecompressionStream (iOS under 16.4) vises stillbildet.
 - Andreas merker feil i «Coach-verkstedet» (artefakt edead4ee-9f77-4124-9745-9143545b26cb, samling `merker`). Rett øvelsen i `ov/<gruppe>.py`, eksporter, og sett `status:"rettet"` og `svar` på merket.
 
