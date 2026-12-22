@@ -128,7 +128,7 @@
     // Legger
     ['*Standing calf raise', 'tåhev stående, calf raise, leggløft', 'legger'],
     ['Seated calf raise', 'tåhev sittende', 'legger'],
-    ['Leg press calf raise', 'tåhev beinpress', 'legger'],
+    ['Leg press calf raise', 'tåhev beinpress, leggpress', 'legger'],
     // Mage og kjerne
     ['*Plank', 'planke', 'mage'],
     ['*Hanging leg raise', 'hengende beinhev, leg raise', 'mage'],

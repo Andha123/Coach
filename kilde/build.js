@@ -11,7 +11,7 @@ const artifact = `<title>Coach</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 ${src('styles.css')}
-${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css','perf-bg.css','perf-press.css','perf-tabs.css','perf-settings.css','perf-stabil.css','fix-stabil.css','stabil-trykk.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
+${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css','fix-tre.css','perf-bg.css','perf-press.css','perf-tabs.css','perf-settings.css','perf-stabil.css','fix-stabil.css','stabil-trykk.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
 </style>
 <div id="root"></div>
 <script>
@@ -71,6 +71,8 @@ function thumbPack() {
   }
   return name;
 }
+// Versjonen av 3D-øvelsene (lages av tre-d/eksport.py). Tom = appen viser bare stillbilder.
+function treV() { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'src', 'tre.json'), 'utf8')).v; } catch (e) { return ''; } }
 const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'web.config.json'), 'utf8'));
 const web = `<!doctype html>
 <html lang="nb">
@@ -115,13 +117,13 @@ html.standalone, html.standalone body { background: #120e0b; }
 @media (display-mode: standalone) { html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); } }
 [hidden] { display: none !important; }
 ${src('styles.css')}
-${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css','perf-bg.css','perf-press.css','perf-tabs.css','perf-settings.css','perf-stabil.css','fix-stabil.css','stabil-trykk.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
+${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css','fix-tre.css','perf-bg.css','perf-press.css','perf-tabs.css','perf-settings.css','perf-stabil.css','fix-stabil.css','stabil-trykk.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script src="lib/supabase.js" integrity="sha384-BWcjm9OdFth9TbhCxZPdm+gAOUMAzQy9nmTs12ioXdCcbVnJaPMn+fMUoQCLt60R"></script>
-<script>window.COACH_CONFIG = ${JSON.stringify({ url: cfg.supabaseUrl, key: cfg.supabaseAnonKey })}; window.COACH_BUILD = '${BUILD}'; window.COACH_LIB = true; window.COACH_THUMBS = ${JSON.stringify(thumbPack())};</script>
+<script>window.COACH_CONFIG = ${JSON.stringify({ url: cfg.supabaseUrl, key: cfg.supabaseAnonKey })}; window.COACH_BUILD = '${BUILD}'; window.COACH_LIB = true; window.COACH_THUMBS = ${JSON.stringify(thumbPack())}; window.COACH_3D_V = ${JSON.stringify(treV())};</script>
 <script>
 ${src('logo.js')}
 </script>
@@ -151,6 +153,12 @@ ${src('engine.js')}
 </script>
 <script>
 ${src('core.js')}
+</script>
+<script>
+${src('motor3d.js')}
+</script>
+<script>
+${src('tre.js')}
 </script>
 <script>
 ${src('app.js')}
@@ -210,7 +218,7 @@ fs.writeFileSync(out('web', 'manifest.webmanifest'), JSON.stringify({
 fs.writeFileSync(out('web', 'version.json'), JSON.stringify({ build: BUILD }));
 fs.writeFileSync(out('web', 'sw.js'), `const C = 'coach-${BUILD}';
 // Fast lager for tegninger og fonter: overlever oppdateringer av appen, så de aldri må hentes på nytt.
-const FAST = 'coach-fast-1';
+const FAST = 'coach-fast-2';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-180.png']))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FAST).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {

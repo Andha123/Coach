@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf-8><canvas id=c></canvas><script src=motor.js></script><script>
+let mo;async function init(w,h){await Coach3D.loadFig('figur.bin');const c=document.getElementById('c');c.width=w;c.height=h;mo=new Coach3D.Motor(c,{hold:true})}
+function sett(d){mo.D0=null;mo.sett(d);mo.az0=mo.az}function vis(t,a){mo.D0=null;mo.az=a==null?mo.az0:a*Math.PI/180;mo.fase(t);mo.tegn(.5);return document.getElementById('c').toDataURL('image/png')}
+</script>

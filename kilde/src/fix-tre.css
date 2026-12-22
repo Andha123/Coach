@@ -1,0 +1,22 @@
+/* Øvelser i 3D */
+.extre { position: relative; height: min(76vw, 340px); border-radius: 22px; overflow: hidden; touch-action: pan-y; background: radial-gradient(90% 75% at 50% 42%, color-mix(in srgb, var(--dk2) 78%, var(--accent) 22%) 0%, var(--surface-solid) 60%, var(--surface-deep) 100%); }
+html[data-light] .extre { background: radial-gradient(90% 75% at 50% 42%, color-mix(in srgb, var(--accent) 12%, #fff) 0%, var(--surface-deep) 75%); }
+.extre img, .extre .trecv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.extre .trecv { cursor: grab; -webkit-user-select: none; user-select: none; }
+.extre.klar img { visibility: hidden; }
+.trekn { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; z-index: 2; opacity: 0; transition: opacity .2s ease-out; pointer-events: none; }
+.extre.klar .trekn { opacity: 1; pointer-events: auto; }
+.trekn button { width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 11px; color: var(--ink); background: color-mix(in srgb, var(--surface-solid) 82%, transparent); display: grid; place-items: center; }
+.trekn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; grid-area: 1 / 1; }
+.trepause .s, .trepause[aria-pressed="true"] .p { display: none; } .trepause[aria-pressed="true"] .s { display: block; }
+html[data-light] .exthumb.tre img, html[data-light] .extre img { filter: none; opacity: 1; }
+.exthumb.tre img { object-fit: contain; }
+html[data-shape="sharp"] .extre { border-radius: 8px; } html[data-shape="square"] .extre { border-radius: 2px; }
+.extre + .exmus .mp { background: #ff8a30; } .extre + .exmus .ms { background: #ffc9a0; }
+/* Kroppskartet: samme figur som øvelsene, forfra og bakfra */
+.krp { position: relative; width: 100%; max-width: 400px; margin: 0 auto; aspect-ratio: 1 / .98; touch-action: pan-y; }
+.krp canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .25s ease-out; }
+.krp.klar canvas { opacity: 1; } .krp.straks canvas { transition: none; }
+.musmap.compact .krp { max-width: 310px; }
+.mmscale i { background: linear-gradient(90deg, rgb(255, 212, 112), rgb(255, 162, 52), rgb(246, 92, 28), rgb(176, 18, 22)) !important; }
+html[data-light] .mmfig { background: radial-gradient(80% 65% at 50% 40%, color-mix(in srgb, var(--accent) 9%, #fff), transparent 80%); }

@@ -4869,8 +4869,11 @@
   /* Nye tegninger fra Canva ligger som cv/<navn>{a,t}.webp: ett bilde per øvelse, samme stil for alle. */
   function isCv(x) { return !!(x && x.art && String(x.art).indexOf('cv/') === 0); }
   function artSrc(x, f) { if (isCv(x) && f === 'b') f = 'a'; return IMG_BASE + (isPhoto(x) || isCv(x) ? x.art : 'ek' + x.art) + f + '.webp'; }
+  /* 3D-øvelser (src/tre.js): stillbildet vises straks, figuren tar over når den er lastet. */
+  function exTre(x) { return x && x.art && window.COACH_3D_V && !isPhoto(x) && isCv(x) ? String(x.art).slice(3) : ''; }
   function exArtCard(x) {
     if (!x) return '';
+    if (exTre(x)) return '<div class="extre" data-tre="' + esc(exTre(x)) + '"><img src="' + artSrc(x, 'a') + '" alt="' + esc(x.name) + '" decoding="async"><div class="trekn"><button type="button" class="tresnu" aria-label="Snu figuren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/></svg></button><button type="button" class="trepause" aria-label="Pause" aria-pressed="false"><svg class="p" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button></div></div>' + musclesTxt(x);
     return '<div class="exart' + (isPhoto(x) ? ' photo' : '') + (isCv(x) ? ' cv' : '') + '">' + (x.art ? '<div class="exframes"><img src="' + artSrc(x, 'a') + '" alt="' + esc(x.name) + (isCv(x) ? '' : ', start') + '">' + (isCv(x) ? '' : '<img class="b" src="' + artSrc(x, 'b') + '" alt="' + esc(x.name) + ', slutt">') + '</div>' : '') +
       '<div class="exmapbox' + (x.art ? '' : ' solo') + '">' + bodySvg(x) + '</div></div>' + musclesTxt(x);
   }
@@ -4908,7 +4911,7 @@
   function exThumb(name, cls) {
     var x = libFor(name);
     if (x && x.art) { var tk = thumbKey(x);
-      return '<span class="exthumb art' + (isPhoto(x) ? ' photo' : '') + ' ' + (cls || '') + '"><img ' + (THUMBS.done ? 'src="' + (THUMBS.url[tk] || artSrc(x, 't')) + '"' : 'data-thumb="' + esc(tk) + '"') + ' alt="" decoding="sync"></span>'; }
+      return '<span class="exthumb art' + (isPhoto(x) ? ' photo' : '') + (exTre(x) ? ' tre' : '') + ' ' + (cls || '') + '"><img ' + (THUMBS.done ? 'src="' + (THUMBS.url[tk] || artSrc(x, 't')) + '"' : 'data-thumb="' + esc(tk) + '"') + ' alt="" decoding="sync"></span>'; }
     if (x) return '<span class="exthumb map ' + (cls || '') + '">' + bodySvg(x, 'one') + '</span>';
     return '<span class="exthumb ph ' + (cls || '') + '">' + DUMBBELL + '</span>';
   }
@@ -4972,7 +4975,7 @@
     openSheet('Legg til øvelse', function (body) {
       body.innerHTML = '<div class="stack expicker"><input class="input" id="xp_q" type="search" enterkeyhint="search" placeholder="Søk, f.eks. knebøy, roing eller curl" autocomplete="off">' +
         '<div class="xpgroups" role="group">' + ['<button type="button" data-g="" aria-pressed="true">Alle</button>'].concat(groups.map(function (g) { return '<button type="button" data-g="' + g + '" aria-pressed="false">' + esc(EXLIB.groups[g]) + '</button>'; })).join('') + '</div>' +
-        '<div id="xp_res"></div><p class="small faint" style="margin:6px 2px 0">Tegninger: <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a> (CC BY-SA 4.0), fargelagt for Coach. Bilder og øvelsesdata: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">free-exercise-db</a> (fritt, Unlicense). Muskelkart: react-body-highlighter (MIT).</p></div>';
+        '<div id="xp_res"></div><p class="small faint" style="margin:6px 2px 0">Muskelkartet på figuren bygger på <a href="https://github.com/Z-Anatomy" target="_blank" rel="noopener">Z-Anatomy</a> og BodyParts3D (CC BY-SA 4.0). Figur: MakeHuman (CC0). Øvelsesdata: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">free-exercise-db</a> (fritt, Unlicense). Muskeloversikt: react-body-highlighter (MIT).</p></div>';
       var res = $('#xp_res'), d = loadDraft(), inDraft = {};
       d.exercises.forEach(function (e) { inDraft[exKey(e.name)] = 1; });
       function run() {
@@ -5248,11 +5251,11 @@
     }); });
     return M;
   }
-  /* Muskelrød fra lys laks (lite trent) til dyp rød (mye trent), som på en anatomiplansje. */
+  /* Fra lys sand (lite trent) via oransje til dyp rød (mye trent). Samme oransje som på øvelsesfiguren. */
   function heatColor(t) {
-    var stops = [[0, [242, 168, 146]], [.35, [230, 112, 86]], [.7, [204, 60, 46]], [1, [158, 28, 22]]];
+    var stops = [[0, [255, 212, 112]], [.33, [255, 162, 52]], [.66, [246, 92, 28]], [1, [176, 18, 22]]];
     for (var i = 1; i < stops.length; i++) if (t <= stops[i][0]) { var a = stops[i - 1], b = stops[i], f = (t - a[0]) / (b[0] - a[0]); return 'rgb(' + a[1].map(function (v, j) { return Math.round(v + (b[1][j] - v) * f); }).join(',') + ')'; }
-    return 'rgb(158,28,22)';
+    return 'rgb(176,18,22)';
   }
   /* Kroppsfiguren (se body.js): delene kobles til musklene i øvelsesbiblioteket. */
   var BODY_KEY = {
@@ -5292,21 +5295,30 @@
       '<ellipse cx="' + cx + '" cy="' + (vb[1] + vb[3] - 14) + '" rx="190" ry="22" fill="url(#bFloor)"/>' +
       '<path d="' + G.outline[side] + '" class="bout"/><g>' + base + '</g><g>' + act + '</g><path d="' + G.outline[side] + '" class="bshade"/><g class="bhit">' + hit + '</g></svg>';
   }
+  /* Muskelnøkkel → muskelgrupper på 3D-figuren (samme figur som viser øvelsene). */
+  var KROPP = { CHEST: ['bryst'], FRONT_DELTOIDS: ['fdelt', 'sdelt'], BACK_DELTOIDS: ['bdelt'], TRICEPS: ['triceps'], BICEPS: ['biceps'], FOREARM: ['underarm'], UPPER_BACK: ['ovrerygg', 'lats'], TRAPEZIUS: ['trapes'], LOWER_BACK: ['korsrygg'], ABS: ['mage'], OBLIQUES: ['skraa'], GLUTEAL: ['sete'], QUADRICEPS: ['forside'], HAMSTRING: ['bakside'], ABDUCTORS: ['innside'], ABDUCTOR: ['sete2'], CALVES: ['legg'] };
+  function kroppHtml(colorOf, sel) {
+    var f = {}, g = {}; Object.keys(KROPP).forEach(function (k) { var c = colorOf(k); KROPP[k].forEach(function (q) { g[q] = k; if (c) f[q] = c; }); });
+    return '<div class="krp" role="img" aria-label="Muskelkart, forfra og bakfra" data-krp="' + esc(JSON.stringify(f)) + '" data-grp="' + esc(JSON.stringify(g)) + '"><canvas></canvas>' + Object.keys(KROPP).map(function (k) { return '<button type="button" hidden data-m="' + k + '"' + (sel === k ? ' class="sel"' : '') + '></button>'; }).join('') + '</div>';
+  }
   function muscleMapCard(M, o) {
     o = o || {};
     var N = EXLIB.muscleNames || {}, keys = Object.keys(M);
     var mx = Math.max.apply(null, keys.map(function (k) { return M[k].score; }).concat([1]));
+    /* Hele fargeskalaen brukes mellom den minst og den mest trente muskelen, så forskjellen synes også når hele kroppen er trent. */
+    var lo = Math.min.apply(null, keys.map(function (k) { return M[k].score; }).concat([mx * .5]));
+    function heatT(s) { return mx > lo ? Math.max(0, Math.min(1, (s - lo) / (mx - lo))) : 1; }
     var sel = o.sel || null;
-    function heatOf(k) { var d = M[k]; return d ? heatColor(Math.min(1, .12 + .88 * d.score / mx)) : null; }
+    function heatOf(k) { var d = M[k]; return d ? heatColor(heatT(d.score)) : null; }
     /* Valgt muskel: bare den farges. Ellers farges bare musklene som er trent i det du har valgt. */
-    function colorOf(k) { if (sel) return k === sel ? (heatOf(k) || 'rgb(230,112,86)') : null; return heatOf(k); }
+    function colorOf(k) { if (sel) return k === sel ? (heatOf(k) || 'rgb(250,104,34)') : null; return heatOf(k); }
     var female = (S.profile || {}).sex === 'kvinne';
     function figures() { return bodyDefs() + bodyFigure('front', M, { x: 0, sel: sel, color: colorOf, female: female }) + bodyFigure('back', M, { x: 100, sel: sel, color: colorOf, female: female }); }
     var ranked = keys.sort(function (a, b) { return M[b].score - M[a].score; });
     var ORDER = ['CHEST', 'FRONT_DELTOIDS', 'BACK_DELTOIDS', 'TRICEPS', 'BICEPS', 'FOREARM', 'UPPER_BACK', 'TRAPEZIUS', 'LOWER_BACK', 'ABS', 'OBLIQUES', 'GLUTEAL', 'QUADRICEPS', 'HAMSTRING', 'ABDUCTORS', 'ABDUCTOR', 'CALVES'];
     var html = '<div class="gcard musmap' + (o.compact ? ' compact' : '') + '">' +
-      (o.picker ? '<div class="mmscope mmmus">' + ORDER.map(function (k) { var d = M[k]; return '<button type="button" class="mmpill' + (sel === k ? ' on' : '') + (d ? '' : ' cold') + '" aria-pressed="' + (sel === k) + '" data-msel="' + (sel === k ? '' : k) + '"><i style="background:' + (d ? heatColor(Math.min(1, .12 + .88 * d.score / mx)) : '#fff') + '"></i>' + esc(N[k] || k) + '</button>'; }).join('') + '</div>' : '') +
-      '<div class="mmfig' + (sel ? ' focus' : '') + '"><svg viewBox="0 -2 200 206" aria-label="Muskelkart">' + figures() + '</svg>' +
+      (o.picker ? '<div class="mmscope mmmus">' + ORDER.map(function (k) { var d = M[k]; return '<button type="button" class="mmpill' + (sel === k ? ' on' : '') + (d ? '' : ' cold') + '" aria-pressed="' + (sel === k) + '" data-msel="' + (sel === k ? '' : k) + '"><i style="background:' + (d ? heatColor(heatT(d.score)) : '#fff') + '"></i>' + esc(N[k] || k) + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="mmfig' + (sel ? ' focus' : '') + '">' + (window.COACH_3D_V && window.COACH_3D_OK !== false ? kroppHtml(colorOf, sel) : '<svg viewBox="0 -2 200 206" aria-label="Muskelkart">' + figures() + '</svg>') +
       '<div class="mmlbl"><span>Forfra</span><span>Bakfra</span></div></div>' +
       (sel ? '' : '<div class="mmscale"><span>Lite</span><i></i><span>Mye</span></div>');
     if (!o.compact) {
@@ -5314,16 +5326,16 @@
         html += '<div class="mmsel"><div class="mmselh"><span class="mmdot" style="background:#fff"></span><b>' + esc(N[sel] || sel) + '</b><button type="button" class="btn ghost sm" data-msel="">Alle muskler</button></div><p class="small muted" style="margin:0">Ikke trent i det du har valgt. Velg en annen periode eller økt over.</p></div>';
       } else if (sel && M[sel]) {
         var d = M[sel], exs = Object.keys(d.ex).map(function (k) { return d.ex[k]; }).sort(function (a, b) { return (b.prim - a.prim) || b.sets - a.sets; });
-        html += '<div class="mmsel"><div class="mmselh"><span class="mmdot" style="background:' + heatColor(Math.min(1, .12 + .88 * d.score / mx)) + '"></span><b>' + esc(N[sel] || sel) + '</b><button type="button" class="btn ghost sm" data-msel="">Alle muskler</button></div>' +
+        html += '<div class="mmsel"><div class="mmselh"><span class="mmdot" style="background:' + heatColor(heatT(d.score)) + '"></span><b>' + esc(N[sel] || sel) + '</b><button type="button" class="btn ghost sm" data-msel="">Alle muskler</button></div>' +
           '<div class="mmstats"><div><b>' + d.direct + '</b><span>sett direkte</span></div><div><b>' + d.help + '</b><span>som hjelpemuskel</span></div><div><b>' + kgTxt(d.vol) + '</b><span>volum</span></div></div>' +
           '<p class="small faint" style="margin:0 2px">Volum er kg × reps. Øvelser der muskelen bare hjelper til, teller halvt.</p>' +
           '<div class="list">' + exs.map(function (x) { return '<button type="button" class="li" data-exh="' + esc(x.name) + '">' + exThumb(x.name) + '<div class="grow"><div class="t1">' + esc(x.name) + '</div><div class="t2">' + x.sets + ' sett' + (x.prim ? '' : ' · hjelpemuskel, teller halvt') + (x.best ? ' · beste ' + esc(setTxt(x.best)) : '') + '</div></div><div class="kc">' + kgTxt(x.vol) + '</div></button>'; }).join('') + '</div></div>';
       } else if (ranked.length) {
-        html += '<div class="mmrank">' + ranked.map(function (k) { var d = M[k]; return '<button type="button" class="mmrow" data-msel="' + k + '"><span class="mmdot" style="background:' + heatColor(Math.min(1, .12 + .88 * d.score / mx)) + '"></span><span class="mmn">' + esc(N[k] || k) + '</span><span class="mmb"><i style="width:' + Math.round(d.score / mx * 100) + '%;background:' + heatColor(Math.min(1, .12 + .88 * d.score / mx)) + '"></i></span><b>' + (d.direct + (d.help ? '<small>+' + d.help + '</small>' : '')) + '</b></button>'; }).join('') +
+        html += '<div class="mmrank">' + ranked.map(function (k) { var d = M[k]; return '<button type="button" class="mmrow" data-msel="' + k + '"><span class="mmdot" style="background:' + heatColor(heatT(d.score)) + '"></span><span class="mmn">' + esc(N[k] || k) + '</span><span class="mmb"><i style="width:' + Math.round(d.score / mx * 100) + '%;background:' + heatColor(heatT(d.score)) + '"></i></span><b>' + (d.direct + (d.help ? '<small>+' + d.help + '</small>' : '')) + '</b></button>'; }).join('') +
           '<p class="small faint" style="margin:6px 2px 0">Tall: sett der muskelen er hovedmuskel (+ sett som hjelpemuskel). Trykk på en muskel på figuren eller i lista for å se alle settene.</p></div>';
       }
     } else if (ranked.length) {
-      html += '<div class="mmchips">' + ranked.slice(0, 8).map(function (k) { return '<span><i style="background:' + heatColor(Math.min(1, .12 + .88 * M[k].score / mx)) + '"></i>' + esc(N[k] || k) + ' ' + M[k].direct + (M[k].help ? '<small>+' + M[k].help + '</small>' : '') + '</span>'; }).join('') + '</div>';
+      html += '<div class="mmchips">' + ranked.slice(0, 8).map(function (k) { return '<span><i style="background:' + heatColor(heatT(M[k].score)) + '"></i>' + esc(N[k] || k) + ' ' + M[k].direct + (M[k].help ? '<small>+' + M[k].help + '</small>' : '') + '</span>'; }).join('') + '</div>';
     }
     return html + '</div>';
   }

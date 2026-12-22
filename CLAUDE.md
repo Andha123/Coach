@@ -53,9 +53,16 @@ git commit -m "…" && git push origin gh-pages
 - **Ark:** `tapGuard()` stopper bare et nytt trykk på samme sted. Etter `await`: lukk med `closeOwn(body)` og vis feil med `sheetMsg(body, …)`, aldri `closeSheet()` direkte. Neste ark åpnes med `thenSheet`.
 - **Lagring:** les–endre–skriv i `core.js` går i kø (`locked`/`serial`). Uten nett ligger endringer i `coach.outbox`. Egne ekko fra Supabase skal ikke gi ny tegning.
 - **Appen laster aldri seg selv på nytt mens den er i bruk** (oppdateringssjekken i app.js).
-- **Øvelsestegninger:** de små bildene ligger samlet i `ex/smaa-<hash>.bin` (lages av `build.js`, `COACH_THUMBS`). `ex/` og `fonts/` ligger i det faste lageret `coach-fast-1` i service workeren. Byttes en tegning ut under samme filnavn, må `FAST` i `build.js` få nytt nummer.
+- **Øvelsestegninger:** de små bildene ligger samlet i `ex/smaa-<hash>.bin` (lages av `build.js`, `COACH_THUMBS`). `ex/` og `fonts/` ligger i det faste lageret `coach-fast-2` i service workeren. Byttes en tegning ut under samme filnavn, må `FAST` i `build.js` få nytt nummer.
 - **Regresjonstester** i `kilde/tools/test/` (krever `mk.py --siste 0` og `PORT=…`): `fuzz_logger.py` (tilfeldig bruk av øktloggen med fasit; kjør `--scenario alle` etter hver endring der), `stabil_mat.py`, `sider_e2e.py`, `trykk.py`, `treff.py`, `synk_e2e.py`. Kjente falske treff: `klikk-gjennom-talltastaturet` (klikket stoppes, men telles) og `kalender_etter_omtegning` (siden tegnes ikke lenger om).
 - Når jsDelivr er sperret for `tools/vendor.js`: `mkdir -p kilde/vendor && cp -r lib fonts kilde/vendor/`.
+
+## 3D-øvelsene (fra 22. desember 2026) – erstatter alle tegningene
+- Alle 663 øvelser vises med samme 3D-figur i bevegelse. `src/motor3d.js` er vår egen WebGL2-motor (ingen biblioteker), `src/tre.js` kobler den til appen, `src/fix-tre.css` er stilen. Figur og muskelkart: `ex/3d/figur.bin`; én fil per øvelse: `ex/3d/<slug>.bin`; stillbilder: `ex/cv/<slug>{a,t}.webp`; kroppskartet i Fremgang: `ex/3d/kropp.bin` (samme figur).
+- Data lages av Python-verktøyene i `kilde/tre-d/` (les `GUIDE.md`): `ov/<gruppe>.py` beskriver øvelsene, `kjor.py <gruppe> ["Navn"]` baker og sjekker, `eksport.py` skriver alt til appen. Stiene der peker på skyøkta der de ble laget (`/home/claude/m3`), og grunnfigurene (MakeHuman CC0, Z-Anatomy/BodyParts3D CC BY-SA 4.0) må lastes ned på nytt for å lage `figur.bin` fra bunnen.
+- Kroppskartet (`km.kart = 1` i `tre.js`, `uKart` i `motor3d.js`) tegner mørke skillelinjer mellom musklene, og `heatT` i `muscleMapCard` bruker hele fargeskalaen fra minst til mest trent, så forskjellene synes også når hele kroppen er trent.
+- Kreditering «Z-Anatomy og BodyParts3D, CC BY-SA 4.0» skal stå i appen. Uten WebGL2/DecompressionStream (iOS under 16.4) vises stillbildet.
+- Andreas merker feil i «Coach-verkstedet» (artefakt edead4ee-9f77-4124-9745-9143545b26cb, samling `merker`). Rett øvelsen i `ov/<gruppe>.py`, eksporter, og sett `status:"rettet"` og `svar` på merket.
 
 ## Skills i dette repoet
 `.claude/skills/` har prosjektskills (MIT, se README der): design-polish-17, app-store-approval, security-review, accessibility, design-system, e2e-testing, ai-regression-testing, Emil Kowalskis designskills, 60fps-animation, glassmorphism, persona-ux-test, ux-audit m.fl.
@@ -67,7 +74,7 @@ git commit -m "…" && git push origin gh-pages
 ## Andre dokumenter
 - `kilde/docs/TESTRAPPORT-2026-12.md`: brukertest med fire testpersoner, hva som er rettet og hva som gjenstår.
 - `kilde/docs/DESIGN.md`: tokens, temaer, komponentregler og designscore.
-- `kilde/canva/`: oppsett for nye øvelsestegninger i Canva (en planlagt oppgave i claude.ai jobber med dette daglig og publiserer aldri selv).
+- `kilde/canva/`: oppsett for nye øvelsestegninger i Canva (ikke i bruk lenger, den daglige oppgaven er stoppet).
 
 ## Åpne punkter
 - Kontakt-e-post på personvernsiden (står «e-post kommer snart») og en støtteside – eieren må gi adresse.

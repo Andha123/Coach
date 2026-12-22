@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#17130f"><canvas id=c></canvas><script src=motor.js></script><script>
+let mo,D;async function init(w,h){await Coach3D.loadFig('figur.bin');D=await (await fetch('ovelser.json')).json();const c=document.getElementById('c');c.width=w;c.height=h;mo=new Coach3D.Motor(c,{hold:true});return Object.keys(D)}
+function vis(n,t,o){mo.tema(o||{});mo.sett(D[n]);if(o&&o.az!=null)mo.az=o.az*Math.PI/180;mo.fase(t);mo.tegn(.5);return mo.gl.getError()}
+</script>
