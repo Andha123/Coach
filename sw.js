@@ -1,6 +1,8 @@
-const C = 'coach-1797880482562';
+const C = 'coach-1797946271779';
+// Fast lager for tegninger og fonter: overlever oppdateringer av appen, så de aldri må hentes på nytt.
+const FAST = 'coach-fast-1';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-180.png']))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FAST).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
@@ -17,6 +19,18 @@ self.addEventListener('fetch', e => {
       if (c) { e.waitUntil(net.catch(() => {})); return c; }
       return net.catch(() => caches.match('./index.html'));
     }));
+    return;
+  }
+  if (/\/(ex|fonts)\//.test(u.pathname)) {
+    e.respondWith(caches.open(FAST).then(c => c.match(e.request).then(h => h || fetch(e.request).then(r => {
+      if (r.ok && r.type === 'basic') {
+        const cp = r.clone();
+        c.put(e.request, cp).catch(() => {});
+        // Ny samlefil med tegninger: slett den forrige.
+        if (u.pathname.includes('/smaa-')) c.keys().then(ks => ks.forEach(k => { if (k.url.includes('/smaa-') && k.url !== e.request.url) c.delete(k); }));
+      }
+      return r;
+    }))));
     return;
   }
   // Andre sider (personvern.html) hentes ferske; lagret kopi brukes bare uten nett.
