@@ -955,16 +955,21 @@
   var PROFILE_FIELDS = { age: 'num', sex: 'str', heightCm: 'num', weightKg: 'num', goal: 'str', kcalTarget: 'num', proteinTarget: 'num', activity: 'str', name: 'str',
     jobActivity: 'str', avgSteps: 'num', strengthSessions: 'num', strengthMinutes: 'num', cardioMinutes: 'num', cardioIntensity: 'str', cardioType: 'str', goalType: 'str', pace: 'str', onboarded: 'num', theme: 'str', appMode: 'str' };
   var ENUMS = { jobActivity: ['sittende', 'stående', 'fysisk'], cardioIntensity: ['lett', 'moderat', 'hard'], goalType: ['fettreduksjon', 'vedlikehold', 'muskelvekst'], pace: ['rolig', 'moderat', 'raskere'], sex: ['mann', 'kvinne'], theme: ['', 'gym', 'armor', 'steel', 'neon', 'forest', 'arctic', 'light', 'lava', 'army', 'retro', 'ocean', 'mono', 'marble', 'paper'], appMode: ['begge', 'trening', 'mat'] };
+  var FIELD_LABEL = { age: 'alder', heightCm: 'høyde', weightKg: 'vekt', kcalTarget: 'kalorimål', proteinTarget: 'proteinmål', avgSteps: 'skritt per dag', strengthSessions: 'styrkeøkter per uke', strengthMinutes: 'minutter per styrkeøkt', cardioMinutes: 'kondisjon per uke' };
+  /* Åpenbare skrivefeil (vekt 8 i stedet for 80) stoppes, fordi forslaget til mål regnes ut fra dem. */
+  var FIELD_RANGE = { age: [10, 110, 'år'], heightCm: [100, 250, 'cm'], weightKg: [25, 350, 'kg'], strengthSessions: [0, 21, 'økter'], strengthMinutes: [0, 600, 'min'], cardioMinutes: [0, 3000, 'min'], avgSteps: [0, 100000, 'skritt'] };
   async function updateProfile(ctx, fields) {
     var p = (await ctx.repo.get('meta/profile')) || {};
     var changed = [];
     Object.keys(fields || {}).forEach(function (k) {
       if (!PROFILE_FIELDS[k]) return;
       var v = PROFILE_FIELDS[k] === 'num' ? E.num(fields[k]) : String(fields[k]);
-      if (v === null) throw new Error('Ugyldig verdi for ' + k);
+      if (v === null) throw new Error('Ugyldig verdi for ' + (FIELD_LABEL[k] || k) + '.');
+      var rg = FIELD_RANGE[k]; if (rg && v !== p[k] && (v < rg[0] || v > rg[1])) throw new Error(FIELD_LABEL[k].charAt(0).toUpperCase() + FIELD_LABEL[k].slice(1) + ' må være mellom ' + rg[0] + ' og ' + rg[1] + ' ' + rg[2] + '.');
       if (ENUMS[k] && ENUMS[k].indexOf(v) < 0) throw new Error(k + ' må være ' + ENUMS[k].join(', '));
       if (k === 'kcalTarget' && (v < 1200 || v > 6000)) throw new Error('Kalorimål må være mellom 1 200 og 6 000 kcal.');
       if (k === 'proteinTarget' && (v < 40 || v > 400)) throw new Error('Proteinmål virker urimelig.');
+      if (p[k] === v) return;
       changed.push(k + ': ' + (p[k] === undefined ? '–' : p[k]) + ' → ' + v);
       p[k] = v;
     });

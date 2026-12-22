@@ -366,7 +366,7 @@
   /* Lokale data som hører til én bruker (kladder, minne for visninger, varsler). Tema, enheter og andre
      innstillinger for enheten beholdes. Tømmes ved utlogging og når en annen bruker logger inn på samme enhet
      (coach.owner beholdes ved utlogging, så en kladd som lagres idet siden lastes på nytt, slettes hvis neste bruker er en annen). */
-  var USER_KEYS = ['coach.draft', 'coach.cardioDraft', 'coach.closedSlots', 'pt.garminSync', 'coach.push', 'coach.prodN', 'coach.outbox'];
+  var USER_KEYS = ['coach.draft', 'coach.draftParked', 'coach.draftBackup', 'coach.onboarding', 'coach.cardioDraft', 'coach.closedSlots', 'pt.garminSync', 'coach.push', 'coach.prodN', 'coach.outbox'];
   function wipeUserLocal(keepOut) {
     if (keepOut !== true) out = {};
     try {

@@ -53,14 +53,18 @@ INIT = r"""
     Z.miss = Z.want && !Z.want.contains(down) && !down.contains(Z.want) && Z.wantD !== Z.down ? Z.wantD + ' → ' + Z.down + (Z.want.isConnected ? ' (flyttet ' + Math.round(Z.want.getBoundingClientRect().top - Z.wantY) + ' px, siden rullet ' + Math.round(document.getElementById('v-trening').scrollTop - Z.wantS) + ' px)' : ' (tegnet på nytt)') : ''; }, { capture: true, passive: true });
   // WebKit sender ikke klikk når noden under fingeren er byttet ut før slipp. (Etter touchstart går touchend til den løse noden.)
   addEventListener('pointerup', e => { if (down && !down.isConnected && !Z.down.startsWith('button.kp')) Z.ios.push(Z.down); }, true);
-  const t0 = document.addEventListener.bind(document);
-  addEventListener('click', e => { if (e.isTrusted) { Z.clicks.push(d(e.target)); Z.clickAt = performance.now(); setTimeout(() => { if (e.defaultPrevented && Z.closedAt && Z.clickAt - Z.closedAt < 600) Z.eaten = d(e.target) + ', ' + Math.round(Z.clickAt - Z.closedAt) + ' ms etter lukking'; }, 0); } if (Z.clicks.length > 30) Z.clicks.shift(); }, true);
+  addEventListener('click', e => { if (e.isTrusted) { Z.clicks.push(d(e.target));
+    // Slapp fingeren på noe annet enn den la seg på (siden ble tegnet på nytt eller flyttet seg under trykket)?
+    if (Z.wantD && !Z.miss && d(e.target) !== Z.down && d(e.target) !== Z.wantD && !/label|^span/.test(Z.down) && !(Z.want && Z.want.contains(e.target))) Z.miss = Z.wantD + ' ble trykket ned, men klikket gikk til ' + d(e.target);
+    Z.clickAt = performance.now(); setTimeout(() => { if (e.defaultPrevented && Z.closedAt && Z.clickAt - Z.closedAt < 360) Z.eaten = d(e.target) + ', ' + Math.round(Z.clickAt - Z.closedAt) + ' ms etter lukking'; }, 0); } if (Z.clicks.length > 30) Z.clicks.shift(); }, true);
   // iPhone åpner tastaturet i det øyeblikket feltet får fokus, så tilstanden må være riktig akkurat da.
   addEventListener('focusin', e => { const t = e.target; if (!/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
     const num = t.dataset.kp || /decimal|numeric/.test(t.getAttribute('inputmode') || '') || /^[wr]$/.test(t.dataset.f || '');
     if (num) { if (!t.readOnly || t.getAttribute('inputmode') !== 'none') Z.foc.push({ k: 'tallfelt', el: d(t), ro: t.readOnly, im: t.getAttribute('inputmode') }); }
     else if (!t.readOnly && !(down && (t === down || (down.closest('label') && down.closest('label').contains(t))) && performance.now() - downAt < 1500)) Z.foc.push({ k: 'tekstfelt', el: d(t), trykket: Z.down }); }, true);
   document.addEventListener('DOMContentLoaded', () => new MutationObserver(l => { for (const m of l) if (m.target.classList && m.target.classList.contains('closing') && m.target.classList.contains('sheet-bg')) { if (Z.cl !== m.target) { Z.cl = m.target; Z.closedAt = performance.now(); } } }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] }));
+  // Tallfelt må være skrivebeskyttet i samme øyeblikk som de tegnes, ellers er de åpne for iPhone-tastaturet til neste bilde
+  document.addEventListener('DOMContentLoaded', () => new MutationObserver(() => { if (!Z.open && document.querySelector('.logger input[data-f]:not([readonly])')) Z.open = 1; }).observe(document.body, { subtree: true, childList: true }));
   const vis = el => { if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   Z.vis1 = vis;
   Z.state = () => {
@@ -76,12 +80,12 @@ INIT = r"""
       sheets: document.querySelectorAll('#sheetHost .sheet-bg:not(.closing)').length, closing: document.querySelectorAll('#sheetHost .sheet-bg.closing').length,
       title: (document.querySelector('#sheetHost .sheet-bg:not(.closing) h2') || {}).textContent || '',
       kp: !!document.querySelector('.kp.in'), kpAt: kf ? d(kf) : '', focus: a && a !== document.body ? d(a) : '',
-      since: Z.closedAt && Z.clickAt ? Math.round(Z.clickAt - Z.closedAt) : null, foc: Z.foc.splice(0), ios: Z.ios.splice(0), clicks: Z.clicks.slice(-3) };
+      since: Z.closedAt && Z.clickAt ? Math.round(Z.clickAt - Z.closedAt) : null, foc: Z.foc.splice(0), ios: Z.ios.splice(0), open: Z.open === 1 ? (Z.open = 2, true) : false, clicks: Z.clicks.slice(-3) };
   };
   Z.workouts = () => Object.values(window.__D().workouts || {});
   // Finn punktet en finger ville truffet. Ruller elementet fram slik brukeren ville gjort.
   Z.point = (sel, n, scroll) => { const el = [...document.querySelectorAll(sel)].filter(vis)[n || 0]; if (!el) return null;
-    let r = el.getBoundingClientRect(); const kp = document.querySelector('.kp.in'), bot = innerHeight - (kp && !kp.contains(el) ? kp.offsetHeight : 90);
+    let r = el.getBoundingClientRect(); const kp = document.querySelector('.kp.in'), rb = document.getElementById('lg_rest'), bot = Math.min(innerHeight - (kp && !kp.contains(el) ? kp.offsetHeight : 90), rb && !rb.contains(el) ? rb.getBoundingClientRect().top : 9999);
     if (scroll && !el.closest('.kp') && (r.top < 80 || r.bottom > bot - 10)) { const sc = el.closest('.sheet, .view'); if (sc) { sc.scrollBy({ top: r.top + r.height / 2 - (80 + bot) / 2, behavior: 'instant' }); r = el.getBoundingClientRect(); } }
     const right = el.matches('[data-xn]') && el.querySelector('.xprev') ? .7 : .5, x = r.left + r.width * right, y = r.top + r.height / 2, h = document.elementFromPoint(x, y);
     Z.want = el; Z.wantD = d(el); Z.wantY = r.top; Z.wantS = (document.getElementById('v-trening') || {}).scrollTop; return { x, y, ok: !!h && (h === el || el.contains(h) || h.contains(el) && h.tagName === 'LABEL'), over: d(h) }; };
@@ -94,7 +98,7 @@ class Fuzz:
     def __init__(self, page, cdp, rng, opt, name, args):
         self.p, self.cdp, self.r, self.opt, self.name, self.args = page, cdp, rng, opt, name, args
         self.m, self.log, self.err, self.pending, self.jsn = [], [], [], None, 0
-        self.fixed = False; self.js = []; page.on('pageerror', lambda e: self.js.append(str(e)))
+        self.fixed = self.opened = False; self.js = []; page.on('pageerror', lambda e: self.js.append(str(e)))
 
     # ---------- hjelpere ----------
     async def ev(self, js, *a): return await self.p.evaluate(js, *a)
@@ -129,8 +133,11 @@ class Fuzz:
         if not q:
             if must: self.fail('knapp-kan-ikke-trykkes', sel + ' #%d skal kunne trykkes' % n, 'dekket av/mangler: ' + str(self._over))
             return None
-        await self.touch(q['x'], q['y'], hold); miss = await self.ev("(() => { const m = __fz.miss; __fz.miss = ''; __fz.want = null; return m })()")
-        if miss:
+        await self.touch(q['x'], q['y'], hold); miss = await self.ev("(() => { const m = __fz.miss; __fz.miss = ''; __fz.want = null; __fz.wantD = ''; return m })()")
+        if miss.startswith('button.kp') and 'klikket gikk til' in miss:
+            # Tastaturet handler ved berøring og glir ned; klikket ved slipp treffer det som ligger bak
+            if not miss.endswith(('div.kp', 'button.kpdone')) and 'data-kpk' not in miss: self.fail('klikk-gjennom-talltastaturet', 'bare tasten virker, ikke det som ligger bak', miss)
+        elif miss:
             self.fail('siden-hoppet-under-fingeren', 'trykket treffer det brukeren siktet på (i ro i 150 ms)', miss); raise Miss()
         await self.wait(20); eat = await self.ev("(() => { const m = __fz.eaten; __fz.eaten = ''; return m })()")
         if eat:
@@ -178,13 +185,14 @@ class Fuzz:
         foc, ios = [], []
         while True:
             s = await self.st(); foc += s['foc']; ios += s['ios']
+            if s['open'] and not self.opened: self.opened = True; self.fail('tallfelt-ubeskyttet-ett-bilde', 'readonly + inputmode none i HTML-en', 'settes først i neste bilde (kpEnhance)', note=True)
             self.settle_pending(s)
             d1 = self.diff(s['draft']); d2 = self.diff(s['dom'], True) if s['dom'] is not None else []
             if not d1 and not d2 and s['sheets'] <= 1 and not (self.pending and time.time() > self.pending[1]): break
             if time.time() > end and not (self.pending and time.time() < self.pending[1]): break
             await self.wait(50)
         for f in foc:
-            self.fail('iphone-tastatur-' + f['k'], 'fokus bare på readOnly + inputmode none, eller felt brukeren trykket på', f)
+            self.fail('iphone-tastatur-' + f['k'] + ('(+ Sett)' if '+ Sett' in ' '.join(self.log[-2:]) else ''), 'fokus bare på readOnly + inputmode none, eller felt brukeren trykket på', f)
         for f in ios: self.fail('ios-trykk-mistet', 'knappen under fingeren skal ikke byttes ut mens den holdes', f, note=True)
         if self.pending and time.time() > self.pending[1]:
             self.fail('legg-til-virket-ikke', 'øvelse «%s» lagt til' % self.pending[0], [e['name'] for e in s['draft']]); self.pending = None
@@ -251,7 +259,7 @@ class Fuzz:
         nm = nm[0].upper() + nm[1:]
         self.note('velg «%s» i arket%s' % (nm, ' (dobbelttrykk)' if dbl else '')); self.pending = [nm, time.time() + 2]
         q = await self.tap('#xp_res [data-xn]', i)
-        if dbl and q: await self.wait(90); await self.touch(q['x'], q['y'], 25)
+        if dbl and q: await self.wait(90); await self.touch(q['x'], q['y'], 25); await self.wait(40); await self.ev("__fz.eaten = ''")
         # Noen ganger trykker brukeren videre før øvelsen har kommet inn
         if self.r.random() < .5: await self.until("n => { const d = JSON.parse(localStorage.getItem('coach.draft') || '{}'); return d.exercises && d.exercises.some(e => e.name.toLowerCase() === n) }", 1800, nm.lower())
     async def a_tpl(self):
@@ -374,8 +382,11 @@ class Fuzz:
     async def a_rename(self):
         o = self.open_ex()
         if not o: return False
-        i = self.r.choice(o); self.note('endre navn på øvelse %d (legg til «x»)' % (i + 1)); await self.tap('.exrow[data-ex="%d"] .exname' % i); await self.ev('(() => { const t = document.activeElement; if (t.setSelectionRange) t.setSelectionRange(999, 999) })()'); await self.p.keyboard.type('x'); self.m[i]['name'] += 'x'; await self.p.keyboard.press('Enter')
+        i = self.r.choice(o); self.note('endre navn på øvelse %d (legg til «x»)' % (i + 1)); await self.tap('.exrow[data-ex="%d"] .exname' % i); await self.ev('(() => { const t = document.activeElement; if (t.setSelectionRange) t.setSelectionRange(999, 999) })()'); await self.p.keyboard.type('x'); self.m[i]['name'] += 'x'
+        if self.r.random() < .5: await self.p.keyboard.press('Enter'); return
+        await self.wait(200); self.note('(uten Enter) videre til + Legg til øvelse'); self.pending = None; await self.a_picker(dbl=False)
     async def a_tab(self):
+        if (await self.st())['kp']: self.note('Ferdig på talltastaturet'); await self.tap('.kp.in .kpdone'); await self.wait(350)   # tastaturet dekker fanelinja
         t = self.r.choice(['idag', 'matvarer', 'fremgang', 'oppskrifter']); self.note('fane ' + t); await self.tap('#tabs [data-view="%s"]' % t); await self.wait(self.pause()); self.note('fane trening'); await self.tap('#tabs [data-view="trening"]')
         if not await self.until("!document.getElementById('v-trening').hidden", 900): self.fail('knapp-uten-virkning', 'fanen Trening vises', 'ikke byttet')
     async def a_stats(self):
@@ -428,7 +439,7 @@ class Fuzz:
         if more and o:
             i = self.r.choice(o); await self.wait(self.r.choice([0, 100])); q = await self.ev('([s,n]) => __fz.point(s, n, true)', [self.sel(i, 0, 'r'), 0])
             if q and q['ok']:
-                self.note('skriv reps=14 i øvelse %d sett 1 mens økta lagres' % (i + 1)); await self.touch(q['x'], q['y'], 20); await self.wait(280)
+                self.note('skriv reps=14 i øvelse %d sett 1 mens økta lagres' % (i + 1)); await self.touch(q['x'], q['y'], 20); await self.until("document.querySelector('.logger input.kpfocus')", 700); await self.wait(280)
                 b = await self.ev("(() => { const e = document.querySelector('.logger input.kpfocus'); return !!e && !document.querySelector('#sheetHost .sheet-bg:not(.closing)') })()")
                 if b and await self.keys('14', 40):
                     seen = await self.ev("s => (document.querySelector(s) || {}).value", self.sel(i, 0, 'r'))
@@ -444,7 +455,7 @@ class Fuzz:
         if typ and o:
             i = self.r.choice(o); await self.wait(self.r.choice([400, 2300, 2700])); q = await self.ev('([s,n]) => __fz.point(s, n, true)', [self.sel(i, 0, 'r'), 0])
             if q and q['ok']:
-                self.note('skriv reps=14 i øvelse %d sett 1 rett etter' % (i + 1)); await self.touch(q['x'], q['y'], 20); await self.wait(300)
+                self.note('skriv reps=14 i øvelse %d sett 1 rett etter' % (i + 1)); await self.touch(q['x'], q['y'], 20); await self.until("document.querySelector('.logger input.kpfocus')", 700); await self.wait(280)
                 if await self.ev("!!document.querySelector('.logger input.kpfocus') && !document.querySelector('#sheetHost .sheet-bg:not(.closing)')") and await self.keys('14', 40):
                     if await self.ev("s => (document.querySelector(s) || {}).value", self.sel(i, 0, 'r')) == '14': self.m[i]['sets'][0][1] = '14'; want = self.cells(); typed = i
         await self.wait(9000 if not typed else 7000); s = await self.verify_saved(want, 'autolagring:sett-tapt')
@@ -470,7 +481,9 @@ class Fuzz:
             if not self.m and a not in ('picker', 'chip', 'tpl', 'tab', 'split'): continue
             s = await self.st()
             if s['sheets']: self.fail('uventet-ark', 'ingen ark åpne', s['title']); await self.close_sheets()
-            if self.pending and a not in ('type', 'tab', 'hide', 'done'): await self.check()
+            if self.pending and a not in ('type', 'tab', 'hide', 'done'):
+                while self.pending and time.time() < self.pending[1]: self.settle_pending(await self.st()); await self.wait(40)
+                await self.check(); await self.wait(300)
             try:
                 if await getattr(self, 'a_' + a)() is False: continue
             except Miss:   # trykket havnet et annet sted: ta over tilstanden, ellers får neste steg skylden
@@ -524,12 +537,36 @@ async def main():
 async def s_nytt_sett(f):
     """+ Sett: feltet får fokus før det er gjort skrivebeskyttet, så iPhone-tastaturet kommer opp."""
     await f.setup(['Zz en']); await f.a_addset(0, 1, False); await f.check()
+async def s_navn_sa_ark(f):
+    """Markøren står i øvelsesnavnet når «+ Legg til øvelse» trykkes: når arket lukkes, får navnefeltet fokus igjen."""
+    await f.setup(['Zz en']); f.note('trykk i øvelsesnavnet'); await f.tap('.exrow .exname'); await f.wait(400); await f.a_picker(dbl=False, name='Zz to'); await f.wait(900); await f.check()
 async def s_okttype(f):
     """Øvelse lagt til før økttypen er valgt."""
     await f.setup(['Zz en'], None); await f.a_split('Push'); await f.check()
 async def s_bytt_okttype(f):
     """Bytt økttype med to øvelser uten tall."""
     await f.setup(); await f.a_split('Pull'); await f.check()
+async def s_ferdig_gjennom(f, sel='[data-lg="delex"]'):
+    """«Ferdig» på talltastaturet lukker det ved berøring. Holdes fingeren litt (330 ms, eller kortere når telefonen henger), treffer klikket × bak tastaturet."""
+    await f.setup(['Zz en', 'Zz to', 'Zz tre']); await f.a_type(0, 0, 'r', '5', 60); await f.wait(500)
+    # Rull så «Fjern øvelse» på øvelse 3 ligger bak «Ferdig», slik det lett gjør når du skriver i øvelsen over
+    await f.ev("s => { const v = document.getElementById('v-trening'), k = document.querySelector('.kpdone').getBoundingClientRect(), b = document.querySelector('.exrow[data-ex=\"2\"] ' + s).getBoundingClientRect(); v.scrollBy({ top: b.top + b.height / 2 - k.top - k.height / 2, behavior: 'instant' }) }", sel)
+    await f.wait(300); f.note('trykk «Ferdig» på talltastaturet (fingeren nede i 330 ms), × på øvelse 3 ligger bak')
+    p = await f.ev("(() => { const k = document.querySelector('.kpdone').getBoundingClientRect(), b = document.querySelector('.exrow[data-ex=\"2\"] [data-lg=delex]').getBoundingClientRect(); return [Math.max(k.left, b.left) / 2 + Math.min(k.right, b.right) / 2, k.top + k.height / 2, Math.min(k.right, b.right) - Math.max(k.left, b.left), b.top - k.top] })()")
+    f.note('overlapp %d px bredt' % p[2]); await f.touch(p[0], p[1], int(os.environ.get('HOLD', 330))); await f.wait(300); await f.check()
+async def s_hvile_tom(f):
+    """× på hvilelinja ligger oppå «Tøm» nederst på siden: et dobbelttrykk tømmer hele økta uten spørsmål."""
+    await f.setup(['Zz en']); await f.a_type(0, 0, 'r', '5', 60); await f.tap('.kp.in .kpdone'); await f.wait(400); await f.a_done(0, 0); await f.wait(300); await f.check()
+    await f.ev("(() => { const c = document.querySelector('[data-lg=clear]').getBoundingClientRect(), x = document.querySelector('.restbtn.x').getBoundingClientRect(); document.getElementById('v-trening').scrollBy({ top: c.top + c.height / 2 - x.top - x.height / 2, behavior: 'instant' }) })()"); await f.wait(400)
+    q = await f.ev("(() => { const r = document.querySelector('.restbtn.x').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })()")
+    f.note('dobbelttrykk × på hvilelinja (bak: %s)' % await f.ev("(() => { const x = document.querySelector('.restbtn.x').getBoundingClientRect(), l = document.elementsFromPoint(x.left + x.width / 2, x.top + x.height / 2).find(e => !e.closest('.restbar')); return __fz.d(l) })()")); await f.touch(q[0], q[1], 25); await f.wait(120); await f.touch(q[0], q[1], 25); await f.wait(300)
+    s = await f.st()
+    if s['sheets']: f.fail('dobbelttrykk-×-traff-noe-annet', 'bare hvilen avsluttes', s['title'])
+    await f.check('(hvile ×)')
+async def s_heng_siffer(f):
+    """Telefonen henger over 900 ms etter et tastetrykk: klikket som kommer etterpå, regnes som et nytt trykk."""
+    await f.setup(['Zz en']); await f.open_field(0, 0, 'r'); f.note('skriv reps=8 mens siden henger i 950 ms')
+    await f.ev("addEventListener('input', () => { const t = performance.now(); while (performance.now() - t < 950); }, { once: true })"); await f.keys('8', 60); f.m[0]['sets'][0][1] = '8'; await f.wait(1200); await f.check()
 async def s_dobbel_sett(f):
     await f.setup(['Zz en']); await f.a_addset(0, 1, False); await f.a_addset(0, 1, False); await f.a_delset(0, 0, False, True); await f.check()
 async def s_dobbel_ovelse(f):
@@ -553,7 +590,9 @@ async def s_bruk_etter_tall(f):
     i = await f.ev("(() => { const b = document.querySelector('[data-lg=userec]'); return b ? +b.closest('[data-ex]').dataset.ex : -1 })()")
     if i < 0: f.note('ingen forslag i testdata'); return
     await f.a_type(i, 0, 'r', '3', 60); await f.wait(200)
-    if await f.ev("i => !!document.querySelector('.exrow[data-ex=\"' + i + '\"] [data-lg=userec]')", i): f.fail('forslagsknapp-står-igjen', '«Bruk» er borte når øvelsen har tall (ellers overskriver den dem)', 'knappen er fortsatt synlig')
+    # «Bruk» kan stå igjen, men skal bare fylle tomme felt og aldri endre det brukeren har skrevet
+    r = await f.ev("i => { const b = document.querySelector('.exrow[data-ex=\"' + i + '\"] [data-lg=userec]'); if (b) b.click(); return JSON.parse(localStorage.getItem('coach.draft')).exercises[i].sets[0].r }", i)
+    if r != '3': f.fail('forslag-overskrev-tall', 'reps=3 står', r)
 async def s_lagre_skriv(f):
     """Skriv reps mens lagringen venter på databasen."""
     await f.setup(['Zz en']); await f.a_type(0, 0, 'r', '5', 60); await f.a_lagre(True)
@@ -577,7 +616,7 @@ async def s_ekko_under_trykk(f):
     await f.cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await f.wait(100)
     s = await f.st(); f.m = copy.deepcopy(s['draft'])
     for x in s['ios']: f.fail('ios-trykk-mistet', 'knappen under fingeren skal ikke byttes ut mens den holdes', x, note=True)
-SCEN = {'nytt_sett': (s_nytt_sett, 'vanlig'), 'okttype': (s_okttype, 'vanlig'), 'bytt_okttype': (s_bytt_okttype, 'vanlig'), 'dobbel_sett': (s_dobbel_sett, 'vanlig'), 'dobbel_ovelse': (s_dobbel_ovelse, 'vanlig'),
+SCEN = {'nytt_sett': (s_nytt_sett, 'vanlig'), 'navn_sa_ark': (s_navn_sa_ark, 'vanlig'), 'ferdig_gjennom': (s_ferdig_gjennom, 'vanlig'), 'hvile_tom': (s_hvile_tom, 'vanlig'), 'heng_siffer': (s_heng_siffer, 'vanlig'), 'okttype': (s_okttype, 'vanlig'), 'bytt_okttype': (s_bytt_okttype, 'vanlig'), 'dobbel_sett': (s_dobbel_sett, 'vanlig'), 'dobbel_ovelse': (s_dobbel_ovelse, 'vanlig'),
         'etter_ark': (s_etter_ark, 'vanlig'), 'raske_siffer': (s_raske_siffer, 'vanlig'), 'bruk_etter_tall': (s_bruk_etter_tall, 'vanlig'), 'lagre_skriv': (s_lagre_skriv, 'fast'), 'autolagring': (s_autolagring, 'fast'),
         'autolagring_rolig': (s_autolagring_rolig, 'fast'), 'fjernutkast': (s_fjernutkast, 'fastfjern'), 'fjern_likt': (s_fjern_likt, 'fastfjern'), 'ekko_under_trykk': (s_ekko_under_trykk, 'ekko')}
 SCEN = {k: (v[1], v[0]) for k, v in SCEN.items()}

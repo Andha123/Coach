@@ -168,6 +168,7 @@
       return snap.docs.map(function (d) { return clone(d.data()); });
     },
     del: function (path) {
+      if (path.indexOf('workouts/') === 0) dropEditOf(path.slice(9));
       if (window.COACH_STANDALONE && S.db) return S.db.doc(path).delete();
       var prev = writeQueues[path] || Promise.resolve();
       var p = prev.catch(function () {}).then(function () { return S.db.doc(path).delete(); });
@@ -4239,6 +4240,13 @@
     try { var d = JSON.parse(localStorage.getItem('coach.draftParked') || 'null'); localStorage.removeItem('coach.draftParked'); if (d && d.exercises && d.exercises.length) return d; } catch (e) {}
     return newDraft();
   }
+  /* Slettes økta du holder på å endre, kan den ikke lagres mer («Fant ikke økten …»). Var den nettopp lagret og fortsatt
+   * i gang, lagres loggen som en ny økt i stedet; var det en gammel økt, lukkes redigeringen. */
+  function dropEditOf(id) {
+    var d = loadDraft(); if (d.editId !== id) return;
+    if (d.resume) { d.editId = null; delete d.resume; delete d.wid; } else { backupDraft(d); S.draft = unparkDraft(); }
+    saveDraft(true); if (S.view === 'trening') renderTraining();
+  }
   function newDraft() { return { date: today(), split: '', volume: false, title: '', exercises: [], editId: null }; }
   function loadDraft() {
     if (!S.draft) { try { var d = JSON.parse(localStorage.getItem('coach.draft') || 'null'); if (d && d.exercises) S.draft = d; } catch (e) {} }
@@ -4734,7 +4742,7 @@
         try { localStorage.setItem('coach.restSec', String(Math.max(15, Math.min(600, restDefault() + dl)))); } catch (e4) {}
         saveDraft(); var rt = document.getElementById('lg_restt'), rb = document.getElementById('lg_rest'); if (rb) { rb.classList.remove('over'); var lb = rb.querySelector('.restlab'); if (lb) lb.textContent = 'Hvile'; } if (rt) rt.textContent = restTxt(restLeft(d));
       }
-      if (act === 'restx') { delete d.restUntil; saveDraft(); var rb2 = document.getElementById('lg_rest'); if (rb2) rb2.remove(); }
+      if (act === 'restx') { delete d.restUntil; saveDraft(); var rb2 = document.getElementById('lg_rest'); if (rb2) { rb2.remove(); tapGuard(); } }
       if (act === 'delex') {
         var gx = d.exercises.splice(i, 1)[0]; rerender(); tapGuard();
         toast((gx.name || 'Øvelsen') + ' er fjernet', 'Angre', function () { var c2 = loadDraft(); if (c2.exercises.some(function (e) { return e.uid === gx.uid; })) return; c2.exercises.splice(Math.min(i, c2.exercises.length), 0, gx); saveDraft(); renderTraining(); });
@@ -5116,7 +5124,7 @@
         (w.type === 'styrke' ? '<div class="row"><button class="btn primary" id="wo_edit">' + (hasEx ? 'Endre' : 'Legg inn øvelser') + '</button>' + (hasEx ? '<button class="btn" id="wo_tpl">Bruk som mal i dag</button>' : '') + '</div>' : '') +
         '<button type="button" class="btn ghost danger-text" id="wo_del">Slett økta</button><div id="wo_delbox"></div></div>';
       $('#wo_del').onclick = function () {
-        $('#wo_delbox').innerHTML = '<div class="notice">Slette «' + esc(w.title) + '» fra ' + esc(dateLabel(w.date)) + '? Det kan ikke angres.<div class="row" style="margin-top:8px"><button class="btn danger sm" id="wo_dely">Slett</button><button class="btn sm" id="wo_deln">Avbryt</button></div></div>';
+        $('#wo_delbox').innerHTML = '<div class="notice">Slette «' + esc(w.title) + '» fra ' + esc(dateLabel(w.date)) + '? Det kan ikke angres.<div class="row" style="margin-top:8px"><button class="btn danger sm" id="wo_dely">Slett</button><button class="btn sm" id="wo_deln">Avbryt</button></div></div>'; var dbx = $('#wo_delbox'); try { dbx.scrollIntoView({ block: 'end', behavior: MOTION ? 'smooth' : 'auto' }); } catch (e) {}
         $('#wo_deln').onclick = function () { $('#wo_delbox').innerHTML = ''; };
         $('#wo_dely').onclick = async function () { var dy = this; if (dy.disabled) return; dy.disabled = true; try { await repo.del('workouts/' + w.id); closeOwn(body); toast('Økta er slettet'); } catch (er) { dy.disabled = false; toast(er.message); } };
       };
@@ -5887,7 +5895,8 @@
       if (!patchHTML(v, mh)) return;
       v.querySelectorAll('[data-calc]').forEach(function (b) { b.onclick = openCalculator; });
       bindWeightRange(v, renderProgress);
-      var aw0 = $('#pg_addw'); if (aw0) aw0.onclick = openWeightSheet;
+      /* Søk i egen fane: med «Bare trening» finnes knappen også på I dag, og da fikk den i Fremgang ingen handling. */
+      var aw0 = v.querySelector('#pg_addw'); if (aw0) aw0.onclick = openWeightSheet;
       return;
     }
     /* Før øktene er hentet: hold av plassen muskeldelen hadde sist (per periode), i stedet for å vise «0 økter» og så skyve alt ned */
@@ -5909,13 +5918,23 @@
     bindStats(v, renderProgress);
     bindWeightRange(v, renderProgress);
     v.querySelectorAll('[data-lvl]').forEach(function (b) { b.onclick = function () { openMuscleLevel(b.dataset.lvl); }; });
-    var aw = $('#pg_addw'); if (aw) aw.onclick = openWeightSheet;
+    var aw = v.querySelector('#pg_addw'); if (aw) aw.onclick = openWeightSheet;
   }
 
+  /* Kalkulatoren og forslaget regner på det appen alt har hentet, i stedet for å hente alt på nytt: før ventet
+   * «Kalkulator» på fire oppslag etter hverandre, og på tregt nett så knappen død ut. */
+  function planCtx() {
+    var L = S.loaded; if (S.subError || !(L.profile && L.weights && L.garmin && L.workouts && L.days)) return ctx;
+    function vals(m) { var a = []; m.forEach(function (v) { a.push(v); }); return a; }
+    return { now: ctx.now, repo: {
+      get: function (p) { return p === 'meta/profile' ? Promise.resolve(clone(S.profile)) : repo.get(p); },
+      list: function (c) { return c === 'weights' || c === 'workouts' ? Promise.resolve(clone(S[c])) : c === 'garmin' || c === 'days' ? Promise.resolve(clone(vals(S[c]))) : repo.list(c); }
+    } };
+  }
   async function refreshPlan() {
     if (S.status !== 'ready') return;
     S.planLoading = true;
-    try { S.plan = await C.targetPlan(ctx); } catch (e) { S.plan = { ok: false, error: e.message }; }
+    try { S.plan = await C.targetPlan(planCtx()); } catch (e) { S.plan = { ok: false, error: e.message }; }
     S.planLoading = false; S.planAt = Date.now();
     if (S.view === 'fremgang') renderProgress();
   }
@@ -5961,7 +5980,7 @@
   async function fillSuggestion() {
     var box = $('#s_sugg'); if (!box) return;
     var plan = S.plan;
-    if (!plan) { try { plan = S.plan = await C.targetPlan(ctx); } catch (e) { plan = null; } }
+    if (!plan) { try { plan = S.plan = await C.targetPlan(planCtx()); } catch (e) { plan = null; } }
     box = $('#s_sugg'); if (!box) return;
     if (!plan || !plan.ok) { box.innerHTML = plan && plan.missing ? '<div class="notice small">Fyll inn ' + esc(plan.missing.join(', ')) + ' for å få et forslag.</div>' : ''; return; }
     var t = plan.targets, p = S.profile || {};
@@ -5991,9 +6010,13 @@
     ['Overskudd og tempo ved vektøkning (Iraki mfl. 2019, Sports)', 'https://www.mdpi.com/2075-4663/7/7/154'],
     ['Fiber og fett: Nordiske næringsanbefalinger 2023', 'https://pub.norden.org/nord2023-003/dietary-fibre.html']
   ];
+  var calcWait = 0;
   async function openCalculator() {
+    if (calcWait && Date.now() - calcWait < 15000) return;
+    calcWait = Date.now();
     var p = S.profile || {}, inp = null;
-    try { inp = await C.energyInputs(ctx, p); } catch (e) { inp = null; }
+    try { inp = await C.energyInputs(planCtx(), p); } catch (e) { inp = null; }
+    calcWait = 0;
     inp = inp || {};
     var st = inp.strength || {}, cd = inp.cardio || {}, steps = inp.steps || {};
     var v = {
@@ -6405,11 +6428,12 @@
         '<p>' + esc(n.text || '') + '</p>' +
         ((n.items || []).length ? '<ul>' + n.items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
         '<div class="row">' + (n.action ? '<button type="button" class="btn primary grow" id="nn_go">' + esc(n.action.label || 'Prøv nå') + '</button>' : '') + '<button type="button" class="btn' + (n.action ? '' : ' primary grow') + '" id="nn_ok">Ok</button></div></div>';
-      $('#nn_ok').onclick = function () { markSeen(); closeSheet(); };
-      var g = $('#nn_go'); if (g) g.onclick = function () { markSeen(); closeSheet(); if (n.action.trType) { S.trType = n.action.trType; S.trTab = 'logg'; } if (n.action.view) go(n.action.view); };
+      $('#nn_ok').onclick = function () { closeSheet(); };
+      var g = $('#nn_go'); if (g) g.onclick = function () { closeSheet(); if (n.action.trType) { S.trType = n.action.trType; S.trTab = 'logg'; } if (n.action.view) go(n.action.view); };
     });
-    var bg = $('#sheetBg'); if (bg) bg.addEventListener('click', function (e) { if (e.target === bg) markSeen(); });
-    var cl = $('#sheetClose'); if (cl) cl.addEventListener('click', markSeen);
+    /* Sett uansett hvordan arket lukkes (før kom meldingen tilbake ved neste start når du dro arket ned). */
+    var bg = $('#sheetBg'), ob = bg && new MutationObserver(function () { if (bg.classList.contains('closing')) { ob.disconnect(); markSeen(); } });
+    if (ob) ob.observe(bg, { attributes: true, attributeFilter: ['class'] });
   }
   /* ---------- Egen kalender (i stedet for iPhone sin datovelger) ----------
    * Måned med mandag først, i dag markert med ring, valgt dag fylt, prikk på dager med økter. Sveip eller piler bytter måned. */
@@ -6441,9 +6465,9 @@
         '<div class="dpft">' + [['I dag', t], ['I går', C.addDays(t, -1)]].map(function (q) { return '<button type="button" class="dpq' + (q[1] === sel ? ' on' : '') + '" data-d="' + q[1] + '">' + q[0] + '</button>'; }).join('') +
         (opts.markLabel ? '<span class="dpleg"><i></i>' + esc(opts.markLabel) + '</span>' : '') + '</div>';
     }
-    var closed = false;
+    var done = false, bornAt = performance.now();
     function close(v) {
-      if (closed) return; closed = true;
+      if (done) return; done = true;
       tapGuard(); bg.style.pointerEvents = 'none'; bg.classList.add('out'); setTimeout(function () { bg.remove(); }, 180);
       if (v) { haptic(); cb(v); }
     }
@@ -6458,7 +6482,8 @@
       var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { var n = dx < 0 ? 1 : -1; if (n > 0 && shift(cur, 1) > ym(max)) return; cur = shift(cur, n); draw(n); }
     });
-    bg.addEventListener('click', function (e) { if (e.target === bg) close(null); });
+    /* Et dobbelttrykk på datofeltet skal ikke lukke kalenderen igjen med en gang. */
+    bg.addEventListener('click', function (e) { if (e.target === bg && (e.timeStamp || performance.now()) - bornAt > 400) close(null); });
     draw();
   }
   /* Datofelt med data-datepick åpner Coach-kalenderen og sender «change» som vanlig. */
@@ -6502,9 +6527,11 @@
     if (below > mh + 16 || below > r.top) { m.style.top = (r.bottom + 6) + 'px'; m.style.maxHeight = Math.max(160, below - 20) + 'px'; m.classList.add('down'); }
     else { m.style.bottom = (vh - r.top + 6) + 'px'; m.style.maxHeight = Math.max(160, r.top - 20) + 'px'; m.classList.add('up'); }
     var cur = m.querySelector('[aria-selected="true"]'); if (cur) m.scrollTop = Math.max(0, cur.offsetTop - 60);
-    function close() { tapGuard(); bg.style.pointerEvents = 'none'; bg.classList.add('closing'); setTimeout(function () { bg.remove(); }, 160); }
+    var done = false, bornAt = performance.now();
+    function close() { done = true; tapGuard(); bg.style.pointerEvents = 'none'; bg.classList.add('closing'); setTimeout(function () { bg.remove(); }, 160); }
     bg.addEventListener('click', function (e) {
       var o = e.target.closest('[data-k]');
+      if (done || (!o && (e.timeStamp || performance.now()) - bornAt < 400)) return;
       if (o) { if (!sel.isConnected && sel.id && document.getElementById(sel.id)) sel = document.getElementById(sel.id); sel.selectedIndex = +o.dataset.k; sel.dispatchEvent(new Event('change', { bubbles: true })); if (sel._sync) sel._sync(); }
       close();
     });
@@ -6542,7 +6569,14 @@
     var i = initialOf();
     return '<span class="pfav">' + (i ? esc(i) : PI.person) + '</span><span class="pfgear" aria-hidden="true">' + ICON.gear + '</span>';
   }
+  /* Innstillinger viser mål og profil. Endres de i et ark over siden (kalkulatoren), tegnes siden på nytt. */
+  function refreshSettingsPage() {
+    var pg = document.querySelector('#pageHost .page[aria-label="Innstillinger"]:not(.out)'); if (!pg || !pg._draw) return;
+    if (pg.querySelector('.pgbody')._sig !== settingsSig()) pg._draw();
+  }
+  function settingsSig() { return JSON.stringify(Object.assign({}, S.profile, { updatedAt: 0, theme: 0, appMode: 0, targetsMeta: 0, targetHistory: 0 })); }
   function refreshProfileBtn() {
+    refreshSettingsPage();
     syncThemeFromProfile(); var b = $('#btnSettings'); if (b) { var h = profileBtnHtml(); if (b._h !== h) { b._h = h; b.innerHTML = h; } } }
   /* Tilgjengelighet (WCAG 2.1.2/2.4.3): et åpent ark eller en side får fokus, Tab blir inne i det øverste laget,
      og Escape lukker øverste side når ingen ark er åpent. Fokus går tilbake dit det kom fra når laget lukkes. */
@@ -6586,6 +6620,7 @@
     function init() { watch('pageHost', 'pg-open', '.page'); watch('sheetHost', 'sh-open', '.sheet'); }
     init(); setInterval(init, 1500);
   })();
+  var pageBackAt = -1e4;
   function openPage(title, bodyFn, o) {
     o = o || {};
     var host = $('#pageHost'); if (!host) return null;
@@ -6613,7 +6648,14 @@
     var body = pg.querySelector('.pgbody');
     function draw() { bodyFn(body, draw); }
     pg._draw = draw;
-    pg.querySelector('.pgback').onclick = function () { closePage(pg); };
+    /* Et dobbelttrykk på raden som åpnet siden, skal ikke trykke på det som havner under fingeren (byttet design og slo av snø). */
+    var bornAt = performance.now();
+    ['click', 'touchend', 'pointerup'].forEach(function (t) { pg.addEventListener(t, function (e) {
+      if (!e.isTrusted || e.timeStamp - bornAt > 350 || pg.classList.contains('dragging') || e.target.closest('.pgback')) return;
+      if (t !== 'pointerup' && e.cancelable) e.preventDefault(); e.stopPropagation();
+    }, true); });
+    /* Et dobbelttrykk på Tilbake går ett steg, ikke to: det andre trykket traff tilbakeknappen på siden under. */
+    pg.querySelector('.pgback').onclick = function (e) { if ((e.timeStamp || performance.now()) - pageBackAt < 350) return; pageBackAt = performance.now(); closePage(pg); };
     pageSwipe(pg);
     draw();
     var prev = pg.previousElementSibling; if (prev) prev.classList.add('under');
@@ -6725,6 +6767,7 @@
   function openSettings() {
     if ($('#pageHost') && [].some.call($('#pageHost').children, function (x) { return !x.classList.contains('out') || x.getAttribute('aria-label') !== 'Innstillinger'; })) return;
     openPage('Innstillinger', function (body) {
+      body._sig = settingsSig();
       var p = S.profile || {}, i = initialOf();
       var facts = [p.age ? fmt(p.age) + ' år' : '', p.heightCm ? fmt(p.heightCm) + ' cm' : '', p.weightKg ? fmt(p.weightKg, 1) + ' kg' : ''].filter(Boolean);
       var goalTxt = { fettreduksjon: 'Gå ned i vekt', vedlikehold: 'Holde vekten', muskelvekst: 'Bygge muskler' }[p.goalType] || '';
@@ -6794,6 +6837,7 @@
     });
   }
   async function saveProfileFields(fields, msgEl) {
+    msgEl.innerHTML = ''; setTimeout(function () { if (!msgEl.innerHTML) msgEl.innerHTML = '<div class="notice info">Lagrer …</div>'; }, 400);
     try {
       var r = await C.updateProfile(ctx, fields);
       S.plan = null;
@@ -6879,6 +6923,7 @@
   }
   async function pushPrefs(endpoint) {
     var r = await window.coachSupabase.from('push_subs').select('prefs').eq('endpoint', endpoint).maybeSingle();
+    if (r && r.error) throw new Error('Fikk ikke hentet varselvalgene dine. Sjekk nettet og prøv igjen.');
     return (r && r.data && r.data.prefs) || { draft: true, food: '20:00', weekly: true };
   }
   /* ---------- Juledekor: nisselue på logoen, julelys i toppen, snø og snø på fanelinjen ----------
@@ -7226,7 +7271,13 @@
           };
           return;
         }
-        var pr = await pushPrefs(cur.endpoint).catch(function () { return { draft: true, food: '20:00', weekly: true }; });
+        /* Uten svar vises ikke standardvalgene: da ville neste trykk skrevet dem over valgene dine. */
+        var pr = null, prErr = ''; try { pr = await pushPrefs(cur.endpoint); } catch (e) { prErr = e.message; }
+        if (!pr) {
+          body.innerHTML = '<div class="gcard pgcard stack"><div class="notice bad">' + esc(prErr) + '</div><button type="button" class="btn" id="pu_retry">Prøv igjen</button></div>';
+          $('#pu_retry').onclick = function () { this.disabled = true; draw(); };
+          return;
+        }
         function sw(id, label, sub, val) { return '<label class="pusw"><span><b>' + label + '</b><em>' + sub + '</em></span><input type="checkbox" switch id="' + id + '"' + (val ? ' checked' : '') + '></label>'; }
         body.innerHTML = '<div class="pggt">Påminnelser</div><div class="gcard pgcard stack pulist">' +
           sw('pu_draft', 'Ulagret økt', 'Når du har logget sett, men ikke lagret økta etter 35 minutter', pr.draft !== false) +
@@ -7234,10 +7285,14 @@
           '<div class="field" id="pu_tbox"' + (pr.food ? '' : ' hidden') + '><label for="pu_time">Klokkeslett</label><input class="input" type="time" id="pu_time" value="' + esc(pr.food || '20:00') + '"></div>' +
           sw('pu_week', 'Ukesoppsummering', 'Søndag kveld: økter og dager med logget mat', pr.weekly !== false) + '</div>' +
           '<div class="gcard pgcard stack"><button class="btn" id="pu_test">Send et testvarsel</button><button class="btn ghost danger" id="pu_off">Slå av varsler på denne telefonen</button><div id="pu_msg" class="small"></div></div>';
-        async function save() {
+        /* Én lagring om gangen, så et sent svar aldri legger et eldre valg oppå et nyere. */
+        var saveQ = Promise.resolve();
+        function save() { $('#pu_tbox').hidden = !$('#pu_food').checked; saveQ = saveQ.then(saveNow); }
+        async function saveNow() {
+          if (!$('#pu_draft')) return;
           var np = { draft: $('#pu_draft').checked, food: $('#pu_food').checked ? ($('#pu_time').value || '20:00') : null, weekly: $('#pu_week').checked };
-          $('#pu_tbox').hidden = !np.food;
-          try { await pushSave(cur, np); $('#pu_msg').textContent = 'Lagret.'; } catch (er) { $('#pu_msg').textContent = er.message; }
+          var tx; try { await pushSave(cur, np); tx = 'Lagret.'; } catch (er) { tx = 'Ikke lagret: ' + er.message; }
+          if ($('#pu_msg')) $('#pu_msg').textContent = tx;
         }
         ['pu_draft', 'pu_food', 'pu_week', 'pu_time'].forEach(function (id) { $('#' + id).addEventListener('change', save); });
         $('#pu_test').onclick = async function () {
@@ -7276,15 +7331,20 @@
         (window.COACH_STANDALONE ? '<p class="small muted" style="margin:12px 4px 0">Vil du slette hele kontoen? <button type="button" class="linkbtn" id="s_wacct">Gå til «Slett konto»</button></p>' : '');
       if ($('#s_wacct')) $('#s_wacct').onclick = openDeleteAccountPage;
       $('#s_wgo').onclick = async function () {
-        if ($('#s_wtext').value.trim() !== 'SLETT') { $('#s_wres').textContent = 'Skriv SLETT for å bekrefte.'; return; }
+        var wb = this; if (wb.disabled) return;
+        if ($('#s_wtext').value.trim().toUpperCase() !== 'SLETT') { $('#s_wres').textContent = 'Skriv SLETT for å bekrefte.'; return; }
         var cols = ['days', 'weights', 'workouts', 'plans', 'chats', 'changes', 'garmin', 'measures'];
         if ($('#s_wscope').value === 'all') cols = cols.concat(['products', 'recipes']);
-        $('#s_wres').textContent = 'Sletter …';
+        var wres = $('#s_wres'), wall = $('#s_wscope').value === 'all'; wb.disabled = true;
+        wres.textContent = 'Sletter …';
         try {
           for (var c = 0; c < cols.length; c++) { var snap = await S.db.collection(cols[c]).get(); for (var k = 0; k < snap.docs.length; k++) await repo.del(cols[c] + '/' + snap.docs[k].id); }
-          if ($('#s_wscope').value === 'all') await repo.del('meta/profile');
-          $('#s_wres').textContent = 'Slettet.';
-        } catch (er) { $('#s_wres').textContent = dbErrorText(er); }
+          if (wall) await repo.del('meta/profile');
+          /* Reservekopiene av gamle økter på telefonen hører også med. */
+          try { localStorage.removeItem('coach.draftBackup'); localStorage.removeItem('coach.draftParked'); } catch (e2) {}
+          S.plan = null; wres.textContent = 'Slettet.';
+        } catch (er) { wres.textContent = dbErrorText(er); }
+        wb.disabled = false;
       };
     });
   }
@@ -7298,7 +7358,7 @@
       try { ['coach.draft', 'coach.theme'].forEach(function (k) { localStorage.removeItem(k); }); if (window.coachWipeLocal) window.coachWipeLocal(); } catch (e1) {}
       res.textContent = 'Kontoen er slettet.';
       setTimeout(function () { closeAllPages(); if (window.coachSignOut) window.coachSignOut(); }, 900);
-    } catch (er) { res.textContent = 'Kunne ikke slette kontoen nå. Sjekk nettet og prøv igjen.'; }
+    } catch (er) { res.textContent = 'Kunne ikke slette kontoen nå. Sjekk nettet og prøv igjen.'; var dg = $('#s_dgo'); if (dg) dg.disabled = false; }
   }
   function openDeleteAccountPage() {
     openPage('Slett konto', function (body) {
@@ -7312,19 +7372,22 @@
       inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'characters');
       inp.oninput = function () { go.disabled = inp.value.trim().toUpperCase() !== 'SLETT'; };
       $('#s_dexp').onclick = exportAll;
-      go.onclick = function () { if (inp.value.trim().toUpperCase() === 'SLETT') deleteAccountNow($('#s_dres')); };
+      go.onclick = function () { if (go.disabled || inp.value.trim().toUpperCase() !== 'SLETT') return; go.disabled = true; deleteAccountNow($('#s_dres')); };
     });
   }
   async function exportAll() {
     if (!S.downloads) { toast('Nedlasting er ikke tilgjengelig i denne visningen.'); return; }
+    if (exportAll.busy) return; exportAll.busy = true;
+    var slow = setTimeout(function () { toast('Henter alt …'); }, 600);
     try {
       var out = { exportedAt: new Date().toISOString(), app: 'Coach' };
       var cols = ['products', 'recipes', 'days', 'weights', 'workouts', 'plans', 'chats', 'changes', 'garmin', 'measures'];
       for (var i = 0; i < cols.length; i++) out[cols[i]] = await repo.list(cols[i]);
       out.profile = await repo.get('meta/profile');
-      await S.downloads.save({ filename: 'hive-eksport-' + today() + '.json', data: JSON.stringify(out, null, 2) });
-      toast('Eksport lagret');
+      await S.downloads.save({ filename: 'coach-eksport-' + today() + '.json', data: JSON.stringify(out, null, 2) });
+      clearTimeout(slow); toast('Eksport lagret');
     } catch (e) { if (e && e.code !== 'declined') toast('Eksport feilet: ' + (e.message || e.code)); }
+    finally { clearTimeout(slow); setTimeout(function () { exportAll.busy = false; }, 1000); }
   }
 
   /* ---------- Feilsøking ----------

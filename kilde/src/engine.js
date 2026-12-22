@@ -769,6 +769,10 @@
     var kcal = round50(tdee + adjust);
     var floor = round50(energy.bmr * 1.1);
     if (kcal < floor) { kcal = floor; warnings.push('Kalorimålet er ikke satt lavere enn ca. hvileforbrenning × 1,1.'); }
+    /* Samme grenser som appen godtar når målet lagres. Uten dem fikk små og lette personer et forslag (f.eks. 1 100 kcal)
+     * som ikke kunne lagres, og oppstarten stoppet på siste side. */
+    if (kcal < 1200) { kcal = 1200; if (kcal > tdee + adjust) { kgPerWeek = goal === 'fettreduksjon' ? Math.min(0, (kcal - tdee) * 7 / 7700) : kgPerWeek; } warnings.push('Forslaget er aldri lavere enn 1 200 kcal.'); }
+    if (kcal > 6000) { kcal = 6000; warnings.push('Forslaget er aldri høyere enn 6 000 kcal.'); }
     var pPerKg = goal === 'fettreduksjon' ? 2.2 : goal === 'muskelvekst' ? 1.8 : 1.6;
     /* Proteinet regnes ut fra en referansevekt: ved BMI over 25 brukes vekten ved BMI 25, fordi behovet følger muskelmassen,
      * ikke fettet. Fra 65 år gjelder egne anbefalinger: 1,2–1,5 g/kg for aktive eldre (PROT-AGE, Bauer mfl. 2013; ESPEN 2014). */
