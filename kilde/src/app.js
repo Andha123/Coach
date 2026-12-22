@@ -283,7 +283,7 @@
     }, err('recipes'));
     db.doc('meta/garminSync').onSnapshot(function (d) { S.garminMeta = d.exists ? clone(d.data()) : null; scheduleRender(); }, function () {});
     db.doc('meta/profile').onSnapshot(function (d) { S.profile = d.exists ? clone(d.data()) : null; mark('profile'); }, err('profile'));
-    db.doc('meta/notice').onSnapshot(function (d) { S.notice = d.exists ? clone(d.data()) : null; setTimeout(maybeNotice, 1500); }, function () {});
+    db.doc('meta/notice').onSnapshot(function (d) { S.notice = d.exists ? clone(d.data()) : null; if (S.notice && !S.notice.seen) setTimeout(function () { whenCalm(maybeNotice); }, 1500); }, function () {});
     setTimeout(restoreDraft, 300);
     db.collection('days').orderBy('date', 'desc').limit(120).onSnapshot(function (snap) {
       S.days = new Map(); snap.docs.forEach(function (d) { S.days.set(d.id, clone(d.data())); }); mark('days');
@@ -4712,14 +4712,9 @@
         var ri = document.querySelector('.logger .exrow[data-ex="' + i + '"] [data-set="' + nj + '"] input[data-f="r"]');
         if (ri) { if (kpTouch()) kpOpen(ri); else try { ri.focus(); } catch (e2) {} }
       }
-      /* Dobbelttrykk på ×: raden under glir opp under fingeren. Det andre trykket på samme sted skal ikke slette den også. */
-      if (act === 'delset' || act === 'delex') {
-        var ty = e.clientY || 0, last = S.lgDel || { at: 0, y: 0 };
-        if (Date.now() - last.at < 450 && Math.abs(ty - last.y) < 40) return;
-        S.lgDel = { at: Date.now(), y: ty };
-      }
+      /* Dobbelttrykk på ×: raden under glir opp under fingeren. tapGuard (etter omtegningen) stopper det andre trykket på samme sted. */
       if (act === 'delset') {
-        var dex = exNow, dset = setAt(b, dex), dj = dex.sets.indexOf(dset); if (dj < 0 || dex.sets.length < 2) return; var gone = dex.sets.splice(dj, 1)[0]; rerender();
+        var dex = exNow, dset = setAt(b, dex), dj = dex.sets.indexOf(dset); if (dj < 0 || dex.sets.length < 2) return; var gone = dex.sets.splice(dj, 1)[0]; rerender(); tapGuard();
         toast('Sett fjernet', 'Angre', function () { var cd = loadDraft(), ce = cd.exercises.find(function (e) { return e.uid === dex.uid; }); if (!ce || ce.sets.indexOf(gone) >= 0) return; ce.sets.splice(Math.min(dj, ce.sets.length), 0, gone); saveDraft(); renderTraining(); });
       }
       if (act === 'setdone') {
@@ -4741,7 +4736,7 @@
       }
       if (act === 'restx') { delete d.restUntil; saveDraft(); var rb2 = document.getElementById('lg_rest'); if (rb2) rb2.remove(); }
       if (act === 'delex') {
-        var gx = d.exercises.splice(i, 1)[0]; rerender();
+        var gx = d.exercises.splice(i, 1)[0]; rerender(); tapGuard();
         toast((gx.name || 'Øvelsen') + ' er fjernet', 'Angre', function () { var c2 = loadDraft(); if (c2.exercises.some(function (e) { return e.uid === gx.uid; })) return; c2.exercises.splice(Math.min(i, c2.exercises.length), 0, gx); saveDraft(); renderTraining(); });
       }
       if (act === 'fold') {
@@ -6325,10 +6320,12 @@
       el.addEventListener('pointerdown', function (e) {
         e.preventDefault();
         var b0 = e.target.closest('button'); if (!b0 || b0.disabled || e.button > 0 || !el.classList.contains('in')) return;
-        KP.downAt = performance.now(); kpPress(b0);
+        KP.downAt = performance.now(); KP.pend = (KP.pend || 0) + 1; kpPress(b0);
       });
       el.addEventListener('click', function (e) {
-        if (KP.downAt && performance.now() - KP.downAt < 900) { KP.downAt = 0; return; }
+        /* Tasten er alt skrevet ved berøring. Tell trykkene i stedet for å gå på tid: skriver du fort med to fingre, eller holder
+         * lenge, kom det samme sifferet to ganger. */
+        if (e.detail !== 0 && KP.pend > 0) { KP.pend--; KP.downAt = 0; return; }
         var b = e.target.closest('button'); if (b) kpPress(b);
       });
       function kpPress(b) {
