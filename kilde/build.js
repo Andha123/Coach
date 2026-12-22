@@ -55,6 +55,22 @@ console.log('dist/pt-appen.html', (artifact.length / 1024).toFixed(1) + ' KB');
 // Egen app. Nøkkelen er Supabase sin offentlige «anon»-nøkkel: den er laget for å ligge i nettleseren,
 // og tilgangen styres av radreglene i databasen (hver bruker ser bare sine egne rader).
 const BUILD = String(Date.now());
+// Samler alle små øvelsestegninger (ex/**/*t.webp i roten av repoet) i én fil: første linje er JSON {navn:[start,lengde]}, resten er bildene.
+// Filnavnet følger innholdet, og gamle samlefiler fjernes. Husk å ta med ex/ når nye tegninger publiseres.
+function thumbPack() {
+  const ex = path.join(__dirname, '..', 'ex');
+  if (!fs.existsSync(ex)) return null;
+  const list = fs.readdirSync(ex, { recursive: true }).map(String).map(f => f.split(path.sep).join('/')).filter(f => f.endsWith('t.webp')).sort();
+  const idx = {}, parts = []; let off = 0;
+  for (const f of list) { const b = fs.readFileSync(path.join(ex, f)); idx[f.slice(0, -6)] = [off, b.length]; off += b.length; parts.push(b); }
+  const buf = Buffer.concat([Buffer.from(JSON.stringify(idx) + '\n'), ...parts]);
+  const name = 'smaa-' + require('crypto').createHash('sha256').update(buf).digest('hex').slice(0, 10) + '.bin';
+  if (!fs.existsSync(path.join(ex, name))) {
+    fs.readdirSync(ex).filter(f => /^smaa-.*\.bin$/.test(f)).forEach(f => fs.unlinkSync(path.join(ex, f)));
+    fs.writeFileSync(path.join(ex, name), buf);
+  }
+  return name;
+}
 const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'web.config.json'), 'utf8'));
 const web = `<!doctype html>
 <html lang="nb">
@@ -105,7 +121,7 @@ ${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css
 <body>
 <div id="root"></div>
 <script src="lib/supabase.js" integrity="sha384-BWcjm9OdFth9TbhCxZPdm+gAOUMAzQy9nmTs12ioXdCcbVnJaPMn+fMUoQCLt60R"></script>
-<script>window.COACH_CONFIG = ${JSON.stringify({ url: cfg.supabaseUrl, key: cfg.supabaseAnonKey })}; window.COACH_BUILD = '${BUILD}'; window.COACH_LIB = true;</script>
+<script>window.COACH_CONFIG = ${JSON.stringify({ url: cfg.supabaseUrl, key: cfg.supabaseAnonKey })}; window.COACH_BUILD = '${BUILD}'; window.COACH_LIB = true; window.COACH_THUMBS = ${JSON.stringify(thumbPack())};</script>
 <script>
 ${src('logo.js')}
 </script>
@@ -193,8 +209,10 @@ fs.writeFileSync(out('web', 'manifest.webmanifest'), JSON.stringify({
 // Enkel service worker: appen åpner raskt og virker uten nett for selve skallet; data hentes alltid fra Supabase.
 fs.writeFileSync(out('web', 'version.json'), JSON.stringify({ build: BUILD }));
 fs.writeFileSync(out('web', 'sw.js'), `const C = 'coach-${BUILD}';
+// Fast lager for tegninger og fonter: overlever oppdateringer av appen, så de aldri må hentes på nytt.
+const FAST = 'coach-fast-1';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-180.png']))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FAST).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
@@ -211,6 +229,18 @@ self.addEventListener('fetch', e => {
       if (c) { e.waitUntil(net.catch(() => {})); return c; }
       return net.catch(() => caches.match('./index.html'));
     }));
+    return;
+  }
+  if (/\\/(ex|fonts)\\//.test(u.pathname)) {
+    e.respondWith(caches.open(FAST).then(c => c.match(e.request).then(h => h || fetch(e.request).then(r => {
+      if (r.ok && r.type === 'basic') {
+        const cp = r.clone();
+        c.put(e.request, cp).catch(() => {});
+        // Ny samlefil med tegninger: slett den forrige.
+        if (u.pathname.includes('/smaa-')) c.keys().then(ks => ks.forEach(k => { if (k.url.includes('/smaa-') && k.url !== e.request.url) c.delete(k); }));
+      }
+      return r;
+    }))));
     return;
   }
   // Andre sider (personvern.html) hentes ferske; lagret kopi brukes bare uten nett.

@@ -624,3 +624,5 @@ test('protein: referansevekt ved BMI over 25 og egne anbefalinger fra 65 år', (
   const lean = E.computeTargets(en2, { weightKg: 60, heightCm: 170, age: 31, goal: 'fettreduksjon', pace: 'moderat' });
   assert.equal(lean.protein, 130);
 });
+
+require('./synk.js'); // synk mot databasen (falsk Supabase)

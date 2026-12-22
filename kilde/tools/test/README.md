@@ -27,6 +27,7 @@ Skriptet bruker `$PYTHON`, ellers `~/.venvs/coach-test/bin/python` hvis den finn
 | `audit.py [navn]` | Sidebredde, rader som scroller sidelengs, knapper som brytes, for liten tekst (375 og 393 px) |
 | `overlap.py ",paper,light"` | Tekst oppå tekst og julepynt oppå tekst, i valgte temaer (tom = standard). «+»-knappen i Matvarer er tilsiktet |
 | `e2e6.py` | Julearket kommer først når appen er i ro, snøkanten ligger over fanelinja og er skjult under en økt |
+| `synk_e2e.py` | Tregt nett, sanntidsekko og nettbrudd: ingen tapte endringer, ingen unødige tegninger (krever `mk.py --siste 0`) |
 | `perfcmp.py` | Rammetider med 4× tregere CPU: «før» på `PORT_FOR` (standard PORT+1) mot «etter» på `PORT` |
 
 Skjermbilder havner i `tools/test/ut/`. Port og adresse: `PORT=8790` eller `URL=...`.

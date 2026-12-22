@@ -154,6 +154,8 @@
       return snap.exists ? clone(snap.data()) : null;
     },
     set: function (path, obj) {
+      /* Som egen app holder standalone.js selv orden på rekkefølgen, og lesing rett etterpå gir den nye utgaven. */
+      if (window.COACH_STANDALONE && S.db) { var q = S.db.doc(path).set(obj); applyLocal(path, obj); return q.catch(function (e) { throw new Error(dbErrorText(e)); }); }
       var prev = writeQueues[path] || Promise.resolve();
       var p = prev.catch(function () {}).then(function () { return S.db.doc(path).set(strip(obj)); });
       writeQueues[path] = p;
@@ -166,6 +168,7 @@
       return snap.docs.map(function (d) { return clone(d.data()); });
     },
     del: function (path) {
+      if (window.COACH_STANDALONE && S.db) return S.db.doc(path).delete();
       var prev = writeQueues[path] || Promise.resolve();
       var p = prev.catch(function () {}).then(function () { return S.db.doc(path).delete(); });
       writeQueues[path] = p;
@@ -173,6 +176,7 @@
     }
   };
   ctx.repo = repo;
+  ctx.logInBackground = true; // endringsloggen skal ikke holde igjen lagringen
   function dbErrorText(e) {
     var c = e && e.code;
     if (c === 'quota_exceeded') return 'Lagringen er full. Slett gamle data eller eksporter og rydd.';
@@ -4655,9 +4659,26 @@
     return hit;
   }
   var DUMBBELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>';
+  /* Alle de små tegningene ligger i én fil (ex/smaa-<hash>.bin, lages av build.js). Den hentes ved oppstart og ligger fast
+     i service workerens bildelager, så hele lista vises samtidig i stedet for ett og ett bilde. Mangler fila, hentes enkeltbildene. */
+  var THUMBS = { url: {}, done: !window.COACH_THUMBS };
+  function thumbKey(x) { return (isPhoto(x) || isCv(x) ? '' : 'ek') + x.art; }
+  function fillThumbs() {
+    document.querySelectorAll('img[data-thumb]').forEach(function (im) { var k = im.dataset.thumb; im.src = THUMBS.url[k] || IMG_BASE + k + 't.webp'; im.removeAttribute('data-thumb'); });
+  }
+  function loadThumbs() {
+    if (THUMBS.done) return;
+    var stop = setTimeout(function () { THUMBS.done = true; fillThumbs(); }, 6000);
+    fetch(IMG_BASE + window.COACH_THUMBS).then(function (r) { if (!r.ok) throw new Error('bilder ' + r.status); return r.arrayBuffer(); }).then(function (buf) {
+      var u8 = new Uint8Array(buf), n = u8.indexOf(10), idx = JSON.parse(new TextDecoder().decode(u8.subarray(0, n)));
+      Object.keys(idx).forEach(function (k) { var o = n + 1 + idx[k][0]; THUMBS.url[k] = URL.createObjectURL(new Blob([u8.subarray(o, o + idx[k][1])], { type: 'image/webp' })); });
+    }).catch(function () { }).then(function () { clearTimeout(stop); THUMBS.done = true; fillThumbs(); });
+  }
+  loadThumbs();
   function exThumb(name, cls) {
     var x = libFor(name);
-    if (x && x.art) return '<span class="exthumb art' + (isPhoto(x) ? ' photo' : '') + ' ' + (cls || '') + '"><img src="' + artSrc(x, 't') + '" alt="" loading="lazy" decoding="async"></span>';
+    if (x && x.art) { var tk = thumbKey(x);
+      return '<span class="exthumb art' + (isPhoto(x) ? ' photo' : '') + ' ' + (cls || '') + '"><img ' + (THUMBS.done ? 'src="' + (THUMBS.url[tk] || artSrc(x, 't')) + '"' : 'data-thumb="' + esc(tk) + '"') + ' alt="" decoding="sync"></span>'; }
     if (x) return '<span class="exthumb map ' + (cls || '') + '">' + bodySvg(x, 'one') + '</span>';
     return '<span class="exthumb ph ' + (cls || '') + '">' + DUMBBELL + '</span>';
   }
@@ -7039,7 +7060,7 @@
       try { var rg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); var ps = rg && rg.pushManager && await rg.pushManager.getSubscription(); if (ps) await ps.unsubscribe(); } catch (e0) {}
       var rr = await window.coachSupabase.rpc('delete_my_account');
       if (rr.error) throw new Error(rr.error.message);
-      try { ['coach.draft', 'coach.theme'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e1) {}
+      try { ['coach.draft', 'coach.theme'].forEach(function (k) { localStorage.removeItem(k); }); if (window.coachWipeLocal) window.coachWipeLocal(); } catch (e1) {}
       res.textContent = 'Kontoen er slettet.';
       setTimeout(function () { closeAllPages(); if (window.coachSignOut) window.coachSignOut(); }, 900);
     } catch (er) { res.textContent = 'Kunne ikke slette kontoen nå. Sjekk nettet og prøv igjen.'; }

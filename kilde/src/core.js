@@ -13,6 +13,14 @@
   function nowIso(ctx) { return (ctx.now ? ctx.now() : new Date()).toISOString(); }
   function uid(prefix) { return (prefix || 'id') + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
   function clone(o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); }
+  /* Les–endre–skriv mot samme dokument går etter tur, ellers overskriver den siste den første. */
+  function locked(ctx, key, fn) {
+    var L = ctx._locks || (ctx._locks = {}), p = (L[key] || Promise.resolve()).then(fn), q = p.catch(function () {}).then(function () { if (L[key] === q) delete L[key]; });
+    L[key] = q;
+    return p;
+  }
+  function serial(key, fn) { return function (ctx, a, b) { return locked(ctx, typeof key === 'function' ? key(ctx, a, b) : key, function () { return fn(ctx, a, b); }); }; }
+  function dayKey(ctx, a) { return 'days/' + ((typeof a === 'string' ? a : a && a.date) || localDate(ctx.now ? ctx.now() : new Date())); }
   function isDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)); }
   function slug(s) {
     return String(s || '').toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a')
@@ -948,20 +956,25 @@
   async function logChange(ctx, action, summary) {
     if (ctx.skipChangeLog) return;
     var d = localDate(ctx.now ? ctx.now() : new Date());
-    var doc = (await ctx.repo.get('changes/' + d)) || { date: d, entries: [] };
-    doc.entries = (doc.entries || []).concat([{ ts: nowIso(ctx), action: action, summary: String(summary).slice(0, 300) }]).slice(-300);
-    await ctx.repo.set('changes/' + d, doc);
+    var entry = { ts: nowIso(ctx), action: action, summary: String(summary).slice(0, 300) };
+    /* Selve endringen er alt lagret når vi kommer hit: en feil i loggen skal ikke se ut som at lagringen feilet. */
+    var p = locked(ctx, 'changes/' + d, async function () {
+      var doc = (await ctx.repo.get('changes/' + d)) || { date: d, entries: [] };
+      doc.entries = (doc.entries || []).concat([entry]).slice(-300);
+      await ctx.repo.set('changes/' + d, doc);
+    }).catch(function () {});
+    if (!ctx.logInBackground) await p;
   }
 
   var api = {
     MEAL_TYPES: MEAL_TYPES, STATUS_RANK: STATUS_RANK, STATUS_LABEL: STATUS_LABEL,
     uid: uid, slug: slug, norm: norm, exKey: exKey, localDate: localDate, addDays: addDays, isDate: isDate, mealType: mealType,
-    findProducts: findProducts, cleanProductInput: cleanProductInput, saveProduct: saveProduct,
+    findProducts: findProducts, cleanProductInput: cleanProductInput, saveProduct: serial('products', saveProduct),
     snapshotItem: snapshotItem, findRecipe: findRecipe, recipeItems: recipeItems, previewRecipe: previewRecipe,
-    getDay: getDay, mealTotals: mealTotals, compactMeal: compactMeal, logMeal: logMeal, updateMeal: updateMeal, deleteMeal: deleteMeal, restoreMeal: restoreMeal,
-    saveRecipe: saveRecipe, saveRecipeVariant: saveRecipeVariant,
-    daySummary: daySummary, weekSummary: weekSummary, logWeight: logWeight, logWorkout: logWorkout, trainingHistory: trainingHistory, savePlan: savePlan,
-    updateProfile: updateProfile, logChange: logChange, logMeasurement: logMeasurement, logCheckin: logCheckin, energyInputs: energyInputs, targetPlan: targetPlan, applyTargets: applyTargets, lastSetsFor: lastSetsFor, logStrength: logStrength, parseWorkoutNotes: parseWorkoutNotes, parseFoodText: parseFoodText, parseNutritionLabel: parseNutritionLabel, isoWeek: isoWeek, saveDailyMetrics: saveDailyMetrics, DAILY_FIELDS: DAILY_FIELDS
+    getDay: getDay, mealTotals: mealTotals, compactMeal: compactMeal, logMeal: serial(dayKey, logMeal), updateMeal: serial(dayKey, updateMeal), deleteMeal: serial(dayKey, deleteMeal), restoreMeal: serial(dayKey, restoreMeal),
+    saveRecipe: serial('recipes', saveRecipe), saveRecipeVariant: serial('recipes', saveRecipeVariant),
+    daySummary: daySummary, weekSummary: weekSummary, logWeight: logWeight, logWorkout: serial('workouts', logWorkout), trainingHistory: trainingHistory, savePlan: serial('plans', savePlan),
+    updateProfile: serial('meta/profile', updateProfile), logChange: logChange, logMeasurement: logMeasurement, logCheckin: serial(dayKey, logCheckin), energyInputs: energyInputs, targetPlan: targetPlan, applyTargets: serial('meta/profile', applyTargets), lastSetsFor: lastSetsFor, logStrength: serial('workouts', logStrength), parseWorkoutNotes: parseWorkoutNotes, parseFoodText: parseFoodText, parseNutritionLabel: parseNutritionLabel, isoWeek: isoWeek, saveDailyMetrics: serial('garmin', saveDailyMetrics), DAILY_FIELDS: DAILY_FIELDS
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.Core = api;
