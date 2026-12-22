@@ -21,8 +21,8 @@ Coach er en norsk PWA for mat- og treningslogg, laget for iPhone. Eieren skriver
 ```bash
 cd kilde
 node tools/vendor.js          # første gang: laster Supabase, ZXing, Tesseract og temafonter til vendor/ (kontrolleres mot tools/vendor-lock.json)
-node build.js                 # lager dist/web/ med lib/ og fonts/ (og dist/pt-appen.html for Claude-artefakten)
-node --test tests/test.js     # 59 tester skal bestå (syntetiske data i tests/testdata.js)
+node build.js                 # lager ex/smaa-<hash>.bin og dist/web/ med lib/ og fonts/ (og dist/pt-appen.html for Claude-artefakten)
+node --test tests/test.js     # 72 tester skal bestå (syntetiske data i tests/testdata.js, synk i tests/synk.js)
 bash tools/test/sjekk.sh      # alt over + audit.py, overlap.py og e2e6.py i én kjøring
 ```
 Visuell test med syntetiske data: se `kilde/tools/test/README.md` (mk.py, shots.py, audit.py, overlap.py, perfcmp.py, e2e6.py; Playwright, 393×852, temaene `''` og `paper`). Krav før publisering: ingen JS-feil, `audit.py` ren (ingen sidelengs scrolling, ingen knapper som brytes, ingen tekst under 12 px), `overlap.py` uten tekst oppå tekst (bortsett fra «+»-knappen i Matvarer).
@@ -32,7 +32,7 @@ Publiser (bare etter ja fra eieren):
 cd kilde && node build.js && node --test tests/test.js && cd ..
 cp kilde/dist/web/{index.html,sw.js,version.json,manifest.webmanifest,personvern.html,preview.png} .
 rm -rf lib fonts && cp -R kilde/dist/web/lib kilde/dist/web/fonts .
-git add index.html sw.js version.json manifest.webmanifest personvern.html preview.png lib fonts kilde
+git add index.html sw.js version.json manifest.webmanifest personvern.html preview.png lib fonts ex kilde
 git commit -m "…" && git push origin gh-pages
 ```
 
@@ -44,6 +44,18 @@ git commit -m "…" && git push origin gh-pages
 - Sikkerhet: CSP som meta-tag med sha256-hash per inline-skript (beregnes i `build.js`). Ingen inline `onclick`/`onerror`. Ingen kode eller fonter fra andre nettsteder: Supabase, ZXing, Tesseract (med norsk tekstmodell) og temafontene ligger i `lib/` og `fonts/` (fra `tools/vendor.js`, låst i `tools/vendor-lock.json`). `window.COACH_LIB` settes av nettbygget; Claude-artefakten mangler den og faller tilbake til jsDelivr/Google.
 - Service worker: viser lagret `index.html` straks og oppdaterer i bakgrunnen; `version.json` styrer oppdateringsbaren.
 - Animasjoner: bare transform/opacity, korte ease-out-kurver, respekter `prefers-reduced-motion`. View Transitions er slått av ved fanebytte (toppfeltet blinket på iPhone). Unngå `backdrop-filter` på innholdskort (dyrt på iPhone).
+
+## Stabilitet (desember 2026) – ikke bryt disse
+- **Økta slås opp med fast id, aldri med nummer.** Øvelser og sett har `uid` (`data-exid`, `data-setid`). Bruk `exAt(b)`/`setAt(b, ex)` og hent `loadDraft()` i hver lytter. Et nummer eller en gammel `d` traff feil øvelse og slettet sett.
+- **Ingenting brukeren har skrevet, kastes.** `backupDraft` (siste 3), `parkDraft`/`unparkDraft` ved «Endre»/«Bruk som mal», `restoreDraft` overskriver ikke en økt i bruk, bytte av økttype sletter ikke øvelser, sletting har «Angre». Autolagring etter 2 timer.
+- **Øktloggen oppdateres med `morphHTML`** (samme elementer beholdes), ikke `innerHTML`. Lyttere bindes én gang (`box._bound`). Ikke bytt ut knappen under fingeren: bakgrunnstegning går via `renderWhenIdle`.
+- **Talltastaturet:** `kpGuard` gjør feltet skrivebeskyttet FØR fokus, ellers kommer iPhone-tastaturet i tillegg. `openSheet`/`openPage` kaller `dropKeyboard()`. Taster virker ved `pointerdown`; klikket etterpå telles bort med `KP.pend`, ikke med tid.
+- **Ark:** `tapGuard()` stopper bare et nytt trykk på samme sted. Etter `await`: lukk med `closeOwn(body)` og vis feil med `sheetMsg(body, …)`, aldri `closeSheet()` direkte. Neste ark åpnes med `thenSheet`.
+- **Lagring:** les–endre–skriv i `core.js` går i kø (`locked`/`serial`). Uten nett ligger endringer i `coach.outbox`. Egne ekko fra Supabase skal ikke gi ny tegning.
+- **Appen laster aldri seg selv på nytt mens den er i bruk** (oppdateringssjekken i app.js).
+- **Øvelsestegninger:** de små bildene ligger samlet i `ex/smaa-<hash>.bin` (lages av `build.js`, `COACH_THUMBS`). `ex/` og `fonts/` ligger i det faste lageret `coach-fast-1` i service workeren. Byttes en tegning ut under samme filnavn, må `FAST` i `build.js` få nytt nummer.
+- **Regresjonstester** i `kilde/tools/test/` (krever `mk.py --siste 0` og `PORT=…`): `fuzz_logger.py` (tilfeldig bruk av øktloggen med fasit; kjør `--scenario alle` etter hver endring der), `stabil_mat.py`, `sider_e2e.py`, `trykk.py`, `treff.py`, `synk_e2e.py`. Kjente falske treff: `klikk-gjennom-talltastaturet` (klikket stoppes, men telles) og `kalender_etter_omtegning` (siden tegnes ikke lenger om).
+- Når jsDelivr er sperret for `tools/vendor.js`: `mkdir -p kilde/vendor && cp -r lib fonts kilde/vendor/`.
 
 ## Skills i dette repoet
 `.claude/skills/` har prosjektskills (MIT, se README der): design-polish-17, app-store-approval, security-review, accessibility, design-system, e2e-testing, ai-regression-testing, Emil Kowalskis designskills, 60fps-animation, glassmorphism, persona-ux-test, ux-audit m.fl.
