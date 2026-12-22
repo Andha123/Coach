@@ -32,7 +32,7 @@ for s_,ids in seg.items():
             if s_ in('overarm','underarm','laar','legg') and cx*(1 if S=='L' else -1)<0: continue
             V.append(v);F+=[[i+k for i in q] for q in f];T+=[n]*len(f);k+=len(v)
         V=np.concatenate(V);B[s_+S]=(BVHTree.FromPolygons([tuple(p) for p in V],F),T)
-M=Man(.95,.8)
+M=Man(KW,.8)
 z=M.V[:,2];tr=1-.075*np.exp(-((z-1.085)/.085)**2);arm=M.W[:,[M.ix[q] for q in M.B if any(k in q for k in('arm','wrist','finger','metac'))]].sum(1);M.V[:,0]*=1-(1-tr)*(1-arm);M.V[:,1]=(M.V[:,1]+.01)*(1-(1-tr)*.8*(1-arm))-.01
 from scipy.sparse import coo_matrix
 # finmasket kropp: fjern hode, føtter; hender grovt

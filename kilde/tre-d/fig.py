@@ -17,6 +17,12 @@ def slerpR(A,B,t):
     if a<1e-5: return A
     ax=np.array([R[2,1]-R[1,2],R[0,2]-R[2,0],R[1,0]-R[0,1]]);
     return A@rot(ax,math.degrees(a*t)) if np.linalg.norm(ax)>1e-6 else A
+# kroppsfasong: andel av den største muskelkroppen, og hvor brede skuldre/smal midje (1 = kroppsbygger)
+KM=float(os.environ.get('KM','.25'));KI=float(os.environ.get('KI','.5'));KW=float(os.environ.get('KW','.15'))
+def makro(T):
+    m=D+'targets/macrodetails/';T(m+'caucasian-male-young.target',1)
+    for k,w in(('maxmuscle',KM),('averagemuscle',1-KM)):
+        T(m+f'universal-male-young-{k}-averageweight.target',w);T(m+f'proportions/male-young-{k}-averageweight-idealproportions.target',KI*w)
 class Man:
     tom=None
     def __init__(s,mw=.55,tone=0):
@@ -30,7 +36,7 @@ class Man:
             for l in open(p):
                 if l[0]=='#' or not l.strip(): continue
                 i,x,y,z=l.split();V[int(i)]+=w*np.array([float(x),float(y),float(z)])
-        m=D+'targets/macrodetails/';T(m+'caucasian-male-young.target',1);T(m+'universal-male-young-maxmuscle-averageweight.target',1);T(m+'proportions/male-young-maxmuscle-averageweight-idealproportions.target',.8)
+        makro(T)
         for p in glob.glob(D+'targets/**/*.target',recursive=True):
             b=os.path.basename(p)
             if 'incr' in b and 'muscle' in b and 'macro' not in p: T(p,mw)

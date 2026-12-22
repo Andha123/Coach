@@ -25,11 +25,12 @@ STOR=dict(bryst=.022,fdelt=.014,sdelt=.014,bdelt=.014,trapes=.010,lats=.016,ovre
 BUE=dict(fdelt=.028,sdelt=.028,bdelt=.028,biceps=.023,triceps=.025,bryst=.024,lats=.026,ovrerygg=.022,forside=.024,bakside=.022,sete=.026,mage=.014)
 gi_=gm.argmax(1);hg=gm.max(1)>.35;gi_=np.where(hg,gi_,-1);gd_=np.where(np.isin(gi_,[GN.index(q) for q in('fdelt','sdelt','bdelt')]),GN.index('sdelt'),gi_);kg=gd_*2+(V[:,0]>0);dg_=kg[E[:,0]]!=kg[E[:,1]];PG=(V[E[dg_,0]]+V[E[dg_,1]])/2;DG,_=cKDTree(PG).query(V)
 Ag=np.array([STOR.get(GN[i],0) if i>=0 else 0 for i in gi_]);Rg=np.array([BUE.get(GN[i],.019) if i>=0 else .019 for i in gi_])
-stor=Ag*(1-np.exp(-(DG/Rg)**1.5))
+FASONG=.42 # hvor mye musklene hvelver seg ut (1 = kroppsbygger). Eieren vil ha slank og atletisk
+Ag=Ag*FASONG;stor=Ag*(1-np.exp(-(DG/Rg)**1.5))
 br_=gi_==GN.index('bryst');stor=np.where(br_,stor*(1.18-.55*np.clip((V[:,2]-1.29)/.12,0,1)),stor) # brystet er fyldigst nede
 fure=np.where(hg,.0028*np.exp(-(DG/.0075)**2),0)
 hnd=W[:,[i for i,b in enumerate(BN) if any(k in b for k in('wrist','finger','metac'))]].sum(1);dem=np.clip(1-hnd*2,0,1)
-disp=disp*1.12+(sm(stor[:,None],26)[:,0]-sm(fure[:,None],1)[:,0])*dem
+disp=disp*.80+(sm(stor[:,None],26)[:,0]-sm(fure[:,None],1)[:,0])*dem
 V2=V+N*disp[:,None]
 groove=np.exp(-(D2/.0045)**2)*has
 # fargefelt: fargen følger hver enkelt muskel, sterkest midt på muskelbuken og svakere mot kant og sene

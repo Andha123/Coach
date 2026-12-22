@@ -220,7 +220,7 @@ fs.writeFileSync(out('web', 'manifest.webmanifest'), JSON.stringify({
 fs.writeFileSync(out('web', 'version.json'), JSON.stringify({ build: BUILD }));
 fs.writeFileSync(out('web', 'sw.js'), `const C = 'coach-${BUILD}';
 // Fast lager for tegninger og fonter: overlever oppdateringer av appen, så de aldri må hentes på nytt.
-const FAST = 'coach-fast-3';
+const FAST = 'coach-fast-4';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-180.png']))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FAST).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {

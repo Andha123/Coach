@@ -1,7 +1,7 @@
 """Menneskelig hode: ansikt (MakeHuman, CC0) med kjevelinje, øyne, bryn, lepper og kort hår. lag(M) -> deler til pakk.py"""
 import sys;sys.path[:0]=['/home/claude/fig','/home/claude/m3']
 import bpy,numpy as np,math,glob,os,json
-from fig import nrm,rot,D
+from fig import nrm,rot,D,KW,makro
 ANS={'chin/chin-width-incr':.1,'chin/chin-prominent-incr':.25,'chin/chin-bones-incr':.35,'head/head-oval':.35,'head/head-scale-vert-decr':.15,'cheek/l-cheek-bones-incr':.2,'cheek/r-cheek-bones-incr':.2,'eyes/l-eye-height2-incr':.08,'eyes/r-eye-height2-incr':.08,'mouth/mouth-angles-up':.55,'mouth/mouth-scale-horiz-incr':.12}
 def rå():
     V=[];F=[];G=[];g='';HF={}
@@ -17,10 +17,10 @@ def rå():
         for l in open(p):
             if l[0]=='#' or not l.strip(): continue
             i,x,y,z=l.split();V[int(i)]+=w*np.array([float(x),float(y),float(z)])
-    m=D+'targets/macrodetails/';T(m+'caucasian-male-young.target',1);T(m+'universal-male-young-maxmuscle-averageweight.target',1);T(m+'proportions/male-young-maxmuscle-averageweight-idealproportions.target',.8)
+    makro(T)
     for p in glob.glob(D+'targets/**/*.target',recursive=True):
         b=os.path.basename(p)
-        if 'incr' in b and 'muscle' in b and 'macro' not in p: T(p,.95)
+        if 'incr' in b and 'muscle' in b and 'macro' not in p: T(p,KW)
         if b.startswith('stomach-tone-incr'): T(p,.8)
     for k,w in ANS.items(): T(D+'targets/'+k+'.target',w)
     return V,F,HF
