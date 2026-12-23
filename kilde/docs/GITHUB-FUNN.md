@@ -35,7 +35,7 @@ De fire eksempelfilene leses uten at noen rad faller ut. Ikke funnet: et ekte ek
 ## Mat
 | Kilde | Stjerner | Lisens | Vurdering |
 |---|---|---|---|
-| Matvaretabellen (Mattilsynet) | | NLOD 2.0 ifølge data.norge.no | I bruk. Siden om opphavsrett hos Mattilsynet lot seg ikke lese, så ordlyden i krediteringen må sjekkes før innsending |
+| Matvaretabellen (Mattilsynet) | | CC BY 4.0 (matvaretabellen.no/en/api, sjekket 23.12.2026) | I bruk. Kreditert i Kilder og lisenser |
 | simonoppowa/OpenNutriTracker | 3,1k (3.12.) | GPL-3.0 | Bare ideer |
 | davidhealey/waistline | 763 (6.12.) | GPL-3.0 | Bare ideer |
 

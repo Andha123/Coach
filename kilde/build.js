@@ -12,7 +12,7 @@ const trygg = (t) => String(t || '').trim().replace(/[&<>"'\\]/g, (c) => '&#' + 
 const kontakt = () => { const e = trygg(KONF.kontaktEpost); return e ? '<a data-contact href="mailto:' + e + '">' + e + '</a>' : '<span data-contact="mangler">Kontaktadressen er ikke lagt inn ennå.</span>'; };
 const ansvarlig = () => { const a = trygg(KONF.ansvarlig); return a ? a + ' er behandlingsansvarlig for opplysningene.' : '<span data-ansvarlig="mangler">Navn på ansvarlig er ikke lagt inn ennå.</span>'; };
 if (!KONF.kontaktEpost || !KONF.ansvarlig) console.warn('NB: fyll inn "kontaktEpost" og "ansvarlig" i web.config.json før Coach sendes til App Store.');
-const src = (f) => f === 'app.js' ? les(f).replace('/*@@NYTT@@*/', () => les('nytt.js')) : f === 'policy.js' ? les(f).replace(/@@KONTAKT@@/g, kontakt).replace(/@@ANSVARLIG@@/g, ansvarlig) : les(f);
+const src = (f) => f === 'app.js' ? les(f).replace('/*@@NYTT@@*/', () => les('nytt.js') + les('mat.js')) : f === 'policy.js' ? les(f).replace(/@@KONTAKT@@/g, kontakt).replace(/@@ANSVARLIG@@/g, ansvarlig) : les(f);
 const out = (...p) => path.join(__dirname, 'dist', ...p);
 
 const artifact = `<title>Coach</title>

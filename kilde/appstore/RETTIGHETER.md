@@ -26,7 +26,7 @@ Engelsk: «Coach: Food & Strength Log» (26). Prøv dem i denne rekkefølgen, og
 - Z-Anatomy inneholder også deler med forbud mot kommersiell bruk (det indre øret og en nyre). Coach bruker bare muskler. **Ta aldri inn de delene.**
 
 ## Mat
-- **Matvaretabellen:** NLOD 2.0 (https://data.norge.no/en/datasets/9d082918-e3d4-4ae2-8efd-e7d025dfd52d/matvaretabellen). Kreditert.
+- **Matvaretabellen:** CC BY 4.0 (https://www.matvaretabellen.no/en/api/). Kreditert.
 - **Open Food Facts:** ODbL for databasen, CC BY-SA 3.0 for bildene (https://world.openfoodfacts.org/terms-of-use). Kreditert. `off_foods` er en endret kopi, så den må utleveres på samme vilkår til den som spør. Hold Kassalapp og Matvaretabellen i egne tabeller, slik det er nå.
 - **Kassalapp:** gratis bare så lenge Coach ikke tjener penger, og høyst 10 000 oppslag i måneden for alle brukere til sammen. Med betaling eller reklame kreves bedriftsavtalen til 750 kr i måneden uten mva. (https://kassal.app/api).
 - **Restauranter:** næringstall er fakta, men navnene er varemerker. Ikke bruk navn eller logoer i skjermbilder eller salgstekst.

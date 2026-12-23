@@ -118,6 +118,12 @@
     return p;
   }
 
+  /* Samme vare: lik strekkode, eller likt navn og merke. To ulike strekkoder er to ulike varer selv om navnet er likt. */
+  function sameProduct(p, d) {
+    if (p.barcode && d.barcode) return p.barcode === d.barcode;
+    return !!norm(d.name) && norm(p.name) === norm(d.name) && norm(p.brand) === norm(d.brand);
+  }
+
   /* Opprett eller oppdater produkt med versjonering. opts: { id, reason, override } */
   async function saveProduct(ctx, data, opts) {
     opts = opts || {};
@@ -130,12 +136,14 @@
       if (!existing) throw new Error('Fant ikke produkt ' + opts.id);
       var oldRank = STATUS_RANK[existing.status] || 0, newRank = STATUS_RANK[input.status] || 0;
       if (newRank < oldRank && !opts.override) throw new Error('Eksisterende data er fra en sterkere kilde (' + STATUS_LABEL[existing.status] + ') enn den nye (' + STATUS_LABEL[input.status] + '). Oppdater bare hvis brukeren ber om det (override).');
-      var next = Object.assign({}, existing, input, {
+      /* opts.clear: felt brukeren har tømt i skjemaet, så de ikke henger igjen fra forrige versjon. */
+      var base = Object.assign({}, existing); (opts.clear || []).forEach(function (k) { delete base[k]; });
+      var next = Object.assign({}, base, input, {
         id: existing.id,
         labelAssets: (existing.labelAssets || []).concat(input.labelAssets || []).filter(function (x, i, a) { return a.indexOf(x) === i; }),
-        aliases: (existing.aliases || []).concat(input.aliases).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 16),
+        aliases: (base.aliases || []).concat(input.aliases).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 16),
         version: (existing.version || 1) + 1,
-        history: (existing.history || []).concat([{ version: existing.version || 1, per100: existing.per100, source: existing.source, status: existing.status, changedAt: t, reason: opts.reason || 'Oppdatert' }]).slice(-20),
+        history: (existing.history || []).concat([{ version: existing.version || 1, per100: existing.per100, unitWeights: existing.unitWeights || null, source: existing.source, status: existing.status, changedAt: t, reason: opts.reason || 'Oppdatert' }]).slice(-20),
         createdAt: existing.createdAt || t, updatedAt: t, archived: false
       });
       await ctx.repo.set('products/' + next.id, next);
@@ -144,8 +152,8 @@
       return { product: next, warnings: v.warnings, created: false };
     }
     var dupe = null;
-    ctx.products.forEach(function (p) { if (!p.archived && ((norm(p.name) === norm(input.name) && norm(p.brand) === norm(input.brand)) || (input.barcode && p.barcode === input.barcode))) dupe = p; });
-    if (dupe) throw new Error('Produktet finnes allerede (' + dupe.id + '). Bruk oppdatering i stedet for å lage et duplikat.');
+    ctx.products.forEach(function (p) { if (!p.archived && sameProduct(p, input)) dupe = p; });
+    if (dupe) { var de = new Error('Varen «' + dupe.name + (dupe.brand ? ' · ' + dupe.brand : '') + '» finnes allerede. Gi denne et annet navn, eller rediger den du har i Matvarer.'); de.existingId = dupe.id; throw de; }
     var id = slug((input.brand ? input.brand + ' ' : '') + input.name);
     if (ctx.products.has(id)) id = id + '-' + Math.random().toString(36).slice(2, 6);
     var prod = Object.assign({ id: id, version: 1, history: [], createdAt: t, updatedAt: t, archived: false }, input);
@@ -276,6 +284,26 @@
     return { meal: meal, day: day };
   }
 
+  /* Kopier et måltid fra en annen dag, med dagens tall for varene (varen kan være rettet siden). */
+  async function copyMeals(ctx, args) {
+    if (!isDate(args.date) || !isDate(args.from)) throw new Error('Ugyldig dato.');
+    var src = await getDay(ctx, args.from), day = await getDay(ctx, args.date), t = nowIso(ctx), type = mealType(args.type);
+    var made = (src.meals || []).filter(function (m) { return m.type === type && m.status !== 'foreslått' && (m.items || []).length; }).map(function (m) {
+      var items = m.items.map(function (i) {
+        var n;
+        try { n = snapshotItem(ctx, { product_id: i.productId, amount: i.amount, unit: i.unit || 'g', amount_source: i.amountSource }); if (i.recipeKey) n.recipeKey = i.recipeKey; }
+        catch (e) { n = clone(i); n.id = uid('i'); }
+        return n;
+      });
+      return Object.assign(clone(m), { id: uid('m'), items: items, status: items.some(function (i) { return i.estimated; }) ? 'estimat' : 'bekreftet', createdAt: t, updatedAt: t });
+    });
+    if (!made.length) throw new Error('Fant ikke måltidet å kopiere.');
+    day.date = args.date; day.meals = (day.meals || []).concat(made); day.updatedAt = t;
+    await ctx.repo.set('days/' + args.date, day);
+    await logChange(ctx, 'måltid kopiert', args.from + ' → ' + args.date + ' ' + type);
+    return { ids: made.map(function (m) { return m.id; }), kcal: E.sum(made.map(function (m) { return mealTotals(m).values; })).values.kcal, day: day };
+  }
+
   async function updateMeal(ctx, args) {
     var date = args.date;
     if (!isDate(date)) throw new Error('Ugyldig dato: ' + date);
@@ -299,8 +327,16 @@
       /* Bruk produktdata slik de var ved registrering (snapshot), så historikk ikke endres i stillhet. */
       var pseudo = { name: it.name, per100: it.per100, basis: it.basis, state: it.state };
       var live = ctx.products.get(it.productId);
-      if (live) { pseudo.unitWeights = live.unitWeights; pseudo.servingSize = live.servingSize; pseudo.edibleFactor = live.edibleFactor; pseudo.density = live.density; }
-      var c = E.calcItem(pseudo, n, unit);
+      if (live) ['unitWeights', 'servingSize', 'edibleFactor', 'density', 'portions', 'packageSize', 'brand', 'barcode', 'perStk'].forEach(function (k) { pseudo[k] = live[k]; });
+      /* Samme enhet som før: forholdet fra registreringen gjelder, også om vekten per stk eller varen er endret eller slettet siden. */
+      var per1 = it.qty > 0 && it.amount > 0 ? it.qty / it.amount : it.perUnit, c;
+      if (E.normUnit(unit) === E.normUnit(it.unit) && per1 > 0) {
+        if (it.per100) c = { qty: n * per1, values: E.calcItem({ name: it.name, per100: it.per100, basis: 'g' }, n * per1, 'g').values };
+        else if (it.amount > 0) c = { qty: n * per1, values: scaleValues(it.values, n / it.amount) };
+        if (c) try { c.notes = E.calcItem(pseudo, n, unit).notes; } catch (e) { c.notes = []; }
+      }
+      if (!c) c = E.calcItem(pseudo, n, unit);
+      if (n === 0 && per1 > 0) it.perUnit = per1; else delete it.perUnit;
       changed.push(it.name + ': ' + E.round(it.amount, 1) + ' → ' + n + ' ' + E.normUnit(unit));
       it.amount = n; it.unit = E.normUnit(unit); it.qty = c.qty; it.values = c.values; it.notes = c.notes;
       if (s.amount_source) { it.amountSource = s.amount_source; }
@@ -999,7 +1035,7 @@
     uid: uid, slug: slug, norm: norm, exKey: exKey, localDate: localDate, addDays: addDays, isDate: isDate, mealType: mealType,
     findProducts: findProducts, cleanProductInput: cleanProductInput, saveProduct: serial('products', saveProduct),
     snapshotItem: snapshotItem, findRecipe: findRecipe, recipeItems: recipeItems, previewRecipe: previewRecipe,
-    getDay: getDay, mealTotals: mealTotals, compactMeal: compactMeal, logMeal: serial(dayKey, logMeal), updateMeal: serial(dayKey, updateMeal), deleteMeal: serial(dayKey, deleteMeal), restoreMeal: serial(dayKey, restoreMeal), restoreItem: serial(dayKey, restoreItem), mutateDay: serial(dayKey, mutateDay),
+    getDay: getDay, mealTotals: mealTotals, compactMeal: compactMeal, logMeal: serial(dayKey, logMeal), copyMeals: serial(dayKey, copyMeals), sameProduct: sameProduct, updateMeal: serial(dayKey, updateMeal), deleteMeal: serial(dayKey, deleteMeal), restoreMeal: serial(dayKey, restoreMeal), restoreItem: serial(dayKey, restoreItem), mutateDay: serial(dayKey, mutateDay),
     saveRecipe: serial('recipes', saveRecipe), saveRecipeVariant: serial('recipes', saveRecipeVariant),
     daySummary: daySummary, weekSummary: weekSummary, logWeight: logWeight, logWorkout: serial('workouts', logWorkout), trainingHistory: trainingHistory, savePlan: serial('plans', savePlan),
     updateProfile: serial('meta/profile', updateProfile), logChange: logChange, logMeasurement: logMeasurement, logCheckin: serial(dayKey, logCheckin), energyInputs: energyInputs, targetPlan: targetPlan, applyTargets: serial('meta/profile', applyTargets), lastSetsFor: lastSetsFor, logStrength: serial('workouts', logStrength), parseWorkoutNotes: parseWorkoutNotes, parseFoodText: parseFoodText, parseNutritionLabel: parseNutritionLabel, isoWeek: isoWeek, saveDailyMetrics: serial('garmin', saveDailyMetrics), DAILY_FIELDS: DAILY_FIELDS

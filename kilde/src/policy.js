@@ -56,11 +56,11 @@ window.COACH_LICENSES = [
   '<p><b>Endret av Coach:</b> musklene er forenklet, slått sammen til grupper, formet om og lagt på en ny figur. Kroppen og hodet kommer fra MakeHuman (CC0).</p>',
   '<p>Figuren, kroppskartet og bildene av den er også CC BY-SA 4.0. Du kan hente, bruke og endre dem fritt på samme vilkår: <a href="https://andha123.github.io/Coach/ex/3d/figur.bin" target="_blank" rel="noopener">figuren</a> og <a href="https://andha123.github.io/Coach/ex/3d/kropp.bin" target="_blank" rel="noopener">kroppskartet</a>. Vilkårene i App Store begrenser ikke disse rettighetene. Lisensen gjelder figuren, ikke resten av appen.</p>',
   '<h4>Matvarer</h4><ul>',
-  '<li><b>Matvaretabellen:</b> inneholder data under <a href="https://data.norge.no/nlod/no/2.0" target="_blank" rel="noopener">norsk lisens for offentlige data (NLOD)</a> tilgjengeliggjort av Mattilsynet.</li>',
+  '<li><b>Matvaretabellen:</b> <a href="https://www.matvaretabellen.no" target="_blank" rel="noopener">Matvaretabellen 2026</a>, Mattilsynet, under <a href="https://creativecommons.org/licenses/by/4.0/deed.no" target="_blank" rel="noopener">CC BY 4.0</a>. Coach viser et utvalg av tallene, avrundet.</li>',
   '<li><b>Butikkvarer:</b> <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener">Open Food Facts</a>, under <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License (ODbL)</a>. Produktbildene er CC BY-SA 3.0. Coach har et utvalg med norske varer, der energitall som ikke stemmer med næringsinnholdet, er regnet ut på nytt. Utvalget er også ODbL, og du kan få en kopi ved å kontakte oss.</li>',
   '<li><b>Strekkoder:</b> noen oppslag går til <a href="https://kassal.app/" target="_blank" rel="noopener">Kassalapp</a>.</li>',
   '<li><b>Restauranter:</b> tall fra kjedenes egne næringstabeller, og anslag der det står. Navnene tilhører kjedene. Coach samarbeider ikke med dem.</li></ul>',
   '<h4>Øvelser og muskler</h4><p>Øvelsesdata bygger på <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">free-exercise-db</a> (Unlicense). Muskelomrisset bygger på react-native-body-highlighter (MIT).</p>',
   '<h4>Programvare og skrifttyper</h4><p>Supabase JS (MIT), ZXing (Apache 2.0), Tesseract.js med norsk tekstmodell (Apache 2.0) og Capacitor (MIT). Skrifttypene i designene er under SIL Open Font License 1.1: Rajdhani, Black Ops One, Saira Condensed, Bebas Neue, Oswald, Anton, Cinzel, Nunito, Caveat, Patrick Hand, Orbitron og Barlow Condensed.</p>',
-  '<p><a href="tredjepart.txt" data-lictext>Les lisenstekstene</a></p>'
+  '<p>Tallene kan ha feil. Stemmer de ikke med pakken, gjelder pakken.</p><p><a href="tredjepart.txt" data-lictext>Les lisenstekstene</a></p>'
 ].join('');

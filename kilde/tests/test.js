@@ -641,3 +641,45 @@ test('treningsprogrammene bruker bare øvelser som finnes, og hver dag har et eg
     for (const d of p.days) for (const e of d.exercises) { assert.ok(navn.has(e.name), e.name); assert.match(e.reps, /^\d+–\d+$/); assert.ok(e.sets >= 2 && e.sets <= 5); }
   }
 });
+
+/* ---------- Mat: rettinger fra gjennomgangen 23. desember 2026 ---------- */
+function matCtx(products, days) {
+  const D = { products: products || {}, days: days || {} };
+  const repo = { get: async (p) => { const [a, b] = p.split('/'); return D[a] && D[a][b] ? JSON.parse(JSON.stringify(D[a][b])) : null; }, set: async (p, v) => { const [a, b] = p.split('/'); (D[a] = D[a] || {})[b] = JSON.parse(JSON.stringify(v)); } };
+  return { D, ctx: { repo, products: new Map(Object.entries(D.products)), recipes: new Map(), now: () => new Date('2026-12-23T12:00:00') } };
+}
+const PER = { kcal: 200, protein: 10, carbs: 20, fat: 8 };
+
+test('mengde i pakke og pizzastykker kan endres etterpå, og gammel mat følger ikke ny stk-vekt', async () => {
+  const { ctx, D } = matCtx({ pz: { id: 'pz', name: 'Pizza', basis: 'g', per100: PER, portions: [{ key: 'stor', label: 'stor', short: 'stor', g: 120 }] }, bar: { id: 'bar', name: 'Bar', basis: 'g', per100: PER, unitWeights: { stk: 50 }, packageSize: 300 } });
+  const a = await C.logMeal(ctx, { date: '2026-12-23', type: 'lunsj', items: [{ product_id: 'pz', amount: 1, unit: 'p:stor' }, { product_id: 'bar', amount: 1, unit: 'pakke' }, { product_id: 'bar', amount: 1, unit: 'stk' }] });
+  const [i, j, k] = a.meal.items;
+  ctx.products.set('bar', Object.assign({}, ctx.products.get('bar'), { unitWeights: { stk: 100 } }));
+  await C.updateMeal(ctx, { date: '2026-12-23', meal_id: a.meal.id, set_amounts: [{ item_id: i.id, amount: 2 }, { item_id: j.id, amount: 0.5 }, { item_id: k.id, amount: 0 }] });
+  await C.updateMeal(ctx, { date: '2026-12-23', meal_id: a.meal.id, set_amounts: [{ item_id: k.id, amount: 2 }] });
+  assert.deepEqual(D.days['2026-12-23'].meals[0].items.map((x) => x.values.kcal), [480, 300, 200]);
+});
+test('drikke uten tetthet: porsjon og stk måles i ml', () => {
+  const p = { name: 'Saft', basis: 'ml', per100: PER, servingSize: 250, unitWeights: { stk: 330 } };
+  assert.equal(E.calcItem(p, 1, 'porsjon').qty, 250); assert.equal(E.calcItem(p, 2, 'stk').qty, 660);
+  assert.equal(E.calcItem(Object.assign({ density: 1.25 }, p), 1, 'porsjon').qty, 200);
+});
+test('likt navn, ulik strekkode er to varer; tomme felt i skjemaet blir tomme', async () => {
+  const { ctx } = matCtx();
+  const a = (await C.saveProduct(ctx, { name: 'Kvarg', brand: 'Q', status: 'nett', per100: PER, barcode: '7038010009457', servingSize: 30, aliases: ['x'] })).product;
+  const b = (await C.saveProduct(ctx, { name: 'Kvarg', brand: 'Q', status: 'nett', per100: PER, barcode: '7038010013966' })).product;
+  assert.notEqual(a.id, b.id);
+  await assert.rejects(C.saveProduct(ctx, { name: 'Kvarg', brand: 'Q', status: 'bruker', per100: PER }), /finnes allerede/);
+  const c = (await C.saveProduct(ctx, { name: 'Kvarg', brand: 'Q', status: 'nett', per100: PER }, { id: a.id, override: true, clear: ['barcode', 'servingSize', 'aliases'] })).product;
+  assert.equal(c.barcode, undefined); assert.equal(c.servingSize, undefined); assert.deepEqual(c.aliases, []);
+});
+test('samme måltid som sist: nye id-er, dagens tall, bare riktig måltid', async () => {
+  const { ctx, D } = matCtx({ a: { id: 'a', name: 'A', basis: 'g', per100: PER } });
+  await C.logMeal(ctx, { date: '2026-12-22', type: 'frokost', items: [{ product_id: 'a', amount: 100 }] });
+  await C.logMeal(ctx, { date: '2026-12-22', type: 'lunsj', items: [{ product_id: 'a', amount: 50 }] });
+  ctx.products.get('a').per100 = Object.assign({}, PER, { kcal: 210 });
+  const r = await C.copyMeals(ctx, { date: '2026-12-23', from: '2026-12-22', type: 'frokost' });
+  const m = D.days['2026-12-23'].meals; assert.equal(m.length, 1); assert.equal(r.kcal, 210);
+  assert.notEqual(m[0].id, D.days['2026-12-22'].meals[0].id); assert.notEqual(m[0].items[0].id, D.days['2026-12-22'].meals[0].items[0].id);
+  assert.equal(D.days['2026-12-22'].meals[0].items[0].values.kcal, 200);
+});
