@@ -2,7 +2,7 @@
 import sys;sys.path[:0]=['/home/claude/fig','/home/claude/m3']
 import bpy,numpy as np,math,glob,os,json
 from fig import nrm,rot,D,KW,makro
-ANS={'chin/chin-width-incr':.1,'chin/chin-prominent-incr':.25,'chin/chin-bones-incr':.35,'head/head-oval':.35,'head/head-scale-vert-decr':.15,'cheek/l-cheek-bones-incr':.2,'cheek/r-cheek-bones-incr':.2,'eyes/l-eye-height2-incr':.08,'eyes/r-eye-height2-incr':.08,'mouth/mouth-angles-up':.55,'mouth/mouth-scale-horiz-incr':.12}
+ANS={'chin/chin-width-incr':.2,'chin/chin-prominent-incr':.3,'chin/chin-bones-incr':.6,'head/head-oval':.25,'head/head-scale-vert-decr':.1,'cheek/l-cheek-bones-incr':.35,'cheek/r-cheek-bones-incr':.35,'eyes/l-eye-height2-decr':.75,'eyes/r-eye-height2-decr':.75,'eyebrows/eyebrows-trans-down':.2,'eyebrows/eyebrows-trans-forward':.45,'mouth/mouth-angles-up':.5,'mouth/mouth-scale-horiz-incr':.25,'nose/nose-scale-depth-decr':.3}
 def rå():
     V=[];F=[];G=[];g='';HF={}
     for l in open(D+'3dobjs/base.obj'):
@@ -59,21 +59,21 @@ def deler(M,forenkle,nG):
     # innsiden av munn og øyehuler er usynlig og fjernes
     c=np.array([0,h['hd'][1]-.03,ez]);
     ku=h['hd'][2]-.055+.30*(V[:,1]-h['hd'][1]);du=ku-V[:,2];Vh=V-N*(.0006*ss((du+.004)/.004)+.006*ss((du-.004)/.010))[:,None]
-    a=forenkle(Vh,F,W,np.zeros((len(V),nG)),[leppe*.62],.155);ut.append((a[0],a[1],a[2],a[3],a[4][0],np.zeros(len(a[0])),np.zeros(len(a[0]))))
+    a=forenkle(Vh,F,W,np.zeros((len(V),nG)),[leppe*.22],.155);ut.append((a[0],a[1],a[2],a[3],a[4][0],np.zeros(len(a[0])),np.zeros(len(a[0]))))
     # hår
     y0=h['hd'][1]+.047;x,y,z=V.T;dz=ez-1.6402
     zH=np.interp(y,[-.150,-.125,-.105,-.088,-.074,-.066,-.030,.0,.045],np.array([1.702,1.701,1.697,1.682,1.655,1.626,1.600,1.584,1.572]))+dz
     er=(np.abs(x)>.0745)&(z<1.67+dz)&(z>1.58+dz)&(y>-.09)&(y<0);e0,e1=np.array([y[er],z[er]]).min(1),np.array([y[er],z[er]]).max(1);print('øre',e0,e1)
-    ec=(e0+e1)/2;er_=(e1-e0)/2+np.array([.004,.005]);ed=(np.sqrt(((y-ec[0])/er_[0])**2+((z-ec[1])/er_[1])**2)-1)*.02
-    f_=(z-zH)*.85;f_=np.where(np.abs(x)>.05,np.minimum(f_,ed),f_);topp=ss((z-1.690-dz)/.035);t=(.0022+.0125*topp+.007*topp*ss((-.055-y)/.05))*ss((f_+.0005)/.013)-.0012*(1-ss((f_+.004)/.005))
+    ec=(e0+e1)/2;er_=(e1-e0)/2+np.array([-.001,.001]);ed=(np.sqrt(((y-ec[0])/er_[0])**2+((z-ec[1])/er_[1])**2)-1)*.02
+    f_=(z-zH)*.85;f_=np.where(np.abs(x)>.05,np.minimum(f_,ed),f_);topp=ss((z-1.690-dz)/.035);t=(.0026+.0050*topp+.0015*topp*ss((-.055-y)/.05))*ss((f_+.0005)/.016)-.0012*(1-ss((f_+.004)/.005))
     str_=np.sin(x*900+np.sin(y*70)*2.2)*.5+np.sin(x*430-y*60)*.5+.35*np.sin(x*1500+y*150)
-    S=V+N*(t+.0011*str_*ss(f_/.012)*(.35+.65*topp))[:,None]+np.array([0,.004,.002])*(topp*ss((-.06-y)/.05))[:,None]
+    S=V+N*(t+.0007*str_*ss(f_/.012)*(.35+.65*topp))[:,None]+np.array([0,.001,.001])*(topp*ss((-.06-y)/.05))[:,None]
     fk=(f_[F].min(1)>-.0045);u=np.unique(F[fk]);q=-np.ones(len(V),int);q[u]=np.arange(len(u));a=forenkle(S[u],q[F[fk]],W[u],np.zeros((len(u),nG)),[str_[u]],.40)
-    ut.append((a[0],a[1],a[2],a[3],np.clip(.30-.45*a[4][0],0,1),np.zeros(len(a[0])),np.full(len(a[0]),4.)))
+    ut.append((a[0],a[1],a[2],a[3],np.clip(.12-.20*a[4][0],0,1),np.zeros(len(a[0])),np.full(len(a[0]),4.)))
     # øyne
     for c,r in oy:
         r*=.985;c=np.array(c)+[0,.0006,0]
-        for slag,g0,g1,rr,n0 in((5,0,115,1.,16),(6,0,29,1.006,5),(7,0,12.5,1.012,3)):
+        for slag,g0,g1,rr,n0 in((5,0,115,1.,16),):
             nu=28;P=[];Q=[]
             for i in range(n0+1):
                 th=math.radians(g0+(g1-g0)*i/n0)
@@ -87,7 +87,7 @@ def deler(M,forenkle,nG):
         for i in range(n):
             k=i/(n-1);bx=.0125+.036*k;bz=ez+.0148+.0048*math.sin(min(1,k*1.25)*math.pi*.62)-.0062*max(0,k-.62)**1.2*2.2;b=.0042*(1-.62*k**1.6)*min(1,.55+k*4)
             for j in range(m):
-                v=j/(m-1)*2-1;p=fram(sg*bx,bz+v*b);p=p if p is not None else np.array([sg*bx,-.14,bz]);P.append(p+np.array([0,-.0016*(1-v*v)-.0002,0]))
+                v=j/(m-1)*2-1;p=fram(sg*bx,bz+v*b);p=p if p is not None else np.array([sg*bx,-.14,bz]);P.append(p+np.array([0,-.0013*(1-v*v)+.0002,0]))
         for i in range(n-1):
             for j in range(m-1): f=[i*m+j,(i+1)*m+j,(i+1)*m+j+1,i*m+j+1];Q.append(f if sg>0 else f[::-1])
         P=np.array(P);ut.append((P,np.array(Q),W1(len(P)),np.zeros((len(P),nG)),np.zeros(len(P)),np.zeros(len(P)),np.full(len(P),4.)))
