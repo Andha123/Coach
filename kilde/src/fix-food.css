@@ -5,3 +5,13 @@
 /* Én ramme rundt søkefeltet: boksen viser fokus, ikke feltet inni. */
 .ffsearch input:focus, .ffsearch input:focus-visible { outline: none !important; box-shadow: none !important; }
 .ffsearch:has(input:focus-visible) { border-color: color-mix(in srgb, var(--accent) 70%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+/* Ofte brukt: raden åpner mengden, «+» logger mengden fra sist med ett trykk (44 × 44 px). */
+.frow { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 0; }
+.frow .frmain { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 0 4px 14px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.frow .frmain .grow { min-width: 0; } .frow .t1, .frow .t2 { display: block; }
+.frow .t1 { font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frow .frq { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); cursor: pointer; }
+.frow .frq svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.frow .frq.ok { background: color-mix(in srgb, var(--ok) 24%, transparent); color: var(--ok); }
+.ffsame { margin-top: 2px; }
+.ffnone .btn { align-self: flex-start; margin-top: 6px; }

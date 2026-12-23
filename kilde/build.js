@@ -6,7 +6,7 @@ require('./tools-mkrest.js');
 const path = require('path');
 const les = (f) => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
 // app.js er én lukking; nytt.js (Tren nå, programmer, bibliotek, deling) settes inn på merket.
-const src = (f) => f === 'app.js' ? les(f).replace('/*@@NYTT@@*/', () => les('nytt.js')) : les(f);
+const src = (f) => f === 'app.js' ? les(f).replace('/*@@NYTT@@*/', () => les('nytt.js') + les('mat.js')) : les(f);
 const out = (...p) => path.join(__dirname, 'dist', ...p);
 
 const artifact = `<title>Coach</title>

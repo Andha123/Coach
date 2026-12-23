@@ -61,6 +61,9 @@
     return typical || pack;
   }
 
+  /* Enheten for vekt per stk og porsjon: drikke uten kjent tetthet måles i ml (250 ml-porsjonen på flasken), ellers gram. */
+  function sizeUnit(product) { return product && product.basis === 'ml' && !isNum(product.density) ? 'ml' : 'g'; }
+
   /* Gjør om en mengde til produktets basisenhet (g eller ml), med spiselig del.
    * Returnerer { qty, basis, notes[] } eller kaster Error med norsk melding. */
   function toBasis(product, amount, unit) {
@@ -87,13 +90,14 @@
         var sw = stkWeight(product);
         if (!sw) throw new Error('Mangler vekt per stk for ' + product.name + '. Oppgi mengden i gram, eller hvor mye én stk veier.');
         grams = a * sw.g;
-        notes.push(a + ' stk × ' + sw.g + ' ' + (sw.src === 'pakning' && basis === 'ml' ? 'ml' : 'g') + (sw.src === 'typisk' ? ' (typisk vekt)' : sw.src === 'pakning' ? ' (én pakning)' : ''));
-        if (sw.src === 'pakning' && basis === 'ml') { ml = grams; grams = null; }
+        notes.push(a + ' stk × ' + sw.g + ' ' + (sw.src === 'pakning' && basis === 'ml' ? 'ml' : sizeUnit(product)) + (sw.src === 'typisk' ? ' (typisk vekt)' : sw.src === 'pakning' ? ' (én pakning)' : ''));
+        if (basis === 'ml' && (sw.src === 'pakning' || sizeUnit(product) === 'ml')) { ml = grams; grams = null; }
         break;
       case 'porsjon':
         if (!isNum(product.servingSize)) throw new Error('Mangler porsjonsstørrelse for ' + product.name + '. Oppgi mengden i gram.');
         grams = a * product.servingSize;
-        notes.push(a + ' porsjon × ' + product.servingSize + ' g');
+        notes.push(a + ' porsjon × ' + product.servingSize + ' ' + sizeUnit(product));
+        if (sizeUnit(product) === 'ml') { ml = grams; grams = null; }
         break;
       case 'pakke':
         if (!isNum(product.packageSize)) throw new Error('Mangler pakningsstørrelse for ' + product.name + '. Oppgi mengden i gram, eller lagre hvor mye pakken inneholder.');
@@ -912,7 +916,7 @@
 
   var api = {
     NUTRIENTS: NUTRIENTS, CORE: CORE, LABELS: LABELS,
-    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, rateDay: rateDay, rateSession: rateSession, recommendSets: recommendSets, muscleLevels: muscleLevels, stdKeyFor: stdKeyFor, LEVEL_NAMES: LEVEL_NAMES, LEVEL_GROUPS: LEVEL_GROUPS, LEVEL_MAX: LEVEL_MAX, stkWeight: stkWeight, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
+    num: num, normUnit: normUnit, portionOf: portionOf, mealRole: mealRole, suggestMeal: suggestMeal, rateDay: rateDay, rateSession: rateSession, recommendSets: recommendSets, muscleLevels: muscleLevels, stdKeyFor: stdKeyFor, LEVEL_NAMES: LEVEL_NAMES, LEVEL_GROUPS: LEVEL_GROUPS, LEVEL_MAX: LEVEL_MAX, stkWeight: stkWeight, sizeUnit: sizeUnit, toBasis: toBasis, scale: scale, calcItem: calcItem, sum: sum, divide: divide,
     round: round, display: display, applyMods: applyMods, calcRecipe: calcRecipe, recipeFraction: recipeFraction,
     validateProduct: validateProduct, energyFromMacros: energyFromMacros, perServingTo100: perServingTo100,
     mifflin: mifflin, weightTrend: weightTrend, adaptiveTdee: adaptiveTdee, rollingAvg: rollingAvg,
