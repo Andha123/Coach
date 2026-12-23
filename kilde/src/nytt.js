@@ -13,6 +13,9 @@
   /* ---------- Stang: skiver per side ---------- */
   var STANG_RE = /barbell|^(bench press|(incline|decline|close-grip) bench press|overhead press|push press|back squat|front squat|deadlift|sumo deadlift|romanian deadlift|stiff-leg deadlift|rack pull|good morning|hip thrust|pendlay row|floor press|power clean|clean and jerk|snatch|thruster)/i;
   function isBarbell(name) { var lx = libFor(name), n = lx ? lx.name : name; return STANG_RE.test(n) && !/smith|dumbbell|machine|kettlebell|cable|band only/i.test(n); }
+  /* Øvelser som kan gjøres med eller uten vekt: tomt kg-felt betyr kroppsvekt (programmet «Bare kroppsvekt» stoppet på «Skriv vekten først»). */
+  var UTEN_RE = /lunge|step-up|glute bridge|split squat|sissy squat|freehand|calf raise|glute[- ]ham|hyperextension|kneeling (jump )?squat|high box squat|elevated back/i;
+  function kanUtenVekt(name) { if (bwFactor(name) !== null) return true; var x = libFor(name), n = x ? x.name : name; return UTEN_RE.test(n) && !/barbell|dumbbell|smith|machine|cable|kettlebell|weighted|seated|leg press/i.test(n); }
   function platesFor(kg) {
     var side = (kg - 20) / 2, out = []; if (!(side >= 0)) return null;
     [25, 20, 15, 10, 5, 2.5, 1.25].forEach(function (p) { while (side >= p - 1e-6) { out.push(p); side -= p; } });
@@ -74,18 +77,18 @@
       b.classList.toggle('fin', alle && !hvil);
       var art = b.querySelector('.tnart'); if (art.dataset.k !== e.uid + e.name) { art.dataset.k = e.uid + e.name; art.innerHTML = x ? exArtCard(x) : '<div class="tnph">' + exThumb(e.name, 'lg') + '</div>'; }
       var last = histFor(e.name, d.editId, d.volume)[0], rec = recFor(e.name, d);
-      b.querySelector('.tnh').innerHTML = '<h3>' + esc(e.name) + '</h3><p>' + (last ? 'Sist: ' + esc(last.sets.slice(0, 4).map(setTxt).join(', ')) : e.mal ? 'Mål: ' + e.sets.length + ' × ' + esc(e.mal) + ' reps' : 'Ny øvelse') + (rec && rec.badge ? ' <span class="exrecb">' + esc(rec.badge) + '</span>' : '') + '</p>';
-      b.querySelector('.tnsets').innerHTML = e.sets.map(function (s, j) { var on = s.uid === st.set && !hvil; return '<button type="button" data-tnset="' + s.uid + '" class="' + (s.done ? 'done' : '') + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="Sett ' + (j + 1) + (s.done ? ', gjort' : '') + '">' + (s.done ? '<b>' + (esc(komma(s.w)) || (bwFactor(e.name) !== null ? 'KV' : '–')) + ' × ' + esc(komma(s.r)) + '</b>' : 'Sett ' + (j + 1)) + '</button>'; }).join('') + '<button type="button" class="tnadd" data-tn="addset" aria-label="Legg til sett">' + NI.plus + '</button>';
+      b.querySelector('.tnh').innerHTML = '<h3>' + esc(e.name) + '</h3><p>' + (last ? 'Sist: ' + esc(last.sets.slice(0, 4).map(function (x) { return setTxt(x, e.name); }).join(', ')) : e.mal ? 'Mål: ' + e.sets.length + ' × ' + esc(e.mal) + (isTimed(e.name) ? ' sek' : ' reps') : 'Ny øvelse') + (rec && rec.badge ? ' <span class="exrecb">' + esc(rec.badge) + '</span>' : '') + '</p>';
+      b.querySelector('.tnsets').innerHTML = e.sets.map(function (s, j) { var on = s.uid === st.set && !hvil; return '<button type="button" data-tnset="' + s.uid + '" class="' + (s.done ? 'done' : '') + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="Sett ' + (j + 1) + (s.done ? ', gjort' : '') + '">' + (s.done ? '<b>' + (isTimed(e.name) && !String(s.w || '').trim() ? esc(komma(s.r)) + ' sek' : (esc(komma(s.w)) || (kanUtenVekt(e.name) ? 'KV' : '–')) + ' × ' + esc(komma(s.r))) + '</b>' : 'Sett ' + (j + 1)) + '</button>'; }).join('') + '<button type="button" class="tnadd" data-tn="addset" aria-label="Legg til sett">' + NI.plus + '</button>';
       var s = e.sets.find(function (q) { return q.uid === st.set; }), w = b.querySelector('.tnwork'), bw = bwFactor(e.name) !== null, tm = isTimed(e.name), h;
       if (hvil) {
         var n = open(e) ? e : neste(), ns = n && open(n);
         h = '<div class="tnrest" role="timer"><div class="tnring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="tnr2" cx="60" cy="60" r="54"/></svg><span>Hvile</span><b>' + restTxt(left) + '</b></div><div class="tnrs"><p>' + (ns ? 'Neste: <b>' + esc(n === e ? 'sett ' + (e.sets.indexOf(ns) + 1) : n.name) + '</b>' : 'Siste sett er tatt') + '</p><div class="row"><button type="button" class="btn sm" data-tn="r-" aria-label="15 sekunder kortere">−15</button><button type="button" class="btn sm" data-tn="r+" aria-label="15 sekunder lengre">+15</button></div><button type="button" class="btn primary" data-tn="klar">Jeg er klar</button></div></div>';
       } else if (alle) {
-        h = '<div class="tnfin"><h3>Alle sett er tatt</h3><div class="lgtot"><div><span>Totalt løftet</span><b>' + kgTxt(Math.round(draftVolume(d))) + '</b></div><div><span>Sett</span><b>' + draftSetCount(d) + '</b></div><div><span>Tid</span><b>' + (elapsedTxt(d) || '–') + '</b></div></div><button type="button" class="btn primary tnbig" data-tn="lagre">Lagre økta</button><button type="button" class="btn ghost" data-tn="flere">Legg til en øvelse</button></div>';
+        h = '<div class="tnfin"><h3>Alle sett er tatt</h3><div class="lgtot">' + (draftVolume(d) ? '<div><span>Totalt løftet</span><b>' + kgTxt(Math.round(draftVolume(d))) + '</b></div>' : '') + '<div><span>Sett</span><b>' + draftSetCount(d) + '</b></div><div><span>Tid</span><b>' + (elapsedTxt(d) || '–') + '</b></div></div><button type="button" class="btn primary tnbig" data-tn="lagre">Lagre økta</button><button type="button" class="btn ghost" data-tn="flere">Legg til en øvelse</button></div>';
       } else if (!s) { h = ''; }
       else {
         var kg = E.num(st.w);
-        function felt(f, v, u, lab) { return '<div class="tnstep"><button type="button" data-tn="' + f + '-" aria-label="Mindre ' + lab + '">' + NI.minus + '</button><label class="unitin" data-set="' + e.sets.indexOf(s) + '"><input class="input" data-f="' + f + '" inputmode="decimal" value="' + esc(komma(v)) + '" placeholder="' + (f === 'w' && bw ? 'KV' : '–') + '" aria-label="' + lab + '"><span>' + u + '</span></label><button type="button" data-tn="' + f + '+" aria-label="Mer ' + lab + '">' + NI.plus + '</button></div>'; }
+        function felt(f, v, u, lab) { return '<div class="tnstep"><button type="button" data-tn="' + f + '-" aria-label="Mindre ' + lab + '">' + NI.minus + '</button><label class="unitin" data-set="' + e.sets.indexOf(s) + '"><input class="input" data-f="' + f + '" inputmode="decimal" value="' + esc(komma(v)) + '" placeholder="' + (f === 'w' && kanUtenVekt(e.name) ? 'KV' : '–') + '" aria-label="' + lab + '"><span>' + u + '</span></label><button type="button" data-tn="' + f + '+" aria-label="Mer ' + lab + '">' + NI.plus + '</button></div>'; }
         h = '<div class="tnsteps">' + felt('w', st.w, bw ? '+kg' : 'kg', 'vekt') + felt('r', st.r, tm ? 'sek' : 'reps', tm ? 'sekunder' : 'reps') + '</div><div class="tnpl">' + platesHtml(e.name, kg) + '</div>' +
           '<button type="button" class="btn primary tnbig" data-tn="ferdig">' + (s.done ? 'Lagre endringen' : 'Sett ' + (e.sets.indexOf(s) + 1) + ' ferdig') + '</button>';
       }
@@ -104,8 +107,8 @@
         if (a === 'w-' || a === 'w+' || a === 'r-' || a === 'r+') {
           if (b.querySelector('.tnrest')) { hvile(a === 'r+' ? 15 : -15); return; }
           var f = a[0], v = E.num(st[f]), steg = f === 'r' ? (isTimed(e.name) ? 5 : 1) : (v !== null && v < 12 ? 1 : 2.5);
-          v = v === null ? (f === 'w' ? (bwFactor(e.name) !== null ? (a === 'w+' ? 2.5 : null) : isBarbell(e.name) ? 20 : 5) : 8) : Math.max(f === 'r' ? 1 : 0, Math.round((v + (a[1] === '+' ? steg : -steg)) * 100) / 100);
-          if (f === 'w' && v === 0 && bwFactor(e.name) !== null) v = null;
+          v = v === null ? (f === 'w' ? (kanUtenVekt(e.name) ? (a === 'w+' ? 2.5 : null) : isBarbell(e.name) ? 20 : 5) : 8) : Math.max(f === 'r' ? 1 : 0, Math.round((v + (a[1] === '+' ? steg : -steg)) * 100) / 100);
+          if (f === 'w' && v === 0 && kanUtenVekt(e.name)) v = null;
           st[f] = v === null ? '' : komma(v); haptic();
           var inp = b.querySelector('.tnwork input[data-f="' + f + '"]'); if (inp) inp.value = st[f]; b.querySelector('.tnwork')._h = null;
           if (f === 'w') b.querySelector('.tnpl').innerHTML = platesHtml(e.name, E.num(st.w)); return;
@@ -113,8 +116,8 @@
         if (a === 'ferdig') {
           if (KP.el) kpClose();
           var s = e.sets.find(function (x) { return x.uid === st.set; }); if (!s) return;
-          if (E.num(st.r) === null || E.num(st.r) <= 0) { toast('Skriv hvor mange reps du tok'); return; }
-          if (E.num(st.w) === null && bwFactor(e.name) === null) { toast('Skriv vekten først'); return; }
+          if (E.num(st.r) === null || E.num(st.r) <= 0) { toast(isTimed(e.name) ? 'Skriv hvor mange sekunder du holdt' : 'Skriv hvor mange reps du tok'); return; }
+          if (E.num(st.w) === null && !kanUtenVekt(e.name)) { toast('Skriv vekten først'); return; }
           var var0 = s.done; s.w = st.w; s.r = st.r; s.done = true;
           if (!open(e)) e.folded = true;
           if (!var0 && exs().some(open)) { st.tot = restDefault(); d.restUntil = Date.now() + st.tot * 1000; } else delete d.restUntil;
@@ -294,7 +297,7 @@
     /* Figuren viser øvelsen du løftet mest i (eller den med flest sett). */
     var top = (w.exercises || []).slice().sort(function (a, b) { return setsVolume(b.sets, b.name) - setsVolume(a.sets, a.name) || (b.sets || []).length - (a.sets || []).length; }).find(function (e) { return exTre(libFor(e.name)); });
     var b = top && window.COACH_OVELSEBILDE ? await window.COACH_OVELSEBILDE(exTre(libFor(top.name)), 1000, 840) : null; if (b) x.drawImage(b, 40, 200);
-    if (top) { var ts = topSet((top.sets || []).filter(hasVal)); x.fillStyle = '#f7efe8'; x.font = '700 38px ' + F; x.fillText(top.name + (ts ? '  ' + setTxt(ts) : ''), 72, 1078, 936); }
+    if (top) { var ts = topSet((top.sets || []).filter(hasVal)); x.fillStyle = '#f7efe8'; x.font = '700 38px ' + F; x.fillText(top.name + (ts ? '  ' + setTxt(ts, top.name) : ''), 72, 1078, 936); }
     x.textBaseline = 'alphabetic'; x.fillStyle = '#f7efe8'; x.font = '800 76px ' + F; x.fillText(w.title || 'Styrkeøkt', 72, 128, 936); x.fillStyle = '#c9b8aa'; x.font = '500 34px ' + F; x.fillText(cap(new Date(w.date + 'T12:00:00').toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long' })), 74, 178, 900);
     var vol = workoutVolume(w), sett = (w.exercises || []).reduce(function (a, e) { return a + (e.sets || []).filter(hasVal).length; }, 0), T = [[vol ? kgTxt(vol) : String((w.exercises || []).length), vol ? 'løftet' : 'øvelser'], [String(sett), 'sett']]; if (w.durationMin) T.push([fmt(w.durationMin) + ' min', 'tid']);
     var X = 72; x.font = '800 66px ' + F; var br = T.map(function (t) { return Math.max(110, x.measureText(t[0]).width); }), luft = T.length > 1 ? Math.min(130, (936 - br.reduce(function (a, b) { return a + b; }, 0)) / (T.length - 1)) : 0;

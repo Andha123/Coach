@@ -225,15 +225,16 @@
         : over.length ? 'fordel settene: over ~11 sett for én muskel i samme økt gir lite ekstra – flytt noen til en annen dag'
         : 'færre sett, men tyngre: over ' + hi + ' sett i én økt gir lite ekstra og mer slitasje');
     /* 3. Rep-område (maks 1) */
-    var allW = [].concat.apply([], exs.map(function (e) { return e.work; }));
+    var allW = [].concat.apply([], exs.map(function (e) { return e.timed ? [] : e.work; })); /* sekunder (planke) er ikke reps */
     var inR = allW.filter(function (x) { return x.reps >= 5 && x.reps <= 30; }).length, lowR = allW.filter(function (x) { return x.reps < 5; }).length;
-    var share = inR / allW.length;
-    add(share, 1, share >= 0.8, share >= 0.8 ? 'Repsene ligger der muskelvekst skjer (5–30 per sett)' : Math.round((1 - share) * 100) + ' % av settene er utenfor 5–30 reps',
+    var share = allW.length ? inR / allW.length : 1;
+    if (allW.length) add(share, 1, share >= 0.8, share >= 0.8 ? 'Repsene ligger der muskelvekst skjer (5–30 per sett)' : Math.round((1 - share) * 100) + ' % av settene er utenfor 5–30 reps',
       lowR > allW.length - inR - lowR ? 'sett med 1–4 reps bygger mest styrke; for muskelvekst bør de fleste settene ha 5–30 reps' : 'over 30 reps tar lang tid: legg på vekt så du havner under 30');
     /* 4. Innsats, sett indirekte (maks 0,5) */
     var multi = 0, flat = 0, single = 0;
     exs.forEach(function (e) {
       if (e.work.length < 2) { single++; return; }
+      if (e.timed) return;
       var tw = Math.max.apply(null, e.work.map(function (x) { return num(x.weightKg) || 0; }));
       var at = e.work.filter(function (x) { return (num(x.weightKg) || 0) === tw; });
       if (at.length < 2) return;

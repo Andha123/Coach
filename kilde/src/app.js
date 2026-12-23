@@ -4397,7 +4397,9 @@
   function lastFor(name, excludeId, vol) { return histFor(name, excludeId, vol)[0] || null; }
   function topSet(sets) {
     var b = null, be = -1;
-    (sets || []).forEach(function (x) { var e = setScore(x.weightKg, x.reps); if (e > be || (e === be && (x.weightKg || 0) > ((b && b.weightKg) || 0))) { be = e; b = x; } });
+    (sets || []).forEach(function (x) { var e = setScore(x.weightKg, x.reps); var rx = x.reps || 0, rb = (b && b.reps) || 0, wx = x.weightKg || 0, wb = (b && b.weightKg) || 0;
+      /* Uten vekt (kroppsvekt, planke) er alle poengene 0: da er flest reps eller sekunder best. */
+      if (e > be || (e === be && (!!rx !== !!rb ? rx > 0 : wx !== wb ? wx > wb : rx > rb))) { be = e; b = x; } });
     return b;
   }
   /* Øvelsene du har gjort på økter av denne typen: nyeste økt først (samme volum-valg foran), i den rekkefølgen du tok dem. */
@@ -4425,7 +4427,7 @@
   /* Intervall: «7–13 des» i samme måned, «30 nov–6 des» over månedsskiftet */
   function rangeTxt(a, b) { return a.slice(0, 7) === b.slice(0, 7) ? new Date(a + 'T12:00:00').getDate() + '–' + shortDate(b) : shortDate(a) + '–' + shortDate(b); }
   /* Uten kg men med reps = kroppsvekt («KV × 12»). */
-  function setTxt(x) { var hw = x.weightKg !== null && x.weightKg !== undefined, hr = x.reps !== null && x.reps !== undefined; return (hw ? fmt(x.weightKg, 2) : hr ? 'KV' : '–') + ' × ' + (x.reps !== null && x.reps !== undefined ? fmt(x.reps, 1) : '–'); }
+  function setTxt(x, name) { if (typeof name === 'string' && x.reps && isTimed(name)) return (x.weightKg ? fmt(x.weightKg, 2) + ' kg × ' : '') + fmt(x.reps) + ' sek'; var hw = x.weightKg !== null && x.weightKg !== undefined, hr = x.reps !== null && x.reps !== undefined; return (hw ? fmt(x.weightKg, 2) : hr ? 'KV' : '–') + ' × ' + (x.reps !== null && x.reps !== undefined ? fmt(x.reps, 1) : '–'); }
   function knownExercises() {
     var m = {};
     doneWorkouts().slice().reverse().forEach(function (w) { w.exercises.forEach(function (e) { var k = exKey(e.name); if (k) m[k] = e.name; }); });
@@ -4489,7 +4491,7 @@
       }
       var hist = histFor(e.name, w.id, vol).filter(function (h) { return h.date <= w.date; });
       var best = 0; hist.forEach(function (h) { h.sets.forEach(function (x) { best = Math.max(best, sessE(x)); }); });
-      return { name: e.name, sets: e.sets || [], prev: hist[0] ? hist[0].sets : null, best: best, muscles: mus, bw: bwFactor(e.name) !== null };
+      return { name: e.name, sets: e.sets || [], prev: hist[0] ? hist[0].sets : null, best: best, muscles: mus, timed: isTimed(e.name), bw: bwFactor(e.name) !== null };
     });
     return E.rateSession({ exercises: exs, durationMin: w.durationMin, volume: vol });
   }
@@ -4656,7 +4658,7 @@
       function chipMeta(c) {
         var t = c.last ? topSet(c.last.sets) : null; if (!t) return 'ingen tall';
         var hw = t.weightKg !== null && t.weightKg !== undefined;
-        return (hw ? fmt(t.weightKg, 2) + ' kg × ' + (t.reps === null || t.reps === undefined ? '–' : fmt(t.reps, 1)) : setTxt(t)) + ' · ' + shortDate(c.last.date);
+        return (hw && !isTimed(c.name) ? fmt(t.weightKg, 2) + ' kg × ' + (t.reps === null || t.reps === undefined ? '–' : fmt(t.reps, 1)) : setTxt(t, c.name)) + ' · ' + shortDate(c.last.date);
       }
       html += '<div class="expick"><div class="exphead"><span>Dine ' + esc(d.split.toLowerCase()) + '-øvelser</span>' +
         (cat.some(function (c) { return !inDraft[c.key]; }) ? '<button type="button" class="explink" data-lg="tplall">Hent forrige økt</button>' : '') + '</div>' +
@@ -4675,9 +4677,9 @@
       var hist = histFor(e.name, d.editId, d.volume), last = hist[0], prev = hist[1], rec = recFor(e.name, d);
       var otherType = last && isVol(last.title) !== !!d.volume ? ' <span class="faint">(' + (isVol(last.title) ? 'volumøkt' : 'vanlig økt') + ')</span>' : '';
       if (e.folded) {
-        var done = draftSets(e).map(function (x) { return { w: x.weightKg === null ? (bwFactor(e.name) !== null ? 'KV' : '') : numStr(x.weightKg), r: numStr(x.reps) }; });
+        var done = draftSets(e).map(function (x) { return isTimed(e.name) && x.weightKg === null ? numStr(x.reps) + ' sek' : (x.weightKg === null ? (kanUtenVekt(e.name) ? 'KV' : '–') : numStr(x.weightKg)) + ' × ' + (numStr(x.reps) || '–'); });
         return '<div class="exrow folded" data-ex="' + i + '" data-exid="' + e.uid + '" data-key="' + esc(exKey(e.name)) + '"><button type="button" class="exfold" data-lg="fold" aria-expanded="false" aria-label="Åpne ' + esc(e.name) + '">' +
-          '<span class="exthumbwrap">' + exThumb(e.name, 'sm') + '<span class="exok" aria-hidden="true">✓</span></span><span class="exft"><b>' + esc(e.name || 'Øvelse') + '</b><span>' + (done.length ? done.length + ' sett · ' + esc(done.map(function (x) { return (String(x.w).trim().replace('.', ',') || '–') + ' × ' + (String(x.r).trim().replace('.', ',') || '–'); }).join(', ')) : 'Ingen sett') + '</span></span>' +
+          '<span class="exthumbwrap">' + exThumb(e.name, 'sm') + '<span class="exok" aria-hidden="true">✓</span></span><span class="exft"><b>' + esc(e.name || 'Øvelse') + '</b><span>' + (done.length ? done.length + ' sett · ' + esc(done.join(', ')) : 'Ingen sett') + '</span></span>' +
           '<span class="exfv">' + (setsVolume(draftSets(e), e.name) ? kgTxt(setsVolume(draftSets(e), e.name)) : '') + '</span>' + CHEV_D + '</button></div>';
       }
       return '<div class="exrow" data-ex="' + i + '" data-exid="' + e.uid + '" data-key="' + esc(exKey(e.name)) + '"><div class="exhead"><button type="button" class="thumbbtn" data-lg="hist" aria-label="Se ' + esc(e.name) + '">' + exThumb(e.name, 'sm') + '</button><textarea class="exname" data-f="name" rows="1" enterkeyhint="done" aria-label="Øvelse">' + esc(e.name) + '</textarea><button type="button" class="btn sm exdone" data-lg="fold" aria-expanded="true">Ferdig</button><button type="button" class="xbtn" data-lg="delex" aria-label="Fjern øvelse">×</button></div>' +
@@ -4978,7 +4980,7 @@
     var x = libFor(name), last = lastFor(name);
     openSheet(name, function (body) {
       body.innerHTML = '<div class="stack">' + (x ? exArtCard(x) : '') +
-        (last ? '<div class="small muted">Sist: ' + esc(last.sets.map(setTxt).join(', ')) + ' · ' + esc(shortDate(last.date)) + '</div>' : '') +
+        (last ? '<div class="small muted">Sist: ' + esc(last.sets.map(function (x) { return setTxt(x, name); }).join(', ')) + ' · ' + esc(shortDate(last.date)) + '</div>' : '') +
         '<div class="row"><button class="btn primary grow" id="xv_add">Legg til i økta</button><button class="btn ghost" id="xv_back">Tilbake</button></div></div>';
       $('#xv_add').onclick = function () { closeSheet(); addExercise(name.charAt(0).toUpperCase() + name.slice(1)); };
       $('#xv_back').onclick = function () { closeSheet(); if (back) setTimeout(back, 230); };
@@ -5007,7 +5009,7 @@
         var exact = ownList.concat(lib.map(function (x) { return x.name; })).some(function (n) { return C.norm(n) === nq; });
         res.innerHTML = (ownList.length ? '<div class="fhead">Dine øvelser</div><div class="list">' + ownList.slice(0, 30).map(function (n) {
             var l = lastFor(n), t = l ? topSet(l.sets) : null, on = inDraft[exKey(n)];
-            return '<button type="button" class="li" data-xn="' + esc(n) + '"><span class="xprev" data-xprev="' + esc(n) + '">' + exThumb(n, 'lg') + '</span><div class="grow"><div class="t1">' + (on ? '✓ ' : '') + esc(n) + '</div><div class="t2">' + (t ? 'Sist ' + esc(setTxt(t)) + ' · ' + esc(shortDate(l.date)) : 'Ingen tall ennå') + '</div></div></button>';
+            return '<button type="button" class="li" data-xn="' + esc(n) + '"><span class="xprev" data-xprev="' + esc(n) + '">' + exThumb(n, 'lg') + '</span><div class="grow"><div class="t1">' + (on ? '✓ ' : '') + esc(n) + '</div><div class="t2">' + (t ? 'Sist ' + esc(setTxt(t, n)) + ' · ' + esc(shortDate(l.date)) : 'Ingen tall ennå') + '</div></div></button>';
           }).join('') + '</div>' : '') +
           (lib.length ? '<div class="fhead">Øvelsesbanken</div><div class="list">' + lib.slice(0, 60).map(function (x) {
             var on = inDraft[exKey(x.name)];
@@ -5047,6 +5049,9 @@
     var d = loadDraft(), msg = $('#lg_msg') || { innerHTML: '' };
     var exercises = draftToExercises(d);
     if (!exercises.length) { if (!opts.auto) msg.innerHTML = '<div class="notice bad">Fyll inn vekt og reps på minst én øvelse.</div>'; return; }
+    /* Tall som er for store til å være ekte (tastefeil): si hvilken øvelse og hvilket sett, ellers må du lete gjennom hele økta. */
+    var feil = null; d.exercises.some(function (e) { return e.name.trim() && e.sets.some(function (x, j) { var w0 = E.num(x.w), r0 = E.num(x.r); if (r0 === null || !String(x.r || '').trim()) return false; var m = r0 > 1000 ? 'høyst 1000 ' + (isTimed(e.name) ? 'sekunder' : 'reps') : w0 > 1000 ? 'høyst 1000 kg' : ''; if (m) feil = e.name + ', sett ' + (j + 1) + ': ' + m + '. Rett tallet og lagre igjen.'; return m; }); });
+    if (feil) { if (opts.auto) return; msg.innerHTML = '<div class="notice bad">' + esc(feil) + '</div>'; if (msg.scrollIntoView) msg.scrollIntoView({ block: 'center', behavior: MOTION ? 'smooth' : 'auto' }); return; }
     S.savingStrength = true;
     var savedAt0 = d.updatedAt || 0, savedEx = JSON.stringify(d.exercises);
     var prs = exercises.filter(function (e) { var prev = bestE1rm(e.name, d.editId); return prev > 0 && e.sets.some(function (x) { return setScore(x.weight_kg, x.reps) > prev + 0.01; }); }).map(function (e) { return e.name; });
@@ -5063,14 +5068,14 @@
       if (S.draft === d) { S.draft = d.editId && !d.resume ? unparkDraft() : newDraft(); saveDraft(true); }
       var vol = setsVolume([].concat.apply([], exercises.map(function (e) { return e.sets.map(function (x) { return { weightKg: x.weight_kg, reps: x.reps }; }); })));
       /* Lagret for tidlig? «Fortsett» legger økta tilbake i loggen akkurat slik den var, og neste lagring oppdaterer den samme økta. */
-      function resume() { keep.editId = w.id; keep.resume = true; keep.date = w.date || keep.date; S.draft = keep; saveDraft(true); S.trType = 'styrke'; renderTraining(); var lg = $('.logger .addexbtn'); if (lg) scrollInView(lg); }
+      function resume() { keep.editId = w.id; keep.resume = true; keep.date = w.date || keep.date; S.draft = keep; saveDraft(true); S.trType = 'styrke'; S.trTab = 'logg'; renderTraining(); var lg = $('.logger .addexbtn'); if (lg) scrollInView(lg); }
       try { if (!d.editId && document.getElementById('xpile')) meltSnowPile(); } catch (eM) {}
       var rr = null; try { if (!d.editId || d.resume) rr = rateWorkout(w); } catch (er2) { diag('vurdering-feil', er2 && (er2.stack || er2.message)); }
       if (!rr) toast((d.editId ? 'Økten er oppdatert' : w.merged ? 'Lagret sammen med Garmin-økten' : 'Økt lagret') + (vol ? ' · ' + kgTxt(vol) + ' løftet' : '') + (prs.length ? ' · Ny rekord: ' + prs.slice(0, 2).join(', ') : ''), w && w.id ? 'Fortsett' : null, resume);
       renderTraining();
       if (opts.auto) toast('Økta ' + (d.date === today() ? 'fra i dag' : 'fra ' + dateLabel(d.date)) + ' ble lagret automatisk' + (rr ? ' · karakter ' + rr.grade : ''), rr ? 'Se vurdering' : null, function () { openSessionReview(w, rr, resume); });
       else if (rr) openSessionReview(w, rr, w && w.id ? resume : null);
-    } catch (er) { if (opts.auto) diag('autolagring-feil', er && er.message); else msg.innerHTML = '<div class="notice bad">' + esc(er.message) + '</div>'; }
+    } catch (er) { if (opts.auto) diag('autolagring-feil', er && er.message); else { msg = $('#lg_msg') || msg; msg.innerHTML = '<div class="notice bad">' + esc(er.message) + '</div>'; if (msg.scrollIntoView) msg.scrollIntoView({ block: 'center', behavior: MOTION ? 'smooth' : 'auto' }); } }
     finally { S.savingStrength = false; }
   }
   /* Glemt å lagre? Har utkastet tall og ingen endring på 30 min, lagres det automatisk (med datoen og tiden fra økta).
@@ -5148,15 +5153,16 @@
       if (!hist.length) { body.innerHTML = '<div class="stack">' + pics + '<p class="small muted">Ingen tidligere tall for denne øvelsen.</p></div>'; return; }
       var last = hist[0], lt = topSet(last.sets), best = null, bestE = 0;
       hist.forEach(function (h) { h.top = topSet(h.sets); h.e = h.top && h.top.weightKg && h.top.reps ? E.e1rm(h.top.weightKg, h.top.reps) || 0 : 0; if (h.e > bestE) { bestE = h.e; best = h; } });
+      if (!best) { var bs = topSet(hist.map(function (h) { return h.top; }).filter(Boolean)); best = hist.find(function (h) { return h.top === bs; }) || null; }
       var pts = hist.slice(0, 10).reverse(), mx = Math.max.apply(null, pts.map(function (h) { return h.e; }).concat([1]));
       var draftEx = d.exercises.find(function (e) { return exKey(e.name) === exKey(name); });
       var names = {}; hist.forEach(function (h) { names[h.name] = 1; });
       body.innerHTML = '<div class="stack">' + pics +
-        '<div class="tiles exhtiles"><div class="tile"><div class="k">Sist</div><div class="v">' + esc(lt ? setTxt(lt) : '–') + '</div><div class="t">' + esc(shortDate(last.date)) + '</div></div>' +
-        '<div class="tile"><div class="k">Beste</div><div class="v">' + esc(best ? setTxt(best.top) : '–') + '</div><div class="t">' + (best ? esc(shortDate(best.date)) : '') + '</div></div>' +
+        '<div class="tiles exhtiles"><div class="tile"><div class="k">Sist</div><div class="v">' + esc(lt ? setTxt(lt, name) : '–') + '</div><div class="t">' + esc(shortDate(last.date)) + '</div></div>' +
+        '<div class="tile"><div class="k">Beste</div><div class="v">' + esc(best ? setTxt(best.top, name) : '–') + '</div><div class="t">' + (best ? esc(shortDate(best.date)) : '') + '</div></div>' +
         '<div class="tile"><div class="k">Est. 1RM</div><div class="v">' + (bestE ? fmt(bestE, 0) + '<small>kg</small>' : '–') + '</div><div class="t">' + hist.length + (hist.length === 1 ? ' økt' : ' økter') + '</div></div></div>' +
         (pts.length > 1 ? exProgressChart(pts) : '') +
-        '<div class="list">' + hist.map(function (h) { return '<button type="button" class="li" data-wid="' + esc(h.id) + '"><div class="grow"><div class="t1">' + esc(cap(dateLabel(h.date))) + ' <span class="faint">· ' + esc(h.title || '') + '</span></div><div class="t2">' + esc(h.sets.map(setTxt).join(', ')) + '</div></div></button>'; }).join('') + '</div>' +
+        '<div class="list">' + hist.map(function (h) { return '<button type="button" class="li" data-wid="' + esc(h.id) + '"><div class="grow"><div class="t1">' + esc(cap(dateLabel(h.date))) + ' <span class="faint">· ' + esc(h.title || '') + '</span></div><div class="t2">' + esc(h.sets.map(function (x) { return setTxt(x, name); }).join(', ')) + '</div></div></button>'; }).join('') + '</div>' +
         (Object.keys(names).length > 1 ? '<p class="small faint">Samlet fra: ' + esc(Object.keys(names).join(', ')) + '</p>' : '') +
         (draftEx && !draftEx.sets.some(function (x) { return String(x.w).trim() || String(x.r).trim(); }) ? '<button class="btn primary" id="exh_fill">Fyll inn samme som sist</button>' : '') +
         '</div>';
@@ -5179,7 +5185,7 @@
           return '<div class="lgtot">' + t('Tid', c.durationMin ? fmt(c.durationMin) + ' min' : '') + t('Distanse', c.distanceKm ? fmt(c.distanceKm, 2) + ' km' : '') + t('Snittpuls', c.avgHr ? fmt(c.avgHr) : '') + t(c.kcalEstimated ? 'Kalorier (estimat)' : 'Kalorier', c.kcal ? (c.kcalEstimated ? '≈ ' : '') + fmt(c.kcal) : '') + '</div>' +
             '<div class="small muted">' + esc([cap(c.modality || ''), c.speedKmh ? fmt(c.speedKmh, 1) + ' km/t' : '', c.inclinePct ? c.inclinePct + ' % stigning' : '', c.intensity ? c.intensity : ''].filter(Boolean).join(' · ')) + '</div>' + (w.notes ? '<p class="small">' + esc(w.notes) + '</p>' : ''); })() : '') +
         (hasEx ? muscleMapCard(muscleLoad([w]), { compact: true }) : '') +
-        (hasEx ? '<div class="tbl"><table><tbody>' + w.exercises.map(function (e) { var ev = setsVolume(e.sets, e.name); return '<tr><td>' + esc(e.name) + (ev ? '<div class="small faint">' + kgTxt(ev) + '</div>' : '') + '</td><td class="r">' + ((e.sets || []).map(setTxt).join('<br>') || '–') + '</td></tr>'; }).join('') + '</tbody></table></div>' : (w.type === 'styrke' ? '<p class="small muted">Ingen øvelser registrert på denne økten.</p>' : '')) +
+        (hasEx ? '<div class="tbl"><table><tbody>' + w.exercises.map(function (e) { var ev = setsVolume(e.sets, e.name); return '<tr><td>' + esc(e.name) + (ev ? '<div class="small faint">' + kgTxt(ev) + '</div>' : '') + '</td><td class="r">' + ((e.sets || []).map(function (x) { return setTxt(x, e.name); }).join('<br>') || '–') + '</td></tr>'; }).join('') + '</tbody></table></div>' : (w.type === 'styrke' ? '<p class="small muted">Ingen øvelser registrert på denne økten.</p>' : '')) +
         (hasEx ? (function () { var rr = rateWorkout(w); return rr ? '<button type="button" class="srbtn" id="wo_rate"><span class="gradechip g' + rr.grade + '">' + rr.grade + '</span><span class="grow"><b>Vurdering: ' + esc(GRADE_TXT[rr.grade]) + '</b><small>' + esc(rr.highlights[0] || (rr.notes.filter(function (n) { return !n.ok; })[0] || rr.notes[0]).text) + '</small></span><svg class="srchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5l6.5 6.5-6.5 6.5"/></svg></button>' : ''; })() : '') +
         (w.type === 'styrke' ? '<div class="row"><button class="btn primary" id="wo_edit">' + (hasEx ? 'Endre' : 'Legg inn øvelser') + '</button>' + (hasEx ? '<button class="btn" id="wo_tpl">Bruk som mal i dag</button>' : '') + '</div>' : '') +
         '<button type="button" class="btn ghost danger-text" id="wo_del">Slett økta</button><div id="wo_delbox"></div></div>';
@@ -5195,14 +5201,14 @@
         parkDraft();
         S.draft = { date: w.date, split: sp, volume: /volum/i.test(w.title || ''), title: w.title === 'Styrketrening' && !hasEx ? '' : w.title, editId: w.id,
           exercises: (w.exercises || []).map(function (e) { return { name: e.name, sets: (e.sets && e.sets.length ? e.sets : [{}]).map(function (x) { return { w: x.weightKg === null || x.weightKg === undefined ? '' : String(x.weightKg).replace('.', ','), r: x.reps === null || x.reps === undefined ? '' : String(x.reps).replace('.', ',') }; }) }; }) };
-        saveDraft(); S.trType = 'styrke'; closeSheet(); go('trening'); renderTraining(); var lg = $('.logger'); if (lg) scrollInView(lg, true);
+        saveDraft(); S.trType = 'styrke'; S.trTab = 'logg'; closeSheet(); go('trening'); renderTraining(); var lg = $('.logger'); if (lg) scrollInView(lg, true);
       };
       var tb = $('#wo_tpl');
       if (tb) tb.onclick = function () {
         var sp = SPLITS.find(function (x) { return C.norm(w.title || '').indexOf(C.norm(x)) === 0; }) || '';
         var prevD = loadDraft(), hadD = prevD.exercises.length > 0; backupDraft(prevD);
         S.draft = { date: today(), split: sp, volume: /volum/i.test(w.title || ''), title: '', editId: null, exercises: w.exercises.map(function (e) { return { name: e.name, sets: (e.sets && e.sets.length ? e.sets : [{}]).map(function () { return { w: '', r: '' }; }) }; }) };
-        saveDraft(); S.trType = 'styrke'; closeSheet(); go('trening'); renderTraining();
+        saveDraft(); S.trType = 'styrke'; S.trTab = 'logg'; closeSheet(); go('trening'); renderTraining();
         if (hadD) toast('Økta du hadde i loggen er byttet ut', 'Angre', function () { S.draft = prevD; saveDraft(true); renderTraining(); });
       };
     });
@@ -5401,11 +5407,11 @@
     html += '<div class="tsbig"><span>Totalt løftet</span><b>' + kgTxt(a.vol) + '</b>' + (rp ? deltaTxt(a.vol, b.vol, kgTxt) : '') + '</div>';
     function tile(k, v, d) { return '<div class="tile"><div class="k">' + k + '</div><div class="v' + fitc(v, 6, 8) + '">' + v + '</div><div class="t">' + (d || '') + '</div></div>'; }
     html += '<div class="tiles tstiles">' + tile('Økter', fmt(a.n), rp ? deltaTxt(a.n, b.n) : '') + tile('Sett', fmt(a.sets), rp ? deltaTxt(a.sets, b.sets) : '') + tile('Reps', fmt(a.reps), rp ? deltaTxt(a.reps, b.reps) : '') +
-      tile('Tid', a.min ? (a.min >= 120 ? fmt(a.min / 60, 1) + '<small>t</small>' : fmt(a.min) + '<small>min</small>') : '–', a.timed ? fmt(a.min / a.timed) + ' min per økt' : '') + '</div>';
+      tile('Tid', a.min ? (a.min >= 120 ? fmt(a.min / 60, 1) + '<small>t</small>' : fmt(a.min) + '<small>min</small>') : '–', a.timed ? fmt(a.min / a.timed) + ' min/økt' : '') + '</div>';
     if (!a.n) {
       html += '<div class="gcard ts-empty"><p class="small muted" style="margin:0">Ingen styrkeøkter ' + (per === 'dag' ? 'i dag' : per === 'uke' ? 'denne uka' : per === 'maned' ? 'denne måneden' : per === 'ar' ? 'i år' : 'ennå') + '. Økter du lagrer under «Logg økt» vises her.</p></div>';
     } else {
-      html += '<div class="small muted" style="margin:2px 2px 0">Snitt ' + kgTxt(a.vol / a.n) + ' per økt · ' + a.exN + ' ulike øvelser' + (per === 'maned' || per === 'ar' || per === 'alt' ? (function () {
+      html += '<div class="small muted" style="margin:8px 2px 0">Snitt ' + kgTxt(a.vol / a.n) + ' per økt · ' + a.exN + (a.exN === 1 ? ' øvelse' : ' ulike øvelser') + (per === 'maned' || per === 'ar' || per === 'alt' ? (function () {
         var all = strengthSessions(null), first = all.length ? all[all.length - 1].date : r.from, start = per === 'alt' || first > r.from ? first : r.from, end = today() < r.to ? today() : r.to;
         var weeks = Math.max(1, (Date.parse(end) - Date.parse(start)) / 6048e5 + 1 / 7);
         return ' · ' + fmt(a.n / weeks, 1) + (a.n / weeks === 1 ? ' økt' : ' økter') + ' per uke';
@@ -5456,10 +5462,10 @@
       if (!opts.noMuscles) html += muscleSectionHtml(cur);
       /* Øvelser med mest volum */
       var exs = {};
-      cur.forEach(function (w) { w.exercises.forEach(function (e) { var k = exKey(e.name); if (!k) return; var o = exs[k] || (exs[k] = { name: e.name, vol: 0, sets: 0, best: null }); o.vol += setsVolume(e.sets, e.name); (e.sets || []).filter(hasVal).forEach(function (x) { o.sets++; if (!o.best || e1(x) > e1(o.best)) o.best = x; }); }); });
+      cur.forEach(function (w) { w.exercises.forEach(function (e) { var k = exKey(e.name); if (!k) return; var o = exs[k] || (exs[k] = { name: e.name, vol: 0, sets: 0, reps: 0, best: null }); o.vol += setsVolume(e.sets, e.name); (e.sets || []).filter(hasVal).forEach(function (x) { o.sets++; o.reps += x.reps || 0; o.best = topSet(o.best ? [o.best, x] : [x]); }); }); });
       var top = Object.keys(exs).map(function (k) { return exs[k]; }).sort(function (x, y) { return y.vol - x.vol; });
       html += '<div class="section"><h3>Øvelser</h3><div class="list">' + top.slice(0, 8).map(function (o) {
-        return '<button type="button" class="li" data-exh="' + esc(o.name) + '">' + exThumb(o.name) + '<div class="grow"><div class="t1">' + esc(o.name) + '</div><div class="t2">' + o.sets + ' sett' + (o.best ? ' · beste ' + esc(setTxt(o.best)) : '') + '</div></div><div class="kc">' + kgTxt(o.vol) + '<span class="faint small">løftet</span></div></button>';
+        return '<button type="button" class="li" data-exh="' + esc(o.name) + '">' + exThumb(o.name) + '<div class="grow"><div class="t1">' + esc(o.name) + '</div><div class="t2">' + o.sets + ' sett' + (o.best ? ' · beste ' + esc(setTxt(o.best, o.name)) : '') + '</div></div><div class="kc">' + (o.vol ? kgTxt(o.vol) : fmt(o.reps) + (isTimed(o.name) ? ' sek' : ' reps')) + '<span class="faint small">' + (o.vol ? 'løftet' : 'til sammen') + '</span></div></button>';
       }).join('') + '</div></div>';
       /* Nye rekorder i perioden */
       if (per !== 'alt') {
@@ -5481,7 +5487,7 @@
     var showAll = S.trShowAll || list.length <= 12;
     html += '<div class="section"><h3>Økter' + (list.length ? ' <span class="faint small">· ' + list.length + '</span>' : '') + '</h3>' + (list.length ? '<div class="list">' + (showAll ? list : list.slice(0, 12)).map(function (w) {
       var ns = w.exercises.reduce(function (s2, e) { return s2 + (e.sets || []).filter(hasVal).length; }, 0);
-      return '<button type="button" class="li" data-wid="' + esc(w.id) + '"><div class="tsdate"><b>' + new Date(w.date + 'T12:00:00').getDate() + '</b><span>' + MONTHS[+w.date.slice(5, 7) - 1] + '</span></div><div class="grow"><div class="t1">' + esc(w.title || 'Styrkeøkt') + '</div><div class="t2">' + esc([w.exercises.length + ' øvelser', ns + ' sett', w.durationMin ? fmt(w.durationMin) + ' min' : ''].filter(Boolean).join(' · ')) + '</div></div>' + (function () { try { var rg = rateWorkout(w); return rg ? '<span class="gradechip sm g' + rg.grade + '" title="Vurdering ' + rg.grade + ' av 6">' + rg.grade + '</span>' : ''; } catch (e) { return ''; } })() + '<div class="kc">' + kgTxt(workoutVolume(w)) + '</div></button>';
+      return '<button type="button" class="li" data-wid="' + esc(w.id) + '"><div class="tsdate"><b>' + new Date(w.date + 'T12:00:00').getDate() + '</b><span>' + MONTHS[+w.date.slice(5, 7) - 1] + '</span></div><div class="grow"><div class="t1">' + esc(w.title || 'Styrkeøkt') + '</div><div class="t2">' + esc([w.exercises.length + (w.exercises.length === 1 ? ' øvelse' : ' øvelser'), ns + ' sett', w.durationMin ? fmt(w.durationMin) + ' min' : ''].filter(Boolean).join(' · ')) + '</div></div>' + (function () { try { var rg = rateWorkout(w); return rg ? '<span class="gradechip sm g' + rg.grade + '" title="Vurdering ' + rg.grade + ' av 6">' + rg.grade + '</span>' : ''; } catch (e) { return ''; } })() + '<div class="kc">' + (workoutVolume(w) ? kgTxt(workoutVolume(w)) : '') + '</div></button>';
     }).join('') + '</div>' + (!showAll ? '<button type="button" class="btn ghost" id="ts_more" style="width:100%;margin-top:8px">Vis alle ' + list.length + ' økter</button>' : '') : '<p class="small muted">Ingen økter i perioden.</p>') + '</div>';
     /* Beste sett gjennom tidene */
     var best = {}, bestName = {};

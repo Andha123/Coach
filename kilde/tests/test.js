@@ -589,6 +589,11 @@ test('rateSession: fremgang, volum, reps, innsats og tid gir karakter 1–6', ()
   assert.equal(E.rateSession({ exercises: [] }), null);
 });
 
+test('rateSession: planke i sekunder regnes ikke som for mange reps', () => {
+  const r = E.rateSession({ exercises: [{ name: 'Plank', timed: true, muscles: { Mage: 1 }, sets: [{ weightKg: null, reps: 60 }, { weightKg: null, reps: 60 }], prev: null, best: 0 }] });
+  assert.ok(r && !r.notes.some(n => /reps/i.test(n.text)), JSON.stringify(r && r.notes));
+});
+
 test('recommendSets: dobbel progresjon, vektøkning ved toppen av området og lettere ved tilbakegang', () => {
   const T = '2026-12-15';
   const reps = E.recommendSets([{ date: '2026-12-08', same: true, sets: [{ weightKg: 90, reps: 6 }, { weightKg: 90, reps: 6 }, { weightKg: 90, reps: 4 }] }, { date: '2026-12-01', same: true, sets: [{ weightKg: 85, reps: 7 }] }], { compound: true, today: T });
