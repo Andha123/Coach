@@ -108,7 +108,7 @@ async def t_kaldstart(b, sted):
     pg = await c.new_page(); feil = []; pg.on('pageerror', lambda e: feil.append(str(e)))
     await pg.goto('http://127.0.0.1:%d/Coach/' % P); t = time.time()
     ok = await vent(pg, MAT); sek = time.time() - t
-    await pg.screenshot(path=out('uten-nett-kaldstart.png'))
+    await pg.wait_for_timeout(1500); await pg.screenshot(path=out('uten-nett-kaldstart.png'))
     sjekk('oppstart uten nett viser dagen', ok, '%.1f s, feil: %s, tekst: %s' % (sek, feil[:2], (await pg.evaluate("document.body.innerText"))[:90].replace('\n', ' ')))
     if ok:
         await pg.evaluate("document.querySelector('#v-idag [data-delmeal]').click()"); await pg.wait_for_timeout(1500)

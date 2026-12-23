@@ -3245,7 +3245,7 @@
         '<div class="label"><div class="lh"><h3>Per 100 ' + (p.basis === 'ml' ? 'ml' : 'g') + '</h3></div>' +
         E.NUTRIENTS.map(function (k) { return '<div class="lrow' + (k === 'sugars' || k === 'satFat' ? ' sub' : '') + (k === 'protein' ? ' protein' : '') + '"><span>' + E.LABELS[k] + '</span><span class="t"></span><span class="v">' + (per[k] === null || per[k] === undefined ? '<span class="faint">–</span>' : fmt(per[k], 2) + (k === 'kcal' ? ' kcal' : ' g')) + '</span></div>'; }).join('') + '</div>' +
         '<dl class="kv">' +
-        '<dt>Kilde</dt><dd>' + esc(p.source && p.source.name || '–') + (p.source && p.source.url ? ' · <a href="' + esc(p.source.url) + '" target="_blank" rel="noopener">åpne</a>' : '') + '</dd>' +
+        '<dt>Kilde</dt><dd>' + esc(p.source && p.source.name || '–') + (p.source && /^https:\/\//.test(p.source.url || '') ? ' · <a href="' + esc(p.source.url) + '" target="_blank" rel="noopener">åpne</a>' : '') + '</dd>' +
         '<dt>Kontrollert</dt><dd>' + esc(p.source && p.source.checkedAt || '–') + '</dd>' +
         (p.servingSize ? '<dt>Porsjon</dt><dd>' + p.servingSize + ' g</dd>' : '') +
         (p.unitWeights && p.unitWeights.stk ? '<dt>Per stk</dt><dd>' + p.unitWeights.stk + ' g</dd>' : '') +
