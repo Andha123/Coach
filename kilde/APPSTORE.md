@@ -4,6 +4,8 @@ Coach er i dag en nettapp (PWA) som kan legges på Hjem-skjermen. Her står det 
 
 Full revisjon med alvorsnivåer, hvor i koden og kilder: `APP_STORE_APPROVAL.md` (21. desember 2026).
 
+> **23. desember 2026:** iPhone-appen har nå lokale varsler, Apple Helse, hurtigvalg, delingsark, Safari-visning og innlogging fra e-post. Biblioteker og fonter ligger inne i appen. Koden er ikke kompilert på Mac ennå. Oppskrift og liste over hva som skal prøves: `ios-app/README.md`. Der teksten under sier noe annet om varsler (APNs), Helse, ikon eller innpakning, gjelder dette.
+
 ## Krav fra Apple, og status
 
 | Krav | Hva Apple sier | Status i Coach |

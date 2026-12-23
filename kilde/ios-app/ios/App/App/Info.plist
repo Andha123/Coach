@@ -12,6 +12,10 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>nb</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -20,12 +24,31 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>no.andha.coach</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>no.andha.coach</string>
+			</array>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Coach bruker kameraet til å skanne strekkoder på matvarer og til å lese næringsinnholdet fra emballasjen. Bildene behandles på telefonen og lagres ikke.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Coach henter kroppsvekten din fra Apple Helse, så du slipper å skrive den inn selv. Vekten lagres på Coach-kontoen din og vises i Fremgang.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Coach lagrer styrkeøktene du logger, i Apple Helse med start, slutt og type.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Coach lagrer bildet av økta i Bilder når du velger å lagre det fra delingsarket.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Coach kan lese næringsinnhold fra et bilde du velger av emballasjen. Bildet behandles på telefonen og lagres ikke.</string>
 	<key>UIApplicationSceneManifest</key>
@@ -33,6 +56,33 @@
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>
 	</dict>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>dumbbell</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Start økt</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>trening</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>fork.knife</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Logg mat</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>idag</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>barcode.viewfinder</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Skann strekkode</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>skann</string>
+		</dict>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

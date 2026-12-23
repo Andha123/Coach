@@ -308,7 +308,7 @@
       delBilde(w).then(function (bl) {
         if (!sheetAlive(body)) return; var url = URL.createObjectURL(bl), b = body.querySelector('#dl_del'), fil = new File([bl], 'coach-okt-' + w.date + '.jpg', { type: 'image/jpeg' });
         body.querySelector('.delb').innerHTML = '<img src="' + url + '" alt="Bilde av økta med muskelkart og tall">'; b.disabled = false;
-        b.onclick = async function () { try { if (navigator.canShare && navigator.canShare({ files: [fil] })) await navigator.share({ files: [fil] }); else { var a = document.createElement('a'); a.href = url; a.download = fil.name; a.click(); toast('Bildet er lagret'); } } catch (e) { if (e && e.name !== 'AbortError') toast('Kunne ikke dele bildet'); } };
+        b.onclick = async function () { try { if (isNativeApp()) await window.coachShareFile(bl, fil.name); else if (navigator.canShare && navigator.canShare({ files: [fil] })) await navigator.share({ files: [fil] }); else { var a = document.createElement('a'); a.href = url; a.download = fil.name; a.click(); toast('Bildet er lagret'); } } catch (e) { if (e && e.name !== 'AbortError') toast('Kunne ikke dele bildet'); } };
       }).catch(function (e) { diag('del-feil', e && (e.stack || e.message)); if (sheetAlive(body)) body.querySelector('.delb').innerHTML = '<span class="small muted">Kunne ikke lage bildet på denne telefonen.</span>'; });
     });
   }

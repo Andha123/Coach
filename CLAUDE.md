@@ -73,7 +73,8 @@ git commit -m "…" && git push origin gh-pages
 
 ## iOS / App Store
 - `kilde/ios-app/`: Capacitor 9.2-skall (SPM, iPhone, iOS 16+), med `PrivacyInfo.xcprivacy`, norske formålstekster, 1024-ikon og oppstartsskjerm. `bash ios-app/sync.sh` (fra `kilde/`) bygger og kopierer `dist/web` + `ex/` inn i prosjektet; deretter Run i Xcode eller `xcodebuild … -destination 'platform=iOS Simulator,name=iPhone 18 Pro'`. Xcode 27.3 er installert. I appen (`isNativeApp()`): ekte haptikk via Capacitor, ingen oppdateringssjekk og ingen service worker.
-- Status og krav: `kilde/APPSTORE.md` og `kilde/docs/APP_STORE_APPROVAL.md`. Største risiko: retningslinje 4.2 (innpakket nettapp) – trenger varsler via APNs, haptikk, helst Apple Helse.
+- `src/ios.js` (settes inn i `app.js` på merket `/*@@IOS@@*/`) er alt som bare gjelder iPhone-appen: lokale varsler (`iosPlan`, prefs i `coach.lv`), Apple Helse (`coach.hk`, Swift i `ios-app/ios/App/App/Helse.swift`), lenker og hurtigvalg. Tidspunkt til `LocalNotifications.schedule` må være `Date`, ikke tekst, ellers vises varselet straks. Skjemaet er `no.andha.coach://`. Test: `tools/test/ios_e2e.py` og `ios-app/valider.py`. Oppskrift til TestFlight: `ios-app/README.md`.
+- Status og krav: `kilde/APPSTORE.md` og `kilde/docs/APP_STORE_APPROVAL.md`. Største risiko: retningslinje 4.2 (innpakket nettapp) – lokale varsler, Apple Helse, haptikk, hurtigvalg og delingsark er bygget inn, men ikke kompilert på Mac ennå.
 
 ## Andre dokumenter
 - `kilde/docs/TESTRAPPORT-2026-12.md`: brukertest med fire testpersoner, hva som er rettet og hva som gjenstår.
@@ -83,4 +84,4 @@ git commit -m "…" && git push origin gh-pages
 ## Åpne punkter
 - Kontakt-e-post på personvernsiden (står «e-post kommer snart») og en støtteside – eieren må gi adresse.
 - Supabase: slå på «Leaked password protection» (dashbord).
-- App Store: demokonto, varsler via APNs, Apple Helse, støtteside.
+- App Store: demokonto, støtteside, første bygg i Xcode, og `no.andha.coach://innlogging` i Supabase → Redirect URLs.

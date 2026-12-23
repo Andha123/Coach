@@ -4,5 +4,8 @@
   "webDir": "www",
   "backgroundColor": "#120e0b",
   "ios": { "contentInset": "never", "backgroundColor": "#120e0b" },
-  "plugins": { "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] } }
+  "plugins": {
+    "LocalNotifications": { "presentationOptions": ["sound", "banner", "list"] },
+    "SystemBars": { "style": "DARK" }
+  }
 }

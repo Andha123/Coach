@@ -3,7 +3,13 @@
 (function () {
   'use strict';
   var CFG = window.COACH_CONFIG || {};
-  var sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'coach-auth', storage: window.localStorage } });
+  /* iPhone-appen (Capacitor): lenkene i e-posten åpner appen med sitt eget skjema, og bærer bare en engangskode (PKCE)
+   * som er verdiløs uten nøkkelen på denne telefonen. */
+  var NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  var BACK_URL = NATIVE ? 'no.andha.coach://innlogging' : location.origin + location.pathname;
+  var AUTH = { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'coach-auth', storage: window.localStorage };
+  if (NATIVE) { AUTH.detectSessionInUrl = false; AUTH.flowType = 'pkce'; }
+  var sb = window.supabase.createClient(CFG.url, CFG.key, { auth: AUTH });
   window.coachSupabase = sb;
 
   /* ---------- Dokumentlager over tabellen docs (col, id, data) ----------
@@ -319,9 +325,9 @@
       try {
         if (mode === 'signup') {
           if (pw.length < 8) throw new Error('Passordet må ha minst 8 tegn.');
-          var s = await sb.auth.signUp({ email: email, password: pw, options: { emailRedirectTo: location.origin + location.pathname } });
+          var s = await sb.auth.signUp({ email: email, password: pw, options: { emailRedirectTo: BACK_URL } });
           if (s.error) throw s.error;
-          if (!s.data.session) { showLogin('login', '<div class="notice info">Sjekk e-posten din og trykk på bekreftelseslenken. Logg så inn her.</div>'); return; }
+          if (!s.data.session) { showLogin('login', '<div class="notice info">Sjekk e-posten din' + (NATIVE ? ' på denne telefonen' : '') + ' og trykk på bekreftelseslenken. Logg så inn her.</div>'); return; }
         } else {
           var l = await sb.auth.signInWithPassword({ email: email, password: pw });
           if (l.error) throw l.error;
@@ -340,8 +346,8 @@
     if (fg) fg.onclick = async function () {
       var email = document.getElementById('authEmail').value.trim(), box = document.getElementById('authMsg');
       if (!email) { box.innerHTML = '<div class="notice bad">Skriv inn e-posten din først.</div>'; return; }
-      var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-      box.innerHTML = r.error ? '<div class="notice bad">Kunne ikke sende lenken nå. Sjekk e-posten og prøv igjen om litt.</div>' : '<div class="notice info">Sjekk e-posten for lenke til nytt passord.</div>';
+      var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: BACK_URL });
+      box.innerHTML = r.error ? '<div class="notice bad">Kunne ikke sende lenken nå. Sjekk e-posten og prøv igjen om litt.</div>' : '<div class="notice info">Sjekk e-posten' + (NATIVE ? ' på denne telefonen' : '') + ' for lenke til nytt passord.</div>';
     };
   }
   /* Nytt passord etter lenke fra e-post: eget skjema med skjult passordfelt (ikke prompt(), som viser passordet i klartekst). */
@@ -366,9 +372,10 @@
   /* Lokale data som hører til én bruker (kladder, minne for visninger, varsler). Tema, enheter og andre
      innstillinger for enheten beholdes. Tømmes ved utlogging og når en annen bruker logger inn på samme enhet
      (coach.owner beholdes ved utlogging, så en kladd som lagres idet siden lastes på nytt, slettes hvis neste bruker er en annen). */
-  var USER_KEYS = ['coach.draft', 'coach.draftParked', 'coach.draftBackup', 'coach.onboarding', 'coach.cardioDraft', 'coach.closedSlots', 'pt.garminSync', 'coach.push', 'coach.prodN', 'coach.outbox'];
+  var USER_KEYS = ['coach.draft', 'coach.draftParked', 'coach.draftBackup', 'coach.onboarding', 'coach.cardioDraft', 'coach.closedSlots', 'pt.garminSync', 'coach.push', 'coach.prodN', 'coach.outbox', 'coach.lv', 'coach.hk'];
   function wipeUserLocal(keepOut) {
     if (keepOut !== true) out = {};
+    if (NATIVE) ['cancelAll', 'removeAllDeliveredNotifications'].forEach(function (m) { window.Capacitor.nativePromise('LocalNotifications', m, {}).catch(function () {}); });
     try {
       USER_KEYS.forEach(function (k) { if (keepOut !== true || k !== OUT_KEY) localStorage.removeItem(k); });
       Object.keys(localStorage).forEach(function (k) { if (k.indexOf('coach.pgtopH.') === 0) localStorage.removeItem(k); });
@@ -398,10 +405,33 @@
   });
   sb.auth.getSession().then(function (r) { onSession(r.data && r.data.session); });
 
+  /* no.andha.coach://innlogging?code=… (e-post) tas her. Resten (trening, idag, fremgang, skann) går til app.js. */
+  if (NATIVE) {
+    window.coachUrlQ = [];
+    window.Capacitor.addListener('App', 'appUrlOpen', async function (e) {
+      var m = /^no\.andha\.coach:\/\/([a-z]+)\/?(?:\?([^#]*))?(?:#(.*))?$/i.exec((e && e.url) || ''); if (!m) return;
+      var host = m[1].toLowerCase();
+      if (host !== 'innlogging') { if (window.coachOnUrl) window.coachOnUrl(host); else window.coachUrlQ.push(host); return; }
+      var code = new URLSearchParams(m[2] || '').get('code'), r = null;
+      try { r = code ? await sb.auth.exchangeCodeForSession(code) : null; } catch (er) { r = null; }
+      if ((!r || r.error) && !started) showLogin('login', '<div class="notice info">Lenken er brukt, for gammel eller åpnet på en annen telefon. Er du ny, prøv å logge inn. Skal du bytte passord, be om en ny lenke.</div>');
+    });
+  }
+
   /* ---------- claude.use()-grensesnittet ---------- */
+  /* iPhone-appen har ingen nedlastinger: filen legges midlertidig på telefonen og åpnes i delingsarket (Lagre i Filer, AirDrop …). */
+  if (NATIVE) window.coachShareFile = async function (blob, name) {
+    function cap(p, m, a) { return window.Capacitor.nativePromise(p, m, a); }
+    var b64 = await new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1] || ''); }; r.onerror = function () { rej(r.error); }; r.readAsDataURL(blob); });
+    var f = await cap('Filesystem', 'writeFile', { path: name, data: b64, directory: 'CACHE' });
+    try { await cap('Share', 'share', { files: [f.uri] }); }
+    catch (e) { if (/cancel/i.test((e && e.message) || '')) { var x = new Error('Avbrutt'); x.name = 'AbortError'; x.code = 'declined'; throw x; } throw e; }
+    finally { cap('Filesystem', 'deleteFile', { path: name, directory: 'CACHE' }).catch(function () {}); }
+  };
   var downloads = {
     save: async function (o) {
       var blob = o.data instanceof Blob ? o.data : new Blob([typeof o.data === 'string' ? o.data : JSON.stringify(o.data)], { type: 'application/json' });
+      if (NATIVE) { await window.coachShareFile(blob, o.filename || 'coach.json'); return { ok: true }; }
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = o.filename || 'coach.json';
       document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
       return { ok: true };

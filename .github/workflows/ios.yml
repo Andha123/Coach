@@ -1,0 +1,44 @@
+# Bygger iPhone-appen for simulatoren, uten signering og uten hemmeligheter. Sjekker at Swift-koden kompilerer.
+# Starter bare når du trykker «Run workflow» under Actions på GitHub.
+name: iOS-bygg
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  bygg:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Hent biblioteker og fonter fra repoet
+        run: mkdir -p kilde/vendor && cp -R lib fonts kilde/vendor/
+      - name: Installer Capacitor (låste versjoner)
+        run: npm ci --ignore-scripts
+        working-directory: kilde/ios-app
+      - name: Bygg nettappen og kopier den inn
+        run: bash ios-app/sync.sh
+        working-directory: kilde
+      - name: Sjekk plist, prosjektfil og ikoner
+        run: python3 ios-app/valider.py
+        working-directory: kilde
+      - name: Kompiler for simulatoren
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tee "$RUNNER_TEMP/bygg.log" | grep -E '(error|warning: .*(Helse|SceneDelegate|CapacitorView)|BUILD)' || true
+          grep -q 'BUILD SUCCEEDED' "$RUNNER_TEMP/bygg.log"
+        working-directory: kilde/ios-app/ios/App
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: byggelogg
+          path: ${{ runner.temp }}/bygg.log
+          if-no-files-found: ignore

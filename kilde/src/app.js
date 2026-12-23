@@ -178,7 +178,7 @@
       return snap.docs.map(function (d) { return clone(d.data()); });
     },
     del: function (path) {
-      if (path.indexOf('workouts/') === 0) dropEditOf(path.slice(9));
+      if (path.indexOf('workouts/') === 0) { dropEditOf(path.slice(9)); hkDelete(path.slice(9)); }
       if (window.COACH_STANDALONE && S.db) return S.db.doc(path).delete();
       var prev = writeQueues[path] || Promise.resolve();
       var p = prev.catch(function () {}).then(function () { return S.db.doc(path).delete(); });
@@ -839,6 +839,7 @@
     applyMode();
     if (!render._xm) { render._xm = 1; lastTouchAt = Date.now(); applyXmas(); setTimeout(xmasHello, 2500); }
     applySnowPile();
+    iosPlan();
     refreshProfileBtn();
     if (S.status === 'nodb') {
       $('#messages').innerHTML = '<div class="empty"><h3>Lagring er ikke tilgjengelig her</h3><p class="small">Åpne Coach i Claude (innlogget) for å bruke matloggen og coachen. Dataene dine lagres i appens egen database knyttet til kontoen din.</p></div>';
@@ -4318,7 +4319,7 @@
       S.draft.tN = nSets;
     }
     try { localStorage.setItem('coach.draft', JSON.stringify(S.draft)); } catch (e) {}
-    draftDirty = true;
+    draftDirty = true; iosPlan();
     clearTimeout(draftTimer);
     if (now === true) pushDraft(); else draftTimer = setTimeout(pushDraft, 2500);
   }
@@ -4608,7 +4609,7 @@
     return '<button type="button" class="exlast2" data-lg="hist"><span class="elh"><span class="elt">Sist' + (vol ? ' volum' : '') + ' · ' + esc(shortDate(last.date)) + otherType + '</span>' + trend + '<span class="ell">Historikk<svg viewBox="0 0 24 24"><path d="M9.5 5.5l6.5 6.5-6.5 6.5"/></svg></span></span>' +
       '<span class="els">' + body + '</span></button>';
   }
-  /* Hviletimer: starter når et sett hukes av. Standard 90 s (huskes på telefonen), ±15 s. Vises bare i appen, ingen varsler. */
+  /* Hviletimer: starter når et sett hukes av. Standard 90 s (huskes på telefonen), ±15 s. I iPhone-appen kommer det også et varsel når appen ikke er åpen (ios.js). */
   function restDefault() { var v = 90; try { v = +localStorage.getItem('coach.restSec') || 90; } catch (e) {} return Math.max(15, Math.min(600, v)); }
   function restLeft(d) { return d && d.restUntil ? Math.ceil((d.restUntil - Date.now()) / 1000) : null; }
   function restTxt(sec) { sec = Math.max(0, sec); return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2); }
@@ -4624,7 +4625,7 @@
     if (left < -8) { delete d.restUntil; try { saveDraft(); } catch (e) {} if (bar) bar.remove(); return; }
     if (!bar) return;
     var t = document.getElementById('lg_restt'), lab = bar.querySelector('.restlab');
-    if (left <= 0) { if (!bar.classList.contains('over')) { bar.classList.add('over'); if (lab) lab.textContent = 'Hvile ferdig'; if (t) t.textContent = ''; } }
+    if (left <= 0) { if (!bar.classList.contains('over')) { bar.classList.add('over'); if (isNativeApp()) haptic('success'); if (lab) lab.textContent = 'Hvile ferdig'; if (t) t.textContent = ''; } }
     else if (t) tickTxt(t, restTxt(left));
   }, 500);
   function strengthLoggerHtml() {
@@ -5053,6 +5054,7 @@
     try {
       var w = await C.logStrength(ctx, { id: d.editId ? undefined : d.wid, date: d.date, title: draftTitle(d), exercises: exercises, edit_id: d.editId || undefined, duration_min: d.editId && !d.resume ? undefined : sessionMinutes(d) || undefined });
       var keep = clone(d);
+      hkWorkout(w, keep);
       backupDraft(d);
       /* Skrev du mer mens økta ble lagret (tregt nett), blir den liggende i loggen som samme økt, så ingenting går tapt. */
       if (S.draft === d && JSON.stringify(d.exercises) !== savedEx) {
@@ -5617,6 +5619,7 @@
   }
 
   /*@@NYTT@@*/
+  /*@@IOS@@*/
   /* ---------- Fremgang ---------- */
   function weightChart(points) {
     if (points.length < 2) return '<p class="small muted">Registrer vekt noen dager for å se kurven. Ett snitt over flere uker sier mer enn én enkelt veiing.</p>';
@@ -6789,7 +6792,7 @@
       var l = document.createElement('link'); l.id = 'thfont-' + t.id; l.rel = 'stylesheet'; l.href = window.COACH_LIB ? 'fonts/' + t.id + '.css' : 'https://fonts.googleapis.com/css2?' + t.font + '&display=swap'; document.head.appendChild(l);
     }
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t.bg);
-    html.style.background = t.bg;
+    html.style.background = t.bg; iosBars(t.light);
     if (save) {
       /* Appen under en åpen side tegnes på nytt når appen er ledig, ikke i samme bilde som trykket. */
       try { if (typeof render === 'function') { if (document.documentElement.classList.contains('pg-open')) idleRun(function () { render(); }); else render(); } } catch (e) {}
@@ -6843,16 +6846,17 @@
         ], 'Kalkulatoren regner ut kalorier og protein ut fra forskning. Du velger selv om du vil bruke forslaget.') +
         pgGroup('Hverdag og trening', [
           pgRow('pg_act', PI.run, 'linear-gradient(150deg,#8fb3ff,#3f6fd8)', 'Aktivitet og trening', p.strengthSessions ? fmt(p.strengthSessions) + ' økter/uke' : ''),
-          pgRow('pg_garmin', PI.watch, 'linear-gradient(150deg,#9aa4b1,#56606d)', 'Garmin', S.garminAvail ? 'Tilkoblet' : '')
+          isNativeApp() ? '' : pgRow('pg_garmin', PI.watch, 'linear-gradient(150deg,#9aa4b1,#56606d)', 'Garmin', S.garminAvail ? 'Tilkoblet' : '')
         ]) +
         pgGroup('Bruk', [pgRow('pg_mode', PI.mode, 'linear-gradient(150deg,#b9a6ff,#6a4fd6)', 'Bruksmåte', ({ begge: 'Mat og trening', trening: 'Bare trening', mat: 'Bare mat' })[appMode()])], 'Velg bare trening i ferien, så skjules mat og kalorier. Ingenting slettes.') +
         pgGroup('Utseende', [pgRow('pg_theme', PI.palette, 'linear-gradient(150deg,#ffcf8a,#e0823d 45%,#c8102e)', 'Design', themeOf(document.documentElement.getAttribute('data-theme')).name),
           pgRow('pg_tsize', PI.text, 'linear-gradient(150deg,#9ec5ff,#4a78d6)', 'Tekststørrelse', TSIZES[textSize()].name),
           pgRow('pg_xmas', PI.snow, 'linear-gradient(150deg,#ff8f8f,#c8102e 55%,#1f7a4a)', 'Juledekor', !xmasSeason() ? 'I desember' : xmasPrefs().on ? 'På' : 'Av')]) +
         (window.COACH_STANDALONE ? pgGroup('Appen', [
-          pgRow('pg_push', PI.bell, 'linear-gradient(150deg,#ff8a7a,#e0453a)', 'Varsler', pushState()),
+          pgRow('pg_push', PI.bell, 'linear-gradient(150deg,#ff8a7a,#e0453a)', 'Varsler', isNativeApp() ? iosPushState() : pushState()),
+          isNativeApp() ? pgRow('pg_health', HK_ICON, 'linear-gradient(150deg,#ff9ab0,#e0355f)', 'Apple Helse', hkState()) : '',
           pgRow('pg_scan', ICON.barcode, 'linear-gradient(150deg,#c9a2ff,#7f53d6)', 'Strekkodeskanner', scanMode() === 'live' ? 'Kamera i appen' : 'iPhone-kameraet'),
-          pgRow('pg_reload', PI.refresh, 'linear-gradient(150deg,#7fd3e8,#2b8fb0)', 'Oppdater appen', '', { noChevron: true })
+          isNativeApp() ? '' : pgRow('pg_reload', PI.refresh, 'linear-gradient(150deg,#7fd3e8,#2b8fb0)', 'Oppdater appen', '', { noChevron: true })
         ]) : '') +
         pgGroup('Data', [
           pgRow('pg_export', PI.download, 'linear-gradient(150deg,#9ad48a,#4f9a3f)', 'Eksporter alt', 'JSON', { noChevron: true }),
@@ -6875,6 +6879,7 @@
       on('pg_garmin', function () { openPage('Garmin', function (b) { b.innerHTML = '<div class="gcard pgcard">' + garminCard() + '</div>'; bindGarminCard(b); }); });
       on('pg_scan', openScanPage);
       on('pg_push', openPushPage);
+      on('pg_health', openHealthPage);
       on('pg_policy', openPolicyPage);
       on('pg_reload', function () { if (S.draft) { try { localStorage.setItem('coach.draft', JSON.stringify(S.draft)); } catch (e) {} } location.reload(); });
       on('pg_export', exportAll);
@@ -6965,12 +6970,12 @@
       body.innerHTML = '<div class="gcard pgcard"><p class="small" style="margin:0">' + (window.COACH_STANDALONE ? 'Alt lagres i appens egen database, knyttet til kontoen din. Bare du kan lese og skrive dataene dine.' : 'Alt lagres i denne appens egen database, knyttet til Claude-kontoen din. Bare du (eieren) kan lese og skrive. Når du chatter, sendes profil, matdatabase, oppskrifter, dagens logg og de siste meldingene til Claude for å svare. Bilder du legger ved, sendes til Claude og lagres i appen.') + '</p></div>' +
         '<div class="pggt">Status</div><div class="gcard pgcard"><dl class="kv small" style="margin:0"><dt>Database</dt><dd>' + (S.db ? 'tilkoblet' : 'ikke tilgjengelig') + '</dd>' +
         (window.COACH_STANDALONE ? '' : '<dt>Claude</dt><dd>' + (S.sample ? 'tilgjengelig' : 'ikke tilgjengelig') + '</dd><dt>Bilder</dt><dd>' + (S.imagesOk ? 'kan sendes' : 'ikke tilgjengelig') + '</dd>') +
-        '<dt>Garmin</dt><dd>' + (S.garminAvail ? 'tilkoblet' : 'ikke tilkoblet her') + '</dd>' +
+        (isNativeApp() ? '' : '<dt>Garmin</dt><dd>' + (S.garminAvail ? 'tilkoblet' : 'ikke tilkoblet her') + '</dd>') +
         (window.coachViewport ? (function () { var q = window.coachViewport(); return '<dt>Skjerm</dt><dd>' + q.screen + ' / app ' + q.root + ' / vindu ' + q.inner + '</dd>'; })() : '') + '</dl></div>';
     });
   }
   /* ---------- Varsler (Web Push via Safari på iPhone, fra iOS 16.4 når Coach ligger på Hjem-skjermen) ---------- */
-  function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function pushSupported() { return !isNativeApp() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   function isIOS() { return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
   function isStandalone() { return window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
   function pushState() { if (!pushSupported()) return isIOS() && !isStandalone() ? 'Krever Hjem-skjerm' : 'Ikke støttet'; var p = Notification.permission; return p === 'granted' ? (localStorage.getItem('coach.push') === '1' ? 'På' : 'Av') : p === 'denied' ? 'Blokkert' : 'Av'; }
@@ -7306,6 +7311,7 @@
     });
   }
   function openPushPage() {
+    if (isNativeApp()) return openIosPushPage();
     openPage('Varsler', function (body) {
       async function draw() {
         if (!pushSupported()) {

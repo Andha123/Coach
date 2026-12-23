@@ -33,6 +33,7 @@ Skriptet bruker `$PYTHON`, ellers `~/.venvs/coach-test/bin/python` hvis den finn
 | `trykk.py [test …]` | 21 trykktester: doble, skjeve og raske trykk, filvelger, drag med to fingre, treg lagring (krever `mk.py --siste 0`) |
 | `treff.py` | Hver synlig knapp på alle faner, sider og noen ark kan faktisk treffes (standard og dagbok), og ingen doble id-er |
 | `stress.py [runder] [frø]` | Raske, tilfeldige trykk; sjekker at ingen lag, klasser eller drag henger igjen |
+| `ios_e2e.py [test …]` | iPhone-appen (`src/ios.js`) med en falsk `window.Capacitor`: varsler, hviletimer, Apple Helse, deling, lenker og innlogging fra e-post, og at nettutgaven ikke rører broen (krever `mk.py --siste 0`). Swift-koden testes ikke her |
 | `perfcmp.py` | Rammetider med 4× tregere CPU: «før» på `PORT_FOR` (standard PORT+1) mot «etter» på `PORT` |
 
 Skjermbilder havner i `tools/test/ut/`. Port og adresse: `PORT=8790` eller `URL=...`.
