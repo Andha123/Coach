@@ -26,6 +26,8 @@ function qty(v: unknown): number | null {
   const n = (m[1] ? Number(m[1]) : 1) * Number(m[2]) * f[m[3]];
   return isFinite(n) && n > 0 && n < 20000 ? Math.round(n) : null;
 }
+/* Bare vanlige https-adresser slipper videre til appen. */
+function https(v: unknown): string | undefined { return typeof v === 'string' && /^https:\/\/[^\s"'<>]+$/.test(v) && v.length < 400 ? v : undefined; }
 function complete(f: Food | null) { return !!f && !!f.name && f.per100.kcal !== null && f.per100.protein !== null && f.per100.carbs !== null && f.per100.fat !== null; }
 
 /* Velg den energiverdien som stemmer med makroene; mangler alle, regn ut fra makroene. */
@@ -90,12 +92,12 @@ async function fromKassal(ean: string, key: string): Promise<Food | null> {
   const prod = d.product || p;
   const unit = String(prod.weight_unit || '').toLowerCase();
   const f: Food = {
-    name: prod.name || p.name || '', brand: prod.brand || p.brand || '', basis: unit === 'ml' || unit === 'l' ? 'ml' : 'g',
+    name: String(prod.name || p.name || '').trim().slice(0, 160), brand: String(prod.brand || p.brand || '').trim().slice(0, 80), basis: unit === 'ml' || unit === 'l' ? 'ml' : 'g',
     packageSize: num(prod.weight), servingSize: null, barcode: ean,
     per100: { kcal: null, protein: nut.protein ?? null, carbs: nut.carbs ?? null, sugars: nut.sugars ?? null, fat: nut.fat ?? null, satFat: nut.satFat ?? null, fiber: nut.fiber ?? null, salt: nut.salt ?? null },
-    source: { type: 'nett', name: 'Kassalapp', url: p.url || undefined },
+    source: { type: 'nett', name: 'Kassalapp', url: https(p.url) },
   };
-  if (typeof (prod.image || p.image) === 'string') f.image = prod.image || p.image;
+  const img = https(prod.image || p.image); if (img) f.image = img;
   fixKcal(f, [nut.kcal ?? null, nut.kj != null ? (nut.kj as number) / 4.184 : null]);
   return f;
 }
@@ -123,12 +125,30 @@ async function searchOff(q: string): Promise<Food[]> {
 
 function json(body: unknown, status = 200) { return new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } }); }
 
+/* verify_jwt slipper også inn den offentlige «anon»-nøkkelen, som ligger åpent i appen. Derfor sjekkes det her at det er en
+ * innlogget bruker, og at brukeren ikke spør for ofte (oppslagene bruker av en felles kvote hos Kassalapp og Open Food Facts). */
+async function userOf(req: Request): Promise<string | null> {
+  const r = await fetch(Deno.env.get('SUPABASE_URL') + '/auth/v1/user', { headers: { apikey: Deno.env.get('SUPABASE_ANON_KEY') || '', Authorization: req.headers.get('Authorization') || '' } }).catch(() => null);
+  if (!r || !r.ok) return null;
+  const u = await r.json().catch(() => null); return u && typeof u.id === 'string' ? u.id : null;
+}
+async function allowed(user: string, max: number, secs: number): Promise<boolean> {
+  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+  const r = await fetch(Deno.env.get('SUPABASE_URL') + '/rest/v1/rpc/take_rate', { method: 'POST', headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_user: user, p_name: 'food-lookup', p_max: max, p_secs: secs }) }).catch(() => null);
+  if (!r || !r.ok) { console.error('take_rate svarte ikke', r && r.status); return true; } // telleren er et vern mot misbruk, ikke et krav for å søke
+  return (await r.json().catch(() => true)) !== false;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  const user = await userOf(req);
+  if (!user) return json({ error: 'Ikke innlogget' }, 401);
+  if (!(await allowed(user, 300, 600))) return json({ error: 'For mange søk på kort tid. Vent litt.' }, 429);
   let ean = '', q = '';
   try {
     if (req.method === 'GET') { const u = new URL(req.url); ean = u.searchParams.get('ean') || ''; q = u.searchParams.get('q') || ''; }
-    else { const b = await req.json(); ean = String(b.ean || ''); q = String(b.q || ''); }
+    else { const b = await req.json(); ean = typeof b?.ean === 'string' || typeof b?.ean === 'number' ? String(b.ean) : ''; q = typeof b?.q === 'string' ? b.q : ''; }
   } catch { /* tom */ }
 
   if (q && !ean) {

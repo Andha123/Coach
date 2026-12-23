@@ -18,6 +18,7 @@ window.COACH_POLICY = [
   '</ul><p>Opplysningene brukes ikke til noe annet. Coach foreslår mål for kalorier og protein, men endrer dem aldri uten at du bekrefter.</p>',
   '<h4>Hvor det lagres, og hvem som behandler det</h4><ul>',
   '<li><b>Supabase</b> driver databasen og innloggingen. Dataene ligger i Frankfurt (EU). Supabase er et amerikansk selskap.</li>',
+  '<li><b>Telefonen din</b> har en kopi, så appen virker uten nett. Den slettes når du logger ut.</li>',
   '<li><b>Apple</b>, eller leverandøren av nettleseren din, leverer varslene hvis du slår dem på.</li>',
   '<li><b>GitHub</b> leverer nettsiden og nettversjonen av appen, og ser da IP-adressen din.</li>',
   '</ul><p>Andre brukere kan ikke se dataene dine. Vi som driver Coach, har teknisk tilgang til databasen, og bruker den bare til drift, feilretting eller når du ber om hjelp.</p>',

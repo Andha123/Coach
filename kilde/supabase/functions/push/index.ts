@@ -27,7 +27,18 @@ async function userOf(req) {
   const r = await fetch(URL0 + '/auth/v1/user', { headers: { apikey: KEY, Authorization: a } });
   if (!r.ok) return null; const u = await r.json(); return u && u.id ? u : null;
 }
+/* Bare varseltjenestene til Apple, Google, Mozilla og Microsoft. Adressen kommer fra brukeren, og uten denne sjekken kunne
+ * funksjonen brukes til å sende forespørsler til en hvilken som helst server og lese svaret. */
+function pushHost(endpoint) {
+  try { const u = new URL(endpoint); return u.protocol === 'https:' && !u.port && !u.username && /^(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)$/.test(u.hostname); } catch { return false; }
+}
+async function allowed(user, max, secs) {
+  const r = await fetch(URL0 + '/rest/v1/rpc/take_rate', { method: 'POST', headers: H, body: JSON.stringify({ p_user: user, p_name: 'push-test', p_max: max, p_secs: secs }) }).catch(() => null);
+  if (!r || !r.ok) { console.error('take_rate svarte ikke', r && r.status); return true; }
+  return (await r.json().catch(() => true)) !== false;
+}
 async function deliver(sub, msg) {
+  if (!pushHost(sub.endpoint)) return { status: 400, text: '' };
   const r = await sendPush(sub, msg, await keys(), { topic: msg.tag, urgency: msg.urgent ? 'high' : 'normal' });
   if (r.status === 404 || r.status === 410) await rest('push_subs?id=eq.' + sub.id, { method: 'DELETE' });
   return r;
@@ -43,8 +54,13 @@ async function doc(uid, col, id) { const r = await rest('docs?user_id=eq.' + uid
 function draftSets(d) { let n = 0; ((d && d.exercises) || []).forEach((e) => (e.sets || []).forEach((s) => { if (String(s.r || '').trim() !== '') n++; })); return n; }
 async function tick() {
   const subs = await rest('push_subs?select=*');
-  const out = [];
-  for (const s of subs || []) {
+  const out = [], queue = [...(subs || [])];
+  /* Ti om gangen, så én treg telefon ikke holder igjen varslene til alle andre. */
+  await Promise.all(Array.from({ length: 10 }, async () => { while (queue.length) await one(queue.shift(), out); }));
+  return out;
+}
+async function one(s, out) {
+  {
     const L = local(s.tz), prefs = s.prefs || {}, sent = { ...(s.sent || {}) }, msgs = [];
     try {
       if (prefs.draft !== false) {
@@ -75,7 +91,6 @@ async function tick() {
       if (JSON.stringify(sent) !== JSON.stringify(s.sent || {})) await rest('push_subs?id=eq.' + s.id, { method: 'PATCH', body: JSON.stringify({ sent }) });
     } catch (e) { out.push({ id: s.id, error: String(e).slice(0, 200) }); }
   }
-  return out;
 }
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -85,11 +100,12 @@ Deno.serve(async (req) => {
     if (b.action === 'tick') { if (!(await tokenOk(b.token))) return json({ error: 'nei' }, 403); return json({ sent: await tick() }); }
     if (b.action === 'test') {
       const u = await userOf(req); if (!u) return json({ error: 'Ikke innlogget' }, 401);
-      const subs = await rest('push_subs?user_id=eq.' + u.id + '&select=*');
+      if (!(await allowed(u.id, 5, 60))) return json({ error: 'Vent et minutt før du sender flere.' }, 429);
+      const subs = await rest('push_subs?user_id=eq.' + u.id + '&select=*&order=updated_at.desc&limit=10');
       if (!subs || !subs.length) return json({ error: 'Ingen enheter har slått på varsler' }, 404);
       const res = []; for (const s of subs) res.push(await deliver(s, { title: 'Coach', body: 'Varsler virker. Du får påminnelser her.', url: './', tag: 'test' }));
-      return json({ results: res });
+      return json({ results: res.map((x) => ({ status: x.status })) });
     }
     return json({ error: 'ukjent handling' }, 400);
-  } catch (e) { return json({ error: String(e).slice(0, 300) }, 500); }
+  } catch (e) { console.error(e); return json({ error: 'Noe gikk galt. Prøv igjen om litt.' }, 500); }
 });

@@ -18,7 +18,7 @@ function server(seed) {
   s.now = () => new Date(Date.now()).toISOString();
   s.write = (col, id, data, at) => { const row = { col, id, data: jsonb(copy(data)), updated_at: at || s.now() }; s.rows.set(col + '/' + id, row); s.echo('UPDATE', row); };
   s.del = (col, id) => { if (s.rows.delete(col + '/' + id)) s.echo('DELETE', { col, id }); };
-  s.echo = (ev, row) => s.subs.forEach((f) => setTimeout(() => f({ eventType: ev, new: ev === 'DELETE' ? {} : copy(row), old: ev === 'DELETE' ? { col: row.col, id: row.id } : {} }), 60 / FAST));
+  s.echo = (ev, row) => s.mute || s.subs.forEach((f) => setTimeout(() => f({ eventType: ev, new: ev === 'DELETE' ? {} : copy(row), old: ev === 'DELETE' ? { col: row.col, id: row.id } : {} }), 60 / FAST));
   s.get = (k) => copy((s.rows.get(k) || {}).data);
   Object.keys(seed || {}).forEach((k) => s.rows.set(k, { col: k.split('/')[0], id: k.split('/')[1], data: seed[k], updated_at: '2026-01-01T00:00:00Z' }));
   return s;
@@ -36,29 +36,32 @@ function device(srv, local) {
       setTimeout(() => {
         let r;
         if (srv.reject && kind !== 'read' && srv.reject(q)) r = { data: null, error: { message: 'avvist', code: '42501' }, status: 403 };
-        else if (kind === 'upsert') { srv.write(q.row.col, q.row.id, q.row.data, q.row.updated_at); r = { data: null, error: null, status: 201 }; }
+        else if (dev.anon) r = { data: q.single ? null : [], error: null, status: 200 }; // uten innlogging: radreglene gir tomt svar, ikke feil
+        else if (kind === 'upsert' && q.ignore && srv.rows.has(q.row.col + '/' + q.row.id)) r = { data: [], error: null, status: 200 };
+        else if (kind === 'update') { const x = srv.rows.get(q.f.col + '/' + q.f.id), hit = x && (!q.f.updated_at || Date.parse(x.updated_at) === Date.parse(q.f.updated_at)); if (hit) srv.write(q.f.col, q.f.id, q.row.data, q.row.updated_at); r = { data: hit ? [{ id: q.f.id }] : [], error: null, status: 200 }; }
+        else if (kind === 'upsert') { srv.write(q.row.col, q.row.id, q.row.data, q.row.updated_at); r = { data: q.sel ? [{ id: q.row.id }] : null, error: null, status: 201 }; }
         else if (kind === 'delete') { srv.del(q.f.col, q.f.id); r = { data: null, error: null, status: 204 }; }
         else if (q.single) { const x = srv.rows.get(q.f.col + '/' + q.f.id); r = { data: x ? copy({ data: x.data, updated_at: x.updated_at }) : null, error: null, status: 200 }; }
-        else r = { data: [...srv.rows.values()].filter((x) => x.col === q.f.col).map((x) => copy({ id: x.id, data: x.data })), error: null, status: 200 };
+        else r = { data: [...srv.rows.values()].filter((x) => x.col === q.f.col).map((x) => copy({ id: x.id, data: x.data, updated_at: x.updated_at })), error: null, status: 200 };
         setTimeout(() => res(r), d2 / FAST);
       }, d1 / FAST);
     });
   }
   function from() {
     const q = { op: 'read', f: {} };
-    const b = { select: () => b, eq: (k, v) => { q.f[k] = v; return b; }, order: () => b, range: () => b, maybeSingle: () => { q.single = true; return b; },
-      upsert: (row) => { q.op = 'upsert'; q.row = copy(row); return b; }, delete: () => { q.op = 'delete'; return b; }, then: (a, c) => run(q).then(a, c) };
+    const b = { select: () => { q.sel = true; return b; }, eq: (k, v) => { q.f[k] = v; return b; }, order: () => b, range: () => b, maybeSingle: () => { q.single = true; return b; },
+      upsert: (row, o) => { q.op = 'upsert'; q.row = copy(row); q.ignore = !!(o && o.ignoreDuplicates); return b; }, update: (row) => { q.op = 'update'; q.row = copy(row); return b; }, delete: () => { q.op = 'delete'; return b; }, then: (a, c) => run(q).then(a, c) };
     return b;
   }
   const on = (n, f) => (ev[n] = ev[n] || []).push(f);
   let auth = null;
   const session = { user: { id: 'u1', email: 'test@example.com' } };
-  const sb = { from, auth: { onAuthStateChange: (f) => { auth = f; }, getSession: async () => ({ data: { session } }), signOut: async () => ({}) },
+  const sb = { from, auth: { onAuthStateChange: (f) => { auth = f; }, getSession: async () => ({ data: { session: dev.anon ? null : session } }), signOut: async () => ({}) },
     channel: () => { let h; const c = { on: (a, b2, f) => { h = f; return c; }, subscribe: (f) => { srv.subs.add(h); if (f) f('SUBSCRIBED'); return c; } }; return c; } };
   const document = { visibilityState: 'visible', addEventListener: on, getElementById: () => null };
   dev.reloads = 0;
   const window = { supabase: { createClient: () => sb }, addEventListener: on, localStorage: null };
-  const localStorage = new Proxy({ getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => { ls.set(k, String(v)); }, removeItem: (k) => { ls.delete(k); } }, { ownKeys: () => [...ls.keys()], getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) });
+  const localStorage = new Proxy({ getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => { if (dev.full) throw new Error('QuotaExceededError'); ls.set(k, String(v)); }, removeItem: (k) => { ls.delete(k); } }, { ownKeys: () => [...ls.keys()], getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) });
   window.localStorage = localStorage;
   const timers = new Set();
   vm.runInNewContext(SRC, { window, document, localStorage, console, Date: D, navigator: {}, location: { reload: () => { dev.reloads++; } }, Promise, setTimeout: (f, ms) => { const t = setTimeout(() => { timers.delete(t); if (!dev.dead) f(); }, (ms || 0) / FAST); timers.add(t); return t; }, clearTimeout });
@@ -66,6 +69,7 @@ function device(srv, local) {
   dev.fire = (n) => (ev[n] || []).forEach((f) => f());
   dev.auth = (e, s) => auth(e, s === undefined ? session : s);
   dev.kill = () => { dev.dead = true; srv.subs.clear(); timers.forEach(clearTimeout); };
+  dev.window = window;
   return window.claude.use('db').then((db) => {
     dev.db = db;
     dev.repo = { get: async (p) => { const s = await db.doc(p).get(); return s.exists ? s.data() : null; }, set: (p, o) => db.doc(p).set(o), list: async (c) => (await db.collection(c).get()).docs.map((d) => d.data()) };
@@ -101,7 +105,7 @@ test('synk: et gammelt svar fra databasen overskriver ikke en nyere egen endring
 
 test('synk: raske skrivinger til samme dokument ender med den siste, også når svarene bytter rekkefølge', async () => {
   const s = server(), d = await device(s); d.watch('days'); await wait(300);
-  s.lat = (k, q, n) => (k === 'upsert' ? (n === 1 ? 900 : 50) : 50);
+  s.lat = (k, q, n) => (k !== 'read' ? (n === 1 ? 900 : 50) : 50);
   await Promise.all([1, 2, 3, 4].map((v) => d.db.doc('days/d').set({ date: 'd', v }))); await wait(1500); d.kill();
   assert.equal(s.get('days/d').v, 4); assert.equal(d.seen.days[0].v, 4); assert.ok(s.writes <= 2, 'bare siste utgave sendes');
 });
@@ -179,4 +183,52 @@ test('synk: en annen bruker på samme telefon får ikke endringer som venter fra
   const s = server(), ls = new Map([['coach.owner', 'u0'], ['coach.outbox', JSON.stringify({ uid: 'u0', items: { 'days/d': { col: 'days', id: 'd', data: { date: 'd' }, st: [] } } })]]);
   const d = await device(s, ls); await wait(500); d.kill();
   assert.equal(s.writes, 0); assert.equal(ls.has('coach.outbox'), false);
+});
+
+/* Sanntidsmeldinger kan utebli (dødt nett i lomma, sperret på jobbnett) eller komme for sent. Da må databasen selv si fra. */
+test('synk: to enheter logger på samme dag uten sanntid: begge måltidene blir med', async () => {
+  const s = server({ 'days/2026-11-01': { date: '2026-11-01', meals: [{ id: 'm0', name: 'gammel', items: [] }] } }); s.mute = true;
+  const a = await device(s), b = await device(s); a.watch('days'); b.watch('days'); await wait(500);
+  await Core.logMeal(coach(a), mat('a')); await wait(400); await Core.logMeal(coach(b), mat('b')); await wait(800);
+  await Core.deleteMeal(coach(b), { date: '2026-11-01', meal_id: 'm0' }); await wait(800);
+  await Core.logMeal(coach(a), mat('c')); await wait(1200); a.kill(); b.kill();
+  assert.equal(navn(s.get('days/2026-11-01')), 'a,b,c'); assert.equal(navn(a.seen.days[0]), 'a,b,c');
+});
+
+test('synk: to enheter lager en ny dag i samme øyeblikk: begge måltidene blir med', async () => {
+  const s = server(), a = await device(s), b = await device(s); a.watch('days'); b.watch('days'); await wait(500);
+  await Promise.all([Core.logMeal(coach(a), mat('a')), Core.logMeal(coach(b), mat('b'))]); await wait(1500); a.kill(); b.kill();
+  assert.equal(navn(s.get('days/2026-11-01')), 'a,b');
+});
+
+test('synk: innlogging gått ut på tid: et tomt svar tolkes ikke som at alt er slettet', async () => {
+  const s = server({ 'days/2026-11-01': { date: '2026-11-01', meals: [{ id: 'm0', name: 'x', items: [] }] } }), d = await device(s); d.watch('days'); await wait(500);
+  d.anon = true; d.show(false); d.offset += 60000; d.show(true); await wait(1500);
+  assert.equal(d.seen.days.length, 1); d.anon = false; d.kill();
+});
+
+test('synk: telefonen er full og uten nett: lagringen feiler tydelig, og med nett går den fint', async () => {
+  const s = server({ 'days/d': { date: 'd', v: 1 } }), d = await device(s); d.watch('days'); await wait(400);
+  d.full = true; s.online = false;
+  await assert.rejects(d.db.doc('days/d').set({ date: 'd', v: 2 }), /ikke plass/); assert.equal(d.seen.days[0].v, 1);
+  s.online = true; await d.db.doc('days/d').set({ date: 'd', v: 3 }); await wait(400); d.kill(); assert.equal(s.get('days/d').v, 3);
+});
+
+test('synk: slettinger hos andre brukere fører ikke til nye hentinger', async () => {
+  const s = server({ 'days/2026-11-01': { date: '2026-11-01', meals: [] } }), d = await device(s); d.watch('days'); await wait(500);
+  const r0 = s.reads; s.subs.forEach((f) => f({ eventType: 'DELETE', new: {}, old: { user_id: 'en-annen', col: 'days', id: '2026-11-01' } })); await wait(1000); d.kill();
+  assert.equal(s.reads, r0);
+});
+
+test('synk: når kontoen er slettet, skrives ingenting tilbake', async () => {
+  const s = server(), d = await device(s); await wait(300); const n = s.writes;
+  d.window.coachGone(); await d.db.doc('meta/draft').set({ draft: {} }); await wait(800); d.kill();
+  assert.equal(s.writes, n); assert.equal(d.ls.has('coach.outbox'), false);
+});
+
+test('ukenummer og dager over årsskiftet og sommertid, i flere tidssoner', () => {
+  const { execFileSync } = require('child_process');
+  const kode = "globalThis.Engine=require('./src/engine.js');const C=require('./src/core.js');console.log(['2026-12-27','2026-12-28','2026-12-31','2027-01-01','2027-01-03','2027-01-04','2027-03-28','2028-01-02'].map(C.isoWeek).join())";
+  ['Europe/Oslo', 'UTC', 'America/Los_Angeles', 'Pacific/Auckland'].forEach((TZ) => assert.equal(execFileSync(process.execPath, ['-e', kode], { cwd: path.join(__dirname, '..'), env: { ...process.env, TZ } }).toString().trim(),
+    '2026-U52,2026-U53,2026-U53,2026-U53,2026-U53,2027-U01,2027-U12,2027-U52'));
 });

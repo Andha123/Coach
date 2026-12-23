@@ -36,7 +36,7 @@ export async function encrypt(payload, p256dh, authSecret, salt) {
 // Sender ett varsel. Svarer med HTTP-status (201 = levert til Apple/Google; 404/410 = abonnementet finnes ikke lenger).
 export async function sendPush(sub, payload, keys, opts = {}) {
   const body = await encrypt(typeof payload === 'string' ? payload : JSON.stringify(payload), sub.p256dh, sub.auth);
-  const r = await fetch(sub.endpoint, { method: 'POST', body, headers: {
+  const r = await fetch(sub.endpoint, { method: 'POST', body, redirect: 'manual', signal: AbortSignal.timeout(8000), headers: {
     'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: String(opts.ttl ?? 6 * 3600), Urgency: opts.urgency || 'normal',
     ...(opts.topic ? { Topic: opts.topic } : {}),
     Authorization: await vapidAuth(sub.endpoint, keys, opts.sub || 'https://andha123.github.io/Coach/') } });

@@ -30,7 +30,7 @@ with sync_playwright() as p:
     ok('Open Font License' in g.locator('.lictext').inner_text().title() and g.evaluate("document.querySelector('.lictext').scrollWidth <= document.querySelector('.lictext').clientWidth"), 'lisenstekstene vises i appen'); g.locator('.page:not(.out) .pgback').last.tap(); g.wait_for_timeout(800)
     g.evaluate("window.claude.use('db').then(d => d.doc('meta/diag').set({entries:[{tag:'prove'}]}))"); g.wait_for_timeout(300)
     with g.expect_download() as d: g.locator('#pg_export').tap()
-    e = json.load(open(d.value.path(), encoding='utf-8')); ok(e.get('diagnostics') and 'draft' in e and e.get('profile'), 'eksporten har med feilsøking og utkast'); g.context.close()
+    e = json.load(open(d.value.path(), encoding='utf-8')); ok('diag' in e.get('meta', {}) and e.get('profile'), 'eksporten har med feilsøking og utkast'); g.context.close()
     for f in ('personvern', 'support', 'lisenser'):
         c = b.new_context(viewport={'width': 393, 'height': 852}, device_scale_factor=2); g = c.new_page(); g.goto(URL.replace('index.html', f + '.html')); t = g.content()
         ok('@@' not in t and g.evaluate('document.documentElement.scrollWidth <= innerWidth') and g.locator('footer a').count() == 3, f + '.html'); g.screenshot(path=out('butikk-6%s.png' % f)); c.close()

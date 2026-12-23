@@ -2,8 +2,8 @@
  * og innlogging. Ingen AI: «sample» og «mcp» finnes ikke her, så appen bruker sitt eget skrivefelt og egne oppslag. */
 (function () {
   'use strict';
-  var CFG = window.COACH_CONFIG || {};
-  var sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'coach-auth', storage: window.localStorage } });
+  var CFG = window.COACH_CONFIG || {}, AUTH_KEY = 'coach-auth';
+  var sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: AUTH_KEY, storage: window.localStorage } });
   window.coachSupabase = sb;
 
   /* ---------- Dokumentlager over tabellen docs (col, id, data) ----------
@@ -21,6 +21,56 @@
   var out = {};         // path -> ikke bekreftet endring { col, id, data, del, base, merge, st, seq, n, w }
   var own = {};         // path -> tidsstempler på egne skrivinger, for å kjenne igjen sanntidsekko
   var OUT_KEY = 'coach.outbox', failN = 0, lastFail = 0, retryT = 0;
+  var ver = {};         // path -> updated_at på utgaven vi bygger på. Er den endret i databasen, slås endringene sammen i stedet for å overskrives.
+  var closed = false;   // logget ut eller konto slettet: ingenting mer skal lagres eller sendes
+
+  /* ---------- Kopi på telefonen (IndexedDB) ----------
+   * Appen skal kunne åpnes uten nett. Hver samling lagres etter at den er hentet eller endret, og brukes bare når databasen
+   * ikke svarer. Endringer gjort på en slik kopi har merge = true, så de slås sammen med databasen når nettet er tilbake. */
+  var disk = {}, idbP = null, saveT = {};
+  function idb() {
+    return idbP || (idbP = new Promise(function (res) {
+      try {
+        if (!window.indexedDB) { res(null); return; }
+        var q = window.indexedDB.open('coach-kopi', 1);
+        q.onupgradeneeded = function () { q.result.createObjectStore('col'); };
+        q.onsuccess = function () { q.result.onclose = function () { idbP = null; }; res(q.result); };
+        q.onerror = q.onblocked = function () { res(null); };
+      } catch (e) { res(null); }
+    }));
+  }
+  function idbDo(mode, fn) {
+    return idb().then(function (d) {
+      if (!d) return undefined;
+      return new Promise(function (res) {
+        try { var t = d.transaction('col', mode), q = fn(t.objectStore('col')); t.oncomplete = function () { res(q && q.result); }; t.onerror = t.onabort = function () { res(undefined); }; }
+        catch (e) { idbP = null; res(undefined); }
+      });
+    });
+  }
+  function saveCopy(col) {
+    if (saveT[col] || !window.indexedDB) return;
+    saveT[col] = setTimeout(function () { copyNow(col); }, 1200);
+  }
+  function copyNow(col) {
+    clearTimeout(saveT[col]); delete saveT[col];
+    if (closed || !userId || !(ok[col] || disk[col])) return;
+    /* Bare det som er bekreftet: egne endringer som venter, ligger i coach.outbox. */
+    var rows = []; mapOf(col).forEach(function (v, id) { var e = out[col + '/' + id]; if (!e) rows.push([id, v]); else if (e.base) rows.push([id, e.base]); });
+    Object.keys(out).forEach(function (p) { var e = out[p]; if (e.col === col && e.del && e.base) rows.push([e.id, e.base]); });
+    idbDo('readwrite', function (o) { return o.put(rows, userId + '/' + col); });
+  }
+  function readCopy(col) {
+    if (disk[col]) return Promise.resolve(true);
+    return idbDo('readonly', function (o) { return o.get(userId + '/' + col); }).then(function (rows) {
+      if (!Array.isArray(rows)) return false;
+      if (ok[col]) return true;
+      var m = mapOf(col);
+      rows.forEach(function (r) { var p = col + '/' + r[0]; if (out[p]) { if (!out[p].base) out[p].base = r[1]; } else if (!wrote[p] && !got[p]) m.set(r[0], r[1]); });
+      return (disk[col] = true);
+    });
+  }
+  function clearCopy() { Object.keys(saveT).forEach(function (c) { clearTimeout(saveT[c]); delete saveT[c]; }); return idbDo('readwrite', function (o) { return o.clear(); }); }
 
   function clone(o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); }
   function mapOf(col) { return cache[col] || (cache[col] = new Map()); }
@@ -47,18 +97,25 @@
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   /* Et svar fra databasen. start = seq da forespørselen ble sendt. Gir true hvis noe ble endret. */
-  function applyRow(col, id, has, data, start) {
+  function applyRow(col, id, has, data, start, at) {
     var path = col + '/' + id, m = mapOf(col);
     if (out[path] || (wrote[path] || 0) > start || (got[path] || 0) > start) return false;
-    got[path] = start;
+    got[path] = start; if (has && at) ver[path] = at; else delete ver[path];
     if (has ? m.has(id) && same(m.get(id), data) : !m.has(id)) return false;
     if (has) m.set(id, data); else m.delete(id);
     return true;
   }
+  /* Uten gyldig innlogging spør biblioteket som «anon», og da er svaret tomt. Et slikt svar må aldri tolkes som at alt er slettet. */
+  async function needAuth() {
+    var r = null; try { r = await Promise.race([sb.auth.getSession(), sleep(25000)]); } catch (e) {}
+    if (r && r.data && r.data.session) return;
+    lastFail = Date.now(); var x = err({ message: 'Ingen nett' }); x.transient = true; throw x;
+  }
   async function fetchCol(col) {
     var all = [], from = 0, page = 1000, start = ++seq;
+    await needAuth();
     for (;;) {
-      var q = sb.from('docs').select('id,data').eq('col', col);
+      var q = sb.from('docs').select('id,data,updated_at').eq('col', col);
       if (q.order) q = q.order('id');
       var r = await timed(q.range(from, from + page - 1), 30000);
       if (r.error) { if (transient(r)) lastFail = Date.now(); var x = err(r.error); x.transient = transient(r); throw x; }
@@ -67,19 +124,34 @@
       from += page;
     }
     var seen = {}, changed = [];
-    all.forEach(function (row) { seen[row.id] = 1; if (applyRow(col, row.id, true, row.data, start)) changed.push(row.id); });
+    all.forEach(function (row) { seen[row.id] = 1; if (applyRow(col, row.id, true, row.data, start, row.updated_at)) changed.push(row.id); });
     Array.from(mapOf(col).keys()).forEach(function (id) { if (!Object.prototype.hasOwnProperty.call(seen, id) && applyRow(col, id, false, null, start)) changed.push(id); });
-    changed.first = !ok[col]; ok[col] = true;
+    changed.first = !ok[col] && !disk[col];
+    if (!ok[col] || changed.length) { ok[col] = true; saveCopy(col); }
     return changed;
   }
   async function fetchDoc(col, id) {
     var start = ++seq;
-    var r = await timed(sb.from('docs').select('data').eq('col', col).eq('id', id).maybeSingle(), 15000);
+    await needAuth();
+    var r = await timed(sb.from('docs').select('data,updated_at').eq('col', col).eq('id', id).maybeSingle(), 15000);
     if (r.error) { if (transient(r)) lastFail = Date.now(); var x = err(r.error); x.transient = transient(r); throw x; }
     known[col + '/' + id] = true;
-    if (applyRow(col, id, !!r.data, r.data && r.data.data, start)) notify(col, [id]);
+    if (applyRow(col, id, !!r.data, r.data && r.data.data, start, r.data && r.data.updated_at)) { notify(col, [id]); saveCopy(col); }
   }
-  function ensure(col) { return loaded[col] || (loaded[col] = fetchCol(col).catch(function (e) { delete loaded[col]; setTimeout(function () { if (!ok[col]) refreshCol(col); }, 8000); throw e; })); }
+  function ensure(col) { return loaded[col] || (loaded[col] = firstLoad(col)); }
+  /* Første henting. Svarer ikke databasen straks, vises kopien på telefonen, og svaret tas inn når det kommer (uten ny tegning hvis alt er likt). */
+  function firstLoad(col) {
+    var shown = false, net = fetchCol(col).then(function (ch) { if (shown) { loaded[col] = Promise.resolve(); notifyChanged(col, ch); } }, function (e) {
+      setTimeout(function () { if (!ok[col]) refreshCol(col); }, 8000);
+      if (!shown) delete loaded[col];
+      throw e;
+    });
+    var copy = Promise.race([sleep(Math.min(700, patience())), net.catch(function () {})]).then(function () { return ok[col] ? false : readCopy(col); }).then(function (has) { return (shown = !!has && !ok[col]); });
+    return new Promise(function (res, rej) {
+      copy.then(function (s) { if (s) res(); });
+      net.then(res, function (e) { copy.then(function (s) { if (s || (!e.transient && e.code === 'not_granted' && ok[col])) res(); else rej(e); }); });
+    });
+  }
   function snapDoc(col, id) {
     var m = mapOf(col), has = m.has(id), v = m.get(id);
     return { id: id, exists: has, data: function () { return has ? clone(v) : undefined; }, metadata: { fromCache: false } };
@@ -137,6 +209,7 @@
     return res;
   }
   function put(col, id, data, del) {
+    if (closed) return Promise.resolve();
     var path = col + '/' + id, m = mapOf(col), had = m.has(id), prev = m.get(id), e = out[path];
     if (!e) e = out[path] = { col: col, id: id, base: had ? prev : null, merge: !(ok[col] || known[path]), st: [], n: 0, w: [] };
     e.data = data; e.del = del; e.seq = wrote[path] = ++seq; e.at = new Date().toISOString();
@@ -158,14 +231,25 @@
     var e = out[path]; if (!e || e.busy || !userId) return;
     e.busy = true;
     var sent = e.seq, mine = e.data, pay = mine, at = e.at || new Date().toISOString(), r = null;
-    if (!e.del && (e.merge || e.n)) {
+    try { await needAuth(); } catch (x) { r = { error: { message: 'Ingen nett' } }; }
+    if (!r && !e.del && (e.merge || e.n)) {
       r = await timed(sb.from('docs').select('data,updated_at').eq('col', e.col).eq('id', e.id).maybeSingle(), 15000);
       if (!r.error && r.data && !same(r.data.data, e.base) && (e.merge || e.st.indexOf(Date.parse(r.data.updated_at)) < 0)) { pay = merge3(e.base, mine, r.data.data); at = new Date().toISOString(); }
     }
     if (!r || !r.error) {
+      /* Skriv bare hvis raden fortsatt er den vi bygget på (eller fortsatt mangler). Ellers har en annen enhet vært der: les og slå sammen. */
+      var v = r ? r.data && r.data.updated_at : ver[path], there = r ? !!r.data : !!e.base, row = { user_id: userId, col: e.col, id: e.id, data: pay, updated_at: at }, q;
       own[path] = (own[path] || []).concat([Date.parse(at)]).slice(-12);
-      r = await timed(e.del ? sb.from('docs').delete().eq('col', e.col).eq('id', e.id)
-        : sb.from('docs').upsert({ user_id: userId, col: e.col, id: e.id, data: pay, updated_at: at }, { onConflict: 'user_id,col,id' }), 20000);
+      if (e.del) q = sb.from('docs').delete().eq('col', e.col).eq('id', e.id);
+      else if (v) q = sb.from('docs').update({ data: pay, updated_at: at }).eq('user_id', userId).eq('col', e.col).eq('id', e.id).eq('updated_at', v).select('id');
+      else { q = sb.from('docs').upsert(row, { onConflict: 'user_id,col,id', ignoreDuplicates: !there }); if (!there && q.select) q = q.select('id'); }
+      r = await timed(q, 20000);
+      if (!r.error && !e.del && (v || !there) && Array.isArray(r.data) && !r.data.length) {
+        e.busy = false; if (out[path] !== e) return;
+        delete ver[path]; e.merge = true; e.c = (e.c || 0) + 1;
+        if (e.c < 5) { persist(); send(path); return; }
+        r = { error: { message: 'Endringen kom ikke gjennom', code: '42501' }, status: 409 };
+      }
     }
     e.busy = false;
     if (out[path] !== e) return;
@@ -175,11 +259,13 @@
       /* Avvist, eller ikke mulig å ta vare på: vis det som faktisk er lagret, og si fra. */
       delete out[path]; persist(); wrote[path] = ++seq;
       var m = mapOf(e.col); if (e.base) m.set(e.id, e.base); else m.delete(e.id);
-      notify(e.col, [e.id]); settle(e, e.seq, err(r.error));
+      notify(e.col, [e.id]); settle(e, e.seq, err(transient(r) ? { message: 'Ingen kontakt med nettet, og telefonen har ikke plass til å ta vare på endringen. Frigjør litt plass og prøv igjen.' } : r.error));
       if (!transient(r)) fetchDoc(e.col, e.id).catch(function () {});
       return;
     }
-    failN = 0; lastFail = 0; known[path] = true; wrote[path] = ++seq;
+    failN = 0; lastFail = 0; known[path] = true; wrote[path] = ++seq; e.c = 0;
+    if (e.del) delete ver[path]; else ver[path] = at;
+    saveCopy(e.col);
     if (e.seq === sent) {
       delete out[path]; persist();
       if (pay !== mine && !same(pay, mine)) { mapOf(e.col).set(e.id, pay); notify(e.col, [e.id]); }
@@ -206,7 +292,7 @@
       where: function () { return query(col, ord, lim); },
       doc: function (id) { return doc(col + '/' + id); },
       get: async function () {
-        var had = ok[col], p = fetchCol(col).then(function (ch) { loaded[col] = Promise.resolve(); notifyChanged(col, ch); });
+        var had = ok[col] || disk[col], p = fetchCol(col).then(function (ch) { loaded[col] = Promise.resolve(); notifyChanged(col, ch); });
         try { await (had ? atMost(p) : p); } catch (e) { if (!had || !e.transient) throw e; }
         p.catch(function () {});
         return build();
@@ -224,7 +310,7 @@
     return {
       get: async function () {
         if (out[path]) return snapDoc(col, id);
-        var had = ok[col] || known[path], p = fetchDoc(col, id);
+        var had = ok[col] || disk[col] || known[path], p = fetchDoc(col, id);
         try { await (had ? atMost(p) : p); } catch (e) { if (!out[path] && (!had || !e.transient)) throw e; }
         p.catch(function () {});
         return snapDoc(col, id);
@@ -257,12 +343,13 @@
   }
   function onChange(p) {
     var row = p.new && p.new.col ? p.new : p.old || {}, col = row.col, id = row.id;
+    if (row.user_id && row.user_id !== userId) return; // slettinger sendes av Supabase uten radregler, også andres
     if (!col) { refreshAll(); return; }
     if (!watched(col)) return;
     if (!id) { refreshCol(col); return; }
     var path = col + '/' + id, m = mapOf(col), gone = p.eventType === 'DELETE' || row !== p.new;
     if (!gone && (own[path] || []).indexOf(Date.parse(row.updated_at)) >= 0) return;
-    if (gone ? !m.has(id) : row.data && m.has(id) && same(m.get(id), row.data)) return;
+    if (gone ? !m.has(id) : row.data && m.has(id) && same(m.get(id), row.data)) { if (!gone && !out[path] && row.updated_at) ver[path] = row.updated_at; return; }
     if (out[path]) { if (!gone) out[path].merge = true; return; }
     if (!dirty[col]) {
       dirty[col] = {};
@@ -273,15 +360,20 @@
     }
     dirty[col][id] = 1;
   }
-  function startRealtime() {
-    var subs = 0, hiddenAt = 0;
+  var channel = false;
+  function startChannel() {
+    if (channel) return; channel = true; var subs = 0;
     try {
       sb.channel('docs-' + userId).on('postgres_changes', { event: '*', schema: 'public', table: 'docs', filter: 'user_id=eq.' + userId }, onChange)
         .subscribe(function (st) { if (st === 'SUBSCRIBED' && subs++) refreshAll(); }); // koblet til igjen: noe kan være gått tapt
     } catch (e) { /* sanntid er bonus */ }
+  }
+  function startRealtime() {
+    var hiddenAt = 0;
+
     /* Tilbake i appen: send det som venter, og hent på nytt bare etter en pause (sanntid dekker korte turer ut). */
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState !== 'visible') { hiddenAt = Date.now(); return; }
+      if (document.visibilityState !== 'visible') { hiddenAt = Date.now(); Object.keys(saveT).forEach(copyNow); return; }
       failN = 0; flush();
       if (hiddenAt && Date.now() - hiddenAt > 30000) refreshAll();
     });
@@ -377,26 +469,37 @@
   var USER_KEYS = ['coach.draft', 'coach.draftParked', 'coach.draftBackup', 'coach.onboarding', 'coach.cardioDraft', 'coach.closedSlots', 'pt.garminSync', 'coach.push', 'coach.prodN', 'coach.outbox'];
   function wipeUserLocal(keepOut) {
     if (keepOut !== true) out = {};
+    clearCopy();
     try {
       USER_KEYS.forEach(function (k) { if (keepOut !== true || k !== OUT_KEY) localStorage.removeItem(k); });
       Object.keys(localStorage).forEach(function (k) { if (k.indexOf('coach.pgtopH.') === 0) localStorage.removeItem(k); });
     } catch (e) {}
   }
   window.coachWipeLocal = wipeUserLocal;
+  /* Kontoen er slettet: ingenting som ligger i minnet, skal skrives tilbake. */
+  window.coachGone = function () { closed = window.coachClosed = true; wipeUserLocal(); };
   function bindOwner(uid) {
     try { var prev = localStorage.getItem('coach.owner'); if (prev && prev !== uid) wipeUserLocal(); localStorage.setItem('coach.owner', uid); } catch (e) {}
   }
   function hideLogin() { var h = document.getElementById('authHost'); if (h) h.remove(); }
 
   var started = false;
+  /* Innloggingen slik den ligger på telefonen. Biblioteket sletter den når serveren avviser den, men lar den ligge når det bare mangler nett. */
+  function storedSession() { try { var x = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); return x && x.refresh_token && x.user && x.user.id ? x : null; } catch (e) { return null; } }
+  function valid(x) { return !!x && !(x.expires_at * 1000 < Date.now() + 5000); }
   function onSession(session) {
-    if (!session) { if (!started) showLogin('login'); return; }
+    if (closed) return;
+    if (!session) { if (!started) { session = storedSession(); if (!session) { showLogin('login'); return; } } else return; }
     hideLogin();
-    if (started) { if (session.user.id !== userId) location.reload(); return; }
+    if (started) {
+      if (session.user.id !== userId) { location.reload(); return; }
+      if (!channel && valid(session)) { startChannel(); failN = 0; lastFail = 0; flush(); refreshAll(); } // startet uten nett, nå er innloggingen fornyet
+      return;
+    }
     started = true; userId = session.user.id; window.coachEmail = session.user.email || '';
     bindOwner(userId);
     restoreOut(); flush();
-    startRealtime();
+    startRealtime(); if (valid(session)) startChannel();
     resolveDb(db);
   }
   sb.auth.onAuthStateChange(function (ev, session) {
@@ -404,7 +507,9 @@
     if (ev === 'SIGNED_OUT') { location.reload(); return; }
     onSession(session);
   });
-  sb.auth.getSession().then(function (r) { onSession(r.data && r.data.session); });
+  sb.auth.getSession().then(function (r) { onSession(r.data && r.data.session); }, function () { onSession(null); });
+  /* Er innloggingen gått ut på tid og nettet borte, prøver biblioteket i et halvt minutt. Appen åpnes med kopien så lenge. */
+  (function () { var x = storedSession(); if (x && !valid(x)) sleep(Math.min(1500, patience())).then(function () { if (!started && storedSession() && !document.getElementById('authForm')) onSession(null); }); })();
 
   /* ---------- claude.use()-grensesnittet ---------- */
   var downloads = {
@@ -430,8 +535,11 @@
     } catch (e) {}
     /* Send det som venter først. Rekker det ikke fram, blir det liggende til samme bruker logger inn igjen (slettes hvis en annen gjør det). */
     flush(); for (var i = 0; i < 25 && Object.keys(out).length; i++) await sleep(200);
-    wipeUserLocal(Object.keys(out).length > 0);
-    return sb.auth.signOut();
+    closed = window.coachClosed = true;
+    wipeUserLocal(Object.keys(out).length > 0); await Promise.race([clearCopy(), sleep(1000)]);
+    /* Uten nett får ikke biblioteket logget ut på serveren og blir da stående innlogget. Fjern innloggingen fra telefonen uansett. */
+    try { await Promise.race([sb.auth.signOut(), sleep(4000)]); } catch (e) {}
+    try { if (localStorage.getItem(AUTH_KEY)) { localStorage.removeItem(AUTH_KEY); location.reload(); } } catch (e) {}
   };
   window.claude = {
     use: function (name) {

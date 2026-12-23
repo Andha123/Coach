@@ -18,7 +18,7 @@ NETT = """
       q.maybeSingle = function(){ return slow('reads', function(){ return single(); }); };
       q.range = function(a, b){ return slow('reads', function(){ return range(a, b); }); };
       q.upsert = function(row){ row = JSON.parse(JSON.stringify(row)); return slow('writes', function(){ var r = upsert(row); setTimeout(function(){ NET.subs.forEach(function(f){ f({ eventType: 'UPDATE', new: JSON.parse(JSON.stringify(row)), old: {} }); }); }, 120); return r; }); };
-      q.then = function(a, b){ return slow('writes', function(){ return new Promise(function(r){ then.call(q, r); }); }).then(a, b); };
+      q.then = function(a, b){ return slow('writes', function(){ return new Promise(function(r){ then.call(q, r); }).then(function(r){ if (q._up && r.data && r.data.length) { var row = JSON.parse(JSON.stringify(Object.assign({ col: q._col, id: q._id }, q._up))); setTimeout(function(){ NET.subs.forEach(function(f){ f({ eventType: 'UPDATE', new: row, old: {} }); }); }, 120); } return r; }); }).then(a, b); };
       return q; };
     c.channel = function(){ var o = { on: function(a, b, f){ NET.subs.push(f); return o; }, subscribe: function(f){ if (f) f('SUBSCRIBED'); return o; } }; return o; };
     return c; };
