@@ -373,9 +373,9 @@ class Fuzz:
         if not self.m: return False
         i = self.r.randrange(len(self.m)); self.note('%s øvelse %d' % ('åpne' if self.m[i]['folded'] else 'Ferdig på', i + 1)); await self.tap('.exrow[data-ex="%d"] [data-lg="fold"]' % i); self.m[i]['folded'] = not self.m[i]['folded']
     async def a_rec(self, i=None):
-        n = await self.ev("[...document.querySelectorAll('[data-lg=userec]')].filter(__fz.vis1).map(b => +b.closest('[data-ex]').dataset.ex)")
+        n = await self.ev("[...document.querySelectorAll('[data-lg=userec]:not([disabled])')].filter(__fz.vis1).map(b => +b.closest('[data-ex]').dataset.ex)")
         if not n: return False
-        i = self.r.choice(n) if i is None else i; self.note('Bruk forslag på øvelse %d' % (i + 1)); await self.tap('.exrow[data-ex="%d"] [data-lg="userec"]' % i); await self.wait(80)
+        i = self.r.choice(n) if i is None else i; self.note('Bruk forslag på øvelse %d' % (i + 1)); await self.tap('.exrow[data-ex="%d"] [data-lg="userec"]:not([disabled])' % i); await self.wait(80)
         s = await self.st()
         if i < len(s['draft']) and s['draft'][i]['name'] == self.m[i]['name']: self.m[i] = copy.deepcopy(s['draft'][i])
     async def a_vol(self): self.note('Volum av/på'); await self.tap('#lg_vol')
@@ -586,12 +586,12 @@ async def s_bruk_etter_tall(f):
     n = await f.ev("document.querySelectorAll('.logger .expchip:not(.on):not(.sugg)').length")
     for k in range(n):
         await f.add_chip('.logger .expchip:not(.on):not(.sugg)', ''); await f.wait(700); await f.check()
-        if await f.ev("!!document.querySelector('[data-lg=userec]')"): break
-    i = await f.ev("(() => { const b = document.querySelector('[data-lg=userec]'); return b ? +b.closest('[data-ex]').dataset.ex : -1 })()")
+        if await f.ev("!!document.querySelector('[data-lg=userec]:not([disabled])')"): break
+    i = await f.ev("(() => { const b = document.querySelector('[data-lg=userec]:not([disabled])'); return b ? +b.closest('[data-ex]').dataset.ex : -1 })()")
     if i < 0: f.note('ingen forslag i testdata'); return
     await f.a_type(i, 0, 'r', '3', 60); await f.wait(200)
     # «Bruk» kan stå igjen, men skal bare fylle tomme felt og aldri endre det brukeren har skrevet
-    r = await f.ev("i => { const b = document.querySelector('.exrow[data-ex=\"' + i + '\"] [data-lg=userec]'); if (b) b.click(); return JSON.parse(localStorage.getItem('coach.draft')).exercises[i].sets[0].r }", i)
+    r = await f.ev("i => { const b = document.querySelector('.exrow[data-ex=\"' + i + '\"] [data-lg=userec]:not([disabled])'); if (b) b.click(); return JSON.parse(localStorage.getItem('coach.draft')).exercises[i].sets[0].r }", i)
     if r != '3': f.fail('forslag-overskrev-tall', 'reps=3 står', r)
 async def s_lagre_skriv(f):
     """Skriv reps mens lagringen venter på databasen."""

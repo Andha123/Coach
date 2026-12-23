@@ -591,7 +591,7 @@
     el.querySelectorAll(FLIP_SEL).forEach(function (n) { var k = flipKey(n); if (k && !(k in m)) m[k] = n.getBoundingClientRect().top - base; });
     return m;
   }
-  function flipPlay(el, old) {
+  function flipPlay(el, old, rullet) {
     var base = el.getBoundingClientRect().top - el.scrollTop, now = {}, nodes = [];
     el.querySelectorAll(FLIP_SEL).forEach(function (n) { var k = flipKey(n); if (!k || k in now) return; now[k] = n.getBoundingClientRect().top - base; nodes.push([k, n]); });
     var nodeOf = {}; nodes.forEach(function (x) { nodeOf[x[0]] = x[1]; });
@@ -601,7 +601,7 @@
       var k = x[0], n = x[1];
       if (!(k in old)) { arrivals.push(n); return; }
       kept++;
-      var a = anc(n), dy = (old[k] - now[k]) - (a ? old[a] - now[a] : 0);
+      var a = anc(n), dy = (old[k] - now[k]) - (a ? old[a] - now[a] : -(rullet || 0));
       if (Math.abs(dy) < 1 || Math.abs(dy) > 600) return;
       moves.push([n, dy]);
     });
@@ -671,15 +671,24 @@
     });
     while (next) { var x = next.nextSibling; if (!(next.nodeType === 1 && next.classList.contains('xscene'))) a.removeChild(next); next = x; }
   }
+  function scrollAnker(el) {
+    if (el.scrollTop < 60 || !el.classList.contains('view')) return null;
+    var t = el.getBoundingClientRect().top + 90, b = window.innerHeight, L = el.querySelectorAll('[data-setid],[data-exid]');
+    for (var i = 0; i < L.length; i++) { var y = L[i].getBoundingClientRect(); if (y.height && y.top >= t && y.top < b - 60) return L[i]; }
+    for (i = 0; i < L.length; i++) { y = L[i].getBoundingClientRect(); if (y.height && y.bottom > t && y.top < b) return L[i]; }
+    return null;
+  }
   function morphHTML(el, html) {
     if (el._html === html && !el._stale) return false;
     var flipOld = MOTION && el._flip !== undefined && el._flip === el._flipPrev ? flipCapture(el) : null;
     el._flipPrev = el._flip;
-    var tpl = document.createElement('template'), st = el.scrollTop; tpl.innerHTML = html;
+    var tpl = document.createElement('template'), st = el.scrollTop, ank = scrollAnker(el), y0 = ank ? ank.getBoundingClientRect().top : 0; tpl.innerHTML = html;
     morphKids(el, document.importNode(tpl.content, true)); el._html = html; el._stale = false;
     kpEnhance(el); kpRefind();
     if (el.scrollTop !== st) el.scrollTop = st;
-    if (flipOld) flipPlay(el, flipOld);
+    /* Endres noe lenger opp på siden (f.eks. «Start økt» som forsvinner), skal det du ser på stå stille. Safari gjør ikke dette selv. */
+    if (ank && ank.isConnected) { var dy = ank.getBoundingClientRect().top - y0; if (Math.abs(dy) >= 1) { el.scrollTop = st + dy; el._xst = 0; } }
+    if (flipOld) flipPlay(el, flipOld, el.scrollTop - st);
     return true;
   }
   function setHTML(el, html) {
@@ -4512,7 +4521,7 @@
     var open = !!(S.recOpen && S.recOpen[(e.name || '').toLowerCase()]);
     return '<div class="exrec k-' + r.kind + '" data-recname="' + esc((e.name || '').toLowerCase()) + '"><div class="elh"><span class="elt">I dag</span>' + (r.badge ? '<span class="exrecb">' + esc(r.badge) + '</span>' : '') +
       '<button type="button" class="exrecq" data-lg="recwhy" aria-label="Hvorfor?" aria-expanded="' + open + '">Hvorfor<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></div>' +
-      '<div class="exrecrow"><span class="els">' + body + '</span>' + (empty ? '<button type="button" class="btn sm primary" data-lg="userec">Bruk</button>' : '') + '</div>' +
+      '<div class="exrecrow"><span class="els">' + body + '</span>' + '<button type="button" class="btn sm primary' + (empty ? '' : ' brukt') + '" data-lg="userec"' + (empty ? '' : ' disabled aria-hidden="true"') + '>Bruk</button>' + '</div>' +
       '<ul class="exrecwhy"' + (open ? '' : ' hidden') + '>' + (r.points || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>';
   }
   function openSessionReview(w, r, onResume) {
