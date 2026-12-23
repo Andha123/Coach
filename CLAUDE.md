@@ -3,7 +3,7 @@
 Coach er en norsk PWA for mat- og treningslogg, laget for iPhone. Eieren skriver norsk. Svar på norsk, kort og i vanlige ord.
 
 - Live: https://andha123.github.io/Coach/ (GitHub Pages fra branch `gh-pages`)
-- Kildekode: `kilde/`. Roten av repoet inneholder bare den publiserte bygningen (`index.html`, `sw.js`, `version.json`, `manifest.webmanifest`, `personvern.html`, `preview.png`, ikoner).
+- Kildekode: `kilde/`. Roten av repoet inneholder bare den publiserte bygningen (`index.html`, `sw.js`, `version.json`, `manifest.webmanifest`, `personvern.html`, `support.html`, `lisenser.html`, `tredjepart.txt`, `preview.png`, ikoner).
 - Backend: Supabase (se `kilde/supabase/README.md`).
 
 ## Regler fra eieren (følg alltid)
@@ -22,7 +22,7 @@ Coach er en norsk PWA for mat- og treningslogg, laget for iPhone. Eieren skriver
 cd kilde
 node tools/vendor.js          # første gang: laster Supabase, ZXing, Tesseract og temafonter til vendor/ (kontrolleres mot tools/vendor-lock.json)
 node build.js                 # lager ex/smaa-<hash>.bin og dist/web/ med lib/ og fonts/ (og dist/pt-appen.html for Claude-artefakten)
-node --test tests/test.js     # 73 tester skal bestå (syntetiske data i tests/testdata.js, synk i tests/synk.js)
+node --test tests/test.js     # 76 tester skal bestå (syntetiske data i tests/testdata.js, synk i tests/synk.js)
 bash tools/test/sjekk.sh      # alt over + audit.py, overlap.py og e2e6.py i én kjøring
 ```
 Visuell test med syntetiske data: se `kilde/tools/test/README.md` (mk.py, shots.py, audit.py, overlap.py, perfcmp.py, e2e6.py; Playwright, 393×852, temaene `''` og `paper`). Krav før publisering: ingen JS-feil, `audit.py` ren (ingen sidelengs scrolling, ingen knapper som brytes, ingen tekst under 12 px), `overlap.py` uten tekst oppå tekst (bortsett fra «+»-knappen i Matvarer).
@@ -30,9 +30,9 @@ Visuell test med syntetiske data: se `kilde/tools/test/README.md` (mk.py, shots.
 Publiser (bare etter ja fra eieren):
 ```bash
 cd kilde && node build.js && node --test tests/test.js && cd ..
-cp kilde/dist/web/{index.html,sw.js,version.json,manifest.webmanifest,personvern.html,preview.png} .
+cp kilde/dist/web/{index.html,sw.js,version.json,manifest.webmanifest,personvern.html,support.html,lisenser.html,tredjepart.txt,preview.png} .
 rm -rf lib fonts && cp -R kilde/dist/web/lib kilde/dist/web/fonts .
-git add index.html sw.js version.json manifest.webmanifest personvern.html preview.png lib fonts ex kilde
+git add index.html sw.js version.json manifest.webmanifest personvern.html support.html lisenser.html tredjepart.txt preview.png lib fonts ex kilde
 git commit -m "…" && git push origin gh-pages
 ```
 
@@ -81,6 +81,6 @@ git commit -m "…" && git push origin gh-pages
 - `kilde/canva/`: oppsett for nye øvelsestegninger i Canva (ikke i bruk lenger, den daglige oppgaven er stoppet).
 
 ## Åpne punkter
-- Kontakt-e-post på personvernsiden (står «e-post kommer snart») og en støtteside – eieren må gi adresse.
+- Kontaktadresse og navn på ansvarlig: eieren fyller inn `kontaktEpost` og `ansvarlig` i `kilde/web.config.json` (ett sted; `build.js` setter dem inn i personvern, støtteside og app).
 - Supabase: slå på «Leaked password protection» (dashbord).
-- App Store: demokonto, varsler via APNs, Apple Helse, støtteside.
+- App Store: demokonto, varsler via APNs, Apple Helse. Tekster, skjemasvar, skjermbilder og rettigheter ligger i `kilde/appstore/` (`node appstore/sjekk.js`, `python3 appstore/skjermbilder.py`).

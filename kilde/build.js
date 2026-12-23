@@ -6,7 +6,13 @@ require('./tools-mkrest.js');
 const path = require('path');
 const les = (f) => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
 // app.js er én lukking; nytt.js (Tren nå, programmer, bibliotek, deling) settes inn på merket.
-const src = (f) => f === 'app.js' ? les(f).replace('/*@@NYTT@@*/', () => les('nytt.js')) : les(f);
+// policy.js: kontaktadresse og ansvarlig hentes fra web.config.json (ett sted å fylle inn).
+const KONF = JSON.parse(fs.readFileSync(path.join(__dirname, 'web.config.json'), 'utf8'));
+const trygg = (t) => String(t || '').trim().replace(/[&<>"'\\]/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const kontakt = () => { const e = trygg(KONF.kontaktEpost); return e ? '<a data-contact href="mailto:' + e + '">' + e + '</a>' : '<span data-contact="mangler">Kontaktadressen er ikke lagt inn ennå.</span>'; };
+const ansvarlig = () => { const a = trygg(KONF.ansvarlig); return a ? a + ' er behandlingsansvarlig for opplysningene.' : '<span data-ansvarlig="mangler">Navn på ansvarlig er ikke lagt inn ennå.</span>'; };
+if (!KONF.kontaktEpost || !KONF.ansvarlig) console.warn('NB: fyll inn "kontaktEpost" og "ansvarlig" i web.config.json før Coach sendes til App Store.');
+const src = (f) => f === 'app.js' ? les(f).replace('/*@@NYTT@@*/', () => les('nytt.js')) : f === 'policy.js' ? les(f).replace(/@@KONTAKT@@/g, kontakt).replace(/@@ANSVARLIG@@/g, ansvarlig) : les(f);
 const out = (...p) => path.join(__dirname, 'dist', ...p);
 
 const artifact = `<title>Coach</title>
@@ -78,7 +84,7 @@ function thumbPack() {
 }
 // Versjonen av 3D-øvelsene (lages av tre-d/eksport.py). Tom = appen viser bare stillbilder.
 function treV() { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'src', 'tre.json'), 'utf8')).v; } catch (e) { return ''; } }
-const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'web.config.json'), 'utf8'));
+const cfg = KONF;
 const web = `<!doctype html>
 <html lang="nb">
 <head>
@@ -279,9 +285,15 @@ self.addEventListener('notificationclick', e => {
   }));
 });
 `);
-// Personvernerklæringen som egen side (App Store krever en adresse til den).
-{ const w = { window: {} }; new Function('window', fs.readFileSync(path.join(__dirname, 'src', 'policy.js'), 'utf8'))(w.window);
-  fs.writeFileSync(out('web', 'personvern.html'), '<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Personvernerklæring – Coach</title><style>body{font:16px/1.55 -apple-system,system-ui,sans-serif;max-width:680px;margin:0 auto;padding:28px 20px 60px;color:#211a14;background:#fbf7f2}h3{font-size:26px;margin:0 0 4px}h4{margin:26px 0 6px}a{color:#c45a12}</style></head><body>' + w.window.COACH_POLICY + '</body></html>'); }
+// Personvernerklæring, støtteside og lisenser som egne sider (App Store krever adresse til de to første).
+{ const w = { window: {} }; new Function('window', src('policy.js'))(w.window);
+  const sider = [['personvern.html', 'Personvernerklæring', 'COACH_POLICY'], ['support.html', 'Hjelp og kontakt', 'COACH_SUPPORT'], ['lisenser.html', 'Kilder og lisenser', 'COACH_LICENSES']];
+  for (const [fil, tittel, felt] of sider) {
+    const meny = sider.filter(x => x[0] !== fil).map(x => '<a href="' + x[0] + '">' + x[1] + '</a>').concat('<a href="./">Åpne Coach</a>').join(' · ');
+    fs.writeFileSync(out('web', fil), '<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + tittel + ' – Coach</title><link rel="icon" type="image/png" href="icon-192.png"><style>body{font:16px/1.55 -apple-system,system-ui,sans-serif;max-width:680px;margin:0 auto;padding:28px 20px 60px;color:#211a14;background:#fbf7f2}h3{font-size:26px;margin:0 0 4px}h4{margin:26px 0 6px}a{color:#a84a0c}footer{margin-top:36px;padding-top:16px;border-top:1px solid #e6dccf}</style></head><body><main>' + w.window[felt] + '</main><footer>' + meny + '</footer></body></html>');
+  }
+  fs.copyFileSync(path.join(__dirname, 'assets', 'tredjepart.txt'), out('web', 'tredjepart.txt'));
+}
 // Forhåndsbildet når lenken deles (Open Graph / Twitter)
 { const pv = path.join(__dirname, 'assets', 'preview.png'); if (fs.existsSync(pv)) fs.copyFileSync(pv, out('web', 'preview.png')); }
 fs.writeFileSync(out('web', '.nojekyll'), '');

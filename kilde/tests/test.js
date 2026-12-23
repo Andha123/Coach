@@ -625,6 +625,7 @@ test('protein: referansevekt ved BMI over 25 og egne anbefalinger fra 65 år', (
   assert.equal(lean.protein, 130);
 });
 
+require('./butikk.js'); // App Store-tekster, personvern og demodata
 require('./synk.js'); // synk mot databasen (falsk Supabase)
 require('./import-csv.js'); // import fra Strong og Hevy
 

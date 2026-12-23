@@ -27,6 +27,7 @@ Skriptet bruker `$PYTHON`, ellers `~/.venvs/coach-test/bin/python` hvis den finn
 | `audit.py [navn]` | Sidebredde, rader som scroller sidelengs, knapper som brytes, for liten tekst (375 og 393 px) |
 | `overlap.py ",paper,light"` | Tekst oppå tekst og julepynt oppå tekst, i valgte temaer (tom = standard). «+»-knappen i Matvarer er tilsiktet |
 | `e2e6.py` | Julearket kommer først når appen er i ro, snøkanten ligger over fanelinja og er skjult under en økt |
+| `butikk_e2e.py` | Samtykke ved ny bruker, hjelp, lisenser, eksport og de egne sidene (krever `mk.py --siste 0`) |
 | `synk_e2e.py` | Tregt nett, sanntidsekko og nettbrudd: ingen tapte endringer, ingen unødige tegninger (krever `mk.py --siste 0`) |
 | `sider_e2e.py [test …]` | Fremgang, Innstillinger, oppstart, varsler og datovelger: dobbelttrykk, treg database, omlasting (krever `mk.py --siste 0`) |
 | `fuzz_logger.py` | Bruker øktloggeren tilfeldig (med seed) og sammenligner med en fasit etter hvert steg. Faste scenarioer + tilfeldige runder, treg database, sanntidsekko, annen enhet, lagring og autolagring. `mk.py --siste 0` først. Kode 1 ved feil |

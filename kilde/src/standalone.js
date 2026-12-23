@@ -299,6 +299,8 @@
       '<h1>Coach</h1><p class="authsub">' + (su ? 'Lag bruker. Dataene dine er bare dine.' : 'Logg inn for å fortsette.') + '</p>' +
       '<form id="authForm" novalidate><input class="input" id="authEmail" type="email" autocomplete="email" placeholder="E-post" required>' +
       '<input class="input" id="authPw" type="password" autocomplete="' + (su ? 'new-password' : 'current-password') + '" placeholder="Passord' + (su ? ' (minst 8 tegn)' : '') + '" required>' +
+      (su ? '<label class="authok"><input type="checkbox" id="authOk"><span>Jeg har fylt 14 år og samtykker til at Coach lagrer det jeg legger inn om kropp, mat og trening.</span></label>' +
+        '<button class="linkbtn" id="authPol" type="button" aria-expanded="false">Les personvernerklæringen</button><div class="authpol policy" id="authPolT" hidden></div>' : '') +
       '<div id="authMsg">' + (msg || '') + '</div>' +
       '<button class="btn primary" type="submit">' + (su ? 'Lag bruker' : 'Logg inn') + '</button></form>' +
       '<button class="btn ghost" id="authSwitch" type="button">' + (su ? 'Har du bruker? Logg inn' : 'Ny her? Lag bruker') + '</button>' +
@@ -309,17 +311,23 @@
     var host = document.getElementById('authHost');
     if (!host) { host = document.createElement('div'); host.id = 'authHost'; document.body.appendChild(host); }
     host.innerHTML = loginHtml(mode, msg);
-    var form = document.getElementById('authForm');
+    var form = document.getElementById('authForm'), pol = document.getElementById('authPol');
+    if (pol) pol.onclick = function () {
+      var t = document.getElementById('authPolT'); if (!t.innerHTML) t.innerHTML = window.COACH_POLICY || '';
+      t.hidden = !t.hidden; pol.setAttribute('aria-expanded', String(!t.hidden)); pol.textContent = t.hidden ? 'Les personvernerklæringen' : 'Skjul personvernerklæringen';
+    };
     form.onsubmit = async function (e) {
       e.preventDefault();
       var email = document.getElementById('authEmail').value.trim(), pw = document.getElementById('authPw').value;
       var box = document.getElementById('authMsg'), btn = form.querySelector('button[type=submit]');
       if (!email || !pw) { box.innerHTML = '<div class="notice bad">Fyll inn e-post og passord.</div>'; return; }
+      /* Mat, vekt og trening er helseopplysninger: krever uttrykkelig samtykke (GDPR artikkel 9 nr. 2 a). */
+      if (mode === 'signup' && !document.getElementById('authOk').checked) { box.innerHTML = '<div class="notice bad">Du må krysse av for samtykke for å lage bruker.</div>'; return; }
       btn.disabled = true;
       try {
         if (mode === 'signup') {
           if (pw.length < 8) throw new Error('Passordet må ha minst 8 tegn.');
-          var s = await sb.auth.signUp({ email: email, password: pw, options: { emailRedirectTo: location.origin + location.pathname } });
+          var s = await sb.auth.signUp({ email: email, password: pw, options: { emailRedirectTo: location.origin + location.pathname, data: { samtykke: '2026-12-23', samtykke_tid: new Date().toISOString() } } });
           if (s.error) throw s.error;
           if (!s.data.session) { showLogin('login', '<div class="notice info">Sjekk e-posten din og trykk på bekreftelseslenken. Logg så inn her.</div>'); return; }
         } else {

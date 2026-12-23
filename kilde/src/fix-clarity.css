@@ -40,3 +40,9 @@ html[data-tsize] .seg { min-width: 0; max-width: 100%; }
 html[data-tsize] .seg > button { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-inline: 8px; }
 html[data-tsize="storst"] .lvtile .lvt small { white-space: normal; }
 html[data-tsize] .tiles .tile .t { white-space: normal; text-overflow: clip; overflow: visible; }
+
+/* Samtykke ved ny bruker, og lisenstekstene i Kilder og lisenser */
+.authok { display: flex; gap: 10px; align-items: flex-start; text-align: left; font-size: 14px; line-height: 1.4; color: var(--ink-2); min-height: 44px; }
+.authok input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
+.authpol { max-height: 34vh; overflow-y: auto; -webkit-overflow-scrolling: touch; text-align: left; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.lictext { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.45 ui-monospace, Menlo, monospace; margin: 12px 0 0; }

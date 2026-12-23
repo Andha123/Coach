@@ -1,0 +1,1 @@
+calorie,protein,macro,barcode,workout,gym,exercise,weight,tracker,norwegian,norsk,recipe,diet
