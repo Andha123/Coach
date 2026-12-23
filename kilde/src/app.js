@@ -5050,7 +5050,7 @@
     var exercises = draftToExercises(d);
     if (!exercises.length) { if (!opts.auto) msg.innerHTML = '<div class="notice bad">Fyll inn vekt og reps på minst én øvelse.</div>'; return; }
     /* Tall som er for store til å være ekte (tastefeil): si hvilken øvelse og hvilket sett, ellers må du lete gjennom hele økta. */
-    var feil = null; d.exercises.some(function (e) { return e.name.trim() && e.sets.some(function (x, j) { var w0 = E.num(x.w), r0 = E.num(x.r); if (r0 === null || !String(x.r || '').trim()) return false; var m = r0 > 1000 ? 'høyst 1000 ' + (isTimed(e.name) ? 'sekunder' : 'reps') : w0 > 1000 ? 'høyst 1000 kg' : ''; if (m) feil = e.name + ', sett ' + (j + 1) + ': ' + m + '. Rett tallet og lagre igjen.'; return m; }); });
+    var feil = null; d.exercises.some(function (e) { return e.name.trim() && e.sets.some(function (x, j) { var w0 = E.num(x.w), r0 = E.num(x.r); if (r0 === null || !String(x.r || '').trim()) return false; var m = r0 > 1000 ? 'høyst 1000 ' + (isTimed(e.name) ? 'sekunder' : 'reps') : w0 > 800 ? 'høyst 800 kg' : ''; if (m) feil = e.name + ', sett ' + (j + 1) + ': ' + m + '. Rett tallet og lagre igjen.'; return m; }); });
     if (feil) { if (opts.auto) return; msg.innerHTML = '<div class="notice bad">' + esc(feil) + '</div>'; if (msg.scrollIntoView) msg.scrollIntoView({ block: 'center', behavior: MOTION ? 'smooth' : 'auto' }); return; }
     S.savingStrength = true;
     var savedAt0 = d.updatedAt || 0, savedEx = JSON.stringify(d.exercises);
