@@ -44,6 +44,9 @@ ${src('engine.js')}
 ${src('core.js')}
 </script>
 <script>
+${src('import-csv.js')}
+</script>
+<script>
 ${src('app.js')}
 </script>
 `;
@@ -155,6 +158,9 @@ ${src('engine.js')}
 </script>
 <script>
 ${src('core.js')}
+</script>
+<script>
+${src('import-csv.js')}
 </script>
 <script>
 ${src('motor3d.js')}

@@ -626,6 +626,7 @@ test('protein: referansevekt ved BMI over 25 og egne anbefalinger fra 65 år', (
 });
 
 require('./synk.js'); // synk mot databasen (falsk Supabase)
+require('./import-csv.js'); // import fra Strong og Hevy
 
 test('treningsprogrammene bruker bare øvelser som finnes, og hver dag har et eget navn', () => {
   const fs = require('fs'), path = require('path'), w = {}; const les = f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');

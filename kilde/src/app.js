@@ -302,7 +302,8 @@
     db.collection('weights').orderBy('date', 'desc').limit(400).onSnapshot(function (snap) {
       S.weights = snap.docs.map(function (d) { return clone(d.data()); }).sort(byDate); mark('weights');
     }, err('weights'));
-    db.collection('workouts').orderBy('date', 'desc').limit(300).onSnapshot(function (snap) {
+    /* Egen app henter alle øktene uansett. Med 300 forsvant eldre økter fra Fremgang, rekorder og øvelseshistorikk. */
+    db.collection('workouts').orderBy('date', 'desc').limit(window.COACH_STANDALONE ? 20000 : 300).onSnapshot(function (snap) {
       S.workouts = snap.docs.map(function (d) { return clone(d.data()); }); mark('workouts'); if (!S.autoChk) { S.autoChk = 1; setTimeout(autoSaveCheck, 4000); }
     }, err('workouts'));
     db.collection('garmin').orderBy('date', 'desc').limit(90).onSnapshot(function (snap) {
@@ -5181,6 +5182,7 @@
         (hasEx ? muscleMapCard(muscleLoad([w]), { compact: true }) : '') +
         (hasEx ? '<div class="tbl"><table><tbody>' + w.exercises.map(function (e) { var ev = setsVolume(e.sets, e.name); return '<tr><td>' + esc(e.name) + (ev ? '<div class="small faint">' + kgTxt(ev) + '</div>' : '') + '</td><td class="r">' + ((e.sets || []).map(setTxt).join('<br>') || '–') + '</td></tr>'; }).join('') + '</tbody></table></div>' : (w.type === 'styrke' ? '<p class="small muted">Ingen øvelser registrert på denne økten.</p>' : '')) +
         (hasEx ? (function () { var rr = rateWorkout(w); return rr ? '<button type="button" class="srbtn" id="wo_rate"><span class="gradechip g' + rr.grade + '">' + rr.grade + '</span><span class="grow"><b>Vurdering: ' + esc(GRADE_TXT[rr.grade]) + '</b><small>' + esc(rr.highlights[0] || (rr.notes.filter(function (n) { return !n.ok; })[0] || rr.notes[0]).text) + '</small></span><svg class="srchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5l6.5 6.5-6.5 6.5"/></svg></button>' : ''; })() : '') +
+        (!w.cardio && w.notes ? '<p class="small muted" style="margin:0;white-space:pre-line">' + esc(w.notes) + '</p>' : '') +
         (w.type === 'styrke' ? '<div class="row"><button class="btn primary" id="wo_edit">' + (hasEx ? 'Endre' : 'Legg inn øvelser') + '</button>' + (hasEx ? '<button class="btn" id="wo_tpl">Bruk som mal i dag</button>' : '') + '</div>' : '') +
         '<button type="button" class="btn ghost danger-text" id="wo_del">Slett økta</button><div id="wo_delbox"></div></div>';
       $('#wo_del').onclick = function () {
@@ -6615,6 +6617,7 @@
     calc: '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg>',
     run: '<svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6 3 2.5V22M6 11l3-3.5 4 1 2.5 3.5 3 .5M11 15l-1.5-4"/></svg>',
     watch: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="4"/><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3M12 9.5V12l1.5 1.5"/></svg>',
+    upload: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 8.5l5-5 5 5M5 20h14"/></svg>',
     download: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>',
     shield: '<svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>',
     trash: '<svg viewBox="0 0 24 24"><path d="M4.5 7h15M10 7V4.5h4V7M6.5 7l1 13h9l1-13"/></svg>',
@@ -6855,6 +6858,7 @@
           pgRow('pg_reload', PI.refresh, 'linear-gradient(150deg,#7fd3e8,#2b8fb0)', 'Oppdater appen', '', { noChevron: true })
         ]) : '') +
         pgGroup('Data', [
+          pgRow('pg_import', PI.upload, 'linear-gradient(150deg,#f7c97e,#c98a2d)', 'Hent fra Strong eller Hevy', ''),
           pgRow('pg_export', PI.download, 'linear-gradient(150deg,#9ad48a,#4f9a3f)', 'Eksporter alt', 'JSON', { noChevron: true }),
           pgRow('pg_priv', PI.shield, 'linear-gradient(150deg,#a8b0bd,#5f6876)', 'Personvern og status', ''),
           pgRow('pg_policy', PI.doc, 'linear-gradient(150deg,#b7c3d6,#6b7a92)', 'Personvernerklæring', ''),
@@ -6878,6 +6882,7 @@
       on('pg_policy', openPolicyPage);
       on('pg_reload', function () { if (S.draft) { try { localStorage.setItem('coach.draft', JSON.stringify(S.draft)); } catch (e) {} } location.reload(); });
       on('pg_export', exportAll);
+      on('pg_import', openImportPage);
       on('pg_priv', openPrivacyPage);
       on('pg_wipe', openWipePage);
       on('pg_delacct', openDeleteAccountPage);
@@ -7437,6 +7442,13 @@
       $('#s_dexp').onclick = exportAll;
       go.onclick = function () { if (go.disabled || inp.value.trim().toUpperCase() !== 'SLETT') return; go.disabled = true; deleteAccountNow($('#s_dres')); };
     });
+  }
+  /* Treningshistorikk fra Strong og Hevy: tolking, lagring, angre og siden ligger i import-csv.js. */
+  function openImportPage() {
+    var st = {}, h = { ctx: ctx, okter: function () { return repo.list('workouts'); }, bank: EXLIB.list, esc: esc, idag: today, toast: toast,
+      dato: function (d) { return new Date(d + 'T12:00:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' }); },
+      logg: function (a, t) { C.logChange(ctx, a, t); } };
+    openPage('Hent treningshistorikk', function (body) { window.CoachImport.side(body, st, h); });
   }
   async function exportAll() {
     if (!S.downloads) { toast('Nedlasting er ikke tilgjengelig i denne visningen.'); return; }

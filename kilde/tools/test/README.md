@@ -32,6 +32,7 @@ Skriptet bruker `$PYTHON`, ellers `~/.venvs/coach-test/bin/python` hvis den finn
 | `fuzz_logger.py` | Bruker øktloggeren tilfeldig (med seed) og sammenligner med en fasit etter hvert steg. Faste scenarioer + tilfeldige runder, treg database, sanntidsekko, annen enhet, lagring og autolagring. `mk.py --siste 0` først. Kode 1 ved feil |
 | `trykk.py [test …]` | 21 trykktester: doble, skjeve og raske trykk, filvelger, drag med to fingre, treg lagring (krever `mk.py --siste 0`) |
 | `treff.py` | Hver synlig knapp på alle faner, sider og noen ark kan faktisk treffes (standard og dagbok), og ingen doble id-er |
+| `import_e2e.py [tema]` | Import fra Strong og Hevy: feil fil, forhåndsvisning, pund, 700 økter, dubletter, omstart og angre (krever `mk.py --siste 0`) |
 | `stress.py [runder] [frø]` | Raske, tilfeldige trykk; sjekker at ingen lag, klasser eller drag henger igjen |
 | `perfcmp.py` | Rammetider med 4× tregere CPU: «før» på `PORT_FOR` (standard PORT+1) mot «etter» på `PORT` |
 
