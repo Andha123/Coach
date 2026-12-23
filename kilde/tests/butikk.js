@@ -21,5 +21,5 @@ test('Personvernerklæringen nevner det koden lagrer og sender', () => {
   for (const ord of ['Feilsøking', 'trykk på knapper', 'varslingsadresse', 'Supabase', 'Open Food Facts', 'Kassalapp', 'Apple', 'GitHub', 'IP-adresse', 'samtykke', 'Datatilsynet', 'Hvor lenge']) assert.ok(p.includes(ord), ord);
   assert.ok(p.includes('@@KONTAKT@@') && p.includes('@@ANSVARLIG@@') && w.window.COACH_SUPPORT.includes('@@KONTAKT@@'), 'adressen settes inn av build.js fra web.config.json');
   assert.doesNotMatch(p + w.window.COACH_SUPPORT, /kommer snart/);
-  const l = w.window.COACH_LICENSES; for (const ord of ['Z-Anatomy', 'BodyParts3D', 'by-sa/4.0', 'Endret av Coach', 'ODbL', 'NLOD', 'Mattilsynet']) assert.ok(l.includes(ord), ord);
+  const l = w.window.COACH_LICENSES; for (const ord of ['Z-Anatomy', 'BodyParts3D', 'by-sa/4.0', 'Endret av Coach', 'ODbL', 'creativecommons.org/licenses/by/4.0', 'Mattilsynet']) assert.ok(l.includes(ord), ord);
 });
