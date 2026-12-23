@@ -1,0 +1,38 @@
+/* ===== Tilgjengelighet for hele appen (WCAG 2.2 AA), og siden «Slik regner Coach». Kontroll: tools/test/tilgjengelig.py ===== */
+
+/* Bare for skjermlesere (.vh er overskriften på en fane, ikke skjult tekst) */
+.srt { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Svak tekst ble målt mot bakgrunnen, men står ofte på et lysere kort (4,1–4,4:1). Samme tone, litt mer dekkende. */
+:root { --ink-3: color-mix(in srgb, var(--ink) 57%, transparent); }
+/* Fanene hadde svak farge og gjennomsiktighet oppå hverandre (3,5:1) */
+nav.tabs button:not([aria-current="page"]) { opacity: 1; }
+.expchip:not(.on):not(.more), .mmpill:not(.on) { opacity: 1; }
+
+/* Små knapper ser like ut, men kan treffes i 44 px høyde (Apple). Flaten er usynlig og går bare ut i tom luft. */
+:where(.iconbtn, .addbtn, .corner, .btn.sm, .slottog, .slotdone, .mmpill, .dpnav, .dpq, .lgclock, .explink, .voltoggle, .splitbtn, .expmore, .pgback, .linkbtn, .seg > button) { position: relative; }
+.btn.sm { overflow: visible; }
+.iconbtn::after, .addbtn::after, .corner::after, .btn.sm::after, .slottog::after, .slotdone::after, .mmpill::after, .dpnav::after, .dpq::after, .lgclock::after,
+.explink::after, .voltoggle::after, .splitbtn::after, .expmore::after, .pgback::after, .linkbtn::after, .seg > button::after { content: ""; position: absolute; inset: 50% 0 auto; height: max(100%, 44px); transform: translateY(-50%); }
+.iconbtn::after, .addbtn::after, .corner::after, .dpnav::after { inset: 50% auto auto 50%; width: max(100%, 44px); transform: translate(-50%, -50%); }
+
+/* Tempo i kalkulatoren: valgene fyller bredden i stedet for å klumpe seg til venstre */
+#cl_pace { display: flex; } #cl_pace > button { flex: 1; }
+
+.onpage h1:focus, .pgbody:focus, .dp:focus { outline: none; }
+
+/* Kilder */
+.kilder ul { list-style: none; margin: 0; padding: 0; }
+.kilder li + li { border-top: 1px solid var(--line, rgba(127, 127, 127, .15)); }
+.kilder a { display: flex; align-items: center; min-height: 44px; padding: 6px 0; font-size: 14.5px; line-height: 1.35; font-weight: 600; color: var(--accent-text, var(--accent)); text-decoration: none; }
+
+/* Tekst på farget flis (første flis, «Totalt løftet») og på utrent muskel */
+.tiles .tile:first-child .k, .tsbig span { color: color-mix(in srgb, #fff 94%, transparent); }
+.lvtile.lvnone small { opacity: 1; }
+.meal .xbtn, .mhead .xbtn { color: var(--ink-2); }
+.xbtn { position: relative; }
+.xbtn::after { content: ""; position: absolute; inset: 50% -4px auto; height: 44px; transform: translateY(-50%); }
+/* «Mer»-linjer og avkryssing: høyere trykkflate, samme tekst */
+.cdet summary, .lvhow summary { padding-block: 12px; margin-block: -12px; }
+.tsbest summary { padding-block: 11px; margin-block: -11px; }
+.daydone > label { min-height: 44px; }

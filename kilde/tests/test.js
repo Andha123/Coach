@@ -639,3 +639,15 @@ test('treningsprogrammene bruker bare øvelser som finnes, og hver dag har et eg
     for (const d of p.days) for (const e of d.exercises) { assert.ok(navn.has(e.name), e.name); assert.match(e.reps, /^\d+–\d+$/); assert.ok(e.sets >= 2 && e.sets <= 5); }
   }
 });
+
+test('planen: tempoet stemmer med kaloriene når de løftes, og lav vekt eller alder under 18 gir et råd uten å endre tallene', () => {
+  const plan = (age, kg, goal) => { const en = E.estimateEnergy({ sex: 'kvinne', age, heightCm: 170, weightKg: kg, job: 'sittende', steps: null, strength: { sessionsPerWeek: 0, minutes: 60 }, cardio: { minutesPerWeek: 0, intensity: 'moderat' } });
+    return { en, t: E.computeTargets(en, { weightKg: kg, heightCm: 170, age, goal, pace: 'raskere', sex: 'kvinne' }) }; };
+  for (const [age, kg] of [[30, 75], [60, 60], [30, 110], [15, 60]]) {
+    const { en, t } = plan(age, kg, 'fettreduksjon');
+    assert.ok(Math.abs(t.kgPerWeek - Math.min(0, (t.kcal - en.tdee) * 7 / 7700)) < 0.04, age + ' år ' + kg + ' kg: ' + t.kgPerWeek);
+  }
+  assert.ok(plan(15, 60, 'fettreduksjon').t.warnings.some(x => /under 18/.test(x)));
+  assert.ok(plan(30, 48, 'fettreduksjon').t.warnings.some(x => /lav for høyden/.test(x)));
+  for (const p of [plan(30, 75, 'fettreduksjon'), plan(15, 60, 'vedlikehold'), plan(30, 48, 'muskelvekst')]) assert.ok(!p.t.warnings.some(x => /under 18|lav for/.test(x)));
+});
