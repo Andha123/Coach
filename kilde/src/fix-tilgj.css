@@ -30,8 +30,9 @@ nav.tabs button:not([aria-current="page"]) { opacity: 1; }
 .tiles .tile:first-child .k, .tsbig span { color: color-mix(in srgb, #fff 94%, transparent); }
 .lvtile.lvnone small { opacity: 1; }
 .meal .xbtn, .mhead .xbtn { color: var(--ink-2); }
-.xbtn { position: relative; }
-.xbtn::after { content: ""; position: absolute; inset: 50% -4px auto; height: 44px; transform: translateY(-50%); }
+/* Ikke i øktloggen: radene ligger så tett at flatene ville gått over i neste sett */
+.meal .xbtn, .li .xbtn { position: relative; }
+.meal .xbtn::after, .li .xbtn::after { content: ""; position: absolute; inset: 50% -4px auto; height: 44px; transform: translateY(-50%); }
 /* «Mer»-linjer og avkryssing: høyere trykkflate, samme tekst */
 .cdet summary, .lvhow summary { padding-block: 12px; margin-block: -12px; }
 .tsbest summary { padding-block: 11px; margin-block: -11px; }
