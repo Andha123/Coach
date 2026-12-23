@@ -11,6 +11,8 @@ An account is needed because the log is synced and backed up across devices. Onl
 
 PERMISSIONS
 - Camera: requested only when the user starts the barcode scanner or photographs a nutrition label. Images are processed on the device and never uploaded or stored.
+- Notifications: requested only when the user turns them on in Settings > Varsler. Local only (rest timer, unsaved workout, food and weekly reminders); nothing is sent to a server.
+- Apple Health: two switches in Settings > Apple Helse, both off by default. Reads body weight and writes strength workouts the user has saved. Health data is never used for advertising and is not stored in iCloud.
 - Photos: used only when the user picks a photo of a nutrition label. Processed on the device.
 The app works without these permissions: food can be searched for or typed in.
 
@@ -19,6 +21,9 @@ No ads, tracking, analytics SDKs, purchases or AI services. Data is stored with 
 
 HEALTH
 General wellness only. Not a medical device, makes no diagnosis and measures nothing with sensors. Goals are suggestions the user must confirm. Settings shows a reminder that the app does not replace a doctor.
+
+NATIVE FEATURES
+Local notifications, Apple Health, home screen quick actions (long-press the icon), live barcode scanning, share sheet and haptics. The app opens and logs without a network connection.
 
 SEASONAL
 Christmas decorations appear in December only. They are cosmetic and can be turned off under Settings > "Juledekor".

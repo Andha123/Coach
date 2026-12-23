@@ -24,6 +24,11 @@ Kalkulatoren foreslår kalorier og protein ut fra publisert forskning, og kilden
 BRUK DET DU TRENGER
 Velg mat og trening, bare trening eller bare mat. Velg også utseende og tekststørrelse.
 
+IPHONE
+• Varsel når hvilen er ferdig, og påminnelser du velger selv
+• Apple Helse: hent kroppsvekt og lagre styrkeøkter, hvis du slår det på
+• Logg også uten nett
+
 DATAENE DINE
 • Ingen reklame og ingen sporing
 • Dataene ligger i EU, og andre brukere kan ikke se dem

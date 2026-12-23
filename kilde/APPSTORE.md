@@ -12,12 +12,14 @@ Vurderingen av hver risiko står i `docs/APP_STORE_APPROVAL.md`. Alt som skal li
 6. **Databehandleravtale (DPA) med Supabase**, fordi appen lagrer helseopplysninger om andre enn deg.
 7. **Bestem hva som skjer med dem som alt bruker Coach.** De har ikke gitt samtykket nye brukere nå gir.
 
+> **23. desember 2026:** iPhone-appen har nå lokale varsler, Apple Helse, hurtigvalg, delingsark, Safari-visning og innlogging fra e-post. Biblioteker og fonter ligger inne i appen. Koden er ikke kompilert på Mac ennå. Oppskrift og liste over hva som skal prøves: `ios-app/README.md`.
+
 ## Krav og status
 
 | Krav | Hva det går ut på | Status | Kilde |
 |---|---|---|---|
 | Byggverktøy | Xcode 26 og iOS 26 SDK eller nyere siden 28. april 2026. Laveste iOS-versjon må være minst 13 (siden 9. september 2026). | Klart. Xcode 27.3, iOS 16+. | [1] |
-| Mer enn en nettside (4.2) | En innpakket nettside godtas ikke. | Største risiko. Filene ligger i appen og haptikk er på plass. Varsler via APNs står igjen. | [2] |
+| Mer enn en nettside (4.2) | En innpakket nettside godtas ikke. | Største risiko. Filene ligger i appen. Lokale varsler, Apple Helse, hurtigvalg, delingsark og haptikk er bygget inn, men ikke prøvd på telefon. | [2] |
 | Kode i appen (2.5.2) | Appen kan ikke hente kode som endrer den. | Klart. Biblioteker, skrifttyper og 3D-filer ligger i appen. | [2] |
 | Skjulte funksjoner (2.5.19, ny i oktober 2026) | Alt appen kan, skal være synlig og beskrevet. | Se på: AI-verktøy og Garmin-oppsett for Claude-utgaven ligger fortsatt i koden, og Garmin-siden vises i Innstillinger. | [2][3] |
 | Personvernerklæring (5.1.1) | Hva, hvorfor, hvem, hvor lenge, og hvordan man sletter. | Teksten er klar. Adresse og navn mangler. | [2] |
@@ -67,4 +69,4 @@ Skjermbildesiden er ikke helt klar på om mellomstørrelsen (1206 × 2622) også
 12. https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/
 
 ## Nettvarsler nå (uten App Store)
-Virker fra iOS 16.4 når Coach ligger på Hjem-skjermen: Innstillinger → Varsler. Funksjonen `push` i Supabase sender dem hvert kvarter: ulagret økt etter 35 minutter, mat som ikke er logget innen valgt klokkeslett, og ukesoppsummering søndag kveld. Inne i iOS-appen virker de ikke. Der må APNs brukes.
+Virker fra iOS 16.4 når Coach ligger på Hjem-skjermen: Innstillinger → Varsler. Funksjonen `push` i Supabase sender dem hvert kvarter: ulagret økt etter 35 minutter, mat som ikke er logget innen valgt klokkeslett, og ukesoppsummering søndag kveld. Inne i iOS-appen virker de ikke. Der brukes lokale varsler i stedet (`src/ios.js`).

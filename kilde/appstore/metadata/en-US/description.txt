@@ -24,6 +24,11 @@ The calculator suggests calories and protein based on published research, with s
 USE WHAT YOU NEED
 Choose food and training, training only or food only. Pick a look and a text size too.
 
+IPHONE
+• An alert when your rest is over, and reminders you choose yourself
+• Apple Health: import body weight and save strength workouts, if you turn it on
+• Log without a network connection too
+
 YOUR DATA
 • No ads and no tracking
 • Your data is stored in the EU, and other users cannot see it

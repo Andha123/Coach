@@ -531,7 +531,7 @@
     if (kg === null || kg < 30 || kg > 300) throw new Error('Ugyldig vekt: ' + args.kg);
     var date = args.date || localDate(ctx.now ? ctx.now() : new Date());
     if (!isDate(date)) throw new Error('Ugyldig dato.');
-    var doc = { date: date, kg: kg, note: args.note || '', source: args.source === 'garmin' ? 'garmin' : 'manuell', updatedAt: nowIso(ctx) };
+    var doc = { date: date, kg: kg, note: args.note || '', source: args.source === 'garmin' || args.source === 'helse' ? args.source : 'manuell', updatedAt: nowIso(ctx) };
     await ctx.repo.set('weights/' + date, doc);
     await logChange(ctx, 'vekt', date + ': ' + kg + ' kg');
     return doc;

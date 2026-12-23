@@ -27,3 +27,4 @@ sleep 1
 echo "== audit.py (sidebredde, sidelengs scrolling, knapper som brytes, tekst under 12 px)"; "$PY" "$HERE/audit.py"
 echo "== overlap.py (tekst oppå tekst; «+»-knappen i Matvarer er tilsiktet)"; "$PY" "$HERE/overlap.py" ",paper"
 echo "== e2e6.py (julearket, snøkanten)"; "$PY" "$HERE/e2e6.py"
+echo "== ios_e2e.py (iPhone-appen med falsk Capacitor, og nett uendret)"; "$PY" "$HERE/ios_e2e.py"

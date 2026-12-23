@@ -11,18 +11,18 @@ Kilde: https://developer.apple.com/app-store/app-privacy-details/
 |---|---|---|---|
 | Contact Info → Email Address | Ja | Innlogging | `standalone.js`, `signUp` |
 | Contact Info → Name | Ja | Navn i profilen, valgfritt | `meta/profile` |
-| Health & Fitness → Health | Ja | Vekt, kroppsmål, høyde, alder, kjønn og mat | `weights`, `measures`, `days`, `meta/profile` |
+| Health & Fitness → Health | Ja | Vekt (også fra Apple Helse, hvis brukeren slår det på), kroppsmål, høyde, alder, kjønn og mat | `weights`, `measures`, `days`, `meta/profile` |
 | Health & Fitness → Fitness | Ja | Økter, planer og utkast | `workouts`, `plans`, `meta/draft` |
 | User Content → Other User Content | Ja | Egne matvarer, oppskrifter og notater | `products`, `recipes` |
 | Identifiers → User ID | Ja | Konto-ID | `docs.user_id` |
-| Identifiers → Device ID | **Ja, når varsler er med** | Varslingsadresse eller APNs-token per telefon | `push_subs` |
+| Identifiers → Device ID | Nei | Varslene lages på telefonen. Bare nettutgaven har en varslingsadresse | `ios.js` |
 | Usage Data → Product Interaction | Ja | Trykk i øktloggen, siste 60 hendelser | `meta/diag` |
 | Diagnostics → Other Diagnostic Data | Ja | Feilmeldinger og nettlesertype | `meta/diag` |
 | User Content → Photos | Nei | Bilder leses på telefonen og sendes ikke | – |
 | Search History | Nei | Søkeord sendes for å gi svar og lagres ikke av oss | `food-lookup` |
 | Location, Contacts, Browsing History, Purchases, Financial Info, Sensitive Info | Nei | – | – |
 
-**`PrivacyInfo.xcprivacy` må ha de samme typene.** Mangler nå: `NSPrivacyCollectedDataTypeName`, `NSPrivacyCollectedDataTypeProductInteraction`, `NSPrivacyCollectedDataTypeOtherDiagnosticData`, og `NSPrivacyCollectedDataTypeDeviceID` når varsler er med. Alle: Linked = true, Tracking = false, formål `NSPrivacyCollectedDataTypePurposeAppFunctionality`.
+**`PrivacyInfo.xcprivacy` må ha de samme typene.** `python3 ios-app/valider.py` kontrollerer filen. Alle: Linked = true, Tracking = false, formål `NSPrivacyCollectedDataTypePurposeAppFunctionality`.
 
 Slutter appen å lagre trykk, kan Product Interaction strykes.
 
@@ -62,4 +62,4 @@ Appen viser innhold fra andre: **Ja**, og vi har rett til å bruke det. Se `RETT
 Frivillig nå. Et merke krever at alle vanlige oppgaver kan gjøres med funksjonen: oppstart, innlogging, logging og innstillinger. Kandidater å teste på iPhone: Dark Interface og Reduced Motion. Ikke meld inn VoiceOver, Voice Control eller Larger Text (200 %) før de er prøvd fra start til slutt.
 
 ## Merknader til Apple
-Lim inn `metadata/review/notes.txt`. Legg til varsler i avsnittet om tillatelser når APNs er med. Kontaktfeltene (navn, telefon med landskode, e-post) fyller eieren ut selv.
+Lim inn `metadata/review/notes.txt`. Kontaktfeltene (navn, telefon med landskode, e-post) fyller eieren ut selv.
