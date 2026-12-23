@@ -30,6 +30,7 @@ Skriptet bruker `$PYTHON`, ellers `~/.venvs/coach-test/bin/python` hvis den finn
 | `synk_e2e.py` | Tregt nett, sanntidsekko og nettbrudd: ingen tapte endringer, ingen unødige tegninger (krever `mk.py --siste 0`) |
 | `sider_e2e.py [test …]` | Fremgang, Innstillinger, oppstart, varsler og datovelger: dobbelttrykk, treg database, omlasting (krever `mk.py --siste 0`) |
 | `fuzz_logger.py` | Bruker øktloggeren tilfeldig (med seed) og sammenligner med en fasit etter hvert steg. Faste scenarioer + tilfeldige runder, treg database, sanntidsekko, annen enhet, lagring og autolagring. `mk.py --siste 0` først. Kode 1 ved feil |
+| `okt_e2e.py [test …]` | Trening: 3D-figuren etter lukket ark og tapt grafikk, feltet synlig over tastaturet, «Endre» fra historikk, program uten vekter, planke i sekunder, smale skjermer og stor tekst (krever `mk.py --siste 0`) |
 | `trykk.py [test …]` | 21 trykktester: doble, skjeve og raske trykk, filvelger, drag med to fingre, treg lagring (krever `mk.py --siste 0`) |
 | `treff.py` | Hver synlig knapp på alle faner, sider og noen ark kan faktisk treffes (standard og dagbok), og ingen doble id-er |
 | `stress.py [runder] [frø]` | Raske, tilfeldige trykk; sjekker at ingen lag, klasser eller drag henger igjen |

@@ -4358,7 +4358,7 @@
     var sp = d.split || guessSplit(d.exercises);
     return sp ? sp + (d.volume ? ' (volum)' : '') : 'Styrketrening';
   }
-  function doneWorkouts(excludeId) { return S.workouts.filter(function (w) { return !w.planned && w.id !== excludeId && (w.exercises || []).length; }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }); }
+  function doneWorkouts(excludeId) { return S.workouts.filter(function (w) { return !w.planned && w.id !== excludeId && (w.exercises || []).length; }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : String(b.createdAt || '').localeCompare(String(a.createdAt || '')); /* to økter samme dag: den siste først */ }); }
   /* Samme navn gir alltid samme nøkkel, og en tegning spør tusenvis av ganger: husk svarene. */
   var EXK = new Map();
   function exKey(n) { var k = EXK.get(n); if (k === undefined) { if (EXK.size > 4000) EXK.clear(); k = C.exKey(n); EXK.set(n, k); } return k; }
@@ -4674,7 +4674,7 @@
     }
     if (d.exercises.length && (!d.editId || d.resume)) html += '<button type="button" class="btn primary tnstart" data-lg="guide">' + NI.play + 'Tren nå</button>';
     html += '<div class="exlist">' + d.exercises.map(function (e, i) {
-      var hist = histFor(e.name, d.editId, d.volume), last = hist[0], prev = hist[1], rec = recFor(e.name, d);
+      var hist = histFor(e.name, d.editId, d.volume), last = hist[0], prev = hist[1] && isVol(hist[1].title) === isVol(last.title) ? hist[1] : null, rec = recFor(e.name, d); /* volumøkt mot vanlig økt gir falsk pil */
       var otherType = last && isVol(last.title) !== !!d.volume ? ' <span class="faint">(' + (isVol(last.title) ? 'volumøkt' : 'vanlig økt') + ')</span>' : '';
       if (e.folded) {
         var done = draftSets(e).map(function (x) { return isTimed(e.name) && x.weightKg === null ? numStr(x.reps) + ' sek' : (x.weightKg === null ? (kanUtenVekt(e.name) ? 'KV' : '–') : numStr(x.weightKg)) + ' × ' + (numStr(x.reps) || '–'); });

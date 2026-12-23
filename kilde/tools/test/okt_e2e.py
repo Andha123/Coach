@@ -71,7 +71,16 @@ with sync_playwright() as p:
         s = Side(); s.push(); s.tast('.setrow input[data-f=w]', '50'); s.tast('.setrow input[data-f=r]', '5000'); s.trykk('[data-lg=save]', ms=900)
         t = s.g.locator('#lg_msg').inner_text(); ok('Benkpress, sett 1' in t, 'feilmeldingen sier hvilket sett: ' + t); s.c.close()
 
-    T = dict(figur=figur, tastatur=tastatur, felt=felt, endre=endre, program=program, urimelig=urimelig)
+    def sammedag():
+        s = Side()
+        for vol, reps in ((0, '8'), (1, '15')):
+            s.trykk('[data-split=Pull]')
+            if vol: s.trykk('#lg_vol')
+            s.trykk('.addexbtn', ms=600); s.g.locator('#xp_q').fill('pull-up'); s.vent(300); s.trykk('#xp_res [data-xn] .t1', ms=700); s.tast('.setrow input[data-f=r]', reps); s.js("document.querySelector('[data-lg=save]').click()"); s.vent(1300); s.trykk('#sr_ok', ms=700)
+        s.trykk('[data-split=Pull]'); s.trykk('.expchip', 0, 700); ok(s.g.locator('.exrow .eltr').count() == 0, 'ingen pil når vanlig økt sammenlignes med volumøkt')
+        s.js("document.querySelector('.exrow .thumbbtn').click()"); s.vent(700); ok('volum' in s.g.locator('#sheetBody .list [data-wid]').first.inner_text(), 'to økter samme dag: den siste står øverst'); s.c.close()
+
+    T = dict(sammedag=sammedag, figur=figur, tastatur=tastatur, felt=felt, endre=endre, program=program, urimelig=urimelig)
     for n in sys.argv[1:] or T:
         try: T[n]()
         except Exception as e: ok(False, n + ': ' + str(e)[:300])
