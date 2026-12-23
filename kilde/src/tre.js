@@ -2,7 +2,7 @@
    og blir stående hvis telefonen ikke støtter WebGL2. Data: ex/3d/figur.bin og ex/3d/<slug>.bin. */
 (function () {
   'use strict';
-  var V = '?v=' + (window.COACH_3D_V || '1'), BASE = 'ex/3d/', mo = null, cv = null, vert = null, ex = null, s = 0, last = 0, raf = 0, dra = null, vx = 0, stille = false, nr = 0, feilet = false;
+  var V = '?v=' + (window.COACH_3D_V || '1'), BASE = 'ex/3d/', mo = null, cv = null, vert = null, ex = null, s = 0, last = 0, raf = 0, dra = null, vx = 0, stille = false, nr = 0, feilet = false, tapt = 0;
   var rolig = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function lys() { return document.documentElement.hasAttribute('data-light'); }
   function tegn() { var f = stille ? (ex.th == null ? .35 : ex.th) : Coach3D.rytme(s, ex); mo.fase(f); mo.tegn(f); }
@@ -14,25 +14,30 @@
     last = t; raf = requestAnimationFrame(gang);
   }
   function mal() { var r = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(vert.clientWidth * r), h = Math.round(vert.clientHeight * r); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; mo.D0 = null; } }
-  function slipp() { nr++; if (raf) cancelAnimationFrame(raf); raf = 0; if (cv && cv.parentNode) cv.remove(); vert = ex = null; }
+  function slipp() { nr++; if (raf) cancelAnimationFrame(raf); raf = 0; if (cv && cv.parentNode) cv.remove();
+    /* Kortet kan fortsatt stå på siden (historikk åpnet oppå «Tren nå»): vis stillbildet, og la det få figuren tilbake etterpå. */
+    if (vert) { vert.classList.remove('klar'); delete vert.dataset.paa; } vert = ex = null; }
   function lerret() {
     cv = document.createElement('canvas'); cv.className = 'trecv'; cv.setAttribute('aria-hidden', 'true');
     cv.addEventListener('pointerdown', function (e) { dra = { x: e.clientX, y: e.clientY }; vx = 0; try { cv.setPointerCapture(e.pointerId); } catch (x) { } if (vert) vert.classList.add('rort'); });
     cv.addEventListener('pointermove', function (e) { if (!dra || !mo) return; vx = -(e.clientX - dra.x) * .011; mo.az += vx; dra.x = e.clientX; });
     ['pointerup', 'pointercancel'].forEach(function (n) { cv.addEventListener(n, function () { dra = null; }); });
-    cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); slipp(); mo = null; cv = null; });
+    cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (this !== cv) return; slipp(); mo = null; cv = null; igjen(); });
   }
+  /* iPhone kan ta fra appen grafikken når den ligger i bakgrunnen. Lag en ny når appen er framme igjen (høyst fem ganger). */
+  function igjen() { if (++tapt > 5) { feilet = true; return; } setTimeout(function () { if (!document.hidden) se(); }, 400); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(se, 100); });
   function monter(k) {
     if (feilet || k === vert || !window.DecompressionStream || !window.Coach3D) return;
     slipp(); var meg = ++nr; vert = k; k.dataset.paa = '1';
     Promise.all([Coach3D.loadFig(BASE + 'figur.bin' + V), Coach3D.hent(BASE + k.dataset.tre + '.bin' + V)]).then(function (r) {
       if (meg !== nr || !k.isConnected) return;
-      if (!mo) { if (!cv) lerret(); try { mo = new Coach3D.Motor(cv); } catch (e) { feilet = true; cv = null; return; } }
+      if (!mo) { if (!cv) lerret(); try { mo = new Coach3D.Motor(cv); } catch (e) { cv = null; vert = null; igjen(); return; } }
       ex = r[1]; s = 0; vx = 0; stille = rolig.matches; k.insertBefore(cv, k.firstChild); mal(); mo.tema({ lys: lys(), accent: '#ff7a2e' }); mo.D0 = null; mo.sett(ex); tegn(); k.classList.add('klar');
       var b = k.querySelector('.trepause'); if (b) b.setAttribute('aria-pressed', stille); last = performance.now(); if (!raf) raf = requestAnimationFrame(gang);
     }).catch(function () { if (meg === nr) vert = null; });
   }
-  function se() { document.querySelectorAll('.krp:not([data-paa])').forEach(kropp); var a = document.querySelectorAll('.extre:not([data-paa])'); if (a.length) monter(a[a.length - 1]); }
+  function se() { document.querySelectorAll('.krp:not([data-paa])').forEach(kropp); var a = document.querySelectorAll('.extre'), k = a[a.length - 1]; if (k && !k.dataset.paa) monter(k); }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.trepause, .tresnu'); if (!b || !vert || !vert.contains(b) || !ex) return;
     if (b.classList.contains('tresnu')) { var fra = mo.az, t0 = performance.now(), n = nr; (function r(t) { if (n !== nr) return; var q = Math.min(1, (t - t0) / 520), z = 1 - Math.pow(1 - q, 3); mo.az = fra + Math.PI * z; if (stille) tegn(); if (q < 1) requestAnimationFrame(r); })(t0); }
@@ -41,8 +46,13 @@
   addEventListener('resize', function () { if (vert && mo && ex) { mal(); if (stille) tegn(); } });
   /* ---------- Kroppskartet: figuren tegnes forfra og bakfra i ett bilde. Dra for å snu, trykk for å velge muskel. ---------- */
   var km = null, kc = null, kex = null, vri = 0;
-  try { if (!document.createElement('canvas').getContext('webgl2') || !window.DecompressionStream) window.COACH_3D_OK = false; } catch (e) { window.COACH_3D_OK = false; }
+  try { var pr = document.createElement('canvas').getContext('webgl2'), tp = pr && pr.getExtension('WEBGL_lose_context'); if (!pr || !window.DecompressionStream) window.COACH_3D_OK = false; if (tp) tp.loseContext(); } catch (e) { window.COACH_3D_OK = false; }
+  function kroppMotor() {
+    if (km) return; var c = document.createElement('canvas'); c.width = 200; c.height = 400; var m = new Coach3D.Motor(c, { hold: true }); m.sett(kex); m.kart = 1; kc = c; km = m;
+    c.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (km === m) km = null; });
+  }
   function kroppTegn(k) {
+    kroppMotor();
     var c = k.querySelector('canvas'), r = Math.min(window.devicePixelRatio || 1, 2.5), w = Math.round(k.clientWidth * r), h = Math.round(k.clientHeight * r); if (!w || !h) return;
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     var b = Math.round(w / 2); if (kc.width !== b || kc.height !== h) { kc.width = b; kc.height = h; km.D0 = null; }
@@ -61,19 +71,19 @@
   };
   function kropp(k) {
     k.dataset.paa = '1'; if (window.COACH_3D_OK === false) return;
-    function klar() { try { if (!km) { kc = document.createElement('canvas'); kc.width = 200; kc.height = 400; km = new Coach3D.Motor(kc, { hold: true }); km.sett(kex); km.kart = 1; } if (!k.isConnected) return; kroppTegn(k); k.classList.add('klar'); } catch (e) { window.COACH_3D_OK = false; km = null; } }
+    function klar() { try { if (!k.isConnected) return; kroppTegn(k); k.classList.add('klar'); } catch (e) { window.COACH_3D_OK = false; km = null; } }
     if (km) { k.classList.add('straks'); klar(); }
     else Promise.all([Coach3D.loadFig(BASE + 'figur.bin' + V), kex || Coach3D.hent(BASE + 'kropp.bin' + V)]).then(function (r) { kex = r[1]; klar(); }).catch(function () { });
     var p = null, flytt = 0, vent = 0;
     k.addEventListener('pointerdown', function (e) { p = { x: e.clientX, y: e.clientY }; flytt = 0; try { k.setPointerCapture(e.pointerId); } catch (x) { } });
-    k.addEventListener('pointermove', function (e) { if (!p || !km) return; var d = e.clientX - p.x; flytt += Math.abs(d) + Math.abs(e.clientY - p.y); p = { x: e.clientX, y: e.clientY }; if (flytt < 8) return; vri -= d * .012; if (!vent) vent = requestAnimationFrame(function () { vent = 0; if (k.isConnected) kroppTegn(k); }); });
+    k.addEventListener('pointermove', function (e) { if (!p || !kex) return; var d = e.clientX - p.x; flytt += Math.abs(d) + Math.abs(e.clientY - p.y); p = { x: e.clientX, y: e.clientY }; if (flytt < 8) return; vri -= d * .012; if (!vent) vent = requestAnimationFrame(function () { vent = 0; try { if (k.isConnected) kroppTegn(k); } catch (x) { } }); });
     k.addEventListener('pointercancel', function () { p = null; });
     k.addEventListener('pointerup', function (e) {
-      if (!p || !km) return; p = null; if (flytt >= 8) return;
+      if (!p || !kex) return; p = null; if (flytt >= 8) return; try { kroppMotor(); } catch (x) { return; }
       var q = k.getBoundingClientRect(), x = (e.clientX - q.left) / q.width * 2, i = x >= 1 ? 1 : 0; km.az = vri + i * Math.PI; km.el = .05; km.fase(0); km.kamera();
       var g = km.plukk((x - i) * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2), m = g && JSON.parse(k.dataset.grp)[g], b = m && k.querySelector('[data-m="' + m + '"]'); if (b) b.click();
     });
   }
-  addEventListener('resize', function () { document.querySelectorAll('.krp.klar').forEach(function (k) { if (km) kroppTegn(k); }); });
+  addEventListener('resize', function () { document.querySelectorAll('.krp.klar').forEach(function (k) { try { if (kex) kroppTegn(k); } catch (x) { } }); });
   var vent = 0; new MutationObserver(function () { if (!vent) vent = requestAnimationFrame(function () { vent = 0; se(); }); }).observe(document.documentElement, { childList: true, subtree: true });
 })();

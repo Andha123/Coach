@@ -69,3 +69,36 @@ html[data-shape="sharp"] :is(.tnstep, .lbk, .snar button, .tnsets button) { bord
 .planrad .grow { flex: 1; min-width: 0; } .planrad { width: 100%; display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 8px 12px 8px 8px; min-height: 64px; border-radius: 20px; border: 1px solid var(--rule); background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); font: inherit; text-align: left; } .planrad .exthumb { width: 60px; height: 52px; } .planrad b { display: block; font-size: 16px; } .planrad em { font-style: normal; font-size: 13px; color: var(--ink-2); } .planrad i { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #1a0f07; flex: none; } .planrad i svg { width: 20px; height: 20px; fill: currentColor; } html[data-light] .planrad i { color: #fff; }
 .ukes h3 { margin: 0 0 8px; } .ukr { display: grid; grid-template-columns: 112px 1fr 34px; gap: 10px; align-items: center; min-height: 28px; font-size: 14px; } .ukr i { height: 6px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--ink) 12%, transparent); } .ukr i b { display: block; height: 100%; border-radius: 3px; background: var(--accent); transform-origin: left; } .ukr em { font-style: normal; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-height: 720px) { .tnart .extre, .tnph { height: 158px; } .tn { gap: 7px; } .tnh h3 { font-size: 21px; } }
+/* Luft over snarveiene (de lå klistret til «Styrke / Kondisjon»). */
+.trtype + :is(.snar, .plankort) { margin-top: 12px; }
+/* Tallfeltet lå bak talltastaturet i «Tren nå»: siden må bli høy nok til å rulle feltet fram. */
+.tn, html.kp-open .tn { flex: 1 0 auto; }
+/* Lange øvelsesnavn brytes i stedet for å gå ut av skjermen. */
+.tnh h3, .sheet .sh h2, .t1, .prog b { overflow-wrap: anywhere; }
+.btn.ownbtn { display: block; width: 100%; height: auto; white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.3; padding-block: 11px; }
+/* Tallet følger bredden på feltet, så «102,5» ikke kuttes på smale skjermer og med stor tekst. */
+.tnstep { container-type: inline-size; grid-template-columns: minmax(32px, 24%) minmax(0, 1fr) minmax(32px, 24%); }
+.tn .tnstep .unitin .input.input { font-size: clamp(18px, 16cqw, 29px) !important; }
+/* Settrad: repsene ble kuttet («100» → «10») på 375, og var helt usynlige på 320 og med «Størst» tekst. */
+.setrow .unitin .input[data-f="r"] { padding-left: 10px; padding-right: 36px; } .setrow .unitin .input[data-f="r"] + span { right: 9px; }
+html[data-tsize="storst"] .setrow { grid-template-columns: 26px minmax(0, 1.15fr) 8px minmax(0, 1fr) 28px; gap: 5px; } html[data-tsize="storst"] .setrow .xbtn { margin-left: 0; width: 28px; }
+html[data-tsize="storst"] .setrow .unitin .input[data-f="w"] { padding-left: 8px; padding-right: 24px; } html[data-tsize="storst"] .setrow .unitin .input[data-f="r"] { padding-left: 8px; padding-right: 32px; } html[data-tsize="storst"] .setrow .unitin .input[data-f] + span { right: 7px; }
+html[data-tsize="storst"] .setrow.bw .unitin .input[data-f="w"] { padding-right: 32px; }
+html[data-tsize="storst"] .exrow .exhead { gap: 6px; } html[data-tsize="storst"] .exrow .exhead .exthumb { width: 38px; height: 34px; } html[data-tsize="storst"] .exrow .exhead .exdone { padding-inline: 9px; } html[data-tsize="storst"] .exrow .exhead .xbtn { width: 28px; }
+html[data-tsize="storst"] .trtype .ci { display: none; } html[data-tsize="storst"] .trtype button { font-size: 12.5px; }
+html[data-light] .lbut .mmpill[aria-pressed="true"], html[data-light] .pgok { color: var(--accent-ink); }
+/* Små skjermer (iPhone SE med «Større tekst» i skjermzoom er 320 × 568). */
+@media (max-width: 359px) {
+  .lghead { flex-wrap: wrap; gap: 8px; } .lgdate span, .voltoggle { white-space: nowrap; } .lgclock { margin-right: 0; }
+  .trtype button { font-size: 12.5px; } .trtype .ci { display: none; }
+  .snar button { padding: 8px; gap: 8px; } .snar svg { width: 22px; height: 22px; }
+  html .setrow { grid-template-columns: 26px minmax(0, 1.15fr) 8px minmax(0, 1fr) 28px; gap: 5px; } html .setrow .xbtn { margin-left: 0; width: 28px; }
+  html .setrow .unitin .input[data-f="w"] { padding-left: 8px; padding-right: 24px; } html .setrow .unitin .input[data-f="r"] { padding-left: 8px; padding-right: 32px; } html .setrow .unitin .input[data-f] + span { right: 7px; }
+  html .setrow.bw .unitin .input[data-f="w"] { padding-right: 32px; }
+  html .exrow .exhead { gap: 6px; } html .exrow .exhead .exthumb { width: 38px; height: 34px; } html .exrow .exhead .exdone { padding-inline: 9px; } html .exrow .exhead .xbtn { width: 28px; }
+}
+@media (max-height: 600px) {
+  .tnart .extre, .tnph { height: 108px; } .tn { gap: 5px; } .tnstep > button { height: 62px; } .tn .tnstep .unitin .input.input { height: 40px; }
+  .tnbig { min-height: 50px; } .tnpl { min-height: 28px; } .tnsets button { min-height: 36px; }
+  .tnrest { grid-template-columns: 112px 1fr; gap: 14px; } .tnring { width: 112px; height: 112px; } .tnring b { font-size: 28px; } .tnrs { gap: 6px; }
+}
