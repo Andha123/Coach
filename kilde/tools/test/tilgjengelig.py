@@ -23,6 +23,7 @@ TEKST = r"""() => { const rot = window.__topp(), ut = [], vis = e => e.checkVisi
     const rg = document.createRange(); rg.selectNodeContents(n); const r = rg.getClientRects()[0]; if (!r || r.width < 3 || r.height < 5 || r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) continue;
     /* Tekst som er halvt under toppfeltet, fanelinja eller snøkanten telles ikke; den rulles fram. */
     const nav = rot.matches('.app') && document.querySelector('nav.tabs'), bar = document.querySelector('.topbar'); if (nav && !nav.contains(p) && !bar.contains(p) && (r.bottom > nav.getBoundingClientRect().top - 34 || r.top < bar.getBoundingClientRect().bottom + 24)) continue;
+    if (rot.matches('.sheet') && !p.closest('.sh') && r.top < rot.getBoundingClientRect().top + 24) continue;
     if ([[.5, .5], [.02, .1], [.98, .9]].some(q => { const m = document.elementFromPoint(r.left + r.width * q[0], r.top + r.height * q[1]); return !m || !(p.contains(m) || m.contains(p)); })) continue;
     const cs = getComputedStyle(p); if (/text/.test(cs.webkitBackgroundClip || cs.backgroundClip)) continue; if (cs.webkitTextFillColor === 'rgba(0, 0, 0, 0)') continue;
     let op = 1; for (let e = p; e; e = e.parentElement) op *= +getComputedStyle(e).opacity;

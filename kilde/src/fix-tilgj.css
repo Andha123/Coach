@@ -36,3 +36,43 @@ nav.tabs button:not([aria-current="page"]) { opacity: 1; }
 .cdet summary, .lvhow summary { padding-block: 12px; margin-block: -12px; }
 .tsbest summary { padding-block: 11px; margin-block: -11px; }
 .daydone > label { min-height: 44px; }
+
+/* Målt i alle designene */
+/* Flisene som er fylt med aksentfarge: endringen («↓ 81 %») hadde aksentfarge eller lys rosa på samme farge (1,1–4,3:1) */
+.tiles .tile:first-child .t em.dd { color: color-mix(in srgb, var(--accent) 45%, #fff); }
+:is(html[data-surface="flat"], html[data-light]) .tsbig :is(span, b, em, em.dd, em.du, em.dz),
+:is(html[data-surface="flat"], html[data-light]) .tiles .tile:first-child :is(.k, .t, .t em, .t em.dd, .t em.du, .t em.dz) { color: var(--accent-ink); }
+/* Undertekst på valgt mål og i tomt søk, og gym/militær der svak tekst lå lavest */
+.goalpick button span { color: var(--ink-2); }
+html[data-theme="gym"] { --ink-3: color-mix(in srgb, var(--ink) 61%, transparent); }
+html[data-theme="army"] { --ink-3: color-mix(in srgb, var(--ink) 64%, transparent); }
+html:not([data-light]) .sheet { --ink-3: color-mix(in srgb, var(--ink) 63%, transparent); }
+/* Aksentfarget tekst i lyse design og i Neon */
+.goalpick button[aria-pressed="true"] b, .explink { color: var(--accent-text); }
+html[data-theme="neon"] .goalpick button[aria-pressed="true"] b { color: color-mix(in srgb, var(--accent) 80%, #fff); }
+html[data-light] .expchip.on span { color: var(--ink-2); }
+/* Makrotallene i «Dine mål» er små; samme fargetone, mørkere på lyst */
+html[data-light] .pggoal.prot b { color: color-mix(in srgb, var(--protein) 78%, #000); }
+html[data-light] .pggoal.carb b { color: color-mix(in srgb, var(--carbs) 68%, #000); }
+html[data-light] .pggoal.fat b { color: color-mix(in srgb, var(--fat) 68%, #000); }
+html[data-light] .pggoal.fib b { color: color-mix(in srgb, var(--fiber) 68%, #000); }
+/* Dagbok: hvit tekst på den lyseste delen av blåfargen */
+html[data-theme="paper"] :is(.splitbtn.on, .prbadge) { background: var(--accent-3); }
+html[data-theme="light"] .goalpick button[aria-pressed="true"] b { color: color-mix(in srgb, var(--accent) 64%, #000); }
+
+/* Innlogging og oppstart i lyse design (etter utlogging eller «Slett data»): bakgrunnen var fast mørk, så teksten var svart på svart (1,0:1) */
+html[data-light] .authwrap { background: radial-gradient(60% 40% at 50% 30%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), var(--bg); }
+html[data-light] .onb { background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--accent) 16%, var(--bg)), var(--bg) 55%); }
+html[data-light] .onchoice { background: color-mix(in srgb, #fff 70%, transparent); }
+html[data-light] .onchoice.on { background: color-mix(in srgb, var(--accent) 16%, #fff); }
+html[data-light] .onkcal :is(b, span) { color: var(--accent-ink); }
+html[data-light] .onchoice.on b { color: color-mix(in srgb, var(--accent) 60%, #000); }
+html[data-light] .onfield { border-bottom-color: color-mix(in srgb, var(--ink) 45%, transparent); }
+html[data-light] .onprog { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+html[data-surface="flat"] .onkcal span { color: var(--ink); }
+html[data-surface="flat"][data-light] .onkcal span { color: var(--accent-ink); }
+
+/* Tekststørrelse «Størst»: vektendringen gikk oppå «Sist veid …» og ut av kortet */
+html[data-tsize] .pgw-top { flex-wrap: wrap; row-gap: 8px; }
+html[data-tsize] .pgw-side { align-items: flex-start; }
+html[data-tsize="storst"] .tiles:not(.td3) { grid-template-columns: repeat(2, 1fr); }

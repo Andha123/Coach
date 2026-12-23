@@ -29,6 +29,8 @@ Skriptet bruker `$PYTHON`, ellers `~/.venvs/coach-test/bin/python` hvis den finn
 | `e2e6.py` | Julearket kommer først når appen er i ro, snøkanten ligger over fanelinja og er skjult under en økt |
 | `synk_e2e.py` | Tregt nett, sanntidsekko og nettbrudd: ingen tapte endringer, ingen unødige tegninger (krever `mk.py --siste 0`) |
 | `sider_e2e.py [test …]` | Fremgang, Innstillinger, oppstart, varsler og datovelger: dobbelttrykk, treg database, omlasting (krever `mk.py --siste 0`) |
+| `fremgang_e2e.py [test …]` | Dagsskifte og årsskifte (julepynten ned), innlogging med norske feil, kilder, oppstart, kalender og velgere med skjermleser/tastatur, «reduser bevegelse» (krever `mk.py --siste 0`) |
+| `tilgjengelig.py [temaer\|alle] [skjermer]` | axe-core (`AXE=/sti/axe.min.js`, ikke i repoet), kontrast målt i bildet, navn på knapper og trykkflater. Kjør med `alle` når farger er endret |
 | `fuzz_logger.py` | Bruker øktloggeren tilfeldig (med seed) og sammenligner med en fasit etter hvert steg. Faste scenarioer + tilfeldige runder, treg database, sanntidsekko, annen enhet, lagring og autolagring. `mk.py --siste 0` først. Kode 1 ved feil |
 | `trykk.py [test …]` | 21 trykktester: doble, skjeve og raske trykk, filvelger, drag med to fingre, treg lagring (krever `mk.py --siste 0`) |
 | `treff.py` | Hver synlig knapp på alle faner, sider og noen ark kan faktisk treffes (standard og dagbok), og ingen doble id-er |

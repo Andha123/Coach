@@ -18,7 +18,7 @@ async def main():
     async with async_playwright() as pw:
         b = await pw.chromium.launch(**launch_args())
         for th in ('', 'paper'):
-            c = await b.new_context(viewport={'width':393,'height':852}, is_mobile=True, has_touch=True)
+            c = await b.new_context(viewport={'width':393,'height':852}, is_mobile=True, has_touch=True, bypass_csp=True)
             await c.add_init_script("localStorage.setItem('coach.xmasHello.'+new Date().getFullYear(),'1');localStorage.setItem('coach.theme','%s');localStorage.setItem('pt.view','idag');sessionStorage.setItem('coach.splash','1')" % th)
             p = await c.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); await p.goto(URL); await p.wait_for_function("document.querySelector('#v-idag button')"); await p.wait_for_timeout(1200)
             async def se(navn, rot=None):
