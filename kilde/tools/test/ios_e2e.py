@@ -49,7 +49,7 @@ class App:
 def nett(p):
     """Nettutgaven: ingen bro, ingen iPhone-rader, samme rader som før."""
     a = App(p, native=False); a.tap('#btnSettings', 900)
-    ok(a.g.locator('#pg_health').count() == 0 and a.g.locator('#pg_reload').count() == 1 and a.g.locator('#pg_garmin').count() == 1, 'nett: «Oppdater appen» og «Garmin» er der, «Apple Helse» er ikke')
+    ok(a.g.locator('#pg_health').count() == 0 and a.g.locator('#pg_reload').count() == 1 and a.g.locator('#pg_garmin').count() == 0, 'nett: «Oppdater appen» er der, «Garmin» (ikke koblet til) og «Apple Helse» er ikke')
     ok(a.ev("!document.documentElement.classList.contains('native') && !window.coachShareFile && !window.coachOnUrl"), 'nett: broen er ikke satt opp')
     a.tap('#pg_push', 800); ok(a.g.locator('#pu_rest').count() == 0 and 'Varslene lages på telefonen' not in a.ev("document.querySelector('#pageHost').textContent"), 'nett: vanlig varselside'); a.slutt()
 
@@ -98,7 +98,7 @@ def etterlogget(p):
     a.ev("document.querySelector('.logger [data-lg=save]').click()"); a.w(2500); ok(a.ev("!!(window.__D().workouts||{})['w-ios-1']") and not a.kall('CoachHelse.skrivOkt'), 'økt uten sann tid lagres i Coach, ikke i Helse'); a.slutt()
 
 def helse(p):
-    vekter = "(function(){var d=864e5,n=Date.now();return [{kg:80.44,tid:n-3*d-36e5},{kg:80.12,tid:n-3*d},{kg:79.9,tid:n-d},{kg:900,tid:n-2*d}]})()"
+    vekter = "(function(){var d=864e5,n=Date.now();return [{kg:80.44,tid:n-3*d-6e4},{kg:80.12,tid:n-3*d},{kg:79.9,tid:n-d},{kg:900,tid:n-2*d}]})()"
     a = App(p, vekter=vekter); for0 = a.ev("[JSON.stringify(window.__D().weights),window.__D().meta.profile.kcalTarget,window.__D().meta.profile.proteinTarget]")
     ok(not [k for k in a.ev('__B.kall') if k[0].startswith('CoachHelse')], 'Helse røres ikke før brukeren slår det på')
     a.tap('#btnSettings', 900); a.tap('#pg_health', 900); a.g.screenshot(path=out('ios-helse.png'))

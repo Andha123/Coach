@@ -5,21 +5,21 @@ const fs = require('fs');
 require('./tools-mkrest.js');
 const path = require('path');
 const les = (f) => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
-// app.js er én lukking; nytt.js (Tren nå, programmer, bibliotek, deling), mat.js og ios.js (iPhone-appen) settes inn på merkene.
+// app.js er én lukking; nytt.js (Tren nå, programmer, bibliotek, deling), mat.js, kilder.js og ios.js (iPhone-appen) settes inn på merkene.
 // policy.js: kontaktadresse og ansvarlig hentes fra web.config.json (ett sted å fylle inn).
 const KONF = JSON.parse(fs.readFileSync(path.join(__dirname, 'web.config.json'), 'utf8'));
 const trygg = (t) => String(t || '').trim().replace(/[&<>"'\\]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const kontakt = () => { const e = trygg(KONF.kontaktEpost); return e ? '<a data-contact href="mailto:' + e + '">' + e + '</a>' : '<span data-contact="mangler">Kontaktadressen er ikke lagt inn ennå.</span>'; };
 const ansvarlig = () => { const a = trygg(KONF.ansvarlig); return a ? a + ' er behandlingsansvarlig for opplysningene.' : '<span data-ansvarlig="mangler">Navn på ansvarlig er ikke lagt inn ennå.</span>'; };
 if (!KONF.kontaktEpost || !KONF.ansvarlig) console.warn('NB: fyll inn "kontaktEpost" og "ansvarlig" i web.config.json før Coach sendes til App Store.');
-const src = (f) => f === 'app.js' ? les(f).replace('/*@@NYTT@@*/', () => les('nytt.js') + les('mat.js')).replace('/*@@IOS@@*/', () => les('ios.js')) : f === 'policy.js' ? les(f).replace(/@@KONTAKT@@/g, kontakt).replace(/@@ANSVARLIG@@/g, ansvarlig) : les(f);
+const src = (f) => f === 'app.js' ? les(f).replace('/*@@NYTT@@*/', () => les('nytt.js') + les('mat.js') + les('kilder.js')).replace('/*@@IOS@@*/', () => les('ios.js')) : f === 'policy.js' ? les(f).replace(/@@KONTAKT@@/g, kontakt).replace(/@@ANSVARLIG@@/g, ansvarlig) : les(f);
 const out = (...p) => path.join(__dirname, 'dist', ...p);
 
 const artifact = `<title>Coach</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 ${src('styles.css')}
-${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css','fix-tre.css','perf-bg.css','perf-press.css','perf-tabs.css','perf-settings.css','perf-stabil.css','fix-stabil.css','stabil-trykk.css','nytt.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
+${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css','fix-tre.css','perf-bg.css','perf-press.css','perf-tabs.css','perf-settings.css','perf-stabil.css','fix-stabil.css','stabil-trykk.css','nytt.css','fix-tilgj.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
 </style>
 <div id="root"></div>
 <script>
@@ -128,7 +128,7 @@ html.standalone, html.standalone body { background: #120e0b; }
 @media (display-mode: standalone) { html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); } }
 [hidden] { display: none !important; }
 ${src('styles.css')}
-${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css','fix-tre.css','perf-bg.css','perf-press.css','perf-tabs.css','perf-settings.css','perf-stabil.css','fix-stabil.css','stabil-trykk.css','nytt.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
+${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css','fix-tre.css','perf-bg.css','perf-press.css','perf-tabs.css','perf-settings.css','perf-stabil.css','fix-stabil.css','stabil-trykk.css','nytt.css','fix-tilgj.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
 </style>
 </head>
 <body>

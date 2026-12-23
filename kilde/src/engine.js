@@ -773,21 +773,29 @@
     } else why.push('Vedlikehold: inntak omtrent lik estimert forbruk.');
     var kcal = round50(tdee + adjust);
     var floor = round50(energy.bmr * 1.1);
-    if (kcal < floor) { kcal = floor; warnings.push('Kalorimålet er ikke satt lavere enn ca. hvileforbrenning × 1,1.'); }
+    if (kcal < floor) {
+      kcal = floor;
+      /* Tempoet må følge med når kaloriene løftes; før sto det «0,4 kg i uka» ved siden av kalorier som ga under 0,3. */
+      if (goal === 'fettreduksjon') kgPerWeek = Math.min(0, (kcal - tdee) * 7 / 7700);
+      warnings.push('Kaloriene er satt litt høyere enn tempoet du valgte, så du ikke spiser for lite.' + (goal === 'fettreduksjon' && kgPerWeek < -0.05 ? ' Da går du ned rundt ' + fmtN(-kgPerWeek, 1) + ' kg i uka.' : ''));
+    }
     /* Samme grenser som appen godtar når målet lagres. Uten dem fikk små og lette personer et forslag (f.eks. 1 100 kcal)
      * som ikke kunne lagres, og oppstarten stoppet på siste side. */
     if (kcal < 1200) { kcal = 1200; if (kcal > tdee + adjust) { kgPerWeek = goal === 'fettreduksjon' ? Math.min(0, (kcal - tdee) * 7 / 7700) : kgPerWeek; } warnings.push('Forslaget er aldri lavere enn 1 200 kcal.'); }
     if (kcal > 6000) { kcal = 6000; warnings.push('Forslaget er aldri høyere enn 6 000 kcal.'); }
     var pPerKg = goal === 'fettreduksjon' ? 2.2 : goal === 'muskelvekst' ? 1.8 : 1.6;
     /* Proteinet regnes ut fra en referansevekt: ved BMI over 25 brukes vekten ved BMI 25, fordi behovet følger muskelmassen,
-     * ikke fettet. Fra 65 år gjelder egne anbefalinger: 1,2–1,5 g/kg for aktive eldre (PROT-AGE, Bauer mfl. 2013; ESPEN 2014). */
+     * ikke fettet. Fra 65 år gjelder egne anbefalinger: minst 1,2 g/kg for aktive eldre, 1,2–1,5 ved sykdom (PROT-AGE, Bauer mfl. 2013; ESPEN 2014). */
     var hM = num(opts.heightCm) ? num(opts.heightCm) / 100 : 0, age = num(opts.age), refKg = kg;
+    /* Råd, ikke endring av tallene: brukeren bestemmer selv. */
+    if (goal === 'fettreduksjon' && age && age < 18) warnings.push('Du er under 18 år. Snakk med helsesykepleier eller fastlegen før du prøver å gå ned i vekt.');
+    else if (goal === 'fettreduksjon' && hM && kg < 18.5 * hM * hM) warnings.push('Vekten din er allerede lav for høyden. Snakk med fastlegen før du prøver å gå ned mer.');
     if (hM && kg > 25 * hM * hM) refKg = Math.round(25 * hM * hM * 10) / 10;
     var older = age >= 65;
     if (older) pPerKg = goal === 'muskelvekst' || goal === 'fettreduksjon' ? 1.5 : 1.3;
     var protein = round5(pPerKg * refKg);
     why.push(older
-      ? 'Protein ' + fmtN(pPerKg, 1) + ' g/kg: for aktive over 65 år anbefales 1,2–1,5 g per kg kroppsvekt per dag, gjerne fordelt på 25–30 g per måltid (PROT-AGE, Bauer mfl. 2013).'
+      ? 'Protein ' + fmtN(pPerKg, 1) + ' g/kg: for aktive over 65 år anbefales minst 1,2 g per kg kroppsvekt per dag (PROT-AGE, Bauer mfl. 2013). Har du nyresykdom, snakk med lege først.'
       : goal === 'fettreduksjon'
       ? 'Protein ' + fmtN(pPerKg, 1) + ' g/kg: i kaloriunderskudd beskytter høyt proteininntak muskelmassen. Anbefalt er 2,3–3,1 g per kg fettfri masse (Helms mfl. 2014), som for de fleste tilsvarer rundt 2–2,4 g per kg kroppsvekt.'
       : 'Protein ' + fmtN(pPerKg, 1) + ' g/kg: muskelveksten flater ut rundt 1,6 g/kg, med øvre anslag opp mot 2,2 g/kg (Morton mfl. 2018).');

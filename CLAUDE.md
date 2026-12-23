@@ -55,7 +55,7 @@ git commit -m "…" && git push origin gh-pages
 - **Lagring:** les–endre–skriv i `core.js` går i kø (`locked`/`serial`). Uten nett ligger endringer i `coach.outbox`. Egne ekko fra Supabase skal ikke gi ny tegning.
 - **Appen laster aldri seg selv på nytt mens den er i bruk** (oppdateringssjekken i app.js).
 - **Øvelsestegninger:** de små bildene ligger samlet i `ex/smaa-<hash>.bin` (lages av `build.js`, `COACH_THUMBS`). `ex/` og `fonts/` ligger i det faste lageret `coach-fast-4` i service workeren. Byttes en tegning ut under samme filnavn, må `FAST` i `build.js` få nytt nummer.
-- **Regresjonstester** i `kilde/tools/test/` (krever `mk.py --siste 0` og `PORT=…`): `fuzz_logger.py` (tilfeldig bruk av øktloggen med fasit; kjør `--scenario alle` etter hver endring der), `stabil_mat.py`, `sider_e2e.py`, `trykk.py`, `treff.py`, `synk_e2e.py`, `avhuk.py` (raden står stille når settet hukes av). Kjente falske treff: `klikk-gjennom-talltastaturet` (klikket stoppes, men telles) og `kalender_etter_omtegning` (siden tegnes ikke lenger om).
+- **Regresjonstester** i `kilde/tools/test/` (krever `mk.py --siste 0` og `PORT=…`): `fuzz_logger.py` (tilfeldig bruk av øktloggen med fasit; kjør `--scenario alle` etter hver endring der), `stabil_mat.py`, `sider_e2e.py`, `trykk.py`, `treff.py`, `synk_e2e.py`, `avhuk.py` (raden står stille når settet hukes av), `mat_e2e.py`, `okt_e2e.py`, `fremgang_e2e.py`, `tilgjengelig.py`, `butikk_e2e.py`, `ios_e2e.py`, `import_e2e.py`, `uten_nett.py`, `xss.py`. Lag testbygget på nytt etter midnatt, ellers feiler alt som gjelder «i dag». `sett-ekstra` i frø 6 er kjent (dobbelttrykksperren). Kjente falske treff: `klikk-gjennom-talltastaturet` (klikket stoppes, men telles) og `kalender_etter_omtegning` (siden tegnes ikke lenger om).
 - Når jsDelivr er sperret for `tools/vendor.js`: `mkdir -p kilde/vendor && cp -r lib fonts kilde/vendor/`.
 
 ## 3D-øvelsene (fra 22. desember 2026) – erstatter alle tegningene
@@ -84,4 +84,6 @@ git commit -m "…" && git push origin gh-pages
 ## Åpne punkter
 - Kontaktadresse og navn på ansvarlig: eieren fyller inn `kontaktEpost` og `ansvarlig` i `kilde/web.config.json` (ett sted; `build.js` setter dem inn i personvern, støtteside og app).
 - Supabase: slå på «Leaked password protection» (dashbord).
-- App Store: demokonto, første bygg i Xcode, og `no.andha.coach://innlogging` i Supabase → Redirect URLs. Tekster, skjemasvar, skjermbilder og rettigheter ligger i `kilde/appstore/` (`node appstore/sjekk.js`, `python3 appstore/skjermbilder.py`).
+- Tilgang til å kjøre `supabase/migrations/20261223180000_sikring.sql` og legge ut `food-lookup` og `push` på nytt: spør eieren først.
+- Samtykke fra brukere som fantes før 24. desember 2026: ikke løst.
+- App Store: `kontaktEpost` og `ansvarlig` i `kilde/web.config.json`, demokonto, første bygg i Xcode, og `no.andha.coach://innlogging` i Supabase → Redirect URLs. Tekster, skjemasvar, skjermbilder og rettigheter ligger i `kilde/appstore/` (`node appstore/sjekk.js`, `python3 appstore/skjermbilder.py`).

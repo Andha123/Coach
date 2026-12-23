@@ -7,6 +7,8 @@
    * som er verdiløs uten nøkkelen på denne telefonen. */
   var NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   var BACK_URL = NATIVE ? 'no.andha.coach://innlogging' : location.origin + location.pathname;
+  /* Lenken i e-posten (bekreft konto, nytt passord) kan være brukt eller for gammel. Da står det i adressen; leses før Supabase rydder den bort. */
+  var linkErr = /[#&?]error(_code|_description)?=/.test(location.hash + location.search);
   var AUTH = { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: AUTH_KEY, storage: window.localStorage };
   if (NATIVE) { AUTH.detectSessionInUrl = false; AUTH.flowType = 'pkce'; }
   var sb = window.supabase.createClient(CFG.url, CFG.key, { auth: AUTH });
@@ -390,22 +392,39 @@
   var dbReady, resolveDb;
   dbReady = new Promise(function (r) { resolveDb = r; });
 
+  /* Feil fra innloggingen kommer på engelsk. Vis en kort norsk forklaring. */
+  function authText(er) {
+    var m = String((er && er.message) || er || '');
+    if (er && er.norsk) return m;
+    if (/Invalid login/i.test(m)) return 'Feil e-post eller passord.';
+    if (/not confirmed/i.test(m)) return 'E-posten er ikke bekreftet ennå. Sjekk innboksen.';
+    if (/already registered|already exists/i.test(m)) return 'Det finnes allerede en bruker med denne e-posten.';
+    if (/fetch|load failed|network|timeout|abort/i.test(m) || navigator.onLine === false) return 'Får ikke kontakt. Sjekk nettet og prøv igjen.';
+    if (/rate limit|too many|only request this after|security purposes/i.test(m)) return 'Det ble for mange forsøk. Vent et par minutter og prøv igjen.';
+    if (/different from the old/i.test(m)) return 'Velg et annet passord enn det du har nå.';
+    if (/password/i.test(m)) return 'Passordet er for svakt eller for vanlig. Velg et lengre passord som er vanskelig å gjette.';
+    if (/email/i.test(m) && /invalid|validate/i.test(m)) return 'Sjekk at e-posten er skrevet riktig.';
+    return 'Noe gikk galt. Prøv igjen om litt.';
+  }
+  function norsk(t) { var e = new Error(t); e.norsk = true; return e; }
+  function note(kind, t) { return '<div class="notice ' + kind + '">' + t.replace(/</g, '&lt;') + '</div>'; }
+
   function loginHtml(mode, msg) {
     var su = mode === 'signup';
     return '<div class="authwrap"><div class="authcard">' +
       '<div class="authlogo">' + (window.COACH_LOGO_SVG || '') + '</div>' +
       '<h1>Coach</h1><p class="authsub">' + (su ? 'Lag bruker. Dataene dine er bare dine.' : 'Logg inn for å fortsette.') + '</p>' +
-      '<form id="authForm" novalidate><input class="input" id="authEmail" type="email" autocomplete="email" placeholder="E-post" required>' +
-      '<input class="input" id="authPw" type="password" autocomplete="' + (su ? 'new-password' : 'current-password') + '" placeholder="Passord' + (su ? ' (minst 8 tegn)' : '') + '" required>' +
+      '<form id="authForm" novalidate><label class="srt" for="authEmail">E-post</label><input class="input" id="authEmail" type="email" autocomplete="email" autocapitalize="none" placeholder="E-post" required>' +
+      '<label class="srt" for="authPw">Passord' + (su ? ', minst 8 tegn' : '') + '</label><input class="input" id="authPw" type="password" autocomplete="' + (su ? 'new-password' : 'current-password') + '" placeholder="Passord' + (su ? ' (minst 8 tegn)' : '') + '" required>' +
       (su ? '<label class="authok"><input type="checkbox" id="authOk"><span>Jeg har fylt 14 år og samtykker til at Coach lagrer det jeg legger inn om kropp, mat og trening.</span></label>' +
         '<button class="linkbtn" id="authPol" type="button" aria-expanded="false">Les personvernerklæringen</button><div class="authpol policy" id="authPolT" hidden></div>' : '') +
-      '<div id="authMsg">' + (msg || '') + '</div>' +
+      '<div id="authMsg" role="status" aria-live="polite">' + (msg || '') + '</div>' +
       '<button class="btn primary" type="submit">' + (su ? 'Lag bruker' : 'Logg inn') + '</button></form>' +
       '<button class="btn ghost" id="authSwitch" type="button">' + (su ? 'Har du bruker? Logg inn' : 'Ny her? Lag bruker') + '</button>' +
       (su ? '' : '<button class="btn ghost small" id="authForgot" type="button">Glemt passord</button>') +
       '</div></div>';
   }
-  function showLogin(mode, msg) {
+  function showLogin(mode, msg, keep) {
     var host = document.getElementById('authHost');
     if (!host) { host = document.createElement('div'); host.id = 'authHost'; document.body.appendChild(host); }
     host.innerHTML = loginHtml(mode, msg);
@@ -414,6 +433,7 @@
       var t = document.getElementById('authPolT'); if (!t.innerHTML) t.innerHTML = window.COACH_POLICY || '';
       t.hidden = !t.hidden; pol.setAttribute('aria-expanded', String(!t.hidden)); pol.textContent = t.hidden ? 'Les personvernerklæringen' : 'Skjul personvernerklæringen';
     };
+    if (keep) document.getElementById('authEmail').value = keep;
     form.onsubmit = async function (e) {
       e.preventDefault();
       var email = document.getElementById('authEmail').value.trim(), pw = document.getElementById('authPw').value;
@@ -424,30 +444,31 @@
       btn.disabled = true;
       try {
         if (mode === 'signup') {
-          if (pw.length < 8) throw new Error('Passordet må ha minst 8 tegn.');
+          if (pw.length < 8) throw norsk('Passordet må ha minst 8 tegn.');
           var s = await sb.auth.signUp({ email: email, password: pw, options: { emailRedirectTo: BACK_URL, data: { samtykke: '2026-12-23', samtykke_tid: new Date().toISOString() } } });
           if (s.error) throw s.error;
-          if (!s.data.session) { showLogin('login', '<div class="notice info">Sjekk e-posten din' + (NATIVE ? ' på denne telefonen' : '') + ' og trykk på bekreftelseslenken. Logg så inn her.</div>'); return; }
+          if (!s.data.session) { showLogin('login', '<div class="notice info">Sjekk e-posten din' + (NATIVE ? ' på denne telefonen' : '') + ' og trykk på bekreftelseslenken. Logg så inn her.</div>', email); return; }
         } else {
           var l = await sb.auth.signInWithPassword({ email: email, password: pw });
           if (l.error) throw l.error;
         }
       } catch (er) {
-        var m = String(er.message || er);
-        if (/Invalid login/i.test(m)) m = 'Feil e-post eller passord.';
-        if (/not confirmed/i.test(m)) m = 'E-posten er ikke bekreftet ennå. Sjekk innboksen.';
-        if (/already registered/i.test(m)) m = 'Det finnes allerede en bruker med denne e-posten.';
-        box.innerHTML = '<div class="notice bad">' + m.replace(/</g, '&lt;') + '</div>';
+        box.innerHTML = note('bad', authText(er));
         btn.disabled = false;
       }
     };
-    document.getElementById('authSwitch').onclick = function () { showLogin(mode === 'signup' ? 'login' : 'signup'); };
+    document.getElementById('authSwitch').onclick = function () { showLogin(mode === 'signup' ? 'login' : 'signup', '', document.getElementById('authEmail').value.trim()); };
     var fg = document.getElementById('authForgot');
     if (fg) fg.onclick = async function () {
       var email = document.getElementById('authEmail').value.trim(), box = document.getElementById('authMsg');
       if (!email) { box.innerHTML = '<div class="notice bad">Skriv inn e-posten din først.</div>'; return; }
-      var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: BACK_URL });
-      box.innerHTML = r.error ? '<div class="notice bad">Kunne ikke sende lenken nå. Sjekk e-posten og prøv igjen om litt.</div>' : '<div class="notice info">Sjekk e-posten' + (NATIVE ? ' på denne telefonen' : '') + ' for lenke til nytt passord.</div>';
+      if (fg.disabled) return; fg.disabled = true;
+      try {
+        var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: BACK_URL });
+        if (r.error) throw r.error;
+        box.innerHTML = note('info', 'Sjekk e-posten' + (NATIVE ? ' på denne telefonen' : '') + ' for lenke til nytt passord. Kommer den ikke, se i søppelposten.');
+      } catch (er) { box.innerHTML = note('bad', authText(er)); }
+      setTimeout(function () { fg.disabled = false; }, 1500);
     };
   }
   /* Nytt passord etter lenke fra e-post: eget skjema med skjult passordfelt (ikke prompt(), som viser passordet i klartekst). */
@@ -456,15 +477,15 @@
     if (!host) { host = document.createElement('div'); host.id = 'authHost'; document.body.appendChild(host); }
     host.innerHTML = '<div class="authwrap"><div class="authcard"><div class="authlogo">' + (window.COACH_LOGO_SVG || '') + '</div>' +
       '<h1>Nytt passord</h1><p class="authsub">Velg et nytt passord på minst 8 tegn.</p>' +
-      '<form id="authForm" novalidate><input class="input" id="authPw" type="password" autocomplete="new-password" placeholder="Nytt passord" required>' +
-      '<div id="authMsg"></div><button class="btn primary" type="submit">Lagre passord</button></form></div></div>';
+      '<form id="authForm" novalidate><label class="srt" for="authPw">Nytt passord, minst 8 tegn</label><input class="input" id="authPw" type="password" autocomplete="new-password" placeholder="Nytt passord" required>' +
+      '<div id="authMsg" role="status" aria-live="polite"></div><button class="btn primary" type="submit">Lagre passord</button></form></div></div>';
     document.getElementById('authForm').onsubmit = async function (e) {
       e.preventDefault();
       var pw = document.getElementById('authPw').value, box = document.getElementById('authMsg'), btn = this.querySelector('button[type=submit]');
       if (pw.length < 8) { box.innerHTML = '<div class="notice bad">Passordet må ha minst 8 tegn.</div>'; return; }
       btn.disabled = true;
-      var r = await sb.auth.updateUser({ password: pw });
-      if (r.error) { box.innerHTML = '<div class="notice bad">Kunne ikke endre passordet. Åpne lenken i e-posten på nytt.</div>'; btn.disabled = false; return; }
+      try { var r = await sb.auth.updateUser({ password: pw }); if (r.error) throw r.error; }
+      catch (er) { box.innerHTML = note('bad', /session|token|jwt/i.test(String(er && er.message)) ? 'Lenken virker ikke lenger. Trykk «Glemt passord» og få en ny.' : authText(er)); btn.disabled = false; return; }
       box.innerHTML = '<div class="notice info">Passordet er endret.</div>';
       setTimeout(function () { hideLogin(); sb.auth.getSession().then(function (x) { onSession(x.data && x.data.session); }); }, 900);
     };
@@ -496,7 +517,7 @@
   function valid(x) { return !!x && !(x.expires_at * 1000 < Date.now() + 5000); }
   function onSession(session) {
     if (closed) return;
-    if (!session) { if (!started) { session = storedSession(); if (!session) { showLogin('login'); return; } } else return; }
+    if (!session) { if (!started) { session = storedSession(); if (!session) { if (!document.getElementById('authForm')) showLogin('login', linkErr ? note('bad', 'Lenken i e-posten er brukt eller for gammel. Logg inn, eller trykk «Glemt passord» for å få en ny.') : ''); return; } } else return; }
     hideLogin();
     if (started) {
       if (session.user.id !== userId) { location.reload(); return; }
