@@ -1,0 +1,24 @@
+Coach is a Norwegian food and strength training log for iPhone. The interface is in Norwegian. Sign in with the demo account in the Sign-In fields. It holds synthetic sample data (two weeks of food, eight weeks of workouts).
+
+WHERE TO FIND THINGS (tab bar: I dag, Matvarer, Oppskrifter, Trening, Fremgang)
+1. I dag (Today): tap "Loggfør mat" to search for food or scan a barcode. You can test with any grocery barcode; if it is not in the database, the app offers to add the food by hand.
+2. Trening (Training): "Øvelser" opens 663 exercises in 3D. "Programmer" offers ready-made plans. Pick one and start the next workout to see one-set-at-a-time mode with rest timer.
+3. Fremgang (Progress): weight chart and 3D muscle map.
+4. Settings (icon at the top right): goals, calculator with research sources, look, export, privacy policy, help and licenses.
+
+ACCOUNT
+An account is needed because the log is synced and backed up across devices. Only email and password are used; there is no third-party login. Account deletion: Settings > "Slett konto" > type SLETT > "Slett kontoen min". It deletes the account and its data at once. Please test it last, since it removes the demo account.
+
+PERMISSIONS
+- Camera: requested only when the user starts the barcode scanner or photographs a nutrition label. Images are processed on the device and never uploaded or stored.
+- Photos: used only when the user picks a photo of a nutrition label. Processed on the device.
+The app works without these permissions: food can be searched for or typed in.
+
+DATA
+No ads, tracking, analytics SDKs, purchases or AI services. Data is stored with Supabase in Frankfurt (EU). Food lookups send only the search text or barcode to Open Food Facts and Kassalapp. All code, fonts and 3D files are inside the app bundle.
+
+HEALTH
+General wellness only. Not a medical device, makes no diagnosis and measures nothing with sensors. Goals are suggestions the user must confirm. Settings shows a reminder that the app does not replace a doctor.
+
+SEASONAL
+Christmas decorations appear in December only. They are cosmetic and can be turned off under Settings > "Juledekor".

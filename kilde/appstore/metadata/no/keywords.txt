@@ -1,0 +1,1 @@
+protein,matvarer,matlogg,kosthold,treningslogg,styrketrening,øvelser,strekkode,makro,vekt,økt

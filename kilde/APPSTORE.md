@@ -1,65 +1,70 @@
-# Coach i App Store: plan og status
+# Coach i App Store: krav, status og hva som gjenstår
 
-Coach er i dag en nettapp (PWA) som kan legges på Hjem-skjermen. Her står det som må til for å få den inn i App Store.
+Kontrollert mot Apples egne sider 23. desember 2026. App Review Guidelines er sist endret 16. oktober 2026.
+Vurderingen av hver risiko står i `docs/APP_STORE_APPROVAL.md`. Alt som skal limes inn i App Store Connect, ligger i `appstore/`.
 
-Full revisjon med alvorsnivåer, hvor i koden og kilder: `APP_STORE_APPROVAL.md` (21. desember 2026).
+## Dette må eieren gjøre
+1. **Kontaktadresse og navn på ansvarlig.** Fyll inn `kontaktEpost` og `ansvarlig` i `web.config.json`. Bygget setter dem inn i personvernerklæringen, på støttesiden og i appen. `node appstore/sjekk.js --innsending` feiler til det er gjort.
+2. **Apple Developer Program**, og en appoppføring i App Store Connect. Det er bare der du får vite om navnet er ledig.
+3. **DSA-status**: næringsdrivende eller ikke. Kreves av alle, også utenfor EU.
+4. **Erklæring om medisinsk utstyr**: svar «No».
+5. **Demokonto** til Apple. Følg `appstore/DEMOKONTO.md`.
+6. **Databehandleravtale (DPA) med Supabase**, fordi appen lagrer helseopplysninger om andre enn deg.
+7. **Bestem hva som skjer med dem som alt bruker Coach.** De har ikke gitt samtykket nye brukere nå gir.
 
-## Krav fra Apple, og status
+## Krav og status
 
-| Krav | Hva Apple sier | Status i Coach |
-|---|---|---|
-| Byggverktøy (ITMS-90725) | Fra 28. april 2026 må appen bygges med Xcode 26 og iOS 26 SDK, og den må støtte iOS 13 eller nyere. | Mangler. Krever Mac eller skybygger med Xcode 26. |
-| Mer enn en nettside (4.2) | Apper som bare pakker inn en nettside, avvises. Appen må ha funksjoner, innhold og et grensesnitt som gjør den til mer enn en ompakket nettside. | Delvis. Coach har mye funksjonalitet og et eget grensesnitt. Innpakningen bør likevel bruke ekte iPhone-funksjoner: varsler via Apple (APNs), haptikk, kamera til strekkoder, og gjerne Apple Helse. |
-| Kode inne i appen (2.5.2) | Appen skal ikke laste ned kode som endrer hvordan den virker. | Må fikses i innpakningen. Supabase, ZXing, Tesseract og språkdata kommer i dag fra jsDelivr, og fonter fra Google. Alt dette må ligge inne i appen (`webDir`, ikke `server.url`). Oppdateringssjekken mot `version.json` slås av i appen. |
-| Sletting av konto i appen (5.1.1(v)) | Apper der man lager konto, må la brukeren starte sletting av kontoen i appen, uten e-post eller telefon. | I drift. Innstillinger → Slett data → «Hele kontoen min». Funksjonen `delete_my_account` er lagt inn i databasen. |
-| Personvernerklæring (5.1.1(i)) | Lenke i App Store Connect og i appen. Erklæringen skal nevne alle mottakere og si hvor lenge data lagres. | Nesten. Den finnes i Innstillinger → Personvernerklæring og i `personvern.html`. Kontaktadressen er fortsatt plassholderen «e-post kommer snart». Kassalapp og hvor lenge data lagres, må legges til. |
-| Personvernetiketter (App Privacy) og PrivacyInfo.xcprivacy | Fylles ut i App Store Connect og må stemme med appen. | Svar: e-post og navn (konto og profil), helse og trening (vekt, økter, mat) og bruker-ID. Alt er koblet til brukeren, uten sporing og uten reklame. Det samme legges i `PrivacyInfo.xcprivacy`. |
-| Tredjeparts-AI (5.1.2(i)) | Deling med AI-tjenester krever tydelig informasjon og samtykke. | I orden. Appen sender ingen data til AI. Chatten bruker en lokal tolker. |
-| Bruksformål for kamera | `NSCameraUsageDescription` må stå i Info.plist. | Legges inn i innpakningen: «Coach bruker kameraet til å skanne strekkoder og lese næringsdeklarasjoner. Bildene blir på telefonen.» |
-| Helseråd (1.4.1) | Apper med helseråd bør minne brukeren på å snakke med lege. | Mangler én linje: «Coach gir generelle råd og erstatter ikke lege eller ernæringsfysiolog.» |
-| Støtteside (1.5) | Adresse med kontaktmåte. | Mangler. Kan være en enkel `support.html` på samme nettsted. |
-| Ikoner og skjermbilder | Ikon på 1024×1024 uten gjennomsiktighet, og skjermbilder for 6,9" iPhone. | Ikonet finnes bare i 512 px og må lages i 1024 px. Skjermbilder lages fra appen med demokontoen. |
-| Testkonto til Apple (2.1) | Apple må kunne logge inn. | Mangler. Lag en fast demokonto med eksempeldata, uten ekte brukerdata og uten bekreftelse på e-post. |
-| Aldersgrense | Nytt spørreskjema med fem trinn fra 31. januar 2026. | Besvares i App Store Connect. Sannsynligvis 4+, siden appen ikke har sosial strøm eller innhold fra andre brukere. |
-| Eksportsamsvar | Spørsmålet om kryptering må besvares. | `ITSAppUsesNonExemptEncryption = false` i Info.plist, fordi appen bare bruker HTTPS. |
-| Innlogging med Apple (4.8) | Kreves bare ved Google- eller Facebook-innlogging. | Trengs ikke. Appen har bare egen e-post og passord. |
+| Krav | Hva det går ut på | Status | Kilde |
+|---|---|---|---|
+| Byggverktøy | Xcode 26 og iOS 26 SDK eller nyere siden 28. april 2026. Laveste iOS-versjon må være minst 13 (siden 9. september 2026). | Klart. Xcode 27.3, iOS 16+. | [1] |
+| Mer enn en nettside (4.2) | En innpakket nettside godtas ikke. | Største risiko. Filene ligger i appen og haptikk er på plass. Varsler via APNs står igjen. | [2] |
+| Kode i appen (2.5.2) | Appen kan ikke hente kode som endrer den. | Klart. Biblioteker, skrifttyper og 3D-filer ligger i appen. | [2] |
+| Skjulte funksjoner (2.5.19, ny i oktober 2026) | Alt appen kan, skal være synlig og beskrevet. | Se på: AI-verktøy og Garmin-oppsett for Claude-utgaven ligger fortsatt i koden, og Garmin-siden vises i Innstillinger. | [2][3] |
+| Personvernerklæring (5.1.1) | Hva, hvorfor, hvem, hvor lenge, og hvordan man sletter. | Teksten er klar. Adresse og navn mangler. | [2] |
+| Samtykke (5.1.1, GDPR art. 9) | Brukeren må godta at data samles inn. | Klart for nye brukere. | [2] |
+| Sletting av konto (5.1.1(v)) | Skal kunne gjøres i appen. | Klart: Innstillinger → Slett konto. | [2] |
+| App Privacy | Skjemaet må stemme med koden. | Svarene står i `appstore/SKJEMAER.md`. `PrivacyInfo.xcprivacy` må få de samme typene. | [4] |
+| Støtteside (1.5) | Enkel måte å nå deg på, både på nettsiden og i appen. | Siden er laget. Adresse mangler. | [2] |
+| Aldersgrense | Nye spørsmål siden 31. januar 2026. Råd om kosthold og trening gir **9+**. | Svarene er klare. (Før sto det 4+. Det var feil.) | [1][5] |
+| Medisinsk utstyr | Nye apper i Health & Fitness må oppgi status for EØS, Storbritannia og USA siden 26. mars 2026. | Svar «No». | [6][7] |
+| DSA | Alle må oppgi status. Næringsdrivende får adresse, telefon og e-post vist i butikken. | Eieren. | [8] |
+| Tilgjengelighet | Merkene er frivillige nå. Apple sier de blir påkrevd, uten dato. | Ikke meld inn noe før det er testet. | [9] |
+| Skjermbilder | 1–10 per størrelse, uten gjennomsiktighet. 6,9": 1320 × 2868. | Klart: `python3 appstore/skjermbilder.py`. | [10] |
+| Skjermbilder for iPhone Duo | Påkrevd fra april 2027 for apper bygget med iOS 27.1 SDK eller nyere: 1398 × 2034 og 2007 × 2853. | Gjelder oss, siden Xcode er 27.3. Send inn før april, eller lag dem da. | [10] |
+| Navn og tekster | Navn 2–30 tegn, undertittel 30, reklametekst 170, beskrivelse 4000, stikkord 100 **byte** (æ, ø og å teller to). | Klart. | [11][12] |
+| Demokonto (2.1(a)) | Apple må kunne logge inn, og ingenting kan være uferdig. | Data og fremgangsmåte er klare. Eieren lager kontoen. | [2] |
+| Helse (1.4.1) | Minn om lege. | Klart: nederst i Innstillinger, på støttesiden og i beskrivelsen. | [2] |
+| Innlogging med Apple (4.8) | Bare ved innlogging via andre, for eksempel Google. | Trengs ikke. | [2] |
+| Rettigheter (5.2) | Du må ha lov til å bruke innholdet. | Se `appstore/RETTIGHETER.md`. | [2] |
+| Kryptering | Spørsmål ved opplasting. | Klart: bare HTTPS, satt i Info.plist. | – |
 
-## Det som krever eieren
+Skjermbildesiden er ikke helt klar på om mellomstørrelsen (1206 × 2622) også må lastes opp. Den sier både at én slik kreves, og at det holder med den største når appen ser lik ut. Last opp 6,9" først og se om App Store Connect ber om mer.
 
-1. **Apple Developer Program** (99 USD per år) med Apple-ID-en din.
-2. **En Mac med Xcode 26** for å bygge og laste opp, eller en skybygger med Xcode 26 som Codemagic eller Ionic Appflow. Skybyggeren krever også Apple-kontoen.
-3. **Kontaktadresse** til personvernerklæringen og støttesiden.
-4. **Demokonto** til Apple, med eksempeldata.
-5. **DSA-status**, hvis appen skal ligge i EU-butikkene: næringsdrivende eller privatperson.
-6. **Navn i App Store.** «Coach» kan være tatt, og da trengs for eksempel «Coach – mat og trening».
+## Innsending, i rekkefølge
+1. `node build.js && node --test tests/test.js`, så `python3 appstore/skjermbilder.py` og `--sprak en`.
+2. `node appstore/sjekk.js --innsending`
+3. Publiser nettsiden, så disse adressene virker:
+   - Personvern: https://andha123.github.io/Coach/personvern.html
+   - Støtte: https://andha123.github.io/Coach/support.html
+   - Lisenser: https://andha123.github.io/Coach/lisenser.html
+4. Bygg og last opp fra Xcode (`ios-app/README.md`). Prøv i TestFlight først.
+5. Lim inn tekstene fra `appstore/metadata/` (mappene passer også til fastlane). «Hva er nytt» brukes først fra versjon to.
+6. Svar på skjemaene etter `appstore/SKJEMAER.md`.
+7. Kategori: Health & Fitness, med Food & Drink som nummer to. Pris: gratis.
 
-## Innpakning (Capacitor)
-
-Capacitor legger nettappen i en ekte iOS-app og gir tilgang til iPhone-funksjoner. Oppsettet kjøres på Mac-en:
-
-```
-npm i @capacitor/core @capacitor/ios @capacitor/push-notifications @capacitor/haptics
-npx cap init Coach no.andha.coach --web-dir dist/web
-npx cap add ios
-npx cap sync ios && npx cap open ios
-```
-
-Når iOS-prosjektet finnes, kjør skanningen fra skillen «app-store-approval» på det. Den sjekker blant annet Info.plist, PrivacyInfo.xcprivacy og SDK-er.
-
-Forslag til første versjon i App Store:
-- Varsler via Apple (APNs) i stedet for nettvarsler, med de samme påminnelsene som nå.
-- Haptikk ved lagrede sett og nye rekorder.
-- Apple Helse, hvis det kommer med: lese kroppsvekt og skrive styrkeøkter. Det krever rettighet, to bruksformål og at funksjonen synes i appen og i beskrivelsen.
-- Alle biblioteker, språkdata og fonter inne i appen, så den virker uten nett og ikke laster kode fra nettet.
-- TestFlight først, så noen få testere kan prøve appen før innsending.
+## Kilder (Apple, hentet 23. desember 2026)
+1. https://developer.apple.com/news/upcoming-requirements/
+2. https://developer.apple.com/app-store/review/guidelines/
+3. https://developer.apple.com/news/?id=92th7e5i
+4. https://developer.apple.com/app-store/app-privacy-details/
+5. https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/
+6. https://developer.apple.com/news/?id=nyqbfz1y
+7. https://developer.apple.com/help/app-store-connect/manage-app-information/declare-regulated-medical-device-status
+8. https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/
+9. https://developer.apple.com/help/app-store-connect/manage-app-accessibility/overview-of-accessibility-nutrition-labels
+10. https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/
+11. https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/
+12. https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/
 
 ## Nettvarsler nå (uten App Store)
-
-Nettvarsler fungerer fra iOS 16.4 når Coach ligger på Hjem-skjermen: Innstillinger → Varsler → «Slå på varsler».
-
-Påminnelser:
-- ulagret økt etter 35 min
-- mat ikke logget innen valgt klokkeslett
-- ukesoppsummering søndag kveld
-
-Påminnelsene sendes av funksjonen `push` i Supabase. Tidsplanen kjører hvert kvarter og er i drift. Tokenet ligger i Supabase Vault.
+Virker fra iOS 16.4 når Coach ligger på Hjem-skjermen: Innstillinger → Varsler. Funksjonen `push` i Supabase sender dem hvert kvarter: ulagret økt etter 35 minutter, mat som ikke er logget innen valgt klokkeslett, og ukesoppsummering søndag kveld. Inne i iOS-appen virker de ikke. Der må APNs brukes.

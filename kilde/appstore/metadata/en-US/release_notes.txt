@@ -1,0 +1,1 @@
+First App Store release of Coach: food log with barcode scanner, strength log with 663 exercises in 3D, training programs and a muscle map.

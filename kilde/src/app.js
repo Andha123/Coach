@@ -6858,6 +6858,8 @@
           pgRow('pg_export', PI.download, 'linear-gradient(150deg,#9ad48a,#4f9a3f)', 'Eksporter alt', 'JSON', { noChevron: true }),
           pgRow('pg_priv', PI.shield, 'linear-gradient(150deg,#a8b0bd,#5f6876)', 'Personvern og status', ''),
           pgRow('pg_policy', PI.doc, 'linear-gradient(150deg,#b7c3d6,#6b7a92)', 'Personvernerklæring', ''),
+          pgRow('pg_help', PI.person, 'linear-gradient(150deg,#8fb3ff,#3f6fd8)', 'Hjelp og kontakt', ''),
+          pgRow('pg_lic', PI.doc, 'linear-gradient(150deg,#c9b8a0,#8a6f4d)', 'Kilder og lisenser', ''),
           pgRow('pg_wipe', PI.trash, 'linear-gradient(150deg,#ff9a8a,#d64a3a)', 'Slett data', '', { danger: true })
         ].concat(window.COACH_STANDALONE ? [pgRow('pg_delacct', PI.trash, 'linear-gradient(150deg,#ff7a6a,#b3261e)', 'Slett konto', '', { danger: true })] : [])) +
         (window.COACH_STANDALONE ? pgGroup('', [pgRow('pg_logout', PI.logout, 'linear-gradient(150deg,#ff9a8a,#d64a3a)', 'Logg ut', '', { danger: true, noChevron: true })]) : '') +
@@ -6876,6 +6878,7 @@
       on('pg_scan', openScanPage);
       on('pg_push', openPushPage);
       on('pg_policy', openPolicyPage);
+      on('pg_help', openHelpPage); on('pg_lic', openLicensePage);
       on('pg_reload', function () { if (S.draft) { try { localStorage.setItem('coach.draft', JSON.stringify(S.draft)); } catch (e) {} } location.reload(); });
       on('pg_export', exportAll);
       on('pg_priv', openPrivacyPage);
@@ -6962,7 +6965,7 @@
   }
   function openPrivacyPage() {
     openPage('Personvern og status', function (body) {
-      body.innerHTML = '<div class="gcard pgcard"><p class="small" style="margin:0">' + (window.COACH_STANDALONE ? 'Alt lagres i appens egen database, knyttet til kontoen din. Bare du kan lese og skrive dataene dine.' : 'Alt lagres i denne appens egen database, knyttet til Claude-kontoen din. Bare du (eieren) kan lese og skrive. Når du chatter, sendes profil, matdatabase, oppskrifter, dagens logg og de siste meldingene til Claude for å svare. Bilder du legger ved, sendes til Claude og lagres i appen.') + '</p></div>' +
+      body.innerHTML = '<div class="gcard pgcard"><p class="small" style="margin:0">' + (window.COACH_STANDALONE ? 'Alt lagres i appens egen database, knyttet til kontoen din. Andre brukere kan ikke se dataene dine.' : 'Alt lagres i denne appens egen database, knyttet til Claude-kontoen din. Bare du (eieren) kan lese og skrive. Når du chatter, sendes profil, matdatabase, oppskrifter, dagens logg og de siste meldingene til Claude for å svare. Bilder du legger ved, sendes til Claude og lagres i appen.') + '</p></div>' +
         '<div class="pggt">Status</div><div class="gcard pgcard"><dl class="kv small" style="margin:0"><dt>Database</dt><dd>' + (S.db ? 'tilkoblet' : 'ikke tilgjengelig') + '</dd>' +
         (window.COACH_STANDALONE ? '' : '<dt>Claude</dt><dd>' + (S.sample ? 'tilgjengelig' : 'ikke tilgjengelig') + '</dd><dt>Bilder</dt><dd>' + (S.imagesOk ? 'kan sendes' : 'ikke tilgjengelig') + '</dd>') +
         '<dt>Garmin</dt><dd>' + (S.garminAvail ? 'tilkoblet' : 'ikke tilkoblet her') + '</dd>' +
@@ -7386,6 +7389,24 @@
     });
   }
 
+  function openHelpPage() {
+    openPage('Hjelp og kontakt', function (body) { body.innerHTML = '<div class="gcard pgcard policy">' + (window.COACH_SUPPORT || '') + '</div>'; });
+  }
+  /* Lisenstekstene ligger i en egen fil og vises på samme side: en vanlig lenke ville byttet ut hele appen uten vei tilbake. */
+  function openLicensePage() {
+    openPage('Kilder og lisenser', function (body) {
+      body.innerHTML = '<div class="gcard pgcard policy">' + (window.COACH_LICENSES || '') + '</div>';
+      var a = body.querySelector('[data-lictext]'); if (!a) return;
+      if (!window.COACH_STANDALONE) { a.parentNode.remove(); return; }
+      a.onclick = function (e) {
+        e.preventDefault(); a.textContent = 'Henter …';
+        fetch('tredjepart.txt').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
+          var pre = document.createElement('pre'); pre.className = 'lictext'; pre.textContent = t; a.parentNode.replaceWith(pre);
+        }).catch(function () { a.textContent = 'Kunne ikke hente tekstene. Prøv igjen.'; });
+      };
+    });
+  }
+
   function openWipePage() {
     openPage('Slett data', function (body) {
       body.innerHTML = '<div class="gcard pgcard stack"><p class="small" style="margin:0">Velg hva som skal slettes fra kontoen din. Kontoen beholdes. Dette kan ikke angres.</p>' +
@@ -7447,6 +7468,8 @@
       var cols = ['products', 'recipes', 'days', 'weights', 'workouts', 'plans', 'chats', 'changes', 'garmin', 'measures'];
       for (var i = 0; i < cols.length; i++) out[cols[i]] = await repo.list(cols[i]);
       out.profile = await repo.get('meta/profile');
+      /* Kopien skal ha med alt som er lagret om deg, også utkastet og feilsøkingen (GDPR artikkel 15 og 20). */
+      out.draft = await repo.get('meta/draft'); out.diagnostics = await repo.get('meta/diag');
       await S.downloads.save({ filename: 'coach-eksport-' + today() + '.json', data: JSON.stringify(out, null, 2) });
       clearTimeout(slow); toast('Eksport lagret');
     } catch (e) { if (e && e.code !== 'declined') toast('Eksport feilet: ' + (e.message || e.code)); }
