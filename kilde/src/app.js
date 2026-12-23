@@ -455,7 +455,7 @@
         return fetch('./index.html?t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
           if (!r.ok) return false;
           return caches.keys().then(function (ks) {
-            return Promise.all(ks.filter(function (k) { return k.indexOf('coach-') === 0; }).map(function (k) {
+            return Promise.all(ks.filter(function (k) { return k.indexOf('coach-') === 0 && k.indexOf('coach-fast') !== 0; }).map(function (k) {
               return caches.open(k).then(function (c) { return Promise.all([c.put('./index.html', r.clone()), c.put('./', r.clone())]); });
             }));
           }).then(function () { return true; });
@@ -4349,7 +4349,7 @@
       } else if ((local.updatedAt || 0) > ((remote && remote.updatedAt) || 0) && draftHasValues(local)) { draftDirty = true; pushDraft(); }
     } catch (e) { /* telefonens kopi brukes */ }
   }
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { if (S.draft) { try { localStorage.setItem('coach.draft', JSON.stringify(S.draft)); } catch (e) {} } pushDraft(); } });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && !window.coachClosed) { if (S.draft) { try { localStorage.setItem('coach.draft', JSON.stringify(S.draft)); } catch (e) {} } pushDraft(); } });
   window.addEventListener('pagehide', function () { pushDraft(); });
   /* Navnet på økta. Er ingen økttype valgt, brukes typen øvelsene tydelig hører til (så en push-økt ikke lagres som
    * «Styrketrening» og blander seg med vanlige økter i «Sist»). */
@@ -7402,7 +7402,7 @@
         wres.textContent = 'Sletter …';
         try {
           for (var c = 0; c < cols.length; c++) { var snap = await S.db.collection(cols[c]).get(); for (var k = 0; k < snap.docs.length; k++) await repo.del(cols[c] + '/' + snap.docs[k].id); }
-          if (wall) await repo.del('meta/profile');
+          if (wall) { var ms = await S.db.collection('meta').get(); for (var q = 0; q < ms.docs.length; q++) await repo.del('meta/' + ms.docs[q].id); S.draft = newDraft(); localStorage.removeItem('coach.draft'); }
           /* Reservekopiene av gamle økter på telefonen hører også med. */
           try { localStorage.removeItem('coach.draftBackup'); localStorage.removeItem('coach.draftParked'); } catch (e2) {}
           S.plan = null; wres.textContent = 'Slettet.';
@@ -7418,7 +7418,7 @@
       try { var rg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); var ps = rg && rg.pushManager && await rg.pushManager.getSubscription(); if (ps) await ps.unsubscribe(); } catch (e0) {}
       var rr = await window.coachSupabase.rpc('delete_my_account');
       if (rr.error) throw new Error(rr.error.message);
-      try { ['coach.draft', 'coach.theme'].forEach(function (k) { localStorage.removeItem(k); }); if (window.coachWipeLocal) window.coachWipeLocal(); } catch (e1) {}
+      try { ['coach.draft', 'coach.theme'].forEach(function (k) { localStorage.removeItem(k); }); if (window.coachGone) window.coachGone(); } catch (e1) {}
       res.textContent = 'Kontoen er slettet.';
       setTimeout(function () { closeAllPages(); if (window.coachSignOut) window.coachSignOut(); }, 900);
     } catch (er) { res.textContent = 'Kunne ikke slette kontoen nå. Sjekk nettet og prøv igjen.'; var dg = $('#s_dgo'); if (dg) dg.disabled = false; }
@@ -7447,6 +7447,14 @@
       var cols = ['products', 'recipes', 'days', 'weights', 'workouts', 'plans', 'chats', 'changes', 'garmin', 'measures'];
       for (var i = 0; i < cols.length; i++) out[cols[i]] = await repo.list(cols[i]);
       out.profile = await repo.get('meta/profile');
+      /* Innsyn (GDPR): også konto, kladd, meldinger og varselvalg, ikke bare loggene. */
+      out.meta = {}; (await S.db.collection('meta').get()).docs.forEach(function (d) { if (d.id !== 'profile') out.meta[d.id] = d.data(); });
+      if (window.COACH_STANDALONE) {
+        out.account = { id: S.user && S.user.id ? await S.user.id() : null, email: window.coachEmail || '' };
+        var ps = await window.coachSupabase.from('push_subs').select('prefs,tz,ua,updated_at');
+        if (ps && ps.error) throw new Error('Fikk ikke hentet varselvalgene. Sjekk nettet og prøv igjen.');
+        out.notifications = (ps && ps.data) || [];
+      }
       await S.downloads.save({ filename: 'coach-eksport-' + today() + '.json', data: JSON.stringify(out, null, 2) });
       clearTimeout(slow); toast('Eksport lagret');
     } catch (e) { if (e && e.code !== 'declined') toast('Eksport feilet: ' + (e.message || e.code)); }
