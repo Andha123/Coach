@@ -7,7 +7,7 @@
    * Ingenting logges av seg selv: brukeren trykker «+» på hver vare, og meldingen har «Angre». */
   var MALTID = { frokost: 'frokost', lunsj: 'lunsj', middag: 'middag', kvelds: 'kvelds', 'mellommåltid': 'mellommåltid', annet: 'annet' };
   /* Varene du oftest har til dette måltidet de siste 60 dagene (nylig teller mest), med mengden fra sist. */
-  function ofteBrukt(type, dato, n) {
+  function ofteBrukt(type, dato, n, alle) {
     var fra = C.addDays(dato, -60), s = {}, sist = {};
     Array.from(S.days.keys()).sort().forEach(function (d) {
       if (d < fra || d > dato) return;
@@ -15,12 +15,14 @@
         if (m.recipeRef || m.status === 'foreslått') return;
         (m.items || []).forEach(function (i) {
           var p = i.productId && S.products.get(i.productId); if (!p || p.archived || !(i.amount > 0)) return;
-          if (m.type !== type) return;
+          if (!alle && m.type !== type) return;
           s[p.id] = (s[p.id] || 0) + (d >= C.addDays(dato, -14) ? 2 : 1);
           sist[p.id] = { p: p, amount: i.amount, unit: i.unit || 'g' };
         });
       });
     });
+    /* Lite historikk for dette måltidet: vis det du bruker mest ellers. */
+    if (!alle && Object.keys(sist).length < 2) { var a = ofteBrukt(type, dato, n, true); a.alle = true; return a; }
     return Object.keys(sist).map(function (id) {
       var x = sist[id]; try { x.v = E.calcItem(x.p, x.amount, x.unit).values; } catch (e) { return null; }
       x.s = s[id]; return x;
@@ -29,7 +31,7 @@
   function mengdeTxt(x) { return (isCount(x.unit) ? halfTxt(x.amount) : fmt(x.amount, 1)) + ' ' + unitShort(x.unit, x.p); }
   function ofteHtml(liste, type) {
     if (!liste.length) return '';
-    return '<div class="fhead"><span>Ofte til ' + MALTID[type] + '</span><em>+ logger med en gang</em></div><div class="list">' + liste.map(function (x) {
+    return '<div class="fhead"><span>' + (liste.alle ? 'Ofte brukt' : 'Ofte til ' + MALTID[type]) + '</span><em>+ logger ' + (liste.alle ? 'til ' + MALTID[type] : 'med en gang') + '</em></div><div class="list">' + liste.map(function (x) {
       var navn = foodParts(x.p)[0];
       return '<div class="li frow"><button type="button" class="frmain" data-pid="' + esc(x.p.id) + '">' + foodAv(x.p) + '<span class="grow"><span class="t1">' + esc(navn) + '</span><span class="t2">' + esc(mengdeTxt(x)) + ' · ' + fmt(x.v.kcal) + ' kcal</span></span></button>' +
         '<button type="button" class="frq" data-quick="' + esc(x.p.id) + '" aria-label="Loggfør ' + esc(mengdeTxt(x) + ' ' + navn) + ' til ' + MALTID[type] + '">' + NI.plus + '</button></div>';

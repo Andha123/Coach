@@ -10,7 +10,7 @@ window.COACH_POLICY = [
   '</ul><p>Coach samler ikke inn posisjon, kontakter, reklame-ID eller bruksstatistikk, og har ingen reklame eller sporing.</p>',
   '<h4>Hvor det lagres</h4><p>Dataene lagres i appens database hos Supabase, i datasenter i Frankfurt (EU). Bare du kan lese og endre dine egne data; tilgangen er låst til kontoen din.</p>',
   '<h4>Kamera og bilder</h4><p>Strekkodeskanning og lesing av næringstabeller skjer på telefonen. Bildene sendes ikke ut av telefonen og lagres ikke.</p>',
-  '<h4>Søk etter matvarer</h4><p>Når du søker etter mat eller skanner en strekkode, slår appen opp i Matvaretabellen og Open Food Facts. Det som sendes, er søkeordet eller strekkoden, ikke hvem du er.</p>',
+  '<h4>Søk etter matvarer</h4><p>Når du søker etter mat eller skanner en strekkode, slår appen opp i Matvaretabellen og Open Food Facts, og strekkoder også hos Kassalapp. Det som sendes, er søkeordet eller strekkoden, ikke hvem du er.</p>',
   '<h4>Deling</h4><p>Opplysningene dine selges ikke og deles ikke med andre. Felles matvarer som ligger i appen for alle brukere, inneholder ikke opplysninger om deg.</p>',
   '<h4>Dine rettigheter</h4><ul><li><b>Innsyn og eksport:</b> Innstillinger → Eksporter alt gir deg alle dataene dine som en fil.</li>',
   '<li><b>Sletting:</b> Innstillinger → Slett data → «Hele kontoen min» sletter kontoen og alt som hører til den, med en gang.</li>',

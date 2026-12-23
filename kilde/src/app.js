@@ -2118,7 +2118,7 @@
       '<div class="tiles">' + tile('protein', 'Protein', val.protein, 'g', tg.protein, tg.protein ? (tg.protein - val.protein > 0 ? fmt(tg.protein - val.protein) + ' g igjen' : 'Mål nådd') : '') +
       tile('carbs', 'Karbo', val.carbs, 'g', (S.profile || {}).carbTarget || null, (S.profile || {}).carbTarget ? 'av ' + fmt(S.profile.carbTarget) + ' g' : '') +
       tile('fat', 'Fett', val.fat, 'g', (S.profile || {}).fatTarget || null, (S.profile || {}).fatTarget ? 'av ' + fmt(S.profile.fatTarget) + ' g' : '') +
-      tile('fiber', 'Fiber', val.fiber, 'g', (S.profile || {}).fiberTarget || 30, missFiber ? 'mangler data for ' + t.missing.fiber : 'av ' + fmt((S.profile || {}).fiberTarget || 30) + ' g') + '</div>' +
+      tile('fiber', 'Fiber', val.fiber, 'g', (S.profile || {}).fiberTarget || 30, missFiber ? t.missing.fiber + ' uten tall' : 'av ' + fmt((S.profile || {}).fiberTarget || 30) + ' g') + '</div>' +
       '<div class="row logrow"><button type="button" class="btn primary logfood grow" id="btnLogFood"><span aria-hidden="true">+</span> Loggfør mat</button>' + (needSetup ? '' : '<button type="button" class="btn" id="btnGoals">Mål</button>') + '</div>' +
       (date === today() ? planRadHtml() : '') +
       (gd ? '<div class="garminrow">' +
@@ -4080,7 +4080,7 @@
         '<div class="section"><h3>Logg</h3><div class="grid3"><div class="field"><label for="rl_type">Måltid</label><select class="input" id="rl_type">' + C.MEAL_TYPES.map(function (t) { return '<option' + (t === (fType || r.defaultMealType) ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></div>' +
         '<div class="field"><label for="rl_por">Porsjoner</label><input class="input" id="rl_por" inputmode="decimal" value="' + esc(fPor) + '"></div>' +
         ((r.variants || []).length ? '<div class="field"><label for="rl_var">Variant</label><select class="input" id="rl_var"><option value="">Standard</option>' + r.variants.map(function (x) { return '<option' + (x.name === fVar ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></div>' : '') +
-        '</div><div id="rl_msg"></div><div class="row"><button class="btn primary" id="rl_go"' + (vnum !== r.currentVersion ? ' disabled title="Bare gjeldende versjon kan logges"' : '') + '>Registrer i ' + esc(dateLabel(S.date).toLowerCase()) + '</button><button class="btn" id="rl_edit">Endre oppskrift</button></div></div></div>';
+        '</div><div id="rl_msg"></div><div class="row"><button class="btn primary" id="rl_go"' + (vnum !== r.currentVersion ? ' disabled title="Bare gjeldende versjon kan logges"' : '') + '>Loggfør ' + esc(dateLabel(S.date).toLowerCase()) + '</button><button class="btn" id="rl_edit">Endre oppskrift</button></div></div></div>';
       $('#rl_edit').onclick = function () { closeSheet(); thenSheet(function () { openRecipeBuilder(r); }, 230); };
       if ($('#rv')) $('#rv').onchange = function (e) { selVer = +e.target.value; openRecipeRedraw(); };
       /* Arket tegnes på nytt når data endres; valgene dine her skal overleve det. */

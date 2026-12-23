@@ -6,8 +6,8 @@
 .ffsearch input:focus, .ffsearch input:focus-visible { outline: none !important; box-shadow: none !important; }
 .ffsearch:has(input:focus-visible) { border-color: color-mix(in srgb, var(--accent) 70%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 /* Ofte brukt: raden åpner mengden, «+» logger mengden fra sist med ett trykk (44 × 44 px). */
-.frow { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 0; }
-.frow .frmain { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 0 4px 14px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.finder .list .li.frow { display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 0; }
+.frow .frmain { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 0 4px 15px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .frow .frmain .grow { min-width: 0; } .frow .t1, .frow .t2 { display: block; }
 .frow .t1 { font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .frow .frq { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); cursor: pointer; }
@@ -15,3 +15,28 @@
 .frow .frq.ok { background: color-mix(in srgb, var(--ok) 24%, transparent); color: var(--ok); }
 .ffsame { margin-top: 2px; }
 .ffnone .btn { align-self: flex-start; margin-top: 6px; }
+/* Lange ord i varenavn brytes i stedet for å gå ut av arket eller oppå merket ved siden av. */
+.meal .mhead .mn, .afname, #sheetBody { overflow-wrap: break-word; }
+/* Mengdekortet: «0,5 porsjon» og makroene får hver sin plass; makroene brytes over to linjer når det er trangt. */
+.afcard .afamtv { flex: 1 0 auto; max-width: 60%; }
+.afcard .afresr { flex: 0 1 auto; min-width: 0; }
+.afcard { gap: 6px; }
+.afcard .afresr .afm { flex-wrap: wrap; gap: 0 7px; }
+/* Største tekst på små telefoner: måltid, enhet og visning går over to linjer, så ordene kan leses. */
+@media (max-width: 400px) {
+  html[data-tsize="storst"] :is(.afmt, .afunits, .prodseg) { flex-wrap: wrap; border-radius: 22px; }
+  html[data-tsize="storst"] :is(.afmt, .afunits, .prodseg) button { flex: 1 0 30%; overflow: visible; text-overflow: clip; }
+  html[data-tsize="storst"] .prodseg button { flex-basis: 45%; }
+  html[data-tsize="storst"] :is(.fli, .frow, .rrow, .prow) .t1 { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  html[data-tsize="storst"] .fli .av { display: none; }
+  html[data-tsize="storst"] .items tr { display: grid; grid-template-columns: 1fr auto 28px; align-items: center; column-gap: 8px; }
+  html[data-tsize="storst"] .items td { width: auto; }
+  html[data-tsize="storst"] .items td.n { grid-column: 1 / -1; padding: 8px 0 0; }
+  html[data-tsize="storst"] .items td:not(.n) { border-top: 0; }
+  html[data-tsize="storst"] .rrow { flex-wrap: wrap; }
+  html[data-tsize="storst"] .rrow .rmain { flex: 1 0 100%; }
+  html[data-tsize="storst"] .rrow .reat { margin-left: auto; }
+  html[data-tsize="storst"] .rbitem { grid-template-columns: 1fr 1fr 30px; }
+  html[data-tsize="storst"] .rbitem .rbn { grid-column: 1 / -1; }
+  html[data-tsize="storst"] .section h2.vh { font-size: 22px; }
+}
