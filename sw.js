@@ -1,4 +1,4 @@
-const C = 'coach-1798090352495';
+const C = 'coach-1798097784164';
 // Fast lager for tegninger og fonter: overlever oppdateringer av appen, så de aldri må hentes på nytt.
 const FAST = 'coach-fast-5';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => Promise.all([
