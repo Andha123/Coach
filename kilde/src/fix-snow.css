@@ -45,3 +45,6 @@ html[data-light] #xsnow i { box-shadow: none; }
   100% { transform: translateY(calc(42vh + 14px)); opacity: 0; }
 }
 html.xpause #xsnow i { animation-play-state: paused; }
+/* Under økt: ingen snø på menyen og ingen pynt nederst, så hviletimeren står rent over menyen. */
+nav.tabs .xcap, .xscene { transition: opacity .25s linear; }
+html[data-xworkout] nav.tabs .xcap, html[data-xworkout] #v-trening .xscene { opacity: 0; }

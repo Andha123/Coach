@@ -42,6 +42,60 @@
     var seen = {};
     return core.filter(function (x) { if (seen[x]) return false; seen[x] = 1; return true; }).sort().join(' ');
   }
+  /* Øvelsessøk som tåler skrivefeil, norsk og engelsk om hverandre og andre navn («side delts cabel» = Cable lateral raise).
+   * Brukes når det vanlige søket gir lite. Alle ordene må passe; gjør ingen øvelse det, kommer de som ligner mest (likt: true). */
+  var OS_ORD = { cabel: 'cable', kabel: 'cable', kable: 'cable', pulley: 'cable', maskin: 'machine', apparat: 'machine', manual: 'dumbbell', manualer: 'dumbbell', dumbell: 'dumbbell', hantel: 'dumbbell', db: 'dumbbell', stang: 'barbell', bb: 'barbell',
+    strikk: 'band', nedtrekk: 'pulldown', nedtrekking: 'pulldown', roing: 'row', knebøy: 'squat', markløft: 'deadlift', benk: 'bench', benkpress: 'bench', skråbenk: 'incline', skrå: 'incline', omvendt: 'reverse', bakre: 'rear', sittende: 'seated', stående: 'standing', liggende: 'lying',
+    skuldre: 'shoulder', skulder: 'shoulder', skulderpress: 'shoulder', bryst: 'chest', pec: 'chest', rygg: 'back', legger: 'calf', legg: 'calf', calve: 'calf', mage: 'core', ab: 'core', sete: 'glute', rumpe: 'glute', utfall: 'lunge', flies: 'fly', flye: 'fly', pushup: 'pushup', armhevinger: 'pushup', armheving: 'pushup', pullup: 'pullup', kroppsheving: 'pullup', hevinger: 'raise', heving: 'raise', hev: 'raise', sidehev: 'sidehev', laterals: 'lateral', extention: 'extension' };
+  /* Ekte ord som ligner på et oversatt ord og ikke skal rettes. */
+  var OS_KJENT = { bench: 1, skull: 1, raise: 1, cable: 1, machine: 1, lateral: 1, calves: 1, extension: 1, dumbbell: 1 };
+  var OS_FYLL = { med: 1, i: 1, the: 1, with: 1, for: 1, og: 1, and: 1, på: 1, of: 1, til: 1, to: 1, a: 1, øvelse: 1 };
+  var OS_BEGREP = [[/lateral raise|side lateral/i, 'side delt shoulder sidehev raise lateral'], [/rear delt|reverse pec|reverse fly|rear lateral/i, 'rear delt shoulder reverse fly'], [/front raise/i, 'front delt shoulder'], [/pushdown|skull|triceps ext/i, 'tricep extension pushdown'], [/hip thrust|glute/i, 'glute hip thrust'], [/push-up/i, 'pushup'], [/pull-up/i, 'pullup'], [/leg curl/i, 'hamstring curl'], [/leg extension/i, 'quad extension']];
+  var OS_GRUPPE = { bryst: 'chest', rygg: 'back', skuldre: 'shoulder delt', biceps: 'bicep arm', triceps: 'tricep arm', forside: 'quad leg lår', bakside: 'glute hamstring leg lår', legger: 'calf leg', mage: 'core', trapes: 'trap underarm forearm', helkropp: 'helkropp' };
+  function osOrd(t) {
+    return norm(String(t || '').replace(/push[- ]ups?/gi, 'pushup').replace(/pull[- ]ups?/gi, 'pullup').replace(/side ?hev\w*/gi, 'sidehev')).split(' ').filter(function (w) { return w && !OS_FYLL[w]; }).map(function (w) {
+      if (!OS_ORD[w] && w.length >= 5) { var nk = Object.keys(OS_ORD).find(function (k) { return k.length >= 5 && k[0] === w[0] && feilTall(w, k, 1) <= 1; }); if (nk && !OS_KJENT[w]) w = nk; }
+      w = OS_ORD[w] || w; if (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) w = w.slice(0, -1); return OS_ORD[w] || w; });
+  }
+  /* Antall skrivefeil mellom to ord (bytte, mangle, ekstra bokstav, to bokstaver i feil rekkefølge); stopper når det blir flere enn max. */
+  function feilTall(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var pp = null, p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var c = [i], min = i;
+      for (j = 1; j <= b.length; j++) {
+        c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (pp && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], pp[j - 2] + 1);
+        if (c[j] < min) min = c[j];
+      }
+      if (min > max) return max + 1; pp = p; p = c;
+    }
+    return p[b.length];
+  }
+  function ordTreff(w, hay) {
+    var best = 0, max = w.length >= 8 ? 2 : w.length >= 4 ? 1 : 0;
+    for (var i = 0; i < hay.length && best < 1; i++) {
+      var h = hay[i], v = h === w ? 1 : w.length >= 2 && h.indexOf(w) === 0 ? 0.9 : w.length >= 4 && h.indexOf(w) > 0 ? 0.7 : 0;
+      if (!v && max && h.length >= 3 && feilTall(w, h, max) <= max) v = 0.6;
+      if (v > best) best = v;
+    }
+    return best;
+  }
+  function exSearch(list, q) {
+    var ws = osOrd(q); if (!ws.length) return { list: [], likt: false };
+    var alle = [], noen = [];
+    list.forEach(function (x) {
+      var o = x._os || (x._os = { n: osOrd(x.name), a: osOrd((x.aliases || []).join(' ') + ' ' + OS_BEGREP.filter(function (b) { return b[0].test(x.name); }).map(function (b) { return b[1]; }).join(' ')), g: osOrd(OS_GRUPPE[x.group] || '') });
+      var sum = 0, n = 0;
+      ws.forEach(function (w) { var t = Math.max(ordTreff(w, o.n) * 3, ordTreff(w, o.a) * 2.4, ordTreff(w, o.g) * 1.2); if (t) { n++; sum += t; } });
+      if (!n) return;
+      var r = { x: x, s: sum / ws.length + (x.cur ? 0.5 : 0) + (x.core ? 0.2 : 0) - o.n.length * 0.04 };
+      if (n === ws.length) alle.push(r); else if (n >= 2 && n >= ws.length - 1) noen.push(r);
+    });
+    var ut = alle.length ? alle : noen;
+    ut.sort(function (a, b) { return b.s - a.s || a.x.name.localeCompare(b.x.name); });
+    return { list: ut.slice(0, alle.length ? 60 : 8).map(function (r) { return r.x; }), likt: !alle.length };
+  }
   function localDate(d) {
     var x = d || new Date();
     var m = String(x.getMonth() + 1).padStart(2, '0'), day = String(x.getDate()).padStart(2, '0');
@@ -1032,7 +1086,7 @@
 
   var api = {
     MEAL_TYPES: MEAL_TYPES, STATUS_RANK: STATUS_RANK, STATUS_LABEL: STATUS_LABEL,
-    uid: uid, slug: slug, norm: norm, exKey: exKey, localDate: localDate, addDays: addDays, isDate: isDate, mealType: mealType,
+    uid: uid, slug: slug, norm: norm, exKey: exKey, exSearch: exSearch, localDate: localDate, addDays: addDays, isDate: isDate, mealType: mealType,
     findProducts: findProducts, cleanProductInput: cleanProductInput, saveProduct: serial('products', saveProduct),
     snapshotItem: snapshotItem, findRecipe: findRecipe, recipeItems: recipeItems, previewRecipe: previewRecipe,
     getDay: getDay, mealTotals: mealTotals, compactMeal: compactMeal, logMeal: serial(dayKey, logMeal), copyMeals: serial(dayKey, copyMeals), sameProduct: sameProduct, updateMeal: serial(dayKey, updateMeal), deleteMeal: serial(dayKey, deleteMeal), restoreMeal: serial(dayKey, restoreMeal), restoreItem: serial(dayKey, restoreItem), mutateDay: serial(dayKey, mutateDay),

@@ -38,7 +38,7 @@
     ['Smith machine shoulder press', 'smith skulderpress', 'skuldre'],
     ['Push press', 'pushpress', 'skuldre'],
     ['*Lateral raise', 'sidehev, side delts, side raise, lateral raises', 'skuldre'],
-    ['Cable lateral raise', 'sidehev kabel', 'skuldre'],
+    ['Cable lateral raise', 'sidehev kabel, side delts cable, side delts kabel, cable side raise, lateral raise cable', 'skuldre'],
     ['Machine lateral raise', 'sidehev maskin', 'skuldre'],
     ['Front raise', 'fronthev', 'skuldre'],
     ['*Rear delt fly', 'omvendt flyes, rear delts, bakre skulder, reverse fly', 'skuldre'],

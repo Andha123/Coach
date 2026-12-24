@@ -22,7 +22,7 @@ Coach er en norsk PWA for mat- og treningslogg, laget for iPhone. Eieren skriver
 cd kilde
 node tools/vendor.js          # første gang: laster Supabase, ZXing, Tesseract og temafonter til vendor/ (kontrolleres mot tools/vendor-lock.json)
 node build.js                 # lager ex/smaa-<hash>.bin og dist/web/ med lib/ og fonts/ (og dist/pt-appen.html for Claude-artefakten)
-node --test tests/test.js     # 98 tester skal bestå (syntetiske data i tests/testdata.js, synk i tests/synk.js)
+node --test tests/test.js     # 100 tester skal bestå (syntetiske data i tests/testdata.js, synk i tests/synk.js)
 bash tools/test/sjekk.sh      # alt over + audit.py, overlap.py og e2e6.py i én kjøring
 ```
 Visuell test med syntetiske data: se `kilde/tools/test/README.md` (mk.py, shots.py, audit.py, overlap.py, perfcmp.py, e2e6.py; Playwright, 393×852, temaene `''` og `paper`). Krav før publisering: ingen JS-feil, `audit.py` ren (ingen sidelengs scrolling, ingen knapper som brytes, ingen tekst under 12 px), `overlap.py` uten tekst oppå tekst (bortsett fra «+»-knappen i Matvarer).
@@ -55,7 +55,7 @@ git commit -m "…" && git push origin gh-pages
 - **Lagring:** les–endre–skriv i `core.js` går i kø (`locked`/`serial`). Uten nett ligger endringer i `coach.outbox`. Egne ekko fra Supabase skal ikke gi ny tegning.
 - **Appen laster aldri seg selv på nytt mens den er i bruk** (oppdateringssjekken i app.js).
 - **Øvelsestegninger:** de små bildene ligger samlet i `ex/smaa-<hash>.bin` (lages av `build.js`, `COACH_THUMBS`). `ex/` og `fonts/` ligger i det faste lageret `coach-fast-5` i service workeren. Byttes en tegning ut under samme filnavn, må `FAST` i `build.js` få nytt nummer.
-- **Regresjonstester** i `kilde/tools/test/` (krever `mk.py --siste 0` og `PORT=…`): `fuzz_logger.py` (tilfeldig bruk av øktloggen med fasit; kjør `--scenario alle` etter hver endring der), `stabil_mat.py`, `sider_e2e.py`, `trykk.py`, `treff.py`, `synk_e2e.py`, `avhuk.py` (raden står stille når settet hukes av), `mat_e2e.py`, `okt_e2e.py`, `fremgang_e2e.py`, `tilgjengelig.py`, `butikk_e2e.py`, `ios_e2e.py`, `import_e2e.py`, `uten_nett.py`, `xss.py`. Lag testbygget på nytt etter midnatt, ellers feiler alt som gjelder «i dag». `sett-ekstra` i frø 6 er kjent (dobbelttrykksperren). Kjente falske treff: `klikk-gjennom-talltastaturet` (klikket stoppes, men telles) og `kalender_etter_omtegning` (siden tegnes ikke lenger om).
+- **Regresjonstester** i `kilde/tools/test/` (krever `mk.py --siste 0` og `PORT=…`): `fuzz_logger.py` (tilfeldig bruk av øktloggen med fasit; kjør `--scenario alle` etter hver endring der), `stabil_mat.py`, `sider_e2e.py`, `trykk.py`, `treff.py`, `synk_e2e.py`, `avhuk.py` (raden står stille når settet hukes av), `hvile.py` (hviletimeren ligger i `#restHost`, fast over fanelinja), `mat_e2e.py`, `okt_e2e.py`, `fremgang_e2e.py`, `tilgjengelig.py`, `butikk_e2e.py`, `ios_e2e.py`, `import_e2e.py`, `uten_nett.py`, `xss.py`. Lag testbygget på nytt etter midnatt, ellers feiler alt som gjelder «i dag». `sett-ekstra` i frø 6 er kjent (dobbelttrykksperren). Kjente falske treff: `klikk-gjennom-talltastaturet` (klikket stoppes, men telles) og `kalender_etter_omtegning` (siden tegnes ikke lenger om).
 - Når jsDelivr er sperret for `tools/vendor.js`: `mkdir -p kilde/vendor && cp -r lib fonts kilde/vendor/`.
 
 ## 3D-øvelsene (fra 22. desember 2026) – erstatter alle tegningene

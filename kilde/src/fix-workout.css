@@ -19,8 +19,12 @@ textarea.exname { resize: none; overflow: hidden; display: block; line-height: 1
   .setno:active { transform: scale(.92); }
 }
 
-/* Hviletimer: liten linje som blir stående nederst mens du blar i økta. */
-.restbar { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 6; margin: 12px auto 0; width: fit-content; max-width: 100%;
+/* Hviletimer: ligger fast rett over fanelinja (--xtabh måles i JS) mens du blar i økta. */
+#restHost { position: fixed; left: 12px; right: 12px; bottom: calc(var(--xtabh, 84px) + 5px); z-index: 30; display: flex; justify-content: center; pointer-events: none; }
+#restHost .restbar { pointer-events: auto; box-shadow: 0 2px 8px -2px rgba(0, 0, 0, .28) !important; }
+/* Luft nederst, så «Lagre økt» alltid kan blas fram over timeren. */
+#v-trening:has(.exrow)::after { content: ''; display: block; height: 56px; }
+.restbar { width: fit-content; max-width: 100%;
   display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 14px; border-radius: 999px;
   background: var(--surface-solid, var(--bg)); border: 1px solid var(--line, rgba(127, 127, 127, .25)); box-shadow: 0 6px 18px var(--shadow-c, rgba(0, 0, 0, .25)); color: var(--ink); }
 .restbar .restlab { font-size: 13px; font-weight: 600; color: var(--ink-2, var(--ink)); }

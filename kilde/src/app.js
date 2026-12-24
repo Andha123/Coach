@@ -378,7 +378,7 @@
       '<section class="view" id="v-fremgang" hidden></section>' +
       '</main>' +
       '<nav class="tabs" id="tabs"><i class="tabind" aria-hidden="true"></i>' + tabs.map(function (t) { return '<button data-view="' + t[0] + '">' + t[2] + '<span>' + t[1] + '</span></button>'; }).join('') + '</nav>' +
-      '</div><div id="pageHost"></div><div id="sheetHost"></div><div id="toastHost" role="status" aria-live="polite" aria-atomic="true"></div>';
+      '<div id="restHost"></div></div><div id="pageHost"></div><div id="sheetHost"></div><div id="toastHost" role="status" aria-live="polite" aria-atomic="true"></div>';
 
     document.addEventListener('error', function (e) {
       var t = e.target; if (!t || t.tagName !== 'IMG') return;
@@ -761,7 +761,7 @@
     if (S.view !== view) pauseSnow(450);
     var changed = S.view !== view, from = TAB_ORDER.indexOf(S.view), to = TAB_ORDER.indexOf(view);
     if (changed && S.view && from >= 0 && to >= 0) haptic();
-    S.view = view;
+    S.view = view; syncRest();
     if (view === 'fremgang' && S.plan && Date.now() - (S.planAt || 0) > 120000) S.plan = null;
     /* Fanebytte fra fanelinja: har fanen vært tegnet før, vises den med en gang (forrige innhold) og animasjonen starter
      * uten å vente på at hele siden bygges på nytt. Ny tegning skjer rett etter animasjonen; er ingenting endret, skjer ingenting. */
@@ -4339,6 +4339,7 @@
   function saveDraft(now) {
     if (!S.draft) return;
     S.draft.updatedAt = Date.now();
+    if (!S.draft.restUntil) syncRest();
     /* Tidtaking: klokka starter når første sett får reps, og «siste sett» flyttes hver gang et nytt sett fylles inn. */
     if (!S.draft.editId || S.draft.resume) {
       var nSets = draftSetCount(S.draft);
@@ -4656,7 +4657,29 @@
       '<button type="button" class="restbtn" data-lg="rest-" aria-label="15 sekunder kortere">−15</button><button type="button" class="restbtn" data-lg="rest+" aria-label="15 sekunder lengre">+15</button>' +
       '<button type="button" class="restbtn x" data-lg="restx" aria-label="Avslutt hvilen">×</button></div>';
   }
+  /* Hviletimeren ligger fast rett over fanelinja på Trening, uansett hvor langt du har bladd. Den står utenfor siden som blas. */
+  function syncRest() {
+    var host = document.getElementById('restHost'); if (!host) return;
+    var bar = host.firstChild, html = S.view === 'trening' ? restBarHtml(S.draft) : '';
+    if (!html) { if (bar) bar.remove(); return; }
+    if (!bar) { syncPileState(); measureTabH(); host.innerHTML = html; }
+    if (host._bound) return; host._bound = true;
+    host.addEventListener('click', function (e) { var b = e.target.closest('[data-lg]'); if (b) restAct(b.dataset.lg); });
+  }
+  function restAct(act) {
+    var d = loadDraft();
+    if (act === 'restx') { delete d.restUntil; saveDraft(); syncRest(); tapGuard(); return; }
+    var dl = act === 'rest+' ? 15 : -15, base = Math.max(Date.now(), d.restUntil || Date.now());
+    d.restUntil = Math.max(Date.now() + 1000, base + dl * 1000);
+    try { localStorage.setItem('coach.restSec', String(Math.max(15, Math.min(600, restDefault() + dl)))); } catch (e4) {}
+    saveDraft(); paintRest(d);
+  }
+  function paintRest(d) {
+    var rb = document.getElementById('lg_rest'), rt = document.getElementById('lg_restt'); if (!rb || !(restLeft(d) > 0)) return;
+    rb.classList.remove('over'); rb.querySelector('.restlab').textContent = 'Hvile'; if (rt) rt.textContent = restTxt(restLeft(d));
+  }
   setInterval(function () {
+    syncRest();
     var d = S.draft; if (!d || !d.restUntil) return;
     var left = restLeft(d), bar = document.getElementById('lg_rest');
     if (left < -8) { delete d.restUntil; try { saveDraft(); } catch (e) {} if (bar) bar.remove(); return; }
@@ -4737,7 +4760,7 @@
 
       (draftHasValues(d) ? '<div class="lgtot"><div class="lgvolbox"><span>Totalt løftet</span><b id="lg_total" data-v="' + (S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d)) + '">' + kgTxt(Math.round(S.lgTotShown !== undefined ? S.lgTotShown : draftVolume(d))) + '</b></div><div><span>Sett</span><b id="lg_sets">' + draftSetCount(d) + '</b></div>' + (d.startedAt && (!d.editId || d.resume) ? '<div class="lgtime" data-lg="edittime" role="button" tabindex="0" aria-label="Endre starttid"><span>Tid</span><b id="lg_time">' + elapsedTxt(d) + '</b></div>' : '') + '</div>' +
         '' : '') +
-      '<div class="row"><button type="button" class="btn' + (d.editId || d.startedAt || d.exercises.length || draftHasValues(d) ? ' primary' : '') + ' grow" data-lg="save">' + (d.editId ? 'Lagre endringer' : 'Lagre økt') + '</button>' + (d.exercises.length ? '<button type="button" class="btn ghost" data-lg="clear">Tøm</button>' : '') + '</div><div id="lg_msg"></div>' + restBarHtml(d) + '</div>';
+      '<div class="row"><button type="button" class="btn' + (d.editId || d.startedAt || d.exercises.length || draftHasValues(d) ? ' primary' : '') + ' grow" data-lg="save">' + (d.editId ? 'Lagre endringer' : 'Lagre økt') + '</button>' + (d.exercises.length ? '<button type="button" class="btn ghost" data-lg="clear">Tøm</button>' : '') + '</div><div id="lg_msg"></div></div>';
     return html;
   }
 
@@ -4828,15 +4851,8 @@
         if (!String(hs.r || '').trim() && gr) hs.r = gr;
         if (!String(hs.w || '').trim() && gw && bwFactor(hx.name) === null) hs.w = gw;
         if (!String(hs.r || '').trim()) { if (ri2) { if (kpTouch()) kpOpen(ri2); else try { ri2.focus(); } catch (e3) {} } toast('Skriv reps først, så kan settet hukes av.'); return; }
-        hs.done = true; d.restUntil = Date.now() + restDefault() * 1000; haptic('success'); rerender();
+        hs.done = true; d.restUntil = Date.now() + restDefault() * 1000; haptic('success'); rerender(); syncRest(); paintRest(d);
       }
-      if (act === 'rest-' || act === 'rest+') {
-        var dl = act === 'rest+' ? 15 : -15, base = Math.max(Date.now(), d.restUntil || Date.now());
-        d.restUntil = Math.max(Date.now() + 1000, base + dl * 1000);
-        try { localStorage.setItem('coach.restSec', String(Math.max(15, Math.min(600, restDefault() + dl)))); } catch (e4) {}
-        saveDraft(); var rt = document.getElementById('lg_restt'), rb = document.getElementById('lg_rest'); if (rb) { rb.classList.remove('over'); var lb = rb.querySelector('.restlab'); if (lb) lb.textContent = 'Hvile'; } if (rt) rt.textContent = restTxt(restLeft(d));
-      }
-      if (act === 'restx') { delete d.restUntil; saveDraft(); var rb2 = document.getElementById('lg_rest'); if (rb2) { rb2.remove(); tapGuard(); } }
       if (act === 'delex') {
         var gx = d.exercises.splice(i, 1)[0]; rerender(); tapGuard();
         toast((gx.name || 'Øvelsen') + ' er fjernet', 'Angre', function () { var c2 = loadDraft(); if (c2.exercises.some(function (e) { return e.uid === gx.uid; })) return; c2.exercises.splice(Math.min(i, c2.exercises.length), 0, gx); saveDraft(); renderTraining(); });
@@ -5000,6 +5016,15 @@
       return { x: x, s: sc };
     }).filter(Boolean).sort(function (a, b) { return b.s - a.s || a.x.name.localeCompare(b.x.name); }).map(function (o) { return o.x; });
   }
+  /* Søket brukeren ser: først vanlige treff, så de som passer med skrivefeil, norsk/engelsk og andre navn. libFor bruker fortsatt bare libSearch. */
+  function exFind(q, group) {
+    var ut = libSearch(q, group), har = {}; if (!q) return ut;
+    ut.forEach(function (x) { har[x.name] = 1; });
+    var m = C.exSearch(group ? EXLIB.list.filter(function (x) { return x.group === group; }) : EXLIB.list, q);
+    if (!ut.length || !m.likt) m.list.forEach(function (x) { if (!har[x.name]) ut.push(x); });
+    ut.likt = !!(m.likt && ut.length && !Object.keys(har).length);
+    return ut;
+  }
   function addExercise(name) {
     var d = loadDraft(), k = exKey(name);
     var have = d.exercises.find(function (e) { return exKey(e.name) === k; });
@@ -5032,7 +5057,7 @@
       d.exercises.forEach(function (e) { inDraft[exKey(e.name)] = 1; });
       function run() {
         var q = $('#xp_q').value.trim(), nq = C.norm(q), own = {}, ownList = [];
-        var libHits = q ? libSearch(q, '') : [];
+        var libHits = q ? exFind(q, '') : [];
         knownExercises().forEach(function (n) {
           var k = exKey(n); own[k] = 1;
           var direct = nq.split(' ').every(function (w) { return C.norm(n).indexOf(w) >= 0; });
@@ -5041,13 +5066,13 @@
           if (group) { var lx = EXLIB.list.find(function (x) { return libKeys(x).indexOf(k) >= 0; }); if (!lx || lx.group !== group) return; }
           ownList.push(n);
         });
-        var lib = libSearch(q, group).filter(function (x) { return !own[exKey(x.name)]; });
+        var funn = exFind(q, group), lib = funn.filter(function (x) { return !own[exKey(x.name)]; });
         var exact = ownList.concat(lib.map(function (x) { return x.name; })).some(function (n) { return C.norm(n) === nq; });
         res.innerHTML = (ownList.length ? '<div class="fhead">Dine øvelser</div><div class="list">' + ownList.slice(0, 30).map(function (n) {
             var l = lastFor(n), t = l ? topSet(l.sets) : null, on = inDraft[exKey(n)];
             return '<button type="button" class="li" data-xn="' + esc(n) + '"><span class="xprev" data-xprev="' + esc(n) + '">' + exThumb(n, 'lg') + '</span><div class="grow"><div class="t1">' + (on ? '✓ ' : '') + esc(n) + '</div><div class="t2">' + (t ? 'Sist ' + esc(setTxt(t, n)) + ' · ' + esc(shortDate(l.date)) : 'Ingen tall ennå') + '</div></div></button>';
           }).join('') + '</div>' : '') +
-          (lib.length ? '<div class="fhead">Øvelsesbanken</div><div class="list">' + lib.slice(0, 60).map(function (x) {
+          (lib.length ? '<div class="fhead">' + (funn.likt ? 'Mente du en av disse?' : 'Øvelsesbanken') + '</div><div class="list">' + lib.slice(0, 60).map(function (x) {
             var on = inDraft[exKey(x.name)];
             return '<button type="button" class="li" data-xn="' + esc(x.name) + '"><span class="xprev" data-xprev="' + esc(x.name) + '">' + exThumb(x.name, 'lg') + '</span><div class="grow"><div class="t1">' + (on ? '✓ ' : '') + esc(x.name) + '</div><div class="t2">' + esc(EXLIB.groups[x.group] + (x.aliases[0] ? ' · ' + x.aliases[0] : '')) + '</div></div></button>';
           }).join('') + '</div>' : '') +
@@ -7281,7 +7306,7 @@
   var XPILE_SVG = '<svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L0 26 C30 10 55 14 80 22 C110 31 130 8 165 12 C195 15 210 30 240 26 C270 22 290 6 325 10 C352 13 372 24 400 18 L400 60 Z"/></svg>';
   setInterval(function () { if (!document.hidden) applySnowPile(); }, 20 * 60e3);
   /* Mens en økt pågår (startet, eller med sett fylt inn) skal ingen pynt ligge i veien. */
-  function workoutActive() { var d = S.draft; return !!(d && !d.editId && d.exercises && (d.startedAt || draftHasValues(d))); }
+  function workoutActive() { var d = S.draft; return !!(d && (!d.editId || d.resume || d.restUntil || d.date === today()) && d.exercises && (d.startedAt || draftHasValues(d))); }
   function syncPileState() {
     var root = document.documentElement;
     root.toggleAttribute('data-xworkout', workoutActive());

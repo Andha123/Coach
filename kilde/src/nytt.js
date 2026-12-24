@@ -273,7 +273,7 @@
         var al = k.querySelector('[data-alle]'); if (al) al.onclick = function () { f.m = ''; f.n = 24; kart(); liste(); };
       }
       function liste() {
-        var L = libSearch(f.q, '').filter(function (x) { return (!f.m || ((x.muscles && x.muscles[0]) || []).some(function (k) { return mkey(k) === f.m; })) && (!f.u || utstyr(x) === f.u); }), r = body.querySelector('.lbres');
+        var L = exFind(f.q, '').filter(function (x) { return (!f.m || ((x.muscles && x.muscles[0]) || []).some(function (k) { return mkey(k) === f.m; })) && (!f.u || utstyr(x) === f.u); }), r = body.querySelector('.lbres');
         r.innerHTML = '<p class="small muted lbant">' + L.length + (L.length === 1 ? ' øvelse' : ' øvelser') + '</p>' + (L.length ? '<div class="lbgrid">' + L.slice(0, f.n).map(function (x) { return '<button type="button" class="lbk" data-x="' + esc(x.name) + '">' + (x.art ? '<img src="' + artSrc(x, 'a') + '" alt="" loading="lazy" decoding="async">' : exThumb(x.name, 'lg')) + '<b>' + esc(x.name) + '</b><span>' + esc(EXLIB.groups[x.group]) + '</span></button>'; }).join('') + '</div>' + (L.length > f.n ? '<button type="button" class="btn ghost lbmer">Vis flere</button>' : '') : '<p class="small muted">Ingen øvelser passer. Prøv et annet ord eller utstyr.</p>');
         r.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = function () { visOvelse(b.dataset.x); }; });
         var mer = r.querySelector('.lbmer'); if (mer) mer.onclick = function () { f.n += 36; liste(); };
