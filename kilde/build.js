@@ -232,7 +232,7 @@ fs.writeFileSync(out('web', 'manifest.webmanifest'), JSON.stringify({
 fs.writeFileSync(out('web', 'version.json'), JSON.stringify({ build: BUILD }));
 fs.writeFileSync(out('web', 'sw.js'), `const C = 'coach-${BUILD}';
 // Fast lager for tegninger og fonter: overlever oppdateringer av appen, så de aldri må hentes på nytt.
-const FAST = 'coach-fast-4';
+const FAST = 'coach-fast-5';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => Promise.all([
   // index.html hentes én gang og legges på begge adressene. lib/supabase.js må med: uten den starter ikke appen uten nett.
   fetch(new Request('./index.html', { cache: 'no-cache' })).then(r => { if (!r.ok) throw new Error('index ' + r.status); return Promise.all([c.put('./', r.clone()), c.put('./index.html', r)]); }),
