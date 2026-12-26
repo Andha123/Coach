@@ -81,9 +81,9 @@ class Side:
     def ro(s, ms=700, ekte=30):
         """La alt bli ferdig før neste måling."""
         if s.fart: s.g.wait_for_timeout(ms * .6 + 150); return
-        n = max(1, ms // 50)
+        n = max(1, ms // 100)
         for i in range(n):
-            s.steg(50)
+            s.steg(100)
             if i in (0, n // 2): s.g.wait_for_timeout(ekte)
     def bilde(s): return Image.open(io.BytesIO(base64.b64decode(s.cdp.send('Page.captureScreenshot', {'format': 'jpeg', 'quality': 80, 'optimizeForSpeed': True})['data']))).convert('RGB')
     def vent(s, q, n=80):
@@ -111,7 +111,7 @@ class Side:
             else: FEIL.append(navn + ': ventet forgjeves på ' + klar)
             B.append(s.bilde())
         while t < lengde:
-            D = 8 if t < 240 else 16 if t < 400 or klar else 32
+            D = 8 if t < 240 else 16 if t < 320 or klar else 32
             n, f = s.steg(D); t += D; felt.append(f); B.append(s.bilde()); ro = ro + 1 if n == 0 and B[-1].tobytes() == B[-2].tobytes() else 0
             if ro > 7 and t > 260: break
         if slag != 'gar': s.ro(700); B.append(s.bilde())  # figuren går videre: da sier bildet 0,7 s senere ingenting
@@ -173,7 +173,7 @@ def g_innlogging(b, tema, fart):
     s.mal('Innlogging: logg inn til app', "document.querySelector('#authForm button[type=submit]').click()", 1300); s.slutt()
 
 def g_faner(b, tema, fart):
-    s = Side(b, tema, fart); s.ro(2500, 300); R = ['idag', 'matvarer', 'oppskrifter', 'trening', 'fremgang']
+    s = Side(b, tema, fart); s.ro(1600, 300); R = ['idag', 'matvarer', 'oppskrifter', 'trening', 'fremgang']
     for x, y in list(zip(R, R[1:])) + list(zip(R[::-1], R[::-1][1:])): s.mal('Fane: %s til %s' % (NAVN[x], NAVN[y]), fane(y), 420, 'fane'); s.ro()
     s.slutt()
 
