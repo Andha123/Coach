@@ -6,6 +6,8 @@
   var rolig = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function lys() { return document.documentElement.hasAttribute('data-light'); }
   function tegn() { var f = stille ? (ex.th == null ? .35 : ex.th) : Coach3D.rytme(s, ex); mo.fase(f); mo.tegn(f); }
+  /* Tegner nå, så bildet kan kopieres i samme øyeblikk («Tren nå» toner fra én øvelse til den neste). */
+  window.COACH_TRE_TEGN = function () { if (vert && ex && mo) tegn(); };
   function gang(t) {
     raf = 0; if (!vert || !ex) return;
     if (!vert.isConnected) return slipp();

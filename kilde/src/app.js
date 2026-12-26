@@ -2447,10 +2447,12 @@
    * Bakteppet følger arkets posisjon (én kilde), så det alltid er nøyaktig så mørkt som arket er åpent. */
   function sheetCtl(bg) {
     var sh = bg.querySelector('.sheet'), dim = bg.querySelector('.sheet-dim');
-    var c = { y: 0, v: 0, raf: 0, H: Math.max(1, sh.offsetHeight), done: null, exit: false };
+    /* gulv: så mørkt bakteppet alt var da dette arket avløste et annet. hold: bakteppet venter på neste ark (thenSheet). */
+    var c = { y: 0, v: 0, raf: 0, H: Math.max(1, sh.offsetHeight), done: null, exit: false, gulv: 0, hold: false };
+    function dimAt(y) { return Math.max(c.gulv, Math.max(0, Math.min(1, 1 - y / c.H))); }
     c.set = function (y) {
       c.y = y; sh.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0)';
-      if (dim) dim.style.opacity = String(Math.max(0, Math.min(1, 1 - y / c.H)));
+      if (dim && !c.hold) dim.style.opacity = String(dimAt(y));
     };
     /* Åpning og lukking med knapp (ingen fart fra fingeren) kjøres som en vanlig animasjon som nettleseren kan ta på
        kompositoren. Da går den jevnt selv om hovedtråden er opptatt med å bygge innholdet i arket (fjæra i JS hakket
@@ -2461,6 +2463,8 @@
         var tr = getComputedStyle(sh).transform, y = c.y;
         try { if (tr && tr !== 'none') y = new DOMMatrixReadOnly(tr).m42; } catch (e) {}
         var a = c.anim, da = c.dimAnim; c.anim = c.dimAnim = null; a.onfinish = null;
+        /* Bakteppet kan være mørkere enn arkets plass tilsier når arket avløste et annet: fortsett derfra. */
+        if (da && dim && !c.exit) { var on = dimNaa(dim); if (on > 1 - y / c.H + .02) c.gulv = on; }
         c.set(y); try { a.cancel(); if (da) da.cancel(); } catch (e) {}
       }
     };
@@ -2475,9 +2479,9 @@
       if (!c.v && sh.animate) {
         var from = c.y, dist = Math.abs(target - from) / Math.max(1, c.H);
         if (dist < .002) { finish(exit ? c.H : target); return; }
-        var ms = Math.round(exit ? Math.max(160, 260 * Math.min(1, dist)) : Math.max(200, 420 * Math.min(1, dist)));
+        var ms = Math.round(exit ? Math.max(220, 300 * Math.min(1, dist)) : Math.max(200, 420 * Math.min(1, dist)));
         var ease = 'cubic-bezier(.32, .72, 0, 1)';
-        var o0 = Math.max(0, Math.min(1, 1 - from / c.H)), o1 = Math.max(0, Math.min(1, 1 - target / c.H));
+        var o0 = dimAt(from); c.gulv = 0; var o1 = dimAt(target);
         c.set(target);
         c.anim = sh.animate([{ transform: 'translate3d(0,' + from.toFixed(2) + 'px,0)' }, { transform: 'translate3d(0,' + target.toFixed(2) + 'px,0)' }], { duration: ms, easing: ease });
         if (dim) c.dimAnim = dim.animate([{ opacity: o0 }, { opacity: o1 }], { duration: ms, easing: ease });
@@ -2489,6 +2493,7 @@
         /* Følger klokka også når bildene kommer ujevnt (treg telefon): tiden deles opp i små steg på ~4 ms. */
         var dt = last ? Math.min(.1, (t - last) / 1000) : 1 / 120; last = t;
         for (var i = 0, n = Math.ceil(dt / .004), h = dt / n; i < n; i++) { c.v += (-k * (c.y - target) - damp * c.v) * h; c.y += c.v * h; }
+        if (c.exit && c.gulv) c.gulv = c.gulv > .02 ? c.gulv * Math.exp(-dt * 14) : 0;
         if (c.exit && c.y >= c.H) { finish(c.H); return; }
         if (Math.abs(c.y - target) < .4 && Math.abs(c.v) < 10) { finish(target); return; }
         c.set(c.y); c.raf = requestAnimationFrame(step);
@@ -2496,6 +2501,20 @@
       c.raf = requestAnimationFrame(step);
     };
     return c;
+  }
+  function dimNaa(d) { return d && d.style.visibility !== 'hidden' ? parseFloat(getComputedStyle(d).opacity) || 0 : 0; }
+  /* Arket skifter høyde (treff kommer inn, tastaturet åpnes): toppen hoppet rett til ny plass. Nå glir arket dit med
+     «translate», som er uavhengig av fjæra og fingeren (transform). Blir arket lavere, dekker .sheet-fyll glipen nederst. */
+  function glidY(sh) { var t = sh && getComputedStyle(sh).translate; return t && t !== 'none' ? parseFloat(t.split(' ')[1]) || 0 : 0; }
+  function arkGlid(bg, sh, d) {
+    if (!MOTION || !sh.animate || !('translate' in sh.style)) return;
+    d += glidY(sh); if (sh._glid) sh._glid.cancel();
+    var fy = bg.querySelector('.sheet-fyll'), ms = Math.round(Math.max(180, Math.min(300, 160 + Math.abs(d) * .4)));
+    if (fy) { fy.style.height = Math.max(0, -d) + 'px'; fy.style.visibility = d < 0 ? 'visible' : ''; }
+    var a = sh._glid = sh.animate([{ translate: '0 ' + d.toFixed(1) + 'px' }, { translate: '0 0' }], { duration: ms, easing: 'cubic-bezier(.32, .72, 0, 1)' });
+    /* Fyllet henger i underkanten av arket hele veien, så det ligger verken oppå arket eller under skyggen. */
+    if (fy) { if (fy._glid) fy._glid.cancel(); if (d < 0) fy._glid = fy.animate([{ translate: '0 0' }, { translate: '0 ' + (-d).toFixed(1) + 'px' }], { duration: ms, easing: 'cubic-bezier(.32, .72, 0, 1)', fill: 'forwards' }); }
+    a.onfinish = a.oncancel = function () { if (sh._glid === a) { sh._glid = null; if (fy) fy.style.visibility = ''; } };
   }
   /* Motstand forbi grensen: arket kan dras litt oppover, men stadig tyngre (maks ~70 px), i stedet for å stoppe brått. */
   function rubber(d, max) { return (1 - 1 / (d * .55 / max + 1)) * max; }
@@ -2583,7 +2602,7 @@
       if (mode === 0) {
         if (x > 10 && x > Math.abs(y)) {
           mode = 1; x0 += 10; pg.classList.add('dragging');
-          prev = pg.previousElementSibling; if (prev) prev.classList.add('dragging');
+          prev = sideUnder(pg); if (prev) prev.classList.add('dragging');
           x = e.touches[0].clientX - x0;
         } else if (Math.abs(y) > 10) { mode = -1; return; } else return;
       }
@@ -2628,10 +2647,13 @@
     opts = opts || {};
     var host = $('#sheetHost');
     /* Et ark som er på vei ut får gli ferdig mens det nye kommer inn, i stedet for å forsvinne brått. */
-    var leaving = [].slice.call(host.querySelectorAll('.sheet-bg.closing'));
     dropKeyboard();
-    var opener = document.activeElement;
-    host.innerHTML = '<div class="sheet-bg" id="sheetBg"><div class="sheet-dim" aria-hidden="true"></div><div class="sheet' + (opts.cls ? ' ' + esc(opts.cls) : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="sh"><h2>' + esc(title) + '</h2><button class="iconbtn" id="sheetClose" aria-label="Lukk">' + ICON.close + '</button></div><div id="sheetBody"></div></div></div>';
+    var opener = document.activeElement, forrige = $('#sheetBg');
+    /* Ligger det alt et åpent ark der, glir det også ut (før ble det revet bort på ett bilde). */
+    if (forrige) { if (forrige.contains(opener)) opener = forrige._opener || null; document.removeEventListener('keydown', escClose); slippArk(forrige, false, 0); }
+    /* Bakteppet går i arv til det nye arket, så det ikke blinker lyst mellom to ark. */
+    var arv = 0; [].forEach.call(host.querySelectorAll('.sheet-bg.closing > .sheet-dim'), function (d) { arv = 1 - (1 - arv) * (1 - dimNaa(d)); d.style.visibility = 'hidden'; });
+    host.insertAdjacentHTML('beforeend', '<div class="sheet-bg" id="sheetBg"><div class="sheet-dim" aria-hidden="true"></div><div class="sheet' + (opts.cls ? ' ' + esc(opts.cls) : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="sh"><h2>' + esc(title) + '</h2><button class="iconbtn" id="sheetClose" aria-label="Lukk">' + ICON.close + '</button></div><div id="sheetBody"></div></div><div class="sheet-fyll" aria-hidden="true"></div></div>');
     var body = $('#sheetBody');
     var drawT = 0;
     /* Nye data skal ikke bytte ut knappen under fingeren (da blir trykket borte): vent til fingeren er løftet. */
@@ -2646,13 +2668,17 @@
     $('#sheetClose').onclick = function () { closeSheet(); };
     /* Trykk på bakteppet lukker arket, men ikke rett etter at arket skiftet høyde (da havner trykk lett utenfor). */
     var shEl = $('#sheetBg').querySelector('.sheet'), resizedAt = 0;
-    if (window.ResizeObserver && shEl) { var lastH = 0; new ResizeObserver(function () { var h = shEl.offsetHeight; if (lastH && Math.abs(h - lastH) > 2) resizedAt = performance.now(); lastH = h; }).observe(shEl); }
+    if (window.ResizeObserver && shEl) { var lastH = 0, lastT = 0, lastV = 0, bgEl = $('#sheetBg'); new ResizeObserver(function () {
+      var h = shEl.offsetHeight, t = shEl.offsetTop, vh = bgEl.clientHeight;
+      /* Skifter skjermen selv høyde (iPhone-tastaturet), følger arket med som før. */
+      if (lastH && Math.abs(h - lastH) > 2) { resizedAt = performance.now(); if (vh === lastV && !bgEl.classList.contains('closing') && !shEl.classList.contains('dragging')) arkGlid(bgEl, shEl, lastT - t); }
+      lastH = h; lastT = t; lastV = vh;
+    }).observe(shEl, { box: 'border-box' }); /* også når bare luften nederst endres (talltastaturet) */ }
     $('#sheetBg').addEventListener('click', function (e) { if (e.target.id === 'sheetBg' && performance.now() - resizedAt > 400) closeSheet(); });
     tapGuard();
-    leaving.forEach(function (l) { host.insertBefore(l, host.firstChild); });
     var bg = $('#sheetBg'); bg._opener = opener;
     /* Åpnes med fjær fra under skjermkanten (ingen keyframe), så det kan lukkes eller fanges midt i åpningen. */
-    var ctl = bg._ctl = sheetCtl(bg); ctl.set(ctl.H); ctl.to(0, 0, 300, 1);
+    var ctl = bg._ctl = sheetCtl(bg); ctl.gulv = arv; ctl.set(ctl.H); ctl.to(0, 0, 300, 1);
     sheetDrag(bg);
     document.addEventListener('keydown', escClose);
     setTimeout(function () { var sh = bg.querySelector('.sheet'); if (sh && bg.isConnected && !sh.contains(document.activeElement)) { sh.tabIndex = -1; modalFocus(sh); } }, 30);
@@ -2674,8 +2700,21 @@
   }, true);
   /* Neste ark åpnes når det forrige har glidd ut, men ikke hvis brukeren i mellomtiden har åpnet noe annet eller byttet fane. */
   function thenSheet(fn, ms) {
-    var q = S.sheetSeq, v = S.view, n = openPages();
-    setTimeout(function () { if (S.sheetSeq === q && S.view === v && openPages() <= n) fn(); }, ms || 230);
+    var q = S.sheetSeq, v = S.view, n = openPages(), slipp = holdDim();
+    setTimeout(function () { try { if (S.sheetSeq === q && S.view === v && openPages() <= n) fn(); } finally { slipp(); } }, MOTION ? Math.min(ms || 230, 170) : 0);
+  }
+  /* Bakteppet står mørkt til neste ark overtar det. Kom det ikke noe ark likevel, toner det ut når det slippes. */
+  function holdDim() {
+    var L = document.querySelectorAll('#sheetHost > .sheet-bg.closing'), bg = L[L.length - 1], c = bg && bg._ctl, d = bg && bg.querySelector('.sheet-dim');
+    if (!c || !d || !(c.anim || c.raf)) return function () {};
+    var o = dimNaa(d); c.hold = true; if (c.dimAnim) { c.dimAnim.cancel(); c.dimAnim = null; } d.style.opacity = String(o);
+    return function () {
+      if (!c.hold) return; c.hold = false;
+      if (!bg.isConnected) return;
+      if (d.style.visibility === 'hidden' || !d.animate) { if (c.ute) bg.remove(); else d.style.opacity = '0'; return; }
+      d.style.opacity = '0'; d.animate([{ opacity: o }, { opacity: 0 }], { duration: 180, easing: 'ease-out' });
+      if (c.ute) setTimeout(function () { bg.remove(); }, 200);
+    };
   }
   function openPages() { return document.querySelectorAll('#pageHost > .page:not(.out)').length; }
   function escClose(e) { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); closeSheet(); } }
@@ -2684,17 +2723,19 @@
   function closeSheet(dragged, v) {
     if (dragged !== true) dragged = false; /* brukes også direkte som onclick */
     var bg = $('#sheetBg'); S.sheet = null; document.removeEventListener('keydown', escClose);
-    if (!bg) return;
+    if (bg) slippArk(bg, dragged, v, true);
+  }
+  function slippArk(bg, dragged, v, fokus) {
     var opener = bg._opener;
     bg.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); }); bg.removeAttribute('id');
     bg.classList.add('closing'); bg.style.pointerEvents = 'none';
     if (!dragged) tapGuard();
-    if (document.activeElement && bg.contains(document.activeElement)) returnFocus(opener);
+    if (fokus && document.activeElement && bg.contains(document.activeElement)) returnFocus(opener);
     var c = bg._ctl;
     if (!MOTION || !c) { bg.remove(); return; }
     c.H = Math.max(1, bg.querySelector('.sheet').offsetHeight);
     /* Knapp/Escape: ingen kast, men et ark som fortsatt er i fart beholder farten og snur mykt i stedet for å bråstoppe. */
-    c.to(c.H + 40, dragged ? Math.max(0, v || 0) : (c.raf ? c.v : 0), dragged ? 300 : 520, 1, function () { bg.remove(); }, true);
+    c.to(c.H + 40, dragged ? Math.max(0, v || 0) : (c.raf ? c.v : 0), dragged ? 300 : 520, 1, function () { if (c.hold) c.ute = true; else bg.remove(); }, true);
   }
 
 
@@ -3241,7 +3282,7 @@
         (window.COACH_STANDALONE ? '<button class="btn' + (utenNett ? '' : ' primary') + '" id="sc_ocr">' + ICON.camera + ' Ta bilde av næringstabellen</button>' : '') +
         '<button class="btn" id="sc_manual">Skriv inn tallene selv</button>' +
         '<button class="btn ghost" id="sc_search">Søk etter den i stedet</button></div></div>';
-      if ($('#sc_retry')) $('#sc_retry').onclick = function () { closeSheet(); setTimeout(function () { handleBarcode(code, o); }, 230); };
+      if ($('#sc_retry')) $('#sc_retry').onclick = function () { closeSheet(); thenSheet(function () { handleBarcode(code, o); }, 230); };
       var ob = $('#sc_ocr'); if (ob) ob.onclick = function () { closeSheet(); setTimeout(function () { readLabelPhoto(Object.assign({}, again, { pre: { barcode: code } })); }, 230); };
       var lb = $('#sc_label');
       if (lb) lb.onclick = function () { pickPhoto(function (f) { closeSheet(); askCoach('Ny vare med strekkode ' + code + '. Les næringsdeklarasjonen på bildet og lag et produktforslag med barcode "' + code + '".', [f]); }); };
@@ -3258,7 +3299,7 @@
       $('#sf_again').onclick = function () { closeSheet(); scanBarcode(o); };
       var cb = $('#sf_coach');
       if (cb) cb.onclick = function () { closeSheet(); askCoach('Skann strekkode: les nummeret under strekkoden på bildet og finn varen i matdatabasen (på strekkode). Finnes den ikke, be meg ta bilde av næringsdeklarasjonen.', [file]); };
-      $('#sf_go').onclick = function () { var c = $('#sf_code').value.replace(/\D/g, ''); if (c.length < 6) { toast('Skriv inn hele nummeret.'); return; } closeSheet(); setTimeout(function () { handleBarcode(c, o); }, 230); };
+      $('#sf_go').onclick = function () { var c = $('#sf_code').value.replace(/\D/g, ''); if (c.length < 6) { toast('Skriv inn hele nummeret.'); return; } closeSheet(); thenSheet(function () { handleBarcode(c, o); }, 230); };
     });
   }
 
@@ -3657,11 +3698,11 @@
         safeRun();
       }; });
       var ffp = $('#ff_photo'); if (ffp) ffp.onclick = function () { var q = $('#ff_q').value.trim(); closeSheet(); setTimeout(function () { readLabelPhoto({ mode: o.onPick ? 'add' : mode, after: o.onPick, date: date, mealType: mt, pre: { name: q } }); }, 230); };
-      var fb = $('#ff_build'); if (fb) fb.onclick = function () { closeSheet(); setTimeout(function () { openMealBuilder(Object.assign({ date: date, mt: mt || defaultMeal(), last: (mt || defaultMeal()) === 'kvelds' || new Date().getHours() >= 19, items: [], at: Date.now() }, S.mb && S.mb.items.length ? { items: S.mb.items } : {})); }, 230); };
-      if (o.onPick) { var cancelPick = function () { setTimeout(function () { if (S.mb && !$('#sheetBg')) openMealBuilder(S.mb); }, 260); }; $('#sheetClose').addEventListener('click', cancelPick); }
+      var fb = $('#ff_build'); if (fb) fb.onclick = function () { closeSheet(); thenSheet(function () { openMealBuilder(Object.assign({ date: date, mt: mt || defaultMeal(), last: (mt || defaultMeal()) === 'kvelds' || new Date().getHours() >= 19, items: [], at: Date.now() }, S.mb && S.mb.items.length ? { items: S.mb.items } : {})); }, 230); };
+      if (o.onPick) { var cancelPick = function () { thenSheet(function () { if (S.mb && !$('#sheetBg')) openMealBuilder(S.mb); }, 230); }; $('#sheetClose').addEventListener('click', cancelPick); }
       var np = $('#ff_noplace'); if (np) np.onclick = function () { closeSheet(); thenSheet(function () { openFoodFinder(Object.assign({}, o, { place: '', q: place })); }, 230); };
       if (place) { $('#ff_q').placeholder = 'Hva spiste du? F.eks. carbonara, burger'; $('#ff_scan').hidden = true; if ($('#ff_photo')) $('#ff_photo').hidden = true; }
-      $('#ff_own').onclick = function () { var q = $('#ff_q').value.trim(); closeSheet(); setTimeout(function () { openQuickProduct({ name: q }, { mode: o.onPick ? 'add' : mode, after: o.onPick, date: date, mealType: mt }); }, 230); };
+      $('#ff_own').onclick = function () { var q = $('#ff_q').value.trim(); closeSheet(); thenSheet(function () { openQuickProduct({ name: q }, { mode: o.onPick ? 'add' : mode, after: o.onPick, date: date, mealType: mt }); }, 230); };
       safeRun();
       /* Søkefeltet får fokus når arket åpnes (ikke når en tidligere søketekst ligger der og brukeren skal velge). */
       if (!o.q) setTimeout(function () { var qi = $('#ff_q'); if (qi && qi.isConnected && document.activeElement !== qi) try { qi.focus({ preventScroll: true }); } catch (e) {} }, 340);
@@ -3868,7 +3909,7 @@
         if (e.target.classList) e.target.classList.remove('bad');
         if (!body.querySelector('.qpmain .input.bad')) $('#qp_msg').innerHTML = '';
       });
-      $('#qp_cancel').onclick = function () { closeSheet(); if (o.onCancel) setTimeout(o.onCancel, 230); };
+      $('#qp_cancel').onclick = function () { closeSheet(); if (o.onCancel) thenSheet(o.onCancel, 230); };
       $('#qp').onsubmit = async function (e) {
         e.preventDefault();
         function v(id) { return $('#' + id).value.trim(); }
@@ -4206,7 +4247,7 @@
             (!own.length && mvt && !mvt.length ? '<p class="small muted" style="margin:6px 2px">Ingen treff. <button type="button" class="btn ghost sm" id="rb_own">Lag egen vare</button></p>' : '');
           box.querySelectorAll('[data-rp]').forEach(function (b) { b.onclick = function () { addProduct(S.products.get(b.dataset.rp)); }; });
           box.querySelectorAll('[data-rm]').forEach(function (b) { b.onclick = async function () { if (adding) return; adding = true; try { addProduct(await ensureProduct(mvtCache[b.dataset.rm])); } catch (e) { toast(e.message); } adding = false; }; });
-          var ob = $('#rb_own'); if (ob) ob.onclick = function () { st.name = $('#rb_name').value; closeSheet(); setTimeout(function () { openQuickProduct({ name: q }, { mode: 'add', after: reopen, onCancel: function () { reopen(null); } }); }, 230); };
+          var ob = $('#rb_own'); if (ob) ob.onclick = function () { st.name = $('#rb_name').value; closeSheet(); thenSheet(function () { openQuickProduct({ name: q }, { mode: 'add', after: reopen, onCancel: function () { reopen(null); } }); }, 230); };
         }
         render(window.COACH_STANDALONE ? null : []);
         if (!window.COACH_STANDALONE) return;
@@ -4594,7 +4635,7 @@
         (!r.durationMin ? '<p class="small faint" style="margin:0 2px">Tiden ble ikke målt. Appen tar tiden når du fyller inn settene underveis i økta, eller henter den fra Garmin.</p>' : '') +
         '<div class="row"><button type="button" class="btn primary grow" id="sr_ok">Ferdig</button><button type="button" class="btn" id="sr_del">' + NI.share + 'Del</button></div>' + (onResume ? '<button type="button" class="btn ghost" id="sr_resume">Ikke ferdig? Fortsett økta</button>' : '') + '</div>';
       $('#sr_ok').onclick = closeSheet;
-      $('#sr_del').onclick = function () { closeSheet(); setTimeout(function () { openShare(w); }, 260); };
+      $('#sr_del').onclick = function () { closeSheet(); thenSheet(function () { openShare(w); }); };
       var rs = $('#sr_resume'); if (rs) rs.onclick = function () { closeSheet(); onResume(); };
     });
   }
@@ -5073,7 +5114,7 @@
         (last ? '<div class="small muted">Sist: ' + esc(last.sets.map(function (x) { return setTxt(x, name); }).join(', ')) + ' · ' + esc(shortDate(last.date)) + '</div>' : '') +
         '<div class="row"><button class="btn primary grow" id="xv_add">Legg til i økta</button><button class="btn ghost" id="xv_back">Tilbake</button></div></div>';
       $('#xv_add').onclick = function () { closeSheet(); addExercise(name.charAt(0).toUpperCase() + name.slice(1)); };
-      $('#xv_back').onclick = function () { closeSheet(); if (back) setTimeout(back, 230); };
+      $('#xv_back').onclick = function () { closeSheet(); if (back) thenSheet(back, 230); };
     });
   }
   function openExercisePicker(split, initialQ) {
@@ -5109,7 +5150,7 @@
           (!q && !ownList.length && !lib.length ? '<p class="small muted">Ingen øvelser i denne gruppen.</p>' : '');
         res.querySelectorAll('[data-xn]').forEach(function (b) { b.onclick = function (ev) {
           var n = b.dataset.xn;
-          if (ev.target.closest('[data-xprev]')) { var qv = $('#xp_q').value; closeSheet(); setTimeout(function () { openExPreview(n, function () { openExercisePicker(split, qv); }); }, 230); return; }
+          if (ev.target.closest('[data-xprev]')) { var qv = $('#xp_q').value; closeSheet(); thenSheet(function () { openExPreview(n, function () { openExercisePicker(split, qv); }); }, 230); return; }
           if (inDraft[exKey(n)]) { toast(n + ' er allerede med i økta'); return; }
           closeSheet(); addExercise(n.charAt(0).toUpperCase() + n.slice(1));
         }; });
@@ -6486,10 +6527,10 @@
     try { inp.focus({ preventScroll: true }); } catch (e) {}
     kpDraw();
     setTimeout(function () {
-      var r = inp.getBoundingClientRect(), kh = KP.el ? KP.el.offsetHeight : 320, vis = window.innerHeight - kh - 16;
+      var r0 = inp.getBoundingClientRect(), gy = glidY(inp.closest('.sheet')), r = { top: r0.top - gy, bottom: r0.bottom - gy }, kh = KP.el ? KP.el.offsetHeight : 320, vis = window.innerHeight - kh - 16;
       /* I øktloggen skal også «+ Sett» være synlig, over tastaturet (hviletimeren er skjult mens du skriver). */
       var row = inp.closest('.exrow'), add = row && row.querySelector('.addset'), low = r.bottom + 40;
-      if (add) { var ab = add.getBoundingClientRect().bottom; if (ab > r.bottom && ab - r.top < 260) low = Math.max(low, ab + 10); }
+      if (add) { var ab = add.getBoundingClientRect().bottom - gy; if (ab > r.bottom && ab - r.top < 260) low = Math.max(low, ab + 10); }
       if (low > vis || r.top < 90) {
         var sc = inp.closest('.sheet, .pgbody, .view'); if (sc) sc.scrollBy({ top: low > vis ? low - vis : r.top - 120, behavior: MOTION ? 'smooth' : 'auto' });
       }
@@ -6540,7 +6581,7 @@
       /* Startposisjonen leses først, så glir panelet inn med en gang (ikke først neste bilde etter en tung opptegning). */
       el.getBoundingClientRect(); el.classList.add('in');
     }
-    document.documentElement.classList.add('kp-open');
+    document.documentElement.classList.add('kp-open'); if (kpRull) kpRull();
     kpSet(inp);
   }
   /* Tegnes siden på nytt mens du skriver, flyttes tastaturet over til det nye feltet i stedet for å lukkes. */
@@ -6560,9 +6601,28 @@
     KP.el.querySelector('[data-kpk=","]').disabled = inp.dataset.kp === 'numeric';
     inp.classList.toggle('kpfresh', KP.fresh && !!inp.value);
   }
+  /* Plassen under innholdet (til tastaturet) forsvant på ett bilde. Sto du nederst, hoppet hele siden. Nå rulles innholdet
+     rolig ned først, og plassen tas bort når den ikke synes. Tar du på skjermen, stopper rullingen der du er. */
+  var kpRull = null;
+  function kpLuft(sc) {
+    var de = document.documentElement; if (kpRull) kpRull(); de.classList.remove('kp-pad');
+    var s0 = sc && sc.isConnected ? sc.scrollTop : 0;
+    de.classList.remove('kp-open', 'kp-onb');
+    if (!s0 || !MOTION) return;
+    var s1 = sc.scrollTop; if (s0 - s1 < 2) return;
+    de.classList.add('kp-pad'); sc.scrollTop = s0;
+    var raf = 0, t0 = 0;
+    function av() { cancelAnimationFrame(raf); clearTimeout(res); kpRull = null; ['touchstart', 'wheel'].forEach(function (t) { sc.removeEventListener(t, stopp); }); sc.removeEventListener('scroll', sjekk); de.classList.remove('kp-pad'); }
+    function sjekk() { if (sc.scrollTop <= s1 + 1) av(); }
+    function stopp() { cancelAnimationFrame(raf); clearTimeout(res); sc.addEventListener('scroll', sjekk, { passive: true }); }
+    function steg(t) { if (!sc.isConnected) { av(); return; } t0 = t0 || t - 16; var p = Math.min(1, (t - t0) / 280), e = p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p); sc.scrollTop = s0 + (s1 - s0) * e; if (p < 1) raf = requestAnimationFrame(steg); else av(); }
+    ['touchstart', 'wheel'].forEach(function (t) { sc.addEventListener(t, stopp, { passive: true }); });
+    var res = setTimeout(av, 900); kpRull = av; raf = requestAnimationFrame(steg);
+  }
   function kpClose() {
+    var sc = (KP.inp && KP.inp.isConnected && KP.inp.closest('.sheet, .pgbody, .view')) || null;
     kpLeave();
-    document.documentElement.classList.remove('kp-open', 'kp-onb');
+    kpLuft(sc);
     var el = KP.el; KP.el = null; if (!el) return;
     el.classList.remove('in'); setTimeout(function () { el.remove(); }, MOTION ? 300 : 0);
   }
@@ -6618,7 +6678,24 @@
     if (below + H > window.innerHeight - 12) card.style.top = Math.max(12, r.top - H - 8) + 'px', card.classList.add('up'); else card.style.top = below + 'px';
     function ym(d) { return d.slice(0, 7); }
     function shift(m, n) { var y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1 + n; y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12; return y + '-' + String(mo + 1).padStart(2, '0'); }
+    /* Måneder har fem eller seks uker, så kortet skiftet høyde og bunnlinja hoppet. Bakgrunnen legges på en egen plate som
+       strekkes med transform mens bunnlinja glir; etterpå er kortet som før. */
+    var plate = null;
+    function mykHoyde(f0) {
+      var ft = card.querySelector('.dpft'), h1 = card.offsetHeight, d = f0.h - h1; if (!MOTION || !card.animate || Math.abs(d) < 2) return;
+      if (plate) plate();
+      var cs = getComputedStyle(card), p = document.createElement('i'), o = { duration: 240, easing: 'cubic-bezier(.32, .72, 0, 1)' };
+      p.setAttribute('aria-hidden', 'true');
+      p.style.cssText = 'position:absolute;inset:-1px;z-index:-1;pointer-events:none;transform-origin:top;border-radius:' + cs.borderTopLeftRadius + ';border:1px solid ' + cs.borderTopColor + ';box-shadow:' + cs.boxShadow;
+      p.style.background = cs.backgroundImage !== 'none' ? cs.backgroundImage : cs.backgroundColor; p.style.backgroundColor = 'var(--dk1)'; /* uten glass-sløret bak skinte siden gjennom */
+      card.classList.add('dpglid'); card.appendChild(p);
+      var a = p.animate([{ transform: 'scaleY(' + (f0.h / h1).toFixed(4) + ')' }, { transform: 'none' }], o), b = ft.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], o);
+      var res = setTimeout(function () { if (plate) plate(); }, 400);
+      plate = function () { plate = null; clearTimeout(res); a.onfinish = null; p.remove(); card.classList.remove('dpglid'); try { b.cancel(); } catch (e) {} };
+      a.onfinish = plate;
+    }
     function draw(dir) {
+      var f0 = dir ? { h: card.offsetHeight } : null; if (plate) plate();
       var y = +cur.slice(0, 4), m = +cur.slice(5, 7) - 1, first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate();
       var lead = (first.getDay() + 6) % 7, marks = opts.marks || {}, t = today(), cells = '';
       for (var i = 0; i < lead; i++) cells += '<span></span>';
@@ -6631,6 +6708,7 @@
         '<div class="dpgrid' + (dir ? (dir > 0 ? ' inR' : ' inL') : '') + '">' + cells + '</div>' +
         '<div class="dpft">' + [['I dag', t], ['I går', C.addDays(t, -1)]].map(function (q) { return '<button type="button" class="dpq' + (q[1] === sel ? ' on' : '') + '" data-d="' + q[1] + '">' + q[0] + '</button>'; }).join('') +
         (opts.markLabel ? '<span class="dpleg"><i></i>' + esc(opts.markLabel) + '</span>' : '') + '</div>';
+      if (f0) mykHoyde(f0);
     }
     var done = false, bornAt = performance.now();
     function close(v) {
@@ -6811,6 +6889,8 @@
     function init() { watch('pageHost', 'pg-open', '.page'); watch('sheetHost', 'sh-open', '.sheet'); }
     init(); setInterval(init, 1500);
   })();
+  /* Siden rett under, uten sider som er på vei ut (da fikk siden på vei ut det mørke laget, og den riktige ble liggende feil). */
+  function sideUnder(pg) { var p = pg.previousElementSibling; while (p && p.classList.contains('out')) p = p.previousElementSibling; return p; }
   var pageBackAt = -1e4;
   function openPage(title, bodyFn, o) {
     o = o || {};
@@ -6820,7 +6900,7 @@
     if (last && last.classList.contains('out') && last.getAttribute('aria-label') === title) {
       clearTimeout(last._rm); last.style.pointerEvents = ''; last.style.transition = '';
       last.classList.remove('out'); last.classList.add('in');
-      var lp = last.previousElementSibling; if (lp) lp.classList.add('under');
+      var lp = sideUnder(last); if (lp) lp.classList.add('under');
       if (last._draw) last._draw();
       return last;
     }
@@ -6849,7 +6929,7 @@
     pg.querySelector('.pgback').onclick = function (e) { if ((e.timeStamp || performance.now()) - pageBackAt < 350) return; pageBackAt = performance.now(); closePage(pg); };
     pageSwipe(pg);
     draw();
-    var prev = pg.previousElementSibling; if (prev) prev.classList.add('under');
+    var prev = sideUnder(pg); if (prev) prev.classList.add('under');
     requestAnimationFrame(function () { requestAnimationFrame(function () {
       if (pg.classList.contains('out')) return; /* lukket før den rakk å gli inn */
       pg.classList.add('in');
@@ -6864,7 +6944,7 @@
   function closePage(pg, ms) {
     var host = $('#pageHost'); if (!host) return;
     pg = pg || host.lastElementChild; if (!pg) return;
-    var prev = pg.previousElementSibling;
+    var prev = sideUnder(pg);
     /* Siden under oppdaterer radene sine selv når noe endres; full omtegning venter til overgangen er ferdig,
        så første bilde i lukkingen ikke må tolke og style hele siden på nytt. */
     if (prev) { prev.classList.remove('under'); if (prev._draw) { var pd = prev; setTimeout(function () { if (pd.isConnected && !pd.classList.contains('under') && !pd.classList.contains('out')) idleRun(pd._draw); }, MOTION ? (ms || 320) + 60 : 0); } }
@@ -6879,7 +6959,16 @@
       if (refocus) returnFocus(op && op.isConnected ? op : prev);
     }, MOTION ? (ms || 320) + 20 : 0);
   }
-  function closeAllPages() { var host = $('#pageHost'); if (host) host.innerHTML = ''; document.documentElement.classList.remove('pg-still', 'pg-covered'); }
+  /* Den øverste siden glir ut over appen, i stedet for at alt forsvinner på ett bilde. Sidene den dekker, fjernes med en gang. */
+  function closeAllPages() {
+    var host = $('#pageHost'), top = host && [].filter.call(host.children, function (x) { return !x.classList.contains('out'); }).pop();
+    if (host && MOTION && top && top.classList.contains('in')) {
+      var dekker = document.documentElement.classList.contains('pg-covered');
+      [].slice.call(host.children).forEach(function (x) { if (x === top) return; if (dekker) { clearTimeout(x._rm); x.remove(); } else if (!x.classList.contains('out')) { x.style.visibility = 'hidden'; x.classList.add('out'); x._rm = setTimeout(function () { x.remove(); }, 340); } });
+      closePage(top); return;
+    }
+    if (host) host.innerHTML = ''; document.documentElement.classList.remove('pg-still', 'pg-covered');
+  }
   function pgRow(id, icon, color, label, value, o) {
     o = o || {};
     return '<button type="button" class="pgrow' + (o.danger ? ' danger' : '') + '" id="' + id + '"><span class="pgic" style="background:' + color + '">' + icon + '</span><span class="pgl">' + esc(label) + '</span>' +
@@ -6926,6 +7015,26 @@
     }
   }
   (function () { var id = ''; try { id = localStorage.getItem('coach.theme') || ''; } catch (e) {} applyTheme(id); })();
+  /* Alle farger skiftet på ett bilde. Et slør i det nye designets bakgrunn toner inn, designet byttes bak det, og sløret
+     toner ut. Sløret blir aldri helt tett (ingen tom flate) og tar aldri imot trykk. Et nytt valg midt i gjelder med en gang. */
+  var slor = null;
+  function byttDesign(id) {
+    var ny = themeOf(id);
+    function bytt(q) { applyTheme(q, true); refreshThemeRow(); }
+    if (!MOTION || !document.body.animate || document.hidden) { bytt(id); return; }
+    if (slor && !slor.byttet) { slor.id = id; return; }
+    var s = slor || { el: document.createElement('div') }, fra = slor ? parseFloat(getComputedStyle(s.el).opacity) || 0 : 0;
+    if (!slor) { s.el.className = 'temaslor'; s.el.setAttribute('aria-hidden', 'true'); document.body.appendChild(s.el); }
+    slor = s; s.id = id; s.byttet = false; s.el.style.background = ny.bg; if (s.a) s.a.cancel(); clearTimeout(s.t);
+    s.el.style.opacity = '.86'; s.a = s.el.animate([{ opacity: fra }, { opacity: .86 }], { duration: 150, easing: 'linear' });
+    s.t = setTimeout(function () {
+      s.byttet = true; bytt(s.id);
+      s.t = setTimeout(function () {
+        s.a.cancel(); s.el.style.opacity = '0'; s.a = s.el.animate([{ opacity: .86 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' });
+        s.t = setTimeout(function () { s.el.remove(); if (slor === s) slor = null; }, 280);
+      }, 40);
+    }, 160);
+  }
   function openThemePage() {
     openPage('Design', function (body) {
       var cur = document.documentElement.getAttribute('data-theme') || '';
@@ -6940,9 +7049,9 @@
           '<span class="thname">' + esc(t.name) + '<small>' + esc(t.sub) + '</small></span></button>';
       }).join('') + '</div>';
       body.querySelectorAll('[data-th]').forEach(function (b) { b.onclick = function () {
-        haptic(); applyTheme(b.dataset.th, true);
+        haptic();
         body.querySelectorAll('[data-th]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        refreshThemeRow();
+        byttDesign(b.dataset.th);
       }; });
     });
   }
@@ -7682,9 +7791,12 @@
   /* Meldingen nederst forsvinner av seg selv etter noen sekunder, når du trykker et annet sted, eller når du kommer tilbake til appen etter at tiden er ute. */
   function hideToast(fast) {
     clearTimeout(toastTimer); toastUntil = 0;
-    var host = $('#toastHost'), t = host && host.firstChild; if (!t) return;
-    if (fast || !MOTION) { host.innerHTML = ''; return; }
-    t.style.pointerEvents = 'none'; t.style.animation = ''; t.classList.add('closing');
+    var host = $('#toastHost'), t = host && host.querySelector('.toast:not(.closing)'); if (!t) return;
+    if (!MOTION || (fast && document.hidden)) { host.innerHTML = ''; return; }
+    /* Ut fra der den er: en melding som fortsatt var på vei inn, blinket opp til full styrke først. */
+    var cs = getComputedStyle(t), o = cs.opacity, tr = cs.transform;
+    t.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+    t.style.pointerEvents = 'none'; t.style.animation = ''; t.style.opacity = o; if (tr !== 'none') t.style.transform = tr; t.classList.add('closing');
     setTimeout(function () { if (t.parentNode) t.remove(); }, 220);
   }
   /* Bilder som ikke kan lastes: håndteres her i stedet for med inline onerror="…" (som Content-Security-Policy stopper). */
@@ -7696,7 +7808,8 @@
   function toast(text, actionLabel, action) {
     var host = $('#toastHost');
     var rb = $('#lg_rest'); host.classList.toggle('overrest', !!rb && S.view === 'trening');
-    host.innerHTML = '<div class="toast"><span>' + esc(text) + '</span>' + (actionLabel ? '<button id="toastAct">' + esc(actionLabel) + '</button>' : '') + '</div>';
+    /* Avløser den en annen melding, toner den gamle ut oppå den nye. */
+    hideToast(); host.insertAdjacentHTML('afterbegin', '<div class="toast"><span>' + esc(text) + '</span>' + (actionLabel ? '<button id="toastAct">' + esc(actionLabel) + '</button>' : '') + '</div>');
     if (actionLabel) $('#toastAct').onclick = async function () { hideToast(true); try { await action(); } catch (e) { toast(e.message); } };
     var tEl = host.firstChild, ty0 = 0;
     /* Mens fingeren holder meldingen, venter tidsuret (den forsvinner ikke under fingeren); et raskt sveip ned lukker også. */
@@ -7714,7 +7827,7 @@
   }
   document.addEventListener('pointerdown', function (e) {
     if (!e.isTrusted || !toastUntil || Date.now() - toastBorn < 500) return;
-    var t = $('#toastHost .toast'); if (t && !t.contains(e.target)) hideToast();
+    var t = $('#toastHost .toast:not(.closing)'); if (t && !t.contains(e.target)) hideToast();
   }, true);
   function toastCheck() { if (toastUntil && Date.now() > toastUntil + 400) hideToast(document.hidden); }
   document.addEventListener('visibilitychange', toastCheck);
