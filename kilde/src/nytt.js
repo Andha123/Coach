@@ -68,17 +68,34 @@
     function ring(hv, left) { var c = hv.querySelector('.tnr2'), tot = Math.max(st.tot || restDefault(), left); if (c) c.style.strokeDashoffset = String(339.3 * (1 - left / tot)); }
     function ferdigHvilt() { var d = loadDraft(); delete d.restUntil; saveDraft(); haptic('success'); st.hvilte = true; tegn(root); }
     function neste() { var L = exs(), i = L.findIndex(function (e) { return e.uid === st.ex; }); return L.slice(i + 1).find(open) || L.find(open) || null; }
+    /* Det som byttes, toner over: en stille kopi av det gamle ligger oppå og toner ut mens det nye toner inn. Kopiene ligger
+       utenfor .pgbody og uten data-merker, så verken trykk, klokka eller oppslag i siden kan treffe dem. */
+    function bytt(el, html, ny) {
+      if (el._h === html && !ny) return false;
+      if (el._h != null && el.offsetHeight && pg.classList.contains('in') && el.animate) {
+        var g = el.cloneNode(true), r = el.getBoundingClientRect(), q = pg.getBoundingClientRect(), o = getComputedStyle(el).opacity, ms = MOTION ? 200 : 100;
+        [g].concat([].slice.call(g.querySelectorAll('*'))).forEach(function (n) { [].slice.call(n.attributes).forEach(function (a) { if (a.name === 'id' || a.name.indexOf('data-') === 0) n.removeAttribute(a.name); }); if (n.classList.contains('extre')) n.dataset.paa = '1'; });
+        var fra = el.querySelectorAll('canvas'), til = g.querySelectorAll('canvas'); if (fra.length && window.COACH_TRE_TEGN) window.COACH_TRE_TEGN();
+        fra.forEach(function (c, i) { try { til[i].width = c.width; til[i].height = c.height; til[i].getContext('2d').drawImage(c, 0, 0); } catch (e) {} });
+        var gi = g.querySelectorAll('input'); el.querySelectorAll('input').forEach(function (x, i) { gi[i].value = x.value; });
+        var ytre = document.createElement('div'); ytre.className = 'tn tnkopi'; ytre.appendChild(g); g = ytre; g.setAttribute('aria-hidden', 'true'); g.inert = true;
+        g.style.cssText = 'left:' + (r.left - q.left) + 'px;top:' + (r.top - q.top) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+        pg.appendChild(g); g.animate([{ opacity: o }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' }); setTimeout(function () { g.remove(); }, ms + 20);
+        if (el._inn) el._inn.cancel(); el._inn = el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease-out' });
+      }
+      el.innerHTML = html; el._h = html; return true;
+    }
     function tegn(b) {
       var L = exs(), d = loadDraft(), e = curEx(); if (!L.length) { closePage(pg); return; }
       if (!e) { pickEx(L.find(open) || L[0]); e = curEx(); }
       var i = L.indexOf(e), alle = !L.some(open), left = restLeft(d), hvil = left !== null && left > 0, x = libFor(e.name);
-      b.querySelector('.tnprog').innerHTML = '<div class="tnseg">' + L.map(function (q) { var n = q.sets.length || 1, f = q.sets.filter(function (s) { return s.done; }).length; return '<button type="button" data-tnex="' + q.uid + '" aria-label="' + esc(q.name) + ', ' + f + ' av ' + n + ' sett"' + (q === e ? ' class="on"' : '') + '><i style="transform:scaleX(' + f / n + ')"></i></button>'; }).join('') + '</div>' +
-        '<div class="tnmeta"><span>Øvelse ' + (i + 1) + ' av ' + L.length + '</span>' + (d.startedAt ? '<span data-tnclock>' + elapsedTxt(d) + '</span>' : '') + '</div>';
+      bytt(b.querySelector('.tnprog'), '<div class="tnseg">' + L.map(function (q) { var n = q.sets.length || 1, f = q.sets.filter(function (s) { return s.done; }).length; return '<button type="button" data-tnex="' + q.uid + '" aria-label="' + esc(q.name) + ', ' + f + ' av ' + n + ' sett"' + (q === e ? ' class="on"' : '') + '><i style="transform:scaleX(' + f / n + ')"></i></button>'; }).join('') + '</div>' +
+        '<div class="tnmeta"><span>Øvelse ' + (i + 1) + ' av ' + L.length + '</span>' + (d.startedAt ? '<span data-tnclock>' + elapsedTxt(d) + '</span>' : '') + '</div>');
       b.classList.toggle('fin', alle && !hvil);
-      var art = b.querySelector('.tnart'); if (art.dataset.k !== e.uid + e.name) { art.dataset.k = e.uid + e.name; art.innerHTML = x ? exArtCard(x) : '<div class="tnph">' + exThumb(e.name, 'lg') + '</div>'; }
+      var art = b.querySelector('.tnart'); if (art.dataset.k !== e.uid + e.name) { art.dataset.k = e.uid + e.name; bytt(art, x ? exArtCard(x) : '<div class="tnph">' + exThumb(e.name, 'lg') + '</div>', true); }
       var last = histFor(e.name, d.editId, d.volume)[0], rec = recFor(e.name, d);
-      b.querySelector('.tnh').innerHTML = '<h3>' + esc(e.name) + '</h3><p>' + (last ? 'Sist: ' + esc(last.sets.slice(0, 4).map(function (x) { return setTxt(x, e.name); }).join(', ')) : e.mal ? 'Mål: ' + e.sets.length + ' × ' + esc(e.mal) + (isTimed(e.name) ? ' sek' : ' reps') : 'Ny øvelse') + (rec && rec.badge ? ' <span class="exrecb">' + esc(rec.badge) + '</span>' : '') + '</p>';
-      b.querySelector('.tnsets').innerHTML = e.sets.map(function (s, j) { var on = s.uid === st.set && !hvil; return '<button type="button" data-tnset="' + s.uid + '" class="' + (s.done ? 'done' : '') + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="Sett ' + (j + 1) + (s.done ? ', gjort' : '') + '">' + (s.done ? '<b>' + (isTimed(e.name) && !String(s.w || '').trim() ? esc(komma(s.r)) + ' sek' : (esc(komma(s.w)) || (kanUtenVekt(e.name) ? 'KV' : '–')) + ' × ' + esc(komma(s.r))) + '</b>' : 'Sett ' + (j + 1)) + '</button>'; }).join('') + '<button type="button" class="tnadd" data-tn="addset" aria-label="Legg til sett">' + NI.plus + '</button>';
+      bytt(b.querySelector('.tnh'), '<h3>' + esc(e.name) + '</h3><p>' + (last ? 'Sist: ' + esc(last.sets.slice(0, 4).map(function (x) { return setTxt(x, e.name); }).join(', ')) : e.mal ? 'Mål: ' + e.sets.length + ' × ' + esc(e.mal) + (isTimed(e.name) ? ' sek' : ' reps') : 'Ny øvelse') + (rec && rec.badge ? ' <span class="exrecb">' + esc(rec.badge) + '</span>' : '') + '</p>');
+      bytt(b.querySelector('.tnsets'), e.sets.map(function (s, j) { var on = s.uid === st.set && !hvil; return '<button type="button" data-tnset="' + s.uid + '" class="' + (s.done ? 'done' : '') + (on ? ' on' : '') + '" aria-pressed="' + on + '" aria-label="Sett ' + (j + 1) + (s.done ? ', gjort' : '') + '">' + (s.done ? '<b>' + (isTimed(e.name) && !String(s.w || '').trim() ? esc(komma(s.r)) + ' sek' : (esc(komma(s.w)) || (kanUtenVekt(e.name) ? 'KV' : '–')) + ' × ' + esc(komma(s.r))) + '</b>' : 'Sett ' + (j + 1)) + '</button>'; }).join('') + '<button type="button" class="tnadd" data-tn="addset" aria-label="Legg til sett">' + NI.plus + '</button>');
       var s = e.sets.find(function (q) { return q.uid === st.set; }), w = b.querySelector('.tnwork'), bw = bwFactor(e.name) !== null, tm = isTimed(e.name), h;
       if (hvil) {
         var n = open(e) ? e : neste(), ns = n && open(n);
@@ -92,11 +109,11 @@
         h = '<div class="tnsteps">' + felt('w', st.w, bw ? '+kg' : 'kg', 'vekt') + felt('r', st.r, tm ? 'sek' : 'reps', tm ? 'sekunder' : 'reps') + '</div><div class="tnpl">' + platesHtml(e.name, kg) + '</div>' +
           '<button type="button" class="btn primary tnbig" data-tn="ferdig">' + (s.done ? 'Lagre endringen' : 'Sett ' + (e.sets.indexOf(s) + 1) + ' ferdig') + '</button>';
       }
-      if (w._h !== h) { w.innerHTML = h; w._h = h; kpEnhance(w); if (hvil) ring(w.querySelector('.tnrest'), left); }
-      b.querySelector('.tnnav').innerHTML = '<button type="button" class="btn ghost sm" data-tn="forrige"' + (i ? '' : ' disabled') + '>' + NI.left + 'Forrige</button><button type="button" class="btn ghost sm" data-tn="historikk">Historikk</button><button type="button" class="btn ghost sm" data-tn="neste"' + (i < L.length - 1 ? '' : ' disabled') + '>Neste' + NI.right + '</button>';
+      if (w._h0 !== h) { bytt(w, h, true); w._h0 = h; kpEnhance(w); if (hvil) ring(w.querySelector('.tnrest'), left); }
+      bytt(b.querySelector('.tnnav'), '<button type="button" class="btn ghost sm" data-tn="forrige"' + (i ? '' : ' disabled') + '>' + NI.left + 'Forrige</button><button type="button" class="btn ghost sm" data-tn="historikk">Historikk</button><button type="button" class="btn ghost sm" data-tn="neste"' + (i < L.length - 1 ? '' : ' disabled') + '>Neste' + NI.right + '</button>');
     }
     function bind(b) {
-      b.addEventListener('input', function (ev) { var f = ev.target.dataset.f; if (f !== 'w' && f !== 'r') return; st[f] = ev.target.value; b.querySelector('.tnwork')._h = null; if (f === 'w') { var e = curEx(); if (e) b.querySelector('.tnpl').innerHTML = platesHtml(e.name, E.num(st.w)); } });
+      b.addEventListener('input', function (ev) { var f = ev.target.dataset.f; if (f !== 'w' && f !== 'r') return; st[f] = ev.target.value; b.querySelector('.tnwork')._h0 = null; if (f === 'w') { var e = curEx(); if (e) b.querySelector('.tnpl').innerHTML = platesHtml(e.name, E.num(st.w)); } });
       b.addEventListener('click', function (ev) {
         var q = ev.target.closest('[data-tnex],[data-tnset],[data-tn]'); if (!q || q.disabled) return;
         var L = exs(), e = curEx(), d = loadDraft();
@@ -110,7 +127,7 @@
           v = v === null ? (f === 'w' ? (kanUtenVekt(e.name) ? (a === 'w+' ? 2.5 : null) : isBarbell(e.name) ? 20 : 5) : 8) : Math.max(f === 'r' ? 1 : 0, Math.round((v + (a[1] === '+' ? steg : -steg)) * 100) / 100);
           if (f === 'w' && v === 0 && kanUtenVekt(e.name)) v = null;
           st[f] = v === null ? '' : komma(v); haptic();
-          var inp = b.querySelector('.tnwork input[data-f="' + f + '"]'); if (inp) inp.value = st[f]; b.querySelector('.tnwork')._h = null;
+          var inp = b.querySelector('.tnwork input[data-f="' + f + '"]'); if (inp) inp.value = st[f]; b.querySelector('.tnwork')._h0 = null;
           if (f === 'w') b.querySelector('.tnpl').innerHTML = platesHtml(e.name, E.num(st.w)); return;
         }
         if (a === 'ferdig') {

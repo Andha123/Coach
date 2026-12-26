@@ -1,0 +1,20 @@
+/* ---------- Myke overganger for det som ligger over appen (ark, sider, tastatur, kalender, design, «Tren nå») ----------
+ * Bevegelsene styres fra app.js og nytt.js; her er bare lagene de trenger. Utseendet i ro er uendret. */
+/* Dekker glipen under et ark som blir lavere mens det glir ned på ny plass (arkGlid). */
+.sheet-fyll { position: absolute; left: 50%; bottom: 0; width: 100%; max-width: 720px; height: 0; transform: translateX(-50%); background: var(--surface-deep); visibility: hidden; pointer-events: none; }
+/* Plassen til talltastaturet mens innholdet ruller ned etter at det er lukket (kpLuft). */
+html.kp-pad .view, html.kp-pad .pgbody { padding-bottom: 360px !important; }
+html.kp-pad .sheet { padding-bottom: 350px !important; }
+/* Slør ved bytte av design (byttDesign). */
+.temaslor { position: fixed; inset: 0; z-index: 97; pointer-events: none; }
+/* Kalenderen mens den skifter høyde: bakgrunnen ligger på platen (mykHoyde). */
+.dp.dpglid { background: none !important; border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; overflow: visible; isolation: isolate; }
+/* Stille kopi av det som toner ut i «Tren nå». */
+.tnkopi { position: absolute; z-index: 5; display: block; pointer-events: none; }
+.tnkopi > * { margin: 0 !important; width: 100%; height: 100%; box-sizing: border-box; }
+.tnkopi * { animation: none !important; transition: none !important; }
+.tnwork .tnrest { animation: none; }
+/* Sider ut: litt roligere, og i takt med siden under som glir tilbake. */
+@media (prefers-reduced-motion: no-preference) {
+  .page.out, .page.out::after { transition-duration: .32s; }
+}

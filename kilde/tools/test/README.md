@@ -42,6 +42,7 @@ Skriptet bruker `$PYTHON`, ellers `~/.venvs/coach-test/bin/python` hvis den finn
 | `import_e2e.py [tema]` | Import fra Strong og Hevy: feil fil, forhåndsvisning, pund, 700 økter, dubletter, omstart og angre (krever `mk.py --siste 0`) |
 | `stress.py [runder] [frø]` | Raske, tilfeldige trykk; sjekker at ingen lag, klasser eller drag henger igjen |
 | `ios_e2e.py [test …]` | iPhone-appen (`src/ios.js`) med en falsk `window.Capacitor`: varsler, hviletimer, Apple Helse, deling, lenker og innlogging fra e-post, og at nettutgaven ikke rører broen (krever `mk.py --siste 0`). Swift-koden testes ikke her |
+| `mykt_ark.py [prøve …]` | Myke overganger målt bilde for bilde: ark som avløser ark, ark som skifter høyde, sider, tastatur, meldinger, kalender, «Tren nå», bytte av design og avbrudd midt i. `BILDER=/mappe` lagrer bildene (krever `mk.py --siste 0`) |
 | `perfcmp.py` | Rammetider med 4× tregere CPU: «før» på `PORT_FOR` (standard PORT+1) mot «etter» på `PORT` |
 
 Skjermbilder havner i `tools/test/ut/`. Port og adresse: `PORT=8790` eller `URL=...`.
