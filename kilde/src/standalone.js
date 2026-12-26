@@ -424,23 +424,63 @@
       (su ? '' : '<button class="btn ghost small" id="authForgot" type="button">Glemt passord</button>') +
       '</div></div>';
   }
+  function reload() { if (window.coachReload) window.coachReload(); else location.reload(); }
+  function nyHost() {
+    var h = document.createElement('div'); h.id = 'authHost'; h.className = 'authhost'; document.body.appendChild(h);
+    if (h.animate && !document.documentElement.classList.contains('oppst')) h.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+    return h;
+  }
+  /* Bytter innhold i innloggingen uten hopp: det som finnes før og etter, glir fra gammel til ny plass, nye deler tones inn,
+   * og det som er borte eller har fått ny tekst, tones ut i en kopi. Bare transform og opacity, og feltene virker med en gang. */
+  var DELER = '.authlogo, h1, .authsub, #authEmail, #authPw, .authok, #authPol, #authPolT, #authMsg > *, #authForm button[type=submit], #authSwitch, #authForgot';
+  function mykt(host, bytt) {
+    var kort = host && host.querySelector('.authcard'), ro = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!kort || !kort.animate || document.documentElement.classList.contains('oppst')) { bytt(); return; }
+    function les() {
+      var m = {}; host.querySelectorAll('.authcard:not(.gml) :is(' + DELER + ')').forEach(function (n) {
+        var r = n.getBoundingClientRect(); if (r.height) m[n.id || n.className || n.tagName + n.type] = { n: n, x: r.left, y: r.top, w: r.width, t: n.tagName === 'INPUT' ? n.placeholder : n.textContent, v: n.value };
+      }); return m;
+    }
+    function sett(n, k) { n.animate(k, { duration: ro ? 120 : 240, easing: 'cubic-bezier(.3, 0, .2, 1)' }); }
+    var foer = les(); bytt(); host.querySelectorAll('.gml').forEach(function (g) { g.remove(); });
+    var ny = les(), lag = document.createElement('div'), vr = host.firstElementChild;
+    lag.className = 'authcard gml'; lag.setAttribute('aria-hidden', 'true');
+    Object.keys(foer).forEach(function (k) {
+      var a = foer[k], b = ny[k], likt = b && a.t === b.t; if (likt) return;
+      var c = a.n.cloneNode(true); c.removeAttribute('id'); c.removeAttribute('for'); c.tabIndex = -1; if (a.n.tagName === 'INPUT') { c.name = ''; c.autocomplete = 'off'; c.readOnly = true; c.value = a.v; }
+      c.style.cssText = 'position:absolute;margin:0;left:' + a.x + 'px;top:' + a.y + 'px;width:' + a.w + 'px'; lag.appendChild(c); if (a.n.scrollTop) c.scrollTop = a.n.scrollTop;
+      a.c = c; a.dy = b ? b.y - a.y : 0;
+    });
+    if (lag.firstChild) {
+      vr.appendChild(lag);
+      Object.keys(foer).forEach(function (k) { var a = foer[k]; if (a.c) { a.c.style.opacity = 0; sett(a.c, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: ro ? 'none' : 'translateY(' + a.dy + 'px)' }]); } });
+      setTimeout(function () { lag.remove(); }, 260);
+    }
+    Object.keys(ny).forEach(function (k) {
+      var b = ny[k], a = foer[k], dy = a && !ro ? a.y - b.y : 0, tone = !a || a.t !== b.t;
+      if (!tone && Math.abs(dy) < .5) return;
+      sett(b.n, [{ opacity: tone ? 0 : 1, transform: dy ? 'translateY(' + dy + 'px)' : 'none' }, { opacity: 1, transform: 'none' }]);
+    });
+  }
+  /* Melding under feltene. Kortet er midtstilt, så en ny linje flytter alt: la det gli. */
+  function melding(box, html) { if (box.innerHTML === html) return; mykt(document.getElementById('authHost') || box.closest('.authhost'), function () { box.innerHTML = html; }); }
   function showLogin(mode, msg, keep) {
     var host = document.getElementById('authHost');
-    if (!host) { host = document.createElement('div'); host.id = 'authHost'; document.body.appendChild(host); }
-    host.innerHTML = loginHtml(mode, msg);
+    host = host || nyHost();
+    mykt(host, function () { host.innerHTML = loginHtml(mode, msg); });
     var form = document.getElementById('authForm'), pol = document.getElementById('authPol');
     if (pol) pol.onclick = function () {
       var t = document.getElementById('authPolT'); if (!t.innerHTML) t.innerHTML = window.COACH_POLICY || '';
-      t.hidden = !t.hidden; pol.setAttribute('aria-expanded', String(!t.hidden)); pol.textContent = t.hidden ? 'Les personvernerklæringen' : 'Skjul personvernerklæringen';
+      mykt(host, function () { t.hidden = !t.hidden; }); pol.setAttribute('aria-expanded', String(!t.hidden)); pol.textContent = t.hidden ? 'Les personvernerklæringen' : 'Skjul personvernerklæringen';
     };
     if (keep) document.getElementById('authEmail').value = keep;
     form.onsubmit = async function (e) {
       e.preventDefault();
       var email = document.getElementById('authEmail').value.trim(), pw = document.getElementById('authPw').value;
       var box = document.getElementById('authMsg'), btn = form.querySelector('button[type=submit]');
-      if (!email || !pw) { box.innerHTML = '<div class="notice bad">Fyll inn e-post og passord.</div>'; return; }
+      if (!email || !pw) { melding(box, '<div class="notice bad">Fyll inn e-post og passord.</div>'); return; }
       /* Mat, vekt og trening er helseopplysninger: krever uttrykkelig samtykke (GDPR artikkel 9 nr. 2 a). */
-      if (mode === 'signup' && !document.getElementById('authOk').checked) { box.innerHTML = '<div class="notice bad">Du må krysse av for samtykke for å lage bruker.</div>'; return; }
+      if (mode === 'signup' && !document.getElementById('authOk').checked) { melding(box, '<div class="notice bad">Du må krysse av for samtykke for å lage bruker.</div>'); return; }
       btn.disabled = true;
       try {
         if (mode === 'signup') {
@@ -453,7 +493,7 @@
           if (l.error) throw l.error;
         }
       } catch (er) {
-        box.innerHTML = note('bad', authText(er));
+        melding(box, note('bad', authText(er)));
         btn.disabled = false;
       }
     };
@@ -461,32 +501,32 @@
     var fg = document.getElementById('authForgot');
     if (fg) fg.onclick = async function () {
       var email = document.getElementById('authEmail').value.trim(), box = document.getElementById('authMsg');
-      if (!email) { box.innerHTML = '<div class="notice bad">Skriv inn e-posten din først.</div>'; return; }
+      if (!email) { melding(box, '<div class="notice bad">Skriv inn e-posten din først.</div>'); return; }
       if (fg.disabled) return; fg.disabled = true;
       try {
         var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: BACK_URL });
         if (r.error) throw r.error;
-        box.innerHTML = note('info', 'Sjekk e-posten' + (NATIVE ? ' på denne telefonen' : '') + ' for lenke til nytt passord. Kommer den ikke, se i søppelposten.');
-      } catch (er) { box.innerHTML = note('bad', authText(er)); }
+        melding(box, note('info', 'Sjekk e-posten' + (NATIVE ? ' på denne telefonen' : '') + ' for lenke til nytt passord. Kommer den ikke, se i søppelposten.'));
+      } catch (er) { melding(box, note('bad', authText(er))); }
       setTimeout(function () { fg.disabled = false; }, 1500);
     };
   }
   /* Nytt passord etter lenke fra e-post: eget skjema med skjult passordfelt (ikke prompt(), som viser passordet i klartekst). */
   function showRecovery() {
     var host = document.getElementById('authHost');
-    if (!host) { host = document.createElement('div'); host.id = 'authHost'; document.body.appendChild(host); }
-    host.innerHTML = '<div class="authwrap"><div class="authcard"><div class="authlogo">' + (window.COACH_LOGO_SVG || '') + '</div>' +
+    host = host || nyHost();
+    mykt(host, function () { host.innerHTML = '<div class="authwrap"><div class="authcard"><div class="authlogo">' + (window.COACH_LOGO_SVG || '') + '</div>' +
       '<h1>Nytt passord</h1><p class="authsub">Velg et nytt passord på minst 8 tegn.</p>' +
       '<form id="authForm" novalidate><label class="srt" for="authPw">Nytt passord, minst 8 tegn</label><input class="input" id="authPw" type="password" autocomplete="new-password" placeholder="Nytt passord" required>' +
-      '<div id="authMsg" role="status" aria-live="polite"></div><button class="btn primary" type="submit">Lagre passord</button></form></div></div>';
+      '<div id="authMsg" role="status" aria-live="polite"></div><button class="btn primary" type="submit">Lagre passord</button></form></div></div>'; });
     document.getElementById('authForm').onsubmit = async function (e) {
       e.preventDefault();
       var pw = document.getElementById('authPw').value, box = document.getElementById('authMsg'), btn = this.querySelector('button[type=submit]');
-      if (pw.length < 8) { box.innerHTML = '<div class="notice bad">Passordet må ha minst 8 tegn.</div>'; return; }
+      if (pw.length < 8) { melding(box, '<div class="notice bad">Passordet må ha minst 8 tegn.</div>'); return; }
       btn.disabled = true;
       try { var r = await sb.auth.updateUser({ password: pw }); if (r.error) throw r.error; }
-      catch (er) { box.innerHTML = note('bad', /session|token|jwt/i.test(String(er && er.message)) ? 'Lenken virker ikke lenger. Trykk «Glemt passord» og få en ny.' : authText(er)); btn.disabled = false; return; }
-      box.innerHTML = '<div class="notice info">Passordet er endret.</div>';
+      catch (er) { melding(box, note('bad', /session|token|jwt/i.test(String(er && er.message)) ? 'Lenken virker ikke lenger. Trykk «Glemt passord» og få en ny.' : authText(er))); btn.disabled = false; return; }
+      melding(box, '<div class="notice info">Passordet er endret.</div>');
       setTimeout(function () { hideLogin(); sb.auth.getSession().then(function (x) { onSession(x.data && x.data.session); }); }, 900);
     };
   }
@@ -509,7 +549,17 @@
   function bindOwner(uid) {
     try { var prev = localStorage.getItem('coach.owner'); if (prev && prev !== uid) wipeUserLocal(); localStorage.setItem('coach.owner', uid); } catch (e) {}
   }
-  function hideLogin() { var h = document.getElementById('authHost'); if (h) h.remove(); }
+  /* Innlogget: skjemaet står til I dag er tegnet, og glir så over i appen (coachLoginUt i app.js). Id-ene fjernes, så et nytt skjema aldri forveksles med det gamle. */
+  function hideLogin() {
+    var h = document.getElementById('authHost'); if (!h) return;
+    if (!window.coachLoginUt || document.documentElement.classList.contains('oppst')) { h.remove(); return; }
+    if (h.contains(document.activeElement)) document.activeElement.blur();
+    h.removeAttribute('id'); h.querySelectorAll('[id]').forEach(function (x) { if (!x.closest('svg')) x.removeAttribute('id'); });
+    h.classList.add('ut'); h.setAttribute('aria-hidden', 'true');
+    h.querySelectorAll('input, button').forEach(function (x) { x.tabIndex = -1; }); h.querySelectorAll('form').forEach(function (f) { f.onsubmit = function (e) { e.preventDefault(); }; });
+    h.querySelectorAll('button').forEach(function (x) { x.onclick = null; });
+    window.coachLoginUt(h);
+  }
 
   var started = false;
   /* Innloggingen slik den ligger på telefonen. Biblioteket sletter den når serveren avviser den, men lar den ligge når det bare mangler nett. */
@@ -532,7 +582,7 @@
   }
   sb.auth.onAuthStateChange(function (ev, session) {
     if (ev === 'PASSWORD_RECOVERY') { showRecovery(); return; }
-    if (ev === 'SIGNED_OUT') { location.reload(); return; }
+    if (ev === 'SIGNED_OUT') { reload(); return; }
     onSession(session);
   });
   sb.auth.getSession().then(function (r) { onSession(r.data && r.data.session); }, function () { onSession(null); });
@@ -590,7 +640,7 @@
     wipeUserLocal(Object.keys(out).length > 0); await Promise.race([clearCopy(), sleep(1000)]);
     /* Uten nett får ikke biblioteket logget ut på serveren og blir da stående innlogget. Fjern innloggingen fra telefonen uansett. */
     try { await Promise.race([sb.auth.signOut(), sleep(4000)]); } catch (e) {}
-    try { if (localStorage.getItem(AUTH_KEY)) { localStorage.removeItem(AUTH_KEY); location.reload(); } } catch (e) {}
+    try { if (localStorage.getItem(AUTH_KEY)) { localStorage.removeItem(AUTH_KEY); reload(); } } catch (e) {}
   };
   window.claude = {
     use: function (name) {

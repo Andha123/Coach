@@ -215,19 +215,108 @@
   function byDateDesc(a, b) { return -byDate(a, b); }
 
   /* ---------- Oppstart ---------- */
+  /* Fra første bilde til appen er i bruk: html.oppst skjuler alt (satt i index.html). Introen ligger på designets egen bakgrunn,
+   * og når den er ferdig OG siden er tegnet, glir logoen til plassen sin mens innholdet kommer fram. Tregt nett låser aldri introen. */
+  var START = { apen: false, tegnet: false };
   function splash() {
-    var seen = false;
+    var seen = false, html = document.documentElement, nat = document.querySelector('.splash.nat');
     try { seen = sessionStorage.getItem('coach.splash') === '1'; sessionStorage.setItem('coach.splash', '1'); } catch (e) {}
-    if (seen || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-    /* I iOS-appen er oppstartsskjermen til iOS introen; en ekstra her ga 1,5 s venting ved hver åpning. */
-    if (isNativeApp()) return;
-    var el = document.createElement('div');
-    el.className = 'splash';
-    el.innerHTML = '<div class="splogo">' + LOGO_SVG + '</div><div class="spname">Coach.</div><div class="sptag">Mat. Trening. Fremgang.</div>';
-    document.body.appendChild(el);
-    /* Intro ved hver oppstart: kort, så appen er klar raskt (var 2,45 s) */
-    setTimeout(function () { el.classList.add('out'); }, 1150);
-    setTimeout(function () { el.remove(); }, 1500);
+    html.classList.add('oppst');
+    var ro = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches), el = nat;
+    if (nat) {
+      /* Kopien av oppstartsskjermen har alltid standardfargene: egne id-er, så designets farger ikke treffer. */
+      nat.firstChild.innerHTML = LOGO_SVG.replace(/lg([AB])\b/g, 'ln$1');
+    } else if (!seen && !ro && !isNativeApp()) {
+      el = document.createElement('div');
+      el.className = 'splash';
+      el.innerHTML = '<div class="splogo">' + LOGO_SVG + '</div><div class="spname">Coach.</div><div class="sptag">Mat. Trening. Fremgang.</div>';
+      document.body.appendChild(el);
+    }
+    /* Minste og lengste tid før vi går inn. Uten intro vises toppfelt og faner etter et halvt sekund, og innholdet når det kommer. */
+    var intro = el && !nat;
+    naarKlar(intro ? 1050 : 0, el ? 2500 : 500, function () { inn(el); });
+  }
+  /* Kaller cb når det øverste (innlogging eller appen) er tegnet, tidligst etter min og senest etter maks ms. */
+  function naarKlar(min, maks, cb) {
+    var t0 = Date.now(), klar0 = 0;
+    (function sjekk() {
+      var t = Date.now() - t0, ferdig = S.status === 'nodb' || START.tegnet || !!document.querySelector('.authhost:not(.ut)');
+      if (ferdig && !klar0) klar0 = t || 1;
+      /* Det som kommer rett etter (Garmin, skrift til designet), får opptil 300 ms, så ingenting hopper etterpå. */
+      var L = S.loaded, rest = START.tegnet && !(L.garmin && L.measures && L.plans && L.recipes) || (document.fonts && document.fonts.status === 'loading');
+      if (t >= min && ferdig && (!rest || t - klar0 >= 300) || t >= maks) { cb(); return; }
+      setTimeout(sjekk, 25);
+    })();
+  }
+  function anim(el, k, ms, o) { if (!el || !el.animate) return null; return el.animate(k, Object.assign({ duration: ms, easing: 'cubic-bezier(.33, 0, .3, 1)', fill: 'backwards' }, o)); }
+  /* Inn i appen (eller innloggingen). ut = laget som skal bort: introen, kopien av oppstartsskjermen eller innloggingen. */
+  function inn(ut) {
+    var html = document.documentElement, ro = !MOTION, T = ro ? 140 : ut ? 450 : 240;
+    var forste = html.classList.contains('oppst');
+    html.classList.remove('oppst'); clearTimeout(window.COACH_OPPST); START.apen = true;
+    if (!document.body.animate) { if (ut) ut.remove(); return; }
+    var topp = document.querySelector('.onb:not(.closing)') || document.querySelector('.authhost:not(.ut)'), root = document.getElementById('root');
+    /* Fingeren skal treffe appen med en gang, også mens laget tones ut. */
+    if (ut) ut.style.pointerEvents = 'none';
+    var fra = ut && !ro ? ut.querySelector('.splogo, .authlogo') : null, til = (topp || root).querySelector(topp ? '.authlogo' : '.brand .logo');
+    if (fra && til) flyLogo(fra, til, ut, T);
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el === ut || /^(SCRIPT|STYLE)$/.test(el.tagName) || el.classList.contains('fly')) return;
+      if (el === topp || !topp && (el === root || forste)) anim(el, [{ opacity: 0 }, { opacity: 1 }], ut ? T - 70 : T, { delay: ut ? 70 : 0 });
+      /* Ligger innlogging eller oppstart øverst, er appen under skjult til den dekker helt. */
+      else if (topp) anim(el, [{ opacity: 0 }, { opacity: 0 }], T);
+    });
+    if (!ro && ut && !topp && S.view === 'idag') anim(document.getElementById('v-idag'), [{ transform: 'translateY(14px)' }, { transform: 'none' }], T, { easing: 'cubic-bezier(.2, .7, .2, 1)' });
+    if (!ut) return;
+    /* Skjemaet tones raskere enn bakgrunnen sin, så teksten ikke ligger oppå innholdet. */
+    anim(ut.querySelector('.authcard'), [{ opacity: 1 }, { opacity: 0 }], 200, { fill: 'forwards' });
+    /* Introen er bare logo og tekst: den tones raskt, så teksten ikke ligger oppå innholdet. Et lag med egen bakgrunn tones like lenge som appen. */
+    var a = anim(ut, [{ opacity: 1 }, { opacity: 0 }], ut.classList.contains('splash') && !ut.classList.contains('nat') ? 260 : T, { fill: 'forwards' });
+    var bort = function () { ut.remove(); }; a.onfinish = bort; setTimeout(bort, T + 200);
+  }
+  /* Logoen glir og krymper fra introen eller innloggingen til logoen i toppfeltet. */
+  function flyLogo(fra, til, ut, T) {
+    var a = fra.getBoundingClientRect(), b = til.getBoundingClientRect(); if (!a.width || !b.width) return;
+    var k = fra.cloneNode(true), box = document.createElement('div');
+    box.className = 'fly' + (ut.classList.contains('nat') ? ' nat' : ''); box.setAttribute('aria-hidden', 'true');
+    box.style.cssText = ut.style.cssText; box.style.pointerEvents = 'none';
+    box.style.left = a.left + 'px'; box.style.top = a.top + 'px'; box.style.width = a.width + 'px'; box.style.height = a.height + 'px';
+    box.appendChild(k); document.body.appendChild(box); fra.style.visibility = 'hidden';
+    var dx = b.left - a.left, dy = b.top - a.top, s = b.width / a.width;
+    anim(box, [{ transform: 'none' }, { transform: 'translate(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')' }], T, { easing: 'cubic-bezier(.45, 0, .15, 1)', fill: 'forwards' });
+    /* Bare én logo om gangen: den på målet kommer fram under den som lander. Har flisene ulik farge, tar byttet litt lengre tid. */
+    var lik = ut.classList.contains('splash') && !ut.classList.contains('nat') && til.classList.contains('logo');
+    anim(til, [{ opacity: 0 }, { opacity: 1 }], lik ? 110 : 200, { delay: T - 150, easing: 'linear' });
+    var o = anim(box, [{ opacity: 1 }, { opacity: 0 }], lik ? 150 : 220, { delay: lik ? T - 40 : T - 130, fill: 'forwards', easing: 'linear' });
+    var bort = function () { box.remove(); }; o.onfinish = bort; setTimeout(bort, T + 400);
+  }
+  /* Innloggingen er godkjent: skjemaet blir stående til I dag er tegnet, og går så over i appen (standalone.js kaller denne). */
+  window.coachLoginUt = function (host) { naarKlar(0, 2500, function () { inn(host); }); };
+  /* Omlasting (utlogging, «Oppdater»): appen tones ut først, og den nye siden kommer opp på samme bakgrunn. */
+  function lastPaaNytt() {
+    if (lastPaaNytt._p) return; lastPaaNytt._p = true;
+    if (document.hidden || !document.body.animate) { location.reload(); return; }
+    document.body.style.pointerEvents = 'none';
+    Array.prototype.forEach.call(document.body.children, function (el) { if (!/^(SCRIPT|STYLE)$/.test(el.tagName)) anim(el, [{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], 170, { fill: 'forwards' }); });
+    setTimeout(function () { location.reload(); }, 190);
+  }
+  window.coachReload = lastPaaNytt;
+  /* Designet fra profilen byttes inn mens innloggingen ennå vises: laget som er på vei ut, beholder fargene det har. */
+  var FRYS = '--bg --tint --ink --ink-2 --ink-3 --accent --accent-2 --accent-3 --accent-ink --accent-text --glass-edge --surface-solid --surface-deep --surface-2 --surface-3 --line --bad --bad-soft --logo-a1 --logo-a2 --logo-a3 --logo-b1 --logo-b2 --logo-dot --logo-bg1 --logo-bg2'.split(' ');
+  function frys() {
+    var cs = getComputedStyle(document.documentElement);
+    document.querySelectorAll('.authhost.ut, .splash:not(.nat)').forEach(function (el) {
+      var w = el.firstElementChild, bg = el.classList.contains('splash') ? getComputedStyle(document.body).background : getComputedStyle(w).background;
+      FRYS.forEach(function (v) { var x = cs.getPropertyValue(v); if (x) el.style.setProperty(v, x); });
+      (el.classList.contains('splash') ? el : w).style.background = bg; el.style.color = cs.getPropertyValue('--ink');
+      el.querySelectorAll('.authlogo, .splogo, .input, .btn, .authsub, h1').forEach(function (n) { var c = getComputedStyle(n), st = n.style; ['backgroundImage', 'backgroundColor', 'color', 'borderColor', 'boxShadow', 'borderRadius', 'fontFamily'].forEach(function (p) { n._fr = n._fr || {}; n._fr[p] = c[p]; }); });
+      el.querySelectorAll('*').forEach(function (n) { if (n._fr) Object.assign(n.style, n._fr); });
+      /* Logoene deler id på fargene sine, og nettleseren bruker den første på siden. Laget som fryses, får sine egne. */
+      el.querySelectorAll('.coachlogo').forEach(function (g) {
+        g.querySelectorAll('stop').forEach(function (n) { n.style.stopColor = getComputedStyle(n).stopColor; }); var c = g.querySelector('.lC'); c.style.fill = getComputedStyle(c).fill;
+        [['#lgA', '.lA'], ['#lgB', '.lB']].forEach(function (x) { var d = g.querySelector(x[0]); if (d) { d.id += 'f'; g.querySelector(x[1]).setAttribute('stroke', 'url(' + x[0] + 'f)'); } });
+      });
+    });
   }
 
   /* Teller lagringer som er på vei (S.writes) og husker om en feilet, så appen aldri lastes på nytt midt i en lagring. */
@@ -335,7 +424,7 @@
   }
   /* Data som kommer inn mens fingeren er på skjermen (eller et ark glir), venter til trykket er ferdig. Før kunne knappen bli
    * byttet ut mellom ned og opp, og da forsvant trykket. */
-  var FINGER = { on: false, at: 0 };
+  var FINGER = { on: false, at: -1e4 };
   ['touchstart', 'pointerdown'].forEach(function (t) { document.addEventListener(t, function () { FINGER.on = true; FINGER.at = performance.now(); }, { capture: true, passive: true }); });
   ['touchend', 'touchcancel', 'pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function () { FINGER.on = false; FINGER.at = performance.now(); }, { capture: true, passive: true }); });
   function renderWhenIdle() {
@@ -448,7 +537,7 @@
       function reload() {
         if (S.draft) { try { localStorage.setItem('coach.draft', JSON.stringify(S.draft)); } catch (e) {} }
         try { sessionStorage.setItem('coach.updTry', JSON.stringify({ b: pending, n: tries() + 1 })); } catch (e) {}
-        location.reload();
+        lastPaaNytt();
       }
       /* Service workeren viser lagret kopi straks; legg den nye versjonen i lageret før vi laster på nytt, ellers vises den gamle igjen. */
       function fresh() {
@@ -849,7 +938,8 @@
     if (S.view === 'chat') renderChatStrip(); /* stripen ligger bare i chatten; den ble bygd ved hver tegning av alle faner */
     /* Mens dataene hentes: tom side (bare toppfelt og faner) i stedet for en halv side som hopper når resten kommer. */
     if (S.status === 'connecting' && /^(idag|trening|fremgang)$/.test(S.view)) {
-      setHTML($('#v-' + S.view), S.slow ? '<div class="empty"><p class="small">Får ikke kontakt med databasen ennå. Sjekk nettforbindelsen.</p></div>' : '');
+      if (rv) rv._tom = 1;
+      if (setHTML($('#v-' + S.view), S.slow ? '<div class="empty"><p class="small">Får ikke kontakt med databasen ennå. Sjekk nettforbindelsen.</p></div>' : '') && S.slow) anim(rv, [{ opacity: 0 }, { opacity: 1 }], 240);
       return;
     }
     if (S.view === 'chat') { renderChips(); if (!S.streaming) renderMessages(); }
@@ -858,8 +948,11 @@
     if (S.view === 'oppskrifter') { var ro = $('#v-oppskrifter'); if (!editingInside(ro)) renderRecipes(); }
     if (S.view === 'trening') { var t = $('#v-trening'); if (!editingInside(t)) renderTraining(); }
     if (S.view === 'fremgang') { var f = $('#v-fremgang'); if (!editingInside(f)) renderProgress(); }
+    /* Tregt nett: siden sto tom da appen kom fram, og innholdet tones inn når det er her. */
+    if (rv && rv._tom) { rv._tom = 0; if (START.apen) anim(rv, [{ opacity: 0 }, { opacity: 1 }], 240); }
     if (S.sheet && S.sheet.refresh) S.sheet.refresh();
     maybeOnboard();
+    if (S.status === 'ready') START.tegnet = true;
     warmTabs();
   }
   /* De to tyngste fanene tegnes skjult når appen er ferdig lastet og i ro, én om gangen, så første trykk på dem ikke må vente
@@ -6923,7 +7016,7 @@
   function syncThemeFromProfile() {
     if (themeSynced || !S.profile) return; themeSynced = true;
     var has = null; try { has = localStorage.getItem('coach.theme'); } catch (e) {}
-    if (has === null && typeof S.profile.theme === 'string') { applyTheme(S.profile.theme); try { localStorage.setItem('coach.theme', S.profile.theme); } catch (e) {} }
+    if (has === null && typeof S.profile.theme === 'string') { if (themeOf(S.profile.theme).id !== (document.documentElement.getAttribute('data-theme') || '')) frys(); applyTheme(S.profile.theme); try { localStorage.setItem('coach.theme', S.profile.theme); } catch (e) {} }
   }
   function refreshThemeRow() { var r = document.querySelector('#pg_theme .pgv'); if (r) r.textContent = themeOf(document.documentElement.getAttribute('data-theme')).name; }
 
@@ -6983,7 +7076,7 @@
       on('pg_health', openHealthPage);
       on('pg_policy', openPolicyPage);
       on('pg_help', openHelpPage); on('pg_lic', openLicensePage);
-      on('pg_reload', function () { if (S.draft) { try { localStorage.setItem('coach.draft', JSON.stringify(S.draft)); } catch (e) {} } location.reload(); });
+      on('pg_reload', function () { if (S.draft) { try { localStorage.setItem('coach.draft', JSON.stringify(S.draft)); } catch (e) {} } lastPaaNytt(); });
       on('pg_export', exportAll);
       on('pg_import', openImportPage);
       on('pg_priv', openPrivacyPage);

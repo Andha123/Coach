@@ -1,0 +1,23 @@
+/* ===== Myk start: introen, innloggingen og overgangen inn i appen (inn() i app.js, mykt() i standalone.js) =====
+ * Bakgrunnen er designets egen fra første bilde og byttes aldri: introen er gjennomsiktig, og appen er skjult til den er tegnet. */
+html.oppst body > :not(.splash) { opacity: 0 !important; }
+.splash { background: none; }
+/* Samme flis som i toppfeltet, så logoen lander uten å bytte farge */
+.splogo { background: linear-gradient(160deg, var(--logo-bg1), var(--logo-bg2)); }
+html[data-light] .splogo { border-color: color-mix(in srgb, var(--accent) 30%, transparent); box-shadow: 0 18px 44px rgba(60, 45, 20, .16); }
+html[data-theme="mono"] .splogo { border-color: rgba(255, 255, 255, .5); }
+html[data-shape="sharp"] .splogo { border-radius: 25px; } html[data-shape="square"] .splogo { border-radius: 8px; } html[data-shape="round"] .splogo { border-radius: 50%; }
+/* Logoen på vei til toppfeltet */
+.fly { position: fixed; z-index: 101; pointer-events: none; transform-origin: 0 0; }
+.fly > * { width: 100%; height: 100%; margin: 0; animation: none !important; }
+/* iPhone-appen: nøyaktig kopi av oppstartsskjermen (LaunchScreen.storyboard), så webvisningen tar over uten blink */
+.splash.nat { background: #120e0b; animation: none; }
+.splash.nat::before { display: none; }
+.nat .splogo { border: 0; border-radius: 0 !important; box-shadow: none !important; background: radial-gradient(closest-side, #271d16, #1e1711) !important; animation: none; }
+.nat .splogo svg { width: 109px; height: 109px; filter: none !important; }
+.nat .splogo .lC { fill: #ffd8b0; }
+.splash.nat :is(.lA, .lB, .lC) { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; transform: none; opacity: 1; filter: none; }
+/* Innloggingen */
+.authcard .btn { transition: opacity .2s ease, transform .16s cubic-bezier(.23, 1, .32, 1); }
+.authcard.gml { position: fixed; inset: 0; width: auto; max-width: none; display: block; pointer-events: none; text-align: center; }
+.authcard.gml > .btn { display: flex; align-items: center; justify-content: center; }

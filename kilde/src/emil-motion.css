@@ -65,7 +65,6 @@
   @keyframes spSpark { to { transform: scale(1); opacity: 1; } }
   .spname { animation-duration: .6s, 1s; animation-delay: .25s, .3s; }
   .sptag { animation-duration: .6s; animation-delay: .35s; }
-  .splash.out { animation: spOut .32s var(--e-out) forwards; }
 }
 
 /* Mørkt lag over siden som ligger under en åpen side (erstatter filter: brightness(.6)) */

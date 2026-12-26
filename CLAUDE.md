@@ -44,6 +44,7 @@ git commit -m "…" && git push origin gh-pages
 - Julepynt (bare i desember, av for alle fra 1. januar): `data-xmas`, `data-xhat`, `data-xlights`, `data-xsnow`, `data-xdeco`, `data-xpile`. Snøfonna regnes i timer siden siste økt og vises som en lav kant over fanelinja; den skjules under økt og når ark/sider er åpne.
 - Sikkerhet: CSP som meta-tag med sha256-hash per inline-skript (beregnes i `build.js`). Ingen inline `onclick`/`onerror`. Ingen kode eller fonter fra andre nettsteder: Supabase, ZXing, Tesseract (med norsk tekstmodell) og temafontene ligger i `lib/` og `fonts/` (fra `tools/vendor.js`, låst i `tools/vendor-lock.json`). `window.COACH_LIB` settes av nettbygget; Claude-artefakten mangler den og faller tilbake til jsDelivr/Google.
 - Service worker: viser lagret `index.html` straks og oppdaterer i bakgrunnen; `version.json` styrer oppdateringsbaren.
+- Myk start: `html.oppst` (satt i `index.html`) skjuler alt til I dag er tegnet; `splash()`, `naarKlar()` og `inn()` i `app.js` går fra introen, innloggingen eller iPhone-skallet inn i appen, og `mykt()` i `standalone.js` bytter innhold i innloggingen. Omlasting går via `lastPaaNytt()`, ikke `location.reload()`. Stil i `fix-start.css`, test i `tools/test/start_mykt.py`.
 - Animasjoner: bare transform/opacity, korte ease-out-kurver, respekter `prefers-reduced-motion`. View Transitions er slått av ved fanebytte (toppfeltet blinket på iPhone). Unngå `backdrop-filter` på innholdskort (dyrt på iPhone).
 
 ## Stabilitet (desember 2026) – ikke bryt disse

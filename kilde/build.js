@@ -19,7 +19,7 @@ const artifact = `<title>Coach</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 ${src('styles.css')}
-${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css','fix-tre.css','perf-bg.css','perf-press.css','perf-tabs.css','perf-settings.css','perf-stabil.css','fix-stabil.css','stabil-trykk.css','nytt.css','fix-tilgj.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
+${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css','fix-tre.css','perf-bg.css','perf-press.css','perf-tabs.css','perf-settings.css','perf-stabil.css','fix-stabil.css','stabil-trykk.css','nytt.css','fix-tilgj.css','fix-start.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
 </style>
 <div id="root"></div>
 <script>
@@ -116,7 +116,7 @@ const web = `<!doctype html>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <script>if (navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('standalone');</script>
-<script>try { var th = localStorage.getItem('coach.theme'); if (th) { document.documentElement.setAttribute('data-theme', th); var bgs = { gym: '#0d0b08', armor: '#0c0507', steel: '#0c0e10', neon: '#0a0614', forest: '#0a100c', arctic: '#07101a', light: '#f3eee8', lava: '#0a0504', army: '#11130c', retro: '#0d0221', ocean: '#03121c', mono: '#000000', marble: '#f2efe9', paper: '#f6f1e3' }; if (bgs[th]) document.documentElement.style.background = bgs[th]; var shp = { gym: 'sharp', armor: 'sharp', steel: 'square', lava: 'sharp', army: 'square', retro: 'sharp', ocean: 'round', forest: 'round', mono: 'sharp', marble: 'sharp' }; if (shp[th]) document.documentElement.setAttribute('data-shape', shp[th]); if ({ army: 1, mono: 1, marble: 1, paper: 1 }[th]) document.documentElement.setAttribute('data-surface', 'flat'); if ({ light: 1, marble: 1, paper: 1 }[th]) document.documentElement.setAttribute('data-light', '1'); } } catch (e) {}</script>
+<script>try { var th = localStorage.getItem('coach.theme'); if (th) { document.documentElement.setAttribute('data-theme', th); var bgs = { gym: '#0d0b08', armor: '#0c0507', steel: '#0c0e10', neon: '#0a0614', forest: '#0a100c', arctic: '#07101a', light: '#f3eee8', lava: '#0a0504', army: '#11130c', retro: '#0d0221', ocean: '#03121c', mono: '#000000', marble: '#f2efe9', paper: '#f6f1e3' }; if (bgs[th]) document.documentElement.style.background = bgs[th]; var shp = { gym: 'sharp', armor: 'sharp', steel: 'square', lava: 'sharp', army: 'square', retro: 'sharp', ocean: 'round', forest: 'round', mono: 'sharp', marble: 'sharp' }; if (shp[th]) document.documentElement.setAttribute('data-shape', shp[th]); if ({ army: 1, mono: 1, marble: 1, paper: 1 }[th]) document.documentElement.setAttribute('data-surface', 'flat'); if ({ light: 1, marble: 1, paper: 1 }[th]) document.documentElement.setAttribute('data-light', '1'); if (bgs[th]) document.querySelector('meta[name="theme-color"]').setAttribute('content', bgs[th]); } } catch (e) {}</script>
 <style>
 html { height: 100%; background: #120e0b; overflow: hidden; overscroll-behavior: none; }
 body { margin: 0; height: 100%; min-height: 100dvh; overflow: hidden; overscroll-behavior: none; }
@@ -128,10 +128,14 @@ html.standalone, html.standalone body { background: #120e0b; }
 @media (display-mode: standalone) { html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); } }
 [hidden] { display: none !important; }
 ${src('styles.css')}
-${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css','fix-tre.css','perf-bg.css','perf-press.css','perf-tabs.css','perf-settings.css','perf-stabil.css','fix-stabil.css','stabil-trykk.css','nytt.css','fix-tilgj.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
+${['polish-color.css','polish-layout.css','polish-motion.css','polish-detail.css','emil-native.css','emil-motion.css','emil-gesture.css','emil-breakui.css','emil-shift.css','emil-opps.css','ecc-design.css','ecc-a11y.css','fix-snow.css','fix-weight.css','fix-food.css','fix-onboard.css','fix-workout.css','fix-clarity.css','fix-tre.css','perf-bg.css','perf-press.css','perf-tabs.css','perf-settings.css','perf-stabil.css','fix-stabil.css','stabil-trykk.css','nytt.css','fix-tilgj.css','fix-start.css'].map(function (f) { return fs.existsSync(path.join(__dirname, 'src', f)) ? src(f) : ''; }).join('\n')}
 </style>
 </head>
 <body>
+<script>/* Alt i appen er skjult til den er ferdig tegnet, og kommer så mykt fram (inn() i app.js). I iPhone-appen dekkes det første bildet av en kopi av oppstartsskjermen. */
+(function () { var d = document.documentElement; d.classList.add('oppst'); window.COACH_OPPST = setTimeout(function () { d.classList.remove('oppst'); }, 8000);
+  var c = window.Capacitor; if (!(c && c.isNativePlatform && c.isNativePlatform())) return;
+  var s = document.createElement('div'); s.className = 'splash nat'; s.innerHTML = '<div class="splogo"></div>'; document.body.appendChild(s); })();</script>
 <div id="root"></div>
 <script src="lib/supabase.js" integrity="sha384-BWcjm9OdFth9TbhCxZPdm+gAOUMAzQy9nmTs12ioXdCcbVnJaPMn+fMUoQCLt60R"></script>
 <script>window.COACH_CONFIG = ${JSON.stringify({ url: cfg.supabaseUrl, key: cfg.supabaseAnonKey })}; window.COACH_BUILD = '${BUILD}'; window.COACH_LIB = true; window.COACH_THUMBS = ${JSON.stringify(thumbPack())}; window.COACH_3D_V = ${JSON.stringify(treV())};</script>
