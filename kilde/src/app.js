@@ -253,6 +253,8 @@
   function inn(ut) {
     var html = document.documentElement, ro = !MOTION, T = ro ? 140 : ut ? 450 : 240;
     var forste = html.classList.contains('oppst');
+    /* Forsprang til laget som går ut. Fra innloggingen kommer appen med en gang, ellers var skjermen nesten tom midtveis. */
+    var fv = ut && ut.classList.contains('authhost') ? 0 : 70;
     html.classList.remove('oppst'); clearTimeout(window.COACH_OPPST); START.apen = true;
     if (!document.body.animate) { if (ut) ut.remove(); return; }
     var topp = document.querySelector('.onb:not(.closing)') || document.querySelector('.authhost:not(.ut)'), root = document.getElementById('root');
@@ -262,14 +264,14 @@
     if (fra && til) flyLogo(fra, til, ut, T);
     Array.prototype.forEach.call(document.body.children, function (el) {
       if (el === ut || /^(SCRIPT|STYLE)$/.test(el.tagName) || el.classList.contains('fly')) return;
-      if (el === topp || !topp && (el === root || forste)) anim(el, [{ opacity: 0 }, { opacity: 1 }], ut ? T - 70 : T, { delay: ut ? 70 : 0 });
+      if (el === topp || !topp && (el === root || forste)) anim(el, [{ opacity: 0 }, { opacity: 1 }], ut ? T - fv : T, { delay: ut ? fv : 0 });
       /* Ligger innlogging eller oppstart øverst, er appen under skjult til den dekker helt. */
       else if (topp) anim(el, [{ opacity: 0 }, { opacity: 0 }], T);
     });
     if (!ro && ut && !topp && S.view === 'idag') anim(document.getElementById('v-idag'), [{ transform: 'translateY(14px)' }, { transform: 'none' }], T, { easing: 'cubic-bezier(.2, .7, .2, 1)' });
     if (!ut) return;
     /* Skjemaet tones raskere enn bakgrunnen sin, så teksten ikke ligger oppå innholdet. */
-    anim(ut.querySelector('.authcard'), [{ opacity: 1 }, { opacity: 0 }], 200, { fill: 'forwards' });
+    anim(ut.querySelector('.authcard'), [{ opacity: 1 }, { opacity: 0 }], 300, { fill: 'forwards' });
     /* Introen er bare logo og tekst: den tones raskt, så teksten ikke ligger oppå innholdet. Et lag med egen bakgrunn tones like lenge som appen. */
     var a = anim(ut, [{ opacity: 1 }, { opacity: 0 }], ut.classList.contains('splash') && !ut.classList.contains('nat') ? 260 : T, { fill: 'forwards' });
     var bort = function () { ut.remove(); }; a.onfinish = bort; setTimeout(bort, T + 200);

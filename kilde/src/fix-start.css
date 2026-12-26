@@ -21,3 +21,6 @@ html[data-shape="sharp"] .splogo { border-radius: 25px; } html[data-shape="squar
 .authcard .btn { transition: opacity .2s ease, transform .16s cubic-bezier(.23, 1, .32, 1); }
 .authcard.gml { position: fixed; inset: 0; width: auto; max-width: none; display: block; pointer-events: none; text-align: center; }
 .authcard.gml > .btn { display: flex; align-items: center; justify-content: center; }
+/* Samme flis i innloggingen som i introen og toppfeltet */
+.authlogo { background: linear-gradient(160deg, var(--logo-bg1), var(--logo-bg2)) !important; }
+html[data-light] .authlogo { box-shadow: 0 18px 44px rgba(60, 45, 20, .16) !important; border-color: color-mix(in srgb, var(--accent) 30%, transparent) !important; }
