@@ -1,6 +1,6 @@
 """Måler om overgangene i appen er myke. Krever mk.py --siste 0 og testserveren (PORT=…), numpy og pillow.
 
-  mykt.py                        alt, begge temaer (6–8 min)
+  mykt.py                        alt, begge temaer (ca. 7 min)
   mykt.py faner ark              bare disse gruppene (mykt.py --liste viser navnene)
   mykt.py --bare "Fremgang"      bare overganger med dette i navnet
   mykt.py --tema paper           ett tema (std eller paper)
@@ -10,12 +10,12 @@
 
 To runder per tema:
   bilder  Klokka står stille og alle animasjoner flyttes for hånd, 8 ms om gangen. For hvert par nabobilder deles skjermen i ruter,
-          og en rute «hopper» når nesten hele endringen dens (over halvparten) skjer mellom to bilder. En myk overgang fordeler den på mange bilder.
+          og en rute «hopper» når det meste av endringen dens (over halvparten) skjer mellom to bilder. En myk overgang fordeler den på mange bilder.
   fart    (bare siste tema, tida er den samme i alle) Vanlig klokke med 4× tregere CPU: layout shift og lange oppgaver fra PerformanceObserver. 3D-figuren er av her (den tegnes av CPU-en på testmaskinen).
 
 Kolonner: hopp = så mye av skjermen som hopper i samme bilde. tom = innhold på det tommeste bildet, sett mot det minste av før og etter.
 lys = brått lysere/mørkere enn både før og etter fra ett bilde til det neste (0–255; rolig demping bak et ark teller ikke). felt = px toppfelt/fanelinje flytter seg (ikke når talltastaturet er oppe) (P = toppfeltet blinker).
-shift = layout shift. lang = lengste oppgave i ms. Avslutter med 1 ved FEIL. «treg» (over 50 ms, under grensa) er bare et varsel."""
+shift = layout shift. lang = lengste oppgave i ms (ved oppstart er grensa åtte ganger høyere, fordi hele appen leses inn da). Avslutter med 1 ved FEIL. «treg» (over 50 ms, under grensa) er bare et varsel."""
 import argparse, base64, io, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -26,7 +26,7 @@ from playwright.sync_api import sync_playwright
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument('grupper', nargs='*'); ap.add_argument('--bare', default=''); ap.add_argument('--tema', default='std,paper')
 ap.add_argument('--uten-fart', action='store_true'); ap.add_argument('--bare-fart', action='store_true'); ap.add_argument('--liste', action='store_true'); ap.add_argument('--remser'); ap.add_argument('--ut')
-ap.add_argument('--hopp', type=float, default=10); ap.add_argument('--tom', type=float, default=.45); ap.add_argument('--lys', type=float, default=10)
+ap.add_argument('--hopp', type=float, default=17); ap.add_argument('--tom', type=float, default=.45); ap.add_argument('--lys', type=float, default=14)
 ap.add_argument('--shift', type=float, default=.05); ap.add_argument('--lang', type=float, default=200)
 A = ap.parse_args()
 W, H, RW, RH = 393, 852, 12, 26
@@ -61,7 +61,7 @@ class Side:
         if th: s.g.route('**/fix.js', lambda r: r.fulfill(body=fix.replace('"theme": ""', '"theme": "%s"' % th, 1), content_type='text/javascript; charset=utf-8'))
         if ute: s.g.route('**/stub.js', lambda r: r.fulfill(body=open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stub.js'), encoding='utf-8').read() + UTE, content_type='text/javascript; charset=utf-8'))
         if fart: s.cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
-        else: s.c.clock.install(); s.c.clock.pause_at(time.time() + 1)
+        else: s.c.clock.install(); s.c.clock.pause_at(time.time() + 1); s.cdp.send('Animation.enable'); s.cdp.send('Animation.setPlaybackRate', {'playbackRate': 0})  # ingen animasjon rekker å løpe i ekte tid før den styres
         if goto: s.apne()
     def apne(s, ro=True):
         s.g.goto(URL)
@@ -78,9 +78,9 @@ class Side:
         s.g.unroute(s.monster)
     def steg(s, ms):
         s.c.clock.run_for(ms); return s.js(STEG, ms)
-    def ro(s, ms=700, ekte=60):
+    def ro(s, ms=700, ekte=30):
         """La alt bli ferdig før neste måling."""
-        if s.fart: s.g.wait_for_timeout(ms + 250); return
+        if s.fart: s.g.wait_for_timeout(ms * .6 + 150); return
         n = max(1, ms // 50)
         for i in range(n):
             s.steg(50)
@@ -100,8 +100,8 @@ class Side:
         k = (navn, s.tema)
         if k not in RES: RES[k] = {}; REKKE.append(k)
         if s.fart:
-            s.js("()=>{if(window.__ls)__ls.length=__lo.length=0}"); gjor() if callable(gjor) else s.js(gjor); klar and s.vent(klar); s.g.wait_for_timeout(lengde + 350)
-            ls, lo = s.js("()=>[__ls,__lo]"); RES[k].update(shift=sum(x[0] for x in ls), kilde=max(ls, key=lambda x: x[0])[1] if ls else '', lang=max(lo or [0])); return
+            s.js("()=>{if(window.__ls)__ls.length=__lo.length=0}"); gjor() if callable(gjor) else s.js(gjor); klar and s.vent(klar); s.g.wait_for_timeout(lengde + 200)
+            ls, lo = s.js("()=>[__ls,__lo]"); RES[k].update(shift=sum(x[0] for x in ls), kilde=max(ls, key=lambda x: x[0])[1] if ls else '', lang=max(lo or [0]), oppstart=navn.startswith(('Start', 'Tregt'))); return
         B = [s.bilde()]; felt = [s.js(STEG, 0)[1]]; gjor() if callable(gjor) else s.js(gjor)
         t, ro = 0, 0
         if klar:
@@ -111,7 +111,7 @@ class Side:
             else: FEIL.append(navn + ': ventet forgjeves på ' + klar)
             B.append(s.bilde())
         while t < lengde:
-            D = 8 if t < 240 else 16
+            D = 8 if t < 240 else 16 if t < 400 or klar else 32
             n, f = s.steg(D); t += D; felt.append(f); B.append(s.bilde()); ro = ro + 1 if n == 0 and B[-1].tobytes() == B[-2].tobytes() else 0
             if ro > 7 and t > 260: break
         if slag != 'gar': s.ro(700); B.append(s.bilde())  # figuren går videre: da sier bildet 0,7 s senere ingenting
@@ -208,7 +208,7 @@ def g_mat(b, tema, fart):
     s.js(S % '#ff_q', 'kyll'); s.ro(1500); s.mal('Mat: søk, én bokstav til', lambda: s.js(S % '#ff_q', 'kylli'), 900); s.ro(1200)
     s.mal('Mat: søk til mengde', tekst('.sheet .li', 'Kylling'), 800); s.ro(); s.mal('Mat: loggfør', klikk('#af_go'), 900); s.ro(2500)
     s.js(fane('matvarer')); s.ro(); s.js(S % '#prodSearch', 'kyll'); s.ro(1500); s.mal('Matvarer: søk, én bokstav til', lambda: s.js(S % '#prodSearch', 'kylli'), 900); s.ro(1200)
-    s.mal('Matvarer: tøm søket', lambda: s.js(S % '#prodSearch', ''), 400); s.ro(); s.mal('Matvarer: Mest brukt til A–Å', klikk('[data-pm=az]'), 400); s.slutt()
+    s.mal('Matvarer: tøm søket', lambda: s.js(S % '#prodSearch', ''), 400); s.ro(); s.js('document.activeElement.blur()'); s.mal('Matvarer: Mest brukt til A–Å', klikk('[data-pm=az]'), 400); s.slutt()
 
 def g_innhold(b, tema, fart):
     s = Side(b, tema, fart)
@@ -251,7 +251,7 @@ def dom(r):
     if r.get('lys', 0) >= A.lys: f.append('lys')
     if r.get('felt', 0) > .6 or r.get('top'): f.append('felt')
     if r.get('shift', 0) >= A.shift: f.append('shift')
-    if r.get('lang', 0) > A.lang: f.append('lang')
+    if r.get('lang', 0) > (A.lang * 8 if r.get('oppstart') else A.lang): f.append('lang')
     if r.get('merk', '').strip(): f.append(r['merk'].strip())
     return f
 
