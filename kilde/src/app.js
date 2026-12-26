@@ -537,7 +537,7 @@
     });
     $('#btnAttach').addEventListener('click', function () { if (window.COACH_STANDALONE) scanBarcode(); else $('#fileInput').click(); });
     $('#fileInput').addEventListener('change', function (e) { addImages(e.target.files); e.target.value = ''; });
-    $('#prodSearch').addEventListener('input', function (e) { S.prodQuery = e.target.value; renderProducts(); });
+    $('#prodSearch').addEventListener('input', function (e) { S.prodQuery = e.target.value; tonListe($('#v-matvarer'), renderProducts); });
     $('#btnNewProduct').addEventListener('click', function () { openFoodFinder({ mode: 'add' }); });
     $('#fabProduct').addEventListener('click', function () { openFoodFinder({ mode: 'add' }); });
     try { var v = localStorage.getItem('pt.view'); if (v && v !== 'chat' && document.getElementById('v-' + v)) S.view = v; } catch (e) {}
@@ -719,6 +719,47 @@
     });
     if (moves.length) { void el.offsetWidth; requestAnimationFrame(function () { moves.forEach(function (f) { f(); }); }); }
     return true;
+  }
+
+  /* ---------- Innhold som kommer inn (fix-innhold.css) ---------- */
+  var TON = { duration: 200, easing: 'ease-out' };
+  function tonInn(el) { if (MOTION && el && el.animate && el.offsetWidth) el.animate([{ opacity: 0 }, { opacity: 1 }], TON); }
+  /* Lister som bytter mens du skriver: rader som fortsatt er med, glir til ny plass, nye tones inn, og de som faller bort, tones ut der de sto.
+   * fn tegner lista på vanlig måte. Radene er på plass og kan trykkes med en gang; resten er bare transform og opacity. */
+  var TON_RAD = '.li, .lbk, .fhead, .ffload, .ffnone, .ffmore, .ffout, .ownbtn, .perhd, .prodseg';
+  function tonListe(boks, fn) {
+    if (!MOTION || !boks || !boks.animate || tonListe._i || !boks.offsetWidth) return fn();
+    function les(m) { boks.querySelectorAll(TON_RAD).forEach(function (n) {
+      if (n.closest('.tonlag')) return; var r = n.getBoundingClientRect(); if (!r.height || r.bottom < 0 || r.top > window.innerHeight) return;
+      var d = n.dataset, k = n.classList[0] + ':' + (d.pid || d.mvt || d.off || d.rest || d.rid || d.x || d.xn || d.t || n.textContent.slice(0, 60)); if (!m.has(k)) m.set(k, [n, r]);
+    }); return m; }
+    var for0 = les(new Map()), lag = boks.querySelector(':scope > .tonlag'), svar;
+    tonListe._i = true; try { svar = fn(); } finally { tonListe._i = false; }
+    var naa = les(new Map()), o = boks.getBoundingClientRect(), ut = document.createElement('div'); if (lag) lag.remove();
+    for0.forEach(function (x, k) {
+      if (naa.has(k) || !x[0].isConnected && !x[1].width) return; var p = x[0].parentNode && x[0].parentNode.cloneNode ? x[0].parentNode.cloneNode(false) : document.createElement('div'), r = x[1];
+      p.className = (x[0].closest('.list') ? 'list ' : '') + 'tonrad'; p.removeAttribute('id'); p.style.cssText = 'left:' + (r.left - o.left - boks.clientLeft) + 'px;top:' + (r.top - o.top - boks.clientTop + boks.scrollTop) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+      x[0].removeAttribute('id'); p.appendChild(x[0].isConnected ? x[0].cloneNode(true) : x[0]); ut.appendChild(p);
+    });
+    /* En liste som nesten bare har nye rader, tones inn som helhet, med flaten sin. */
+    var L = new Map(); naa.forEach(function (x, k) { var l = x[0].closest('.list'), t = l && (L.get(l) || [0, 0]); if (l) { t[0]++; if (for0.has(k)) t[1]++; L.set(l, t); } });
+    L.forEach(function (t, l) { if (t[1] * 3 <= t[0]) tonInn(l); else L.delete(l); });
+    naa.forEach(function (x, k) {
+      var g = for0.get(k); if (!g) { if (!L.has(x[0].closest('.list'))) tonInn(x[0]); return; }
+      var dx = g[1].left - x[1].left, dy = g[1].top - x[1].top;
+      if (Math.abs(dx) >= 1 || Math.abs(dy) >= 1) x[0].animate([{ transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.35, .3, .2, 1)' });
+    });
+    if (ut.firstChild) { ut.className = 'tonlag'; ut.setAttribute('aria-hidden', 'true'); ut.inert = true; boks.appendChild(ut); var bort = function () { ut.remove(); }; ut.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out', fill: 'forwards' }).onfinish = bort; setTimeout(bort, 500); }
+    return svar;
+  }
+  /* Bilder som ikke er hentet ennå, toner inn når de er klare i stedet for å sprette fram. */
+  function tonBilder(el) {
+    if (!MOTION) return;
+    el.querySelectorAll('img[src]').forEach(function (im) {
+      if (im.complete || im._ton) return; im._ton = 1; im.style.opacity = '0';
+      im.addEventListener('load', function () { im.style.opacity = ''; if (im.animate) im.animate([{ opacity: 0 }, { opacity: getComputedStyle(im).opacity }], TON); }, { once: true });
+      im.addEventListener('error', function () { im.style.opacity = ''; }, { once: true });
+    });
   }
 
   function autosize() { var t = $('#msgInput'); t.style.height = 'auto'; t.style.height = Math.min(140, t.scrollHeight) + 'px'; }
@@ -2325,6 +2366,11 @@
       '<div class="pkc"><b>' + fmt(p.per100.kcal * u.factor) + '</b><small>kcal</small></div><div class="pkc pp"><b>' + fmt(p.per100.protein * u.factor, 1) + '</b><small>g prot.</small></div></button>';
   }
   var mvtTimer = null, foodSeq = 0;
+  /* Treff fra forrige bokstav som også passer det som står i søkefeltet nå. */
+  function fortsattTreff(list, q) {
+    var w = C.norm(q).split(' ').filter(Boolean);
+    return (list || []).filter(function (p) { var n = C.norm(p.name + ' ' + (p.brand || '')); return w.every(function (x) { return n.indexOf(x) >= 0; }); });
+  }
   function renderMvtHits() {
     var box = $('#prodMvt'); if (!box) return;
     var q = (S.prodQuery || '').trim();
@@ -2332,12 +2378,14 @@
     box.dataset.q = q;
     clearTimeout(mvtTimer);
     var seq = ++foodSeq;
-    if (q.length < 2) { box.innerHTML = ''; return; }
+    if (q.length < 2) { box.innerHTML = ''; box._treff = null; return; }
     function sec(title, rows, attr) { return rows.length ? '<div class="fsec"><div class="fhead">' + esc(title) + '</div><div class="list">' + rows.map(function (p) { return prodRow(p, attr + '="' + esc(p.id) + '"'); }).join('') + '</div></div>' : ''; }
     var rest = restSearch(q, 4);
     var restMap = {}; rest.forEach(function (p) { restMap[p.id] = p; });
-    function paint(mvt, store, loading, feil) {
+    function paint(mvt, store, loading, feil) { if (seq === foodSeq) tonListe($('#v-matvarer'), function () { paintNaa(mvt, store, loading, feil); }); }
+    function paintNaa(mvt, store, loading, feil) {
       if (seq !== foodSeq) return;
+      if (!loading && !feil) box._treff = [mvt, store];
       box.innerHTML = sec('Matvaretabellen', mvt, 'data-mvt') + sec('Butikkvarer', store, 'data-off') + sec('Restauranter', rest, 'data-rid') +
         (loading ? '<p class="small faint" style="margin:8px 4px">Søker …</p>' : feil ? '<div class="ffnone"><b>Fikk ikke søkt i matvarebasene</b><span>Sjekk nettet og prøv igjen. Dine egne matvarer virker uten nett.</span><button type="button" class="btn sm" id="pm_retry">Prøv igjen</button></div>' : (!rest.length && !mvt.length && !store.length ? '<p class="small muted" style="margin:8px 4px">Fant ikke «' + esc(q) + '» andre steder. Trykk + for å skanne strekkoden eller lage den selv.</p>' : ''));
       box.querySelectorAll('[data-mvt],[data-off],[data-rid]').forEach(function (b) { b.onclick = async function () {
@@ -2350,12 +2398,13 @@
         S.foodPick = false;
       }; });
     }
-    var feil = false;
-    paint([], [], true);
+    var feil = false, gm = fortsattTreff(box._treff && box._treff[0], q), gs = fortsattTreff(box._treff && box._treff[1], q);
+    /* Treffene som fortsatt passer, står mens det nye søket går; før ble alt borte og kom igjen for hver bokstav. */
+    paint(gm, gs, true);
     mvtTimer = setTimeout(async function () {
       var mvt = [], store = [];
       try { mvt = await mvtSearch(q, 6); } catch (e) { feil = true; }
-      paint(mvt, [], true);
+      paint(mvt, gs, true);
       try { store = (await storeSearch(q, function (loc) { paint(mvt, loc.slice(0, 8), true); })).slice(0, 8); } catch (e) { feil = true; }
       paint(mvt, store, false, feil);
       var rb = seq === foodSeq && $('#pm_retry'); if (rb) rb.onclick = function () { delete box.dataset.q; renderMvtHits(); };
@@ -3542,13 +3591,15 @@
         return '<div class="fhead"><span>' + title + '</span>' + (note ? '<em>' + note + '</em>' : '') + '</div><div class="list">' + show.map(function (p) { return foodLi(p, attr(p)); }).join('') + '</div>' +
           (list.length > show.length ? '<button type="button" class="ffmore" data-more="' + key + '">Vis ' + (list.length - show.length) + ' til</button>' : '');
       }
-      function paint(key) {
+      function paint(key) { tonListe(res, function () { paintNaa(key); }); }
+      function paintNaa(key) {
         var box = $(key === 'mvt' ? '#ff_mvt' : key === 'rest' ? '#ff_rest' : '#ff_store', res); if (!box) return;
         if (key === 'rest') { box.innerHTML = section('rest', found.restAll || 'Restauranter', found.rest, function (p) { return 'data-rest="' + esc(p.id) + '"'; }, found.restAll ? 15 : 4, found.restAll ? 'hele menyen' : 'tall fra kjedene'); return; }
         if (key === 'mvt') box.innerHTML = section('mvt', 'Matvaretabellen', found.mvt, function (p) { return 'data-mvt="' + esc(p.id) + '"'; }, 5, 'råvarer og vanlig mat');
         else box.innerHTML = section('store', 'Butikkvarer', found.store, function (p) { return 'data-off="' + esc(p.id) + '"'; }, 5, 'fra Open Food Facts');
       }
-      function empty(q) {
+      function empty(q) { tonListe(res, function () { emptyNaa(q); }); }
+      function emptyNaa(q) {
         var el = $('#ff_none', res); if (!el) return;
         var any = res.querySelector('.li');
         if (feil) {
@@ -3595,6 +3646,7 @@
         var ownRest = {}; own.forEach(function (p) { if (p.source && p.source.restId) ownRest['rest:' + p.source.restId] = 1; });
         found.rest = restSearch(q, 200).filter(function (p) { return !ownRest[p.id]; });
         found.restAll = restSearch.whole || '';
+        var hm = online ? fortsattTreff(found.mvt, q).filter(function (p) { return !ownIds[p.mvtId]; }) : [], hs = online ? fortsattTreff(found.store, q).filter(function (p) { return !(p.barcode && ownCodes[p.barcode]); }) : [];
         res.innerHTML = (own.length ? '<div class="fhead"><span>Dine matvarer</span></div><div class="list">' + own.map(function (p) { return foodLi(p, 'data-pid="' + esc(p.id) + '"'); }).join('') + '</div>' : '') +
           (recs.length ? '<div class="fhead"><span>Dine oppskrifter</span></div><div class="list">' + recs.map(recipeLi).join('') + '</div>' : '') +
           '<div id="ff_rest"></div><div id="ff_mvt">' + (online ? '<div class="ffload" data-t="Matvaretabellen" aria-label="Søker i Matvaretabellen"></div>' : '') + '</div>' +
@@ -3602,6 +3654,8 @@
           (mode === 'log' && q.length >= 3 && !restSearch.whole ? '<button type="button" class="ffout" data-place="' + esc(q.replace(/(^|\s)(\S)/g, function (m, a, b) { return a + b.toUpperCase(); })) + '"><span class="ffouti">' + ICON.fork + '</span><span><b>Spiste du ute på «' + esc(q) + '»?</b><em>Velg hva du spiste, så anslår appen kaloriene</em></span></button>' : '') +
           (!window.COACH_STANDALONE && !own.length && !recs.length ? '<p class="small muted" style="margin:6px 2px">Ingen treff på «' + esc(q) + '» i matvarene dine. Matvaretabellen og butikkvarer kan du søke i fra Coach-appen på hjemskjermen. Her kan du lage varen selv.</p>' : '');
         paint('rest');
+        /* Treffene som fortsatt passer, står til svaret på det nye søket kommer. */
+        found.mvt = hm; found.store = hs; if (hm.length) paint('mvt'); if (hs.length) paint('store');
         if (!online) { empty(q); return; }
         clearTimeout(timer);
         timer = setTimeout(function () {
@@ -3626,8 +3680,8 @@
       function safeRun() {
         if (!sheetAlive(body)) return;
         var q = $('#ff_q').value;
-        if (q === lastQ) return; lastQ = q;
-        try { run(); } catch (e) { res.innerHTML = '<div class="notice bad small">Søket feilet: ' + esc(e.message) + '</div>'; }
+        if (q === lastQ) return; var ny = lastQ === null; lastQ = q;
+        try { if (ny) run(); else tonListe(res, run); } catch (e) { res.innerHTML = '<div class="notice bad small">Søket feilet: ' + esc(e.message) + '</div>'; }
       }
       ['input', 'keyup', 'change', 'search'].forEach(function (ev) { $('#ff_q').addEventListener(ev, safeRun); });
       $('#ff_q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
@@ -4965,7 +5019,7 @@
   var THUMBS = { url: {}, done: !window.COACH_THUMBS };
   function thumbKey(x) { return (isPhoto(x) || isCv(x) ? '' : 'ek') + x.art; }
   function fillThumbs() {
-    document.querySelectorAll('img[data-thumb]').forEach(function (im) { var k = im.dataset.thumb; im.src = THUMBS.url[k] || IMG_BASE + k + 't.webp'; im.removeAttribute('data-thumb'); });
+    document.querySelectorAll('img[data-thumb]').forEach(function (im) { var k = im.dataset.thumb; im.src = THUMBS.url[k] || IMG_BASE + k + 't.webp'; im.removeAttribute('data-thumb'); if (im.offsetWidth) tonBilder(im.parentNode); });
   }
   function loadThumbs() {
     if (THUMBS.done) return;
@@ -5086,7 +5140,7 @@
         }; });
       }
       body.querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function () { group = b.dataset.g; body.querySelectorAll('[data-g]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); run(); }; });
-      ['input', 'search'].forEach(function (ev) { $('#xp_q').addEventListener(ev, run); });
+      ['input', 'search'].forEach(function (ev) { $('#xp_q').addEventListener(ev, function () { tonListe(res, run); }); });
       $('#xp_q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
       if (initialQ) $('#xp_q').value = initialQ;
       if (split && EXLIB.splitGroups[split]) { var first = EXLIB.splitGroups[split][0]; var fb = body.querySelector('[data-g="' + first + '"]'); if (fb && !knownExercises().length) { fb.click(); return; } }

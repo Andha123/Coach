@@ -1,0 +1,15 @@
+/* ---------- Innhold som kommer inn eller byttes ----------
+ * Bare opacity og transform. Hjelperne ligger i app.js (tonInn, tonBilder) og tre.js. */
+
+/* 3D-øvelsene: stillbildet ligger øverst og toner bort mens figuren står klar under i samme stilling.
+ * Mister telefonen grafikken, kommer stillbildet tilbake med en gang. */
+.extre img { z-index: 1; pointer-events: none; }
+.extre.klar img { opacity: 0; visibility: hidden; transition: opacity .24s ease-out, visibility 0s .24s; }
+html[data-light] .extre.klar img { opacity: 0; }
+
+/* Rader som faller bort mens du skriver, tones ut i et eget lag oppå lista (tonListe i app.js). */
+#ff_res, #xp_res, .lbres { position: relative; }
+.tonlag { position: absolute; inset: 0 0 auto 0; height: 0; margin: 0 !important; pointer-events: none; }
+.tonlag > .tonrad { position: absolute; margin: 0; padding: 0; box-sizing: border-box; overflow: visible; }
+.tonlag > .list.tonrad { border-color: transparent !important; border-radius: 0 !important; box-shadow: none !important; }
+.tonrad > * { margin: 0 !important; width: 100%; height: 100%; }

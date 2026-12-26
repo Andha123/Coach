@@ -269,17 +269,21 @@
       function kart() {
         var k = body.querySelector('.lbkart'); if (!(window.COACH_3D_V && window.COACH_3D_OK !== false)) { k.hidden = true; return; }
         k.innerHTML = '<div class="gcard musmap compact"><div class="mmfig">' + kroppHtml(function (q) { return f.m ? (q === f.m ? 'rgb(250,104,34)' : null) : null; }, f.m) + '</div><p class="lbm">' + (f.m ? '<b>' + esc(N[f.m] || f.m) + '</b><button type="button" class="btn ghost sm" data-alle>Vis alle</button>' : 'Trykk på en muskel') + '</p></div>';
-        k.querySelectorAll('.krp [data-m]').forEach(function (b) { b.onclick = function () { f.m = f.m === b.dataset.m ? '' : b.dataset.m; f.n = 24; haptic(); kart(); liste(); }; });
-        var al = k.querySelector('[data-alle]'); if (al) al.onclick = function () { f.m = ''; f.n = 24; kart(); liste(); };
+        k.querySelectorAll('.krp [data-m]').forEach(function (b) { b.onclick = function () { f.m = f.m === b.dataset.m ? '' : b.dataset.m; f.n = 24; haptic(); kart(); mykListe(); }; });
+        var al = k.querySelector('[data-alle]'); if (al) al.onclick = function () { f.m = ''; f.n = 24; kart(); mykListe(); };
       }
+      function mykListe() { tonListe(body.querySelector('.lbres'), liste); }
       function liste() {
-        var L = exFind(f.q, '').filter(function (x) { return (!f.m || ((x.muscles && x.muscles[0]) || []).some(function (k) { return mkey(k) === f.m; })) && (!f.u || utstyr(x) === f.u); }), r = body.querySelector('.lbres');
+        var L = exFind(f.q, '').filter(function (x) { return (!f.m || ((x.muscles && x.muscles[0]) || []).some(function (k) { return mkey(k) === f.m; })) && (!f.u || utstyr(x) === f.u); }), r = body.querySelector('.lbres'), har = {};
+        /* Kortene som fortsatt passer, er de samme elementene, så bildene ikke forsvinner og kommer igjen for hver bokstav. */
+        r.querySelectorAll('.lbk').forEach(function (k) { har[k.dataset.x] = k; });
         r.innerHTML = '<p class="small muted lbant">' + L.length + (L.length === 1 ? ' øvelse' : ' øvelser') + '</p>' + (L.length ? '<div class="lbgrid">' + L.slice(0, f.n).map(function (x) { return '<button type="button" class="lbk" data-x="' + esc(x.name) + '">' + (x.art ? '<img src="' + artSrc(x, 'a') + '" alt="" loading="lazy" decoding="async">' : exThumb(x.name, 'lg')) + '<b>' + esc(x.name) + '</b><span>' + esc(EXLIB.groups[x.group]) + '</span></button>'; }).join('') + '</div>' + (L.length > f.n ? '<button type="button" class="btn ghost lbmer">Vis flere</button>' : '') : '<p class="small muted">Ingen øvelser passer. Prøv et annet ord eller utstyr.</p>');
+        r.querySelectorAll('.lbk').forEach(function (k) { var g = har[k.dataset.x]; if (g) k.parentNode.replaceChild(g, k); }); tonBilder(r);
         r.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = function () { visOvelse(b.dataset.x); }; });
         var mer = r.querySelector('.lbmer'); if (mer) mer.onclick = function () { f.n += 36; liste(); };
       }
-      body.querySelector('#lb_q').addEventListener('input', function (e) { f.q = e.target.value.trim(); f.n = 24; body.querySelector('.lbkart').hidden = !!f.q; liste(); });
-      body.querySelectorAll('[data-u]').forEach(function (b) { b.onclick = function () { f.u = b.dataset.u; f.n = 24; body.querySelectorAll('[data-u]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); }); liste(); }; });
+      body.querySelector('#lb_q').addEventListener('input', function (e) { f.q = e.target.value.trim(); f.n = 24; var K = body.querySelector('.lbkart'), byttet = K.hidden === !f.q; K.hidden = !!f.q; if (byttet) liste(); else mykListe(); });
+      body.querySelectorAll('[data-u]').forEach(function (b) { b.onclick = function () { f.u = b.dataset.u; f.n = 24; body.querySelectorAll('[data-u]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); }); mykListe(); }; });
       kart(); liste();
     }, { backLabel: 'Tilbake' });
   }

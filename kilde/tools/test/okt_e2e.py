@@ -29,13 +29,13 @@ with sync_playwright() as p:
         for _ in range(30): s.js("document.querySelector('.exrow .thumbbtn').click()"); s.vent(260); s.g.keyboard.press('Escape'); s.vent(330)
         n = s.js("__gl.filter(x=>!x.isContextLost()).length"); ok(n <= 2, 'høyst 2 grafikkflater etter 30 åpninger (%d)' % n)
         KLAR = "(()=>{const k=[...document.querySelectorAll('.extre')].pop();return !!(k&&k.classList.contains('klar')&&k.querySelector('canvas'))})()"
-        s.trykk('[data-lg=guide]'); s.g.wait_for_function(KLAR, timeout=15000); s.trykk('[data-tn=historikk]', ms=2500); s.g.keyboard.press('Escape'); s.vent(600)
-        try: s.g.wait_for_function("document.querySelectorAll('.extre').length===1&&" + KLAR, timeout=8000); v = True
+        s.trykk('[data-lg=guide]'); s.g.wait_for_function('()=>' + KLAR, timeout=15000); s.trykk('[data-tn=historikk]', ms=2500); s.g.keyboard.press('Escape'); s.vent(600)
+        try: s.g.wait_for_function("()=>document.querySelectorAll('.extre').length===1&&" + KLAR, timeout=8000); v = True
         except Exception: v = False
         ok(v, 'figuren er tilbake i «Tren nå» når historikken lukkes')
         s.js("document.querySelector('.extre canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()"); s.vent(100)
         ok(s.js("getComputedStyle(document.querySelector('.extre img')).visibility") == 'visible' or s.js(KLAR), 'stillbildet vises når telefonen tar grafikken')
-        try: s.g.wait_for_function(KLAR, timeout=8000); v = True
+        try: s.g.wait_for_function('()=>' + KLAR, timeout=8000); v = True
         except Exception: v = False
         ok(v, 'figuren kommer tilbake etter tapt grafikk'); s.c.close()
 
