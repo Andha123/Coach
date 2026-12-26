@@ -738,8 +738,10 @@
     var naa = les(new Map()), o = boks.getBoundingClientRect(), ut = document.createElement('div'); if (lag) lag.remove();
     for0.forEach(function (x, k) {
       if (naa.has(k) || !x[0].isConnected && !x[1].width) return; var p = x[0].parentNode && x[0].parentNode.cloneNode ? x[0].parentNode.cloneNode(false) : document.createElement('div'), r = x[1];
-      p.className = (x[0].closest('.list') ? 'list ' : '') + 'tonrad'; p.removeAttribute('id'); p.style.cssText = 'left:' + (r.left - o.left - boks.clientLeft) + 'px;top:' + (r.top - o.top - boks.clientTop + boks.scrollTop) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
-      x[0].removeAttribute('id'); p.appendChild(x[0].isConnected ? x[0].cloneNode(true) : x[0]); ut.appendChild(p);
+      p.className = (x[0].closest('.list') ? 'list ' : '') + 'tonrad'; p.style.cssText = 'left:' + (r.left - o.left - boks.clientLeft) + 'px;top:' + (r.top - o.top - boks.clientTop + boks.scrollTop) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+      p.appendChild(x[0].isConnected ? x[0].cloneNode(true) : x[0]); ut.appendChild(p);
+      /* Bare et bilde av raden: uten id og data-merker, så ingen oppslag i lista treffer den. */
+      [p].concat([].slice.call(p.querySelectorAll('*'))).forEach(function (n) { [].slice.call(n.attributes).forEach(function (q) { if (q.name === 'id' || q.name.indexOf('data-') === 0) n.removeAttribute(q.name); }); });
     });
     /* En liste som nesten bare har nye rader, tones inn som helhet, med flaten sin. */
     var L = new Map(); naa.forEach(function (x, k) { var l = x[0].closest('.list'), t = l && (L.get(l) || [0, 0]); if (l) { t[0]++; if (for0.has(k)) t[1]++; L.set(l, t); } });
