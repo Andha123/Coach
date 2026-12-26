@@ -30,6 +30,8 @@ Skriptet bruker `$PYTHON`, ellers `~/.venvs/coach-test/bin/python` hvis den finn
 | `butikk_e2e.py` | Samtykke ved ny bruker, hjelp, lisenser, eksport og de egne sidene (krever `mk.py --siste 0`) |
 | `synk_e2e.py` | Tregt nett, sanntidsekko og nettbrudd: ingen tapte endringer, ingen unødige tegninger (krever `mk.py --siste 0`) |
 | `uten_nett.py [test …]` | Ekte service worker og Supabase-bibliotek: oppstart uten nett, utløpt innlogging, avlogging, eksport, oppdatering med ett trykk (egen server på PORT + 50) |
+| `mykt.py [gruppe …]` | Måler om overgangene er myke, bilde for bilde med styrt klokke: hopp, tomme bilder, blink, toppfelt/fanelinje, layout shift og lange oppgaver (4× tregere CPU). `--remser MAPPE` lagrer filmremser, `--bare NAVN` kjører noen få. Kode 1 ved feil (krever `mk.py --siste 0`, numpy) |
+| `innhold_e2e.py [test …]` | Kroppskart, 3D-figur, øvelsesbilder, søketreff og skrift kommer inn uten blink (krever `mk.py --siste 0`) |
 | `xss.py [maks]` | HTML i alle navn og søketreff; appen klikkes gjennom, og ingenting skal bli til elementer eller farlige lenker |
 | `sider_e2e.py [test …]` | Fremgang, Innstillinger, oppstart, varsler og datovelger: dobbelttrykk, treg database, omlasting (krever `mk.py --siste 0`) |
 | `fremgang_e2e.py [test …]` | Dagsskifte og årsskifte (julepynten ned), innlogging med norske feil, kilder, oppstart, kalender og velgere med skjermleser/tastatur, «reduser bevegelse» (krever `mk.py --siste 0`) |
