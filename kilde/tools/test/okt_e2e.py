@@ -64,7 +64,9 @@ with sync_playwright() as p:
         ok(s.g.locator('[data-tn=lagre]').count() == 1, '«Bare kroppsvekt» kan fullføres uten å skrive kg')
         if s.g.locator('[data-tn=lagre]').count():
             s.trykk('[data-tn=lagre]', ms=1500); t = s.g.locator('#sheetBody').inner_text(); ok('utenfor 5–30' not in t, 'planke i sekunder gir ikke rep-advarsel'); s.trykk('#sr_ok', ms=600)
-            s.trykk('[data-trtab=stats]', ms=800); t = s.g.locator('#v-trening').inner_text(); ok('30 sek' in t and 'KV × 30' not in t, 'planke vises i sekunder')
+            s.trykk('[data-trtab=stats]', ms=800)
+            # Lista viser de åtte øvelsene med mest volum. Planke har ingen kg, så i «Uke» falt den ut når uka alt hadde åtte andre (avhengig av ukedag).
+            s.trykk('#v-trening [data-per=dag]', ms=900); t = s.g.locator('#v-trening').inner_text(); ok('30 sek' in t and 'KV × 30' not in t, 'planke vises i sekunder')
         s.c.close()
 
     def urimelig():

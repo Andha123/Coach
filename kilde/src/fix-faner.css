@@ -1,0 +1,29 @@
+/* ---------- Myke bytter mellom faner, visninger og dager (src/mykt.js) ---------- */
+/* Fanen som er på vei ut, tegnes videre til den er tonet bort. Den er alt skjult for trykk og regnes som skjult ellers. */
+.view[hidden].fanut { display: block !important; content-visibility: visible; pointer-events: none; }
+.view.chatview[hidden].fanut { display: flex !important; }
+/* 22 px sidelengs skal aldri kunne rulle siden. */
+.app { overflow-x: clip; }
+/* Laget med det gamle innholdet. Foreldrene er bare skall uten egen boks, så stilene deres fortsatt gjelder. */
+.mykspok { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; contain: strict; }
+.mykspok .mykskall { display: contents !important; content-visibility: visible !important; }
+.mykspok .mykskall::before, .mykspok .mykskall::after { content: none !important; }
+.mykspok .mykdel { position: absolute !important; margin: 0 !important; box-sizing: border-box !important; max-width: none !important; max-height: none !important; min-height: 0 !important; }
+.mykspok, .mykspok * { animation: none !important; }
+/* Skal ligge bak siden: fanene er gjennomsiktige over samme bakgrunn. */
+.mykspok.mykbak { z-index: 0; }
+/* Økttypen fikk hvit skrift straks, men bakgrunnen etter 0,2 s, så teksten var borte imellom. */
+.splitbtn { transition: transform .14s ease !important; }
+/* Markøren i velgerne */
+.seg.segglir { position: relative; isolation: isolate; }
+.seg.segglir > button { position: relative; z-index: 1; background: transparent !important; box-shadow: none !important; transition: none !important; }
+.segmark { position: absolute; z-index: 0; pointer-events: none; transform-origin: 0 50%; }
+/* «+» i Matvarer ligger utenfor siden som glir, så den står i ro (et fast element følger ellers med når siden flyttes). */
+#fabProduct { position: fixed; bottom: calc(104px + env(safe-area-inset-bottom, 0px)); z-index: 1; }
+#fabProduct:not(.paa) { opacity: 0; visibility: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #fabProduct { transition: opacity .2s linear, visibility 0s linear 0s, transform .2s cubic-bezier(.25, .46, .45, .94) !important; }
+  #fabProduct:not(.paa) { transform: scale(.9); transition: opacity .16s linear, visibility 0s linear .16s, transform .2s linear !important; }
+  html.kp-open .restbar { transition: opacity .16s linear, visibility 0s linear .16s; }
+  .restbar { transition: opacity .16s linear; }
+}

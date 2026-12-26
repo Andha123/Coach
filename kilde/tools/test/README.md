@@ -55,3 +55,5 @@ Skjermbilder havner i `tools/test/ut/`. Port og adresse: `PORT=8790` eller `URL=
 `overlap.py` hopper over to falske treff: samme tekst forkortet med «…» (to bokser for samme tekst), og bokser som bare går noen px inn i linjen under fordi skriften har høye over-/underlengder (Patrick Hand i dagbok). Tekst teller som oppå annen tekst når den dekker minst en tredjedel av høyden.
 
 Enhetstestene (`tests/test.js`) bruker egne syntetiske varer og oppskrifter i `tests/testdata.js`. `mk.py` flytter datoene så de alltid er ferske. **Legg aldri ekte brukerdata her** – repoet er offentlig.
+
+`myk_faner.py [faner|rask|rulling|dag|mat|trening|okt|fremgang|hvile] [--tema paper] [--bilder mappe]` tar ett bilde per 1/60 s gjennom hvert bytte og feiler på hopp, tom side, toppfelt som rører seg og hviletimer som blinker (krever `numpy` og `pillow`).

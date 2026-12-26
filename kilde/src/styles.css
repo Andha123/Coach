@@ -372,7 +372,6 @@ button, .li, .chip, .face, [role="button"], a, input, select, textarea { touch-a
 
 .fab { position: absolute; right: max(18px, env(safe-area-inset-right, 0px)); bottom: 18px; width: 58px; height: 58px; border-radius: 20px; border: 0; background: linear-gradient(135deg, #22c1a8, #0f9f8f); color: #fff; font-size: 30px; font-weight: 600; line-height: 1; box-shadow: 0 10px 24px rgba(15, 159, 143, .35); z-index: 5; }
 #v-matvarer { padding-bottom: 96px; }
-#v-matvarer .fab { position: fixed; bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
 .av { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; font-family: var(--f-display); font-weight: 900; font-size: 17px; flex: none; }
 .av.a1 { background: #dcf3ef; color: #0f8a7c; } .av.a2 { background: #fdf1dc; color: #b7791f; } .av.a3 { background: #e1f5ec; color: #2f9e74; } .av.a4 { background: #e4ecfc; color: #2f5bc4; } .av.a5 { background: #e8eef5; color: #4a6a8a; }
 .ckrow { display: flex; align-items: center; gap: 10px; }

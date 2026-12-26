@@ -1,14 +1,9 @@
 /* Bevegelse der den hjelper (find-animation-opportunities + choreograph):
- * 1) Lister som endres glir på plass (FLIP i setHTML, 240 ms ease-out, bare transform).
- * 2) En ny vare eller et nytt sett kommer inn kort og lavt (200 ms, opacity + 6 px), resten av listen glir samtidig.
+ * 1–2) Lister som endres og nye rader: se mykt.js.
  * 3) Proteinmålet nås: flisen gir et lite, ett-gangs «pop» og en ring som toner ut. Én gang, bare når grensen krysses. */
 :root { --mk-ease: cubic-bezier(.23, 1, .32, 1); }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Den nye raden kommer litt etter at resten har begynt å gli, så knappen under aldri ligger oppå teksten i den nye raden */
-  .mkarrive { animation: mkArrive 200ms 90ms var(--mk-ease) both; }
-  @keyframes mkArrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-
   .tile.protein { position: relative; }
   .tile.protein.goalhit { animation: mkGoal 520ms var(--mk-ease); }
   .tile.protein.goalhit::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
